@@ -6,6 +6,8 @@
 set(MOONOLITH_MODULES 
 	utils
 	mpi
+	tree
+	tests
 	)
 
 FOREACH(MODULE ${MOONOLITH_MODULES})
@@ -13,7 +15,7 @@ FOREACH(MODULE ${MOONOLITH_MODULES})
 ENDFOREACH(MODULE)  
 
 set(UNIT_TESTS_SOURCES "${UNIT_TESTS_SOURCES}" PARENT_SCOPE)
-
+set(UNIT_TESTS_HEADERS "${UNIT_TESTS_HEADERS}" PARENT_SCOPE)
 #################################################################################
 #################################################################################
 #################################################################################

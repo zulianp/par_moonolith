@@ -1,0 +1,17 @@
+#ifndef CUTLIBPP_NAVIGATOR_OPTION_H
+#define CUTLIBPP_NAVIGATOR_OPTION_H 
+
+namespace cutlibpp {
+	enum NavigatorOption {
+		CONTINUE,
+		STOP,
+		REFINE,
+		SKIP_SUBTREE,
+		SKIP_SAME_LEVEL_NODES,
+		SKIP_SIBLINGS,
+		NODE_SELECTION
+	};
+	
+	
+}
+#endif //CUTLIBPP_NAVIGATOR_OPTION_H

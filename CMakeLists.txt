@@ -86,7 +86,7 @@ install(FILES ${CMAKE_BINARY_DIR}/par_moonolith_config.hpp DESTINATION include)
 
 add_executable(par_moonolith_test ${MOONOLITH_ROOT_PATH}/test.cpp ${UNIT_TESTS_SOURCES})
 target_link_libraries(par_moonolith_test par_moonolith)
-
+target_include_directories(par_moonolith_test PRIVATE ${MOONOLITH_ROOT_PATH}/tests)
 
 
 

@@ -1,0 +1,93 @@
+cmake_minimum_required(VERSION 2.8.8)
+project(par_moonolith)
+
+#To kill the policy warning  (maybe not a good idea yet)
+set(CMAKE_MACOSX_RPATH 1)
+
+#################################################################################
+#################################################################################
+#################################################################################
+
+set(MOONOLITH_DEV_FLAGS "-Wall -Wextra -pedantic -Werror")
+
+add_definitions("-DReal=double")
+# add_definitions("-DInteger=long")
+add_definitions("-DInteger=int")
+
+IF(WIN32)
+	SET(CMAKE_CXX_FLAGS_DEBUG   "${CMAKE_CXX_FLAGS_DEBUG}   -MP -DWIN32_LEAN_AND_MEAN -DNOMINMAX")
+	SET(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -MP -DWIN32_LEAN_AND_MEAN -DNOMINMAX")
+ENDIF()
+
+set(MOONOLITH_ROOT_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src)
+set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${MOONOLITH_ROOT_PATH}/../cmake")
+
+message(STATUS "[Status] MOONOLITH_ROOT_PATH: ${MOONOLITH_ROOT_PATH}")
+
+if( CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR AND NOT MSVC_IDE )
+    message(FATAL_ERROR "In-source builds are not allowed.")
+endif()
+
+#################################################################################
+#################################################################################
+#################################################################################
+
+find_package(Doxygen)
+IF (NOT DOXYGEN_FOUND)
+	message(WARNING "Doxygen is needed to build the documentation. Please install it correctly")
+ENDIF()
+
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.txt  ${CMAKE_CURRENT_SOURCE_DIR}/bin  @ONLY IMMEDIATE)
+add_custom_target(docs COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/bin/Doxyfile.txt SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/bin/Doxyfile.txt)
+
+
+
+
+find_package(MPI REQUIRED)
+
+set(CMAKE_CXX_COMPILER ${MPI_CXX_COMPILER})
+set(CMAKE_CXX_COMPILER_DEBUG ${MPI_CXX_COMPILER})
+
+add_subdirectory("src")
+
+#################################################################################
+#################################################################################
+#################################################################################
+
+add_definitions(${MOONOLITH_DEFS})
+include_directories(${MOONOLITH_INCLUDES})
+include_directories(${CMAKE_BINARY_DIR})
+include_directories(.)
+
+
+#################################################################################
+#################################################################################
+#################################################################################
+
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 ${MOONOLITH_DEV_FLAGS}")
+set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -D_GLIBCXX_DEBUG -g ")
+
+configure_file(${MOONOLITH_ROOT_PATH}/par_moonolith_config.hpp.in ${CMAKE_BINARY_DIR}/par_moonolith_config.hpp)
+
+add_executable(par_moonolith_exec ${MOONOLITH_ROOT_PATH}/main.cpp)
+target_link_libraries(par_moonolith_exec par_moonolith)
+
+install(TARGETS  par_moonolith_exec 
+	RUNTIME DESTINATION bin 
+	LIBRARY DESTINATION lib 
+	ARCHIVE DESTINATION lib 
+	)
+
+install(FILES ${CMAKE_BINARY_DIR}/par_moonolith_config.hpp DESTINATION include)
+
+#################################################################################
+#################################################################################
+#################################################################################
+
+add_executable(par_moonolith_test ${MOONOLITH_ROOT_PATH}/test.cpp ${UNIT_TESTS_SOURCES})
+target_link_libraries(par_moonolith_test par_moonolith)
+
+
+
+
+

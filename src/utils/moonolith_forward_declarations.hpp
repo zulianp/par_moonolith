@@ -30,6 +30,8 @@ namespace moonolith {
 	template<class Traits> class Match;
 	template<class Traits> class Hash;
 	template<class Traits> class LocalGather;
+	template<class Node> class NodeNavigator;
+	template<class Tree> class BreadthFirstNavigator;
 	
 	
 	

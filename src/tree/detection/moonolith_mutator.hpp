@@ -1,7 +1,6 @@
 #ifndef MOONOLITH_MUTATOR_HPP
 #define MOONOLITH_MUTATOR_HPP
 
-#include "moonolith_base.hpp"
 #include "moonolith_forward_declarations.hpp"
 #include "moonolith_visitor.hpp"
 

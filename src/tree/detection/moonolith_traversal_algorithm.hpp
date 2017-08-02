@@ -2,8 +2,9 @@
 #define MOONOLITH_TRAVERSAL_ALGORITHM_HPP
 
 #include "moonolith_forward_declarations.hpp"
-#include "moonolith_remote)node.hpp"
+#include "moonolith_remote_node.hpp"
 #include "moonolith_traversal_listener.hpp"
+#include "moonolith_stream_utils.hpp"
 
 #include <deque>
 #include <list>
@@ -122,11 +123,11 @@ namespace moonolith {
 			read_meta(is);
 			Integer nNodes;
 			is >> nNodes;
-			_remoteQueue.clear();
+			_remote_queue.clear();
 			for(Integer i = 0; i < nNodes; ++i) {
 				std::shared_ptr<RemoteNode> node = new_remote_node();
 				is >> *node;
-				_remoteQueue.push_back(node);
+				_remote_queue.push_back(node);
 			}
 
 			CHECK_STREAM_READ_END("TraversalAlgorithm", is);
@@ -160,11 +161,11 @@ namespace moonolith {
 			return visit(static_cast<Branch &>(root), memory);
 		} 
 
-		void processLevel()
+		void process_level()
 		{
-			assert( _localQueue.empty() == _remoteQueue.empty() );
+			assert( _localQueue.empty() == _remote_queue.empty() );
 
-			if(_localQueue.empty() || _remoteQueue.empty()) {
+			if(_localQueue.empty() || _remote_queue.empty()) {
 				return;
 			}
 			
@@ -173,12 +174,12 @@ namespace moonolith {
 			MOONOLITH_DEBUG( Integer nVisited = 0 );
 						
 			NodeIter localIt = _localQueue.begin();
-			RemoteNodeIter remoteIt = _remoteQueue.begin();
+			RemoteNodeIter remoteIt = _remote_queue.begin();
 
-			std::list<NodeHandle> toVisit;
+			std::list<NodeHandle> to_visit;
 
 			for(;localIt != _localQueue.end() &&
-				 remoteIt != _remoteQueue.end();
+				 remoteIt != _remote_queue.end();
 				++localIt, ++remoteIt) {
 
 
@@ -195,28 +196,28 @@ namespace moonolith {
 				} else if( remoteNode->match(*node) ) {
 					//If local node and remote match we visit if it is a leaf 
 					if( can_continue_search(*node, *remoteNode) ) { 
-						toVisit.push_back(handle);
+						to_visit.push_back(handle);
 						//is a branch or can be refined
 					} else if(must_add_to_lookup_table(*node, *remoteNode)) {
 						//adding binding to look up table
-						_lookUpTable->addEntryFor(handle, getRank(), remoteNode->handle());
+						_lookUpTable->add_entry_for(handle, getRank(), remoteNode->handle());
 						fire_entry_added(*node, *remoteNode);
 					}
 				}
 			}
 
-			assert(nVisited == Integer(_remoteQueue.size()));
+			assert(nVisited == Integer(_remote_queue.size()));
 
-			for(std::list<NodeHandle>::const_iterator it = toVisit.begin(); it != toVisit.end(); ++it) {
+			for(std::list<NodeHandle>::const_iterator it = to_visit.begin(); it != to_visit.end(); ++it) {
 				NodeHandle handle = *it;
 				std::shared_ptr<Node> node = _tree.node(handle);
 				if( node->accept(*this, _tree.memory()) != CONTINUE ) { assert(false); }
 			}
 
 			//clean-up
-			toVisit.clear();
+			to_visit.clear();
 			//remove the current level nodes
-			_remoteQueue.clear();
+			_remote_queue.clear();
 
 			while(!_localQueue.empty()) {
 				NodeHandle handle = _localQueue.front();
@@ -257,14 +258,13 @@ namespace moonolith {
 		void print_queue()
 		{
 			for(NodeIter it = _localQueue.begin(); it != _localQueue.end(); ++it) {
-				express::Express::Instance().logger().os() << it->id() << " ";
+				moonolith::logger() << it->id() << " ";
 			}
-
-				express::Express::Instance().logger().os() << std::endl;
-				express::Express::Instance().logger().os() << std::flush;
+				moonolith::logger() << std::endl;
+				moonolith::logger() << std::flush;
 		}
 
-		void write_next_level(cutk::OutputStream &os) const
+		void write_next_level(OutputStream &os) const
 		{
 			CHECK_STREAM_WRITE_BEGIN("TraversalAlgorithm", os);
 
@@ -315,7 +315,7 @@ namespace moonolith {
 		std::shared_ptr<LookUpTable> _lookUpTable;
 
 		std::deque<NodeHandle> _localQueue;
-		std::deque< std::shared_ptr<RemoteNode> > _remoteQueue;
+		std::deque< std::shared_ptr<RemoteNode> > _remote_queue;
 
 
 		std::vector< std::shared_ptr< TraversalListener<Tree> > > _listeners;

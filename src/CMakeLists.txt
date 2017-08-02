@@ -23,7 +23,7 @@ set(UNIT_TESTS_HEADERS "${UNIT_TESTS_HEADERS}" PARENT_SCOPE)
 add_library(par_moonolith STATIC ${MOONOLITH_ROOT_PATH}/par_moonolith.cpp)
 target_link_libraries(par_moonolith ${MOONOLITH_LIBRARIES})
 
-install(TARGETS par_moonolith #par_moonolith-shared
+install(TARGETS par_moonolith 
 	RUNTIME DESTINATION bin 
 	LIBRARY DESTINATION lib 
 	ARCHIVE DESTINATION lib 

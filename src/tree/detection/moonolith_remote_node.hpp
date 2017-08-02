@@ -86,7 +86,7 @@ namespace moonolith {
 	private:
 		NodeHandle _handle;
 		bool _can_refine_search, _empty;
-		SizeType _size;
+		Integer _size;
 	};
 
 	template<class Node>
@@ -158,7 +158,7 @@ namespace moonolith {
 			virtual bool match(const Node &node) const
 			{
 				return RemoteNodeWithBounds<Node>::match(node) && 
-					   _predicate->tagsAreRelated(node.tags().begin(), node.tags().end(), 
+					   _predicate->tags_are_related(node.tags().begin(), node.tags().end(), 
 					   							 _tags.begin(), _tags.end());
 			}
 			
@@ -168,7 +168,7 @@ namespace moonolith {
 
 				RemoteNodeWithBounds<Node>::write(os);
 		
-				SizeType nTags = _tags.size();
+				Integer nTags = _tags.size();
 				os << nTags;
 				os.write(_tags.begin(), _tags.end());
 
@@ -181,7 +181,7 @@ namespace moonolith {
 
 				RemoteNodeWithBounds<Node>::read(is);
 				
-				SizeType nTags;
+				Integer nTags;
 				is >> nTags;
 				if(nTags) {
 					_tags.resize(nTags);
@@ -205,7 +205,7 @@ namespace moonolith {
 
 			virtual bool match(const DataType &data) const
 			{
-				return RemoteNodeWithBounds<Node>::match(data) && _predicate->tagsAreRelated(data.tag(), _tags.begin(), _tags.end());
+				return RemoteNodeWithBounds<Node>::match(data) && _predicate->tags_are_related(data.tag(), _tags.begin(), _tags.end());
 			}
 
 			RemoteNodeWithTags(const std::shared_ptr<Predicate> &predicate)
@@ -213,7 +213,7 @@ namespace moonolith {
 			{}
 
 		public:
-			std::vector<SizeType> _tags;
+			std::vector<Integer> _tags;
 			std::shared_ptr<Predicate> _predicate;
 	};
 }

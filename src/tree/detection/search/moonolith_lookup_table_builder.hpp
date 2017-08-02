@@ -4,7 +4,7 @@
 #include "moonolith_predicate.hpp"
 #include "moonolith_lookup_table.hpp"
 #include "moonolith_traversal_algorithm.hpp"
-#include "moonolithcollector_.hpp"
+#include "moonolith_collector_.hpp"
 #include "moonolith_verbose_object.hpp"
 
 #include <memory>
@@ -12,11 +12,11 @@
 namespace moonolith {
 
 	template<class Tree>
-	class LookUpTableBuilder : public std::VerboseObject {
+	class LookUpTableBuilder : public VerboseObject {
 	public:
 		virtual ~LookUpTableBuilder() {}
 
-		void setMustBuildDataLookUp(const bool value)
+		void set_must_build_data_lookup(const bool value)
 		{
 			if(value) {
 				collector_.reset();

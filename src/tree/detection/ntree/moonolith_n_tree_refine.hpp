@@ -2,7 +2,7 @@
 #define MOONOLITH_N_TREE_REFINE_HPP
 
 #include "moonolith_refine.hpp"
-#include "moonolith_ntree_bound_partition.hpp"
+#include "moonolith_n_tree_bound_partition.hpp"
 
 namespace moonolith {
 
@@ -20,8 +20,8 @@ namespace moonolith {
 		typedef moonolith::TreeMemory<Traits> TreeMemory;
 		typedef std::make_unsigned<Integer>::type UnsignedInteger;
 
-		static const Integer K = express::StaticPow<2, Dimension>::value;
-		static const Integer ID_SHIFT = express::StaticUpperBound<K, 10>::value;
+		static const Integer K = StaticPow<2, Dimension>::value;
+		static const Integer ID_SHIFT = StaticUpperBound<K, 10>::value;
 
 		inline static Integer get_id_shift()
 		{
@@ -41,7 +41,6 @@ namespace moonolith {
 				return false;
 			}
 
-			// const Integer n = express::Math<Integer>::Pow(2, Dimension);
 			branch.set_number_of_children(K);
 			for (Integer i = 0; i < K; i++) {
 				std::shared_ptr<Leaf> leaf = memory.new_leaf_for(branch);

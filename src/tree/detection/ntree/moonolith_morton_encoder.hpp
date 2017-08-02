@@ -1,11 +1,12 @@
 #ifndef MOONOLITH_MORTON_ENCODER_HPP
 #define MOONOLITH_MORTON_ENCODER_HPP
 
+#include "moonolith_static_math.hpp"
 #include <limits.h>
 
 namespace moonolith {
 
-	template<class Integer, Integer Dimension>
+	template<typename Int, Int Dimension>
 	class MortonEncoder {};
 
 	template<>

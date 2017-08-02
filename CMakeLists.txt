@@ -12,7 +12,7 @@ set(MOONOLITH_DEV_FLAGS "-Wall -Wextra -pedantic -Werror")
 
 add_definitions("-DReal=double")
 # add_definitions("-DInteger=long")
-add_definitions("-DInteger=int")
+add_definitions("-DInteger=long")
 
 IF(WIN32)
 	SET(CMAKE_CXX_FLAGS_DEBUG   "${CMAKE_CXX_FLAGS_DEBUG}   -MP -DWIN32_LEAN_AND_MEAN -DNOMINMAX")
@@ -72,7 +72,7 @@ configure_file(${MOONOLITH_ROOT_PATH}/par_moonolith_config.hpp.in ${CMAKE_BINARY
 add_executable(par_moonolith_exec ${MOONOLITH_ROOT_PATH}/main.cpp)
 target_link_libraries(par_moonolith_exec par_moonolith)
 
-install(TARGETS  par_moonolith_exec 
+install(TARGETS par_moonolith_exec 
 	RUNTIME DESTINATION bin 
 	LIBRARY DESTINATION lib 
 	ARCHIVE DESTINATION lib 

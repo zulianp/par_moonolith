@@ -1,6 +1,10 @@
 #ifndef MOONOLITH_PREDICATE_HPP
 #define MOONOLITH_PREDICATE_HPP
 
+#include "moonolith_serializable.hpp"
+#include "moonolith_input_stream.hpp"
+#include "moonolith_output_stream.hpp"
+
 #include <set>
 #include <assert.h>
 
@@ -66,11 +70,11 @@ namespace moonolith {
             return true;
         }
 
-        virtual void write_local(cutk::OutputStream &os) const {
+        virtual void write_local(OutputStream &os) const {
             (void) os;
         }
 
-        virtual void read_merge_for(const Integer remote_rank, cutk::InputStream &is) {
+        virtual void read_merge_for(const Integer remote_rank, InputStream &is) {
             (void) remote_rank;
             (void) is;
         }

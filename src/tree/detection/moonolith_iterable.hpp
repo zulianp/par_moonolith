@@ -3,7 +3,7 @@
 
 #include <set>
 
-namespace cutlibpp {
+namespace moonolith {
 	
 	template<class ValueType>
 	class Iterable {

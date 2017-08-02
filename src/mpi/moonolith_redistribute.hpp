@@ -1,0 +1,172 @@
+
+#ifndef MOONOLITH_REDISTRIBUTE_HPP
+#define MOONOLITH_REDISTRIBUTE_HPP
+
+#include "moonolith_communicator.hpp"
+#include "moonolith_assign_functions.hpp"
+
+#include <algorithm>
+
+namespace moonolith {
+
+	template<class SparseMatrix>
+	class Redistribute {
+	public:
+		typedef typename SparseMatrix::EntryType EntryType;
+
+		Redistribute(const Communicator &comm)
+		: comm_(comm)
+		{}
+
+		Redistribute()
+		: comm_()
+		{}
+
+		///matrix has to have the global sizes
+		template<class InsertMode>
+		bool apply(SparseMatrix &matrix, const InsertMode &insert)
+		{
+			std::vector<Integer> offsets(comm_.size()+1);
+			
+			const Integer rows = matrix.rows();
+			assert(comm_.is_globally_exactly_equal(rows));
+
+			const Integer per_proc  = rows / comm_.size();
+			const Integer remainder = rows % comm_.size();
+
+			offsets[0] = 0;
+			for(Integer i = 1; i < offsets.size(); ++i) {
+				offsets[i] = offsets[i-1] + per_proc + (i <= remainder);
+
+			}			
+
+			return apply(offsets, matrix, insert);
+		}
+
+		template<class InsertMode>
+		bool apply_transpose(SparseMatrix &matrix, const InsertMode &insert)
+		{
+			SparseMatrix temp = matrix.local_transposed();
+			if(!apply(matrix, insert)) return false;
+			matrix = temp.local_transposed();
+			return true;
+		}
+
+		bool apply(const std::vector<Integer> &offsets, SparseMatrix &matrix)
+		{
+			return apply(offsets, matrix, Assign<EntryType>());
+		}
+
+		Integer lower_bound(const std::vector<Integer> &array, const Integer value)
+		{
+			//FIXME use lower_bound
+			for(Integer i = array.size()-1; i >= 0; --i) {
+				if(array[i] <= value) {
+					return i;
+				}
+			}
+
+			return -1;
+		}	
+
+		template<class InsertMode>
+		bool apply(const std::vector<Integer> &offsets, SparseMatrix &matrix, const InsertMode &insert)
+		{
+			typedef cutk::ByteInputBuffer InputBuffer;
+			typedef cutk::ByteOutputBuffer OutputBuffer;
+			typedef std::vector<Integer>::const_iterator Iter;
+
+			if(comm_.is_alone()) return true;
+
+			assert(std::is_sorted(offsets.begin(), offsets.end()));
+
+			const Integer rank = comm_.rank();
+			const Integer size = comm_.size();
+
+			assert(offsets.size()-1 == size);
+
+			std::vector<OutputBuffer> send_buffers(size);
+			std::vector<InputBuffer> recv_buffers(size);
+
+			std::vector<Integer> rows_to_remove;
+			Integer proc_start, proc_end, prev_row = -1; 
+
+			for(typename SparseMatrix::Iter it = matrix.iter(); it; ++it)  {
+				const Integer row = it.row();
+				if(row != prev_row) {
+
+					proc_start = this->lower_bound(offsets, row);
+
+					if(proc_start == -1) {
+						std::cout << "bound not found for " << row << std::endl;
+						std::cout << "last offset == " << offsets[offsets.size() - 1] << std::endl;
+						if(comm_.isRoot()) {
+							std::cout << offsets << std::endl;
+						}
+						continue;
+					}
+
+					if(offsets[proc_start + 1] == row) {
+						proc_start += 1;
+					}
+
+					if(proc_start == size) std::cout << "[" << rank << "]" << "->" << proc_start << " gets " << row  << std::endl;
+					assert(proc_start < size);
+
+					prev_row = row;
+
+					if(proc_start != rank) rows_to_remove.push_back(row);
+				}
+
+				if(proc_start == rank) continue;
+
+				assert(proc_start < size);
+				assert(proc_start >= 0);
+
+				const EntryType val = *it;
+				const Integer col = it.col();
+				send_buffers[proc_start] << row << col << val;
+			}
+
+			const Integer n_incoming = comm_.i_send_recv_all(send_buffers, recv_buffers);
+
+			matrix.remove_rows(rows_to_remove.begin(), rows_to_remove.end());
+
+			for(Integer i = 0; i < n_incoming; ++i) {
+				Integer rank, index;
+				while (!comm_.test_recv_any( &rank, &index )) {}
+					InputBuffer &is(recv_buffers[rank]);
+
+				while(is.good()) {
+					EntryType val;
+					Integer row, col;
+					is >> row >> col >> val;
+					EntryType &val_ref = matrix.at(row, col);
+					insert(val_ref, val);
+				}
+			}
+
+			comm_.wait_all();
+			return true;
+		}
+
+
+		template<class InsertMode>
+		bool apply_transpose(const std::vector<Integer> &offsets, SparseMatrix &matrix, const InsertMode &insert)
+		{
+			if(comm_.is_alone()) return true;
+
+			SparseMatrix temp = matrix.local_transposed();
+			if(!apply(offsets, temp, insert)) return false;
+
+			matrix = temp.local_transposed();
+			return true;
+		}
+
+	private:
+		Communicator comm_;
+	};
+
+}
+
+#endif //MOONOLITH_REDISTRIBUTE_HPP

@@ -7,6 +7,7 @@
 #include "moonolith_data_handle.hpp"
 
 #include <vector>
+#include <assert.h>
 
 namespace moonolith {
 
@@ -124,7 +125,7 @@ namespace moonolith {
 
 		virtual void describe(std::ostream &os) const
 		{
-			os << getClass() << "\n";
+			os << get_class() << "\n";
 			os << "Handle: " << _handle << "\n";
 			os << "GlobalHandle: " << _globalHandle << "\n";
 			os << "Parent: " << _parent << "\n";
@@ -153,7 +154,7 @@ namespace moonolith {
 
 		virtual void insert(const DataHandle &handle)
 		{
-			CUTK_ASSERT(!_immutable);
+			assert(!_immutable);
 			_data.push_back(handle);
 		}
 

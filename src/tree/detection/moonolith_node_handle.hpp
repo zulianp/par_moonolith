@@ -3,9 +3,12 @@
 
 #include "moonolith_check_stream.hpp"
 #include "moonolith_forward_declarations.hpp"
+#include "moonolith_serializable.hpp"
+#include "moonolith_input_stream.hpp"
+#include "moonolith_output_stream.hpp"
 
 namespace moonolith {
-	class NodeHandle : public cutk::Serializable {
+	class NodeHandle : public Serializable {
 	public:
 		Integer _id;
 
@@ -28,14 +31,14 @@ namespace moonolith {
 			return _id == null_id();
 		}
 
-		void read(cutk::InputStream &is)
+		void read(InputStream &is) override
 		{
 			CHECK_STREAM_READ_BEGIN("NodeHandle", is);
 			is >> _id;
 			CHECK_STREAM_READ_END("NodeHandle", is);
 		}
 
-		void write(cutk::OutputStream &os) const
+		void write(OutputStream &os) const override
 		{
 			CHECK_STREAM_WRITE_BEGIN("NodeHandle", os);
 			os << _id;

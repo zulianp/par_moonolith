@@ -24,9 +24,7 @@ namespace moonolith {
 		typedef moonolith::TreeMemory<Traits> TreeMemory;
 
 		Refine()
-			:  
-			//_node(NULL), 
-			_success(false)
+			: _success(false)
 		{}
 
 
@@ -34,7 +32,6 @@ namespace moonolith {
 
 
 		virtual NavigatorOption visit(Leaf &leaf, TreeMemory &memory) override { 
-			CUTK_UNUSED(memory);
 			if(!branch_leaf(leaf, memory)) {
 				return SKIP_SUBTREE;
 			}
@@ -44,11 +41,11 @@ namespace moonolith {
 		}
 
 		virtual NavigatorOption visit(Branch &branch, TreeMemory &memory) override {
-			if(!branch.isVisitable()) {
+			if(!branch.is_visitable()) {
 				if(!make_branch(branch, memory)) {
 					std::cerr << "[Warning] not able to make_branch in Refine. SKIP_SUBTREE is returned\n" << std::endl;
 					//should never happen
-					CUTK_ASSERT(false);
+					assert(false);
 					return SKIP_SUBTREE;
 				}				
 			}
@@ -58,11 +55,11 @@ namespace moonolith {
 		}
 
 		virtual NavigatorOption visit(Root &root, TreeMemory &memory) override {
-			if(!root.isVisitable()) {
+			if(!root.is_visitable()) {
 				if(!make_root(root, memory)) {
 					std::cerr << "[Error] not able to make_root in Refine. STOP is returned\n" << std::endl;
 					//should never happen
-					CUTK_ASSERT(false);
+					assert(false);
 					return STOP;
 				}
 			}
@@ -73,10 +70,10 @@ namespace moonolith {
 
 		bool can_refine(Leaf &leaf, TreeMemory &memory) 
 		{
-			if(leaf.isEmpty()) return false;
-			cutk::shared_ptr< Mutator<Traits> > mCanRefine = memory.mutatorFactory()->newCanRefine();
-			leaf.accept(*mCanRefine, memory);
-			return mCanRefine->success();
+			if(leaf.empty()) return false;
+			std::shared_ptr< Mutator<Traits> > m_can_refine = memory.mutator_factory()->new_can_refine();
+			leaf.accept(*m_can_refine, memory);
+			return m_can_refine->success();
 		}
 
 		bool branch_leaf(Leaf &leaf, TreeMemory &memory)
@@ -85,35 +82,35 @@ namespace moonolith {
 				return false;
 			}
 			
-			NodeHandle handle = leaf.getHandle();
+			NodeHandle handle = leaf.handle();
 
 
-			CUTK_ASSERT(  memory.getNode( leaf.getParent() ) );
+			assert(  memory.node( leaf.parent() ) );
 
-			cutk::shared_ptr<Branch> newBranch = new_branch_from(leaf, memory);
-			CUTK_ASSERT(newBranch);
+			std::shared_ptr<Branch> newBranch = new_branch_from(leaf, memory);
+			assert(newBranch);
 
 			if(!newBranch) return false;
 
-			CUTK_ASSERT( newBranch->getLevel() == leaf.getLevel() );
+			assert( newBranch->level() == leaf.level() );
 			leaf.clear();
 			memory.setNode(handle, newBranch);
 			return true;
 		}
 
-		virtual cutk::shared_ptr<Branch> new_branch_from(Leaf &leaf, TreeMemory &memory) const
+		virtual std::shared_ptr<Branch> new_branch_from(Leaf &leaf, TreeMemory &memory) const
 		{
-			cutk::shared_ptr<Branch> branch = memory.new_branch_from(leaf);
+			std::shared_ptr<Branch> branch = memory.new_branch_from(leaf);
 			bool ok = this->make_branch(*branch, memory);
-			CUTK_ASSERT(ok);
+			assert(ok);
 			//subclass must set the globalHandle in make_branch
-			CUTK_ASSERT( !branch->getGlobalHandle().isNull() );
+			assert( !branch->global_handle().is_null() );
 
-			if(!ok) return NULL;
+			if(!ok) return nullptr;
 
-			ok = insert_all(leaf.dataBegin(), leaf.dataEnd(), *branch, memory);
+			ok = insert_all(leaf.data_begin(), leaf.data_end(), *branch, memory);
 			
-			CUTK_ASSERT(ok);
+			assert(ok);
 			return branch;
 		}
 
@@ -139,12 +136,12 @@ namespace moonolith {
 		template<class IteratorT>
 		bool insert_all(const IteratorT &begin, const IteratorT &end, Branch &branch, TreeMemory &memory) const
 		{
-			cutk::shared_ptr< NodeNavigator<Traits> > navPtr = memory.mutatorFactory()->newNodeNavigator();
+			std::shared_ptr< NodeNavigator<Traits> > nav_ptr = memory.mutator_factory()->new_node_navigator();
 			bool success = true;
 			for(IteratorT it = begin; it != end; ++it) {
 				const DataHandle handle = *it;
-				cutk::shared_ptr< Mutator<Traits> > mutator = memory.mutatorFactory()->newInsert(handle, memory.getData(handle));
-				navPtr->walk(branch, *mutator, memory);
+				std::shared_ptr< Mutator<Traits> > mutator = memory.mutator_factory()->new_insert(handle, memory.data(handle));
+				nav_ptr->walk(branch, *mutator, memory);
 				success &= mutator->success();
 			}
 
@@ -152,9 +149,9 @@ namespace moonolith {
 		} 
 
 		inline bool insert(DataType &data, Branch &branch, TreeMemory &memory) {
-			cutk::shared_ptr< NodeNavigator<Traits> > navPtr = memory.mutatorFactory().NewNodeNavigator();
-			cutk::shared_ptr< Mutator<Traits> > mutator = memory.mutatorFactory().NewInsert(data);
-			navPtr->walk(branch, *mutator, memory);
+			std::shared_ptr< NodeNavigator<Traits> > nav_ptr = memory.mutator_factory().new_node_navigator();
+			std::shared_ptr< Mutator<Traits> > mutator = memory.mutator_factory().new_insert(data);
+			nav_ptr->walk(branch, *mutator, memory);
 			return mutator->success();
 		}
 
@@ -165,7 +162,7 @@ namespace moonolith {
 		}
 
 		private:
-//			cutk::shared_ptr<Node> _node;
+//			std::shared_ptr<Node> _node;
 			bool _success;
 	};
 } /* moonolith */

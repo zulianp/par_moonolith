@@ -18,13 +18,13 @@ namespace moonolith {
             return true;
         }
 
-        virtual void read(cutk::InputStream &)
+        virtual void read(InputStream &) override
         {
             //implement me
             assert(false);
         }
 
-        virtual void write(cutk::OutputStream &) const
+        virtual void write(OutputStream &) const override
         {
             //implement me
             assert(false);
@@ -33,7 +33,7 @@ namespace moonolith {
         virtual void clear() {}
 
 
-        virtual std::string get_name() const
+        virtual std::string name() const
         {
             return "LocalGather";
         }

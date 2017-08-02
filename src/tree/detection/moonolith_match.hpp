@@ -40,7 +40,7 @@ namespace moonolith {
 		// 	return true;
 		// }
 		
-		virtual bool canRefine(Leaf &leaf, TreeMemory &memory) const 
+		virtual bool can_refine(Leaf &leaf, TreeMemory &memory) const
 		{
 			if(leaf.empty()) return false;
 			std::shared_ptr< Mutator<Traits> > m_can_refine = memory.mutator_factory()->new_can_refine();
@@ -53,7 +53,7 @@ namespace moonolith {
 		inline const Iter end() { return matches().end(); }
 
 		inline bool empty() const { return matches().empty(); }
-		inline SizeType nMatches() const { return matches().size(); }
+		inline Integer n_matches() const { return matches().size(); }
 		
 		void insertMatch(const DataHandle &handle)
 		{
@@ -73,7 +73,7 @@ namespace moonolith {
 				return CONTINUE;
 			}
 
-			if (canRefine(leaf, memory)) {
+			if (can_refine(leaf, memory)) {
 				return REFINE;
 			}
 

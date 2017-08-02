@@ -1,10 +1,7 @@
 #ifndef MOONOLITH_NTREE_BOUND_PARTITION_HPP
 #define MOONOLITH_NTREE_BOUND_PARTITION_HPP
 
-#include "ExpressMath.hpp"
-#include "Matrix.hpp"
-#include "moonolith_Base.hpp"
-#include "moonolith_MortonEncoder.hpp"
+#include "moonolith_morton_encoder.hpp"
 
 #include <array>
 #include <assert.h>
@@ -23,7 +20,6 @@ namespace moonolith {
 
 		inline static IntArray hyper_cube_index(const int i)
 		{
-			using namespace express;
 			IntArray index;
 			MortonEncoder<Integer, Dimension>::decode(i, &index[0]);
 			assert( (MortonEncoder<Integer, Dimension>::encode(&index[0]) == i) );

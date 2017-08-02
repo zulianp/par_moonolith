@@ -58,7 +58,11 @@ namespace moonolith {
 
 		void describe(std::ostream &os) const
 		{
-			os << "Node: " << node_ << "\nProcesses: " << processes_ << "RemoteNodes: " << remote_nodes_;
+			os << "Node: " << node_ << "\nProcesses: ";
+			for(auto p : processes_) os << p << " ";
+			os << "\n";
+			for(auto p : remote_nodes_) os << p << " ";
+			os << "\n";
 		}
 
 		void read(InputStream &is)
@@ -112,25 +116,25 @@ namespace moonolith {
 				node_2_proc_.resize(handle.id()+1);
 			}
 
-			CUTK_ASSERT(!handle.is_null());
+			assert(!handle.is_null());
 
 			node_2_proc_[handle.id()].set_node_handle(handle);
 			node_2_proc_[handle.id()].processes().push_back(remote_rank);
-			node_2_proc_[handle.id()].remote_nodes().push_back(remoteHandle);
+			node_2_proc_[handle.id()].remote_nodes().push_back(remote_handle);
 
 
-			// std::cout << "Adding " << handle.id() << ", " << remote_rank << ", " << remoteHandle.id() << std::endl;
+			// std::cout << "Adding " << handle.id() << ", " << remote_rank << ", " << remote_handle.id() << std::endl;
 		}
 
 		///!!!! SUPER EXPENSIVE (assertion based in debug)
-		bool checkConsistency(Communicator &comm)
+		bool check_consistency(Communicator &/*comm*/)
 		{
 			// assert(!comm.hasPendingRequests());
 
 			// if(comm.isAlone()) return true;
 
    //          if(this->verbose()) {
-   //              moonolith::RootDescribe("LookUpTable::checkConsistency BEGIN", comm, std::cout);
+   //              moonolith::RootDescribe("LookUpTable::check_consistency BEGIN", comm, std::cout);
    //          }
 
 
@@ -186,7 +190,7 @@ namespace moonolith {
 			// 				dcout << std::endl;
 			// 			}
 
-			// 			CUTK_ASSERT(found);
+			// 			assert(found);
 			// 			if(!found)
    //                      {
    //                          is_faulty = true;
@@ -196,7 +200,7 @@ namespace moonolith {
 			// }
 
    //          if(this->verbose()) {
-   //              moonolith::RootDescribe("LookUpTable::checkConsistency END faulty: " + ToString(is_faulty), comm, std::cout);
+   //              moonolith::RootDescribe("LookUpTable::check_consistency END faulty: " + ToString(is_faulty), comm, std::cout);
    //          }
 
    //          comm.barrier();
@@ -228,8 +232,9 @@ namespace moonolith {
 		void describe(std::ostream &os) const
 		{
 			
+			const Integer n_data = data_2_proc().size();
 			os << "----------------------------------------------\n";
-			for(Integer n = 0; n < data_2_proc().size(); ++n) {
+			for(Integer n = 0; n < n_data; ++n) {
 				os << "Data " << n << ": ";
 				for(Integer r : data_2_proc()[n]) {
 					os << r << " ";
@@ -269,10 +274,8 @@ namespace moonolith {
 			// std::vector<Integer> depth;
 			void compute(Communicator &comm, const LookUpTable &lut)
 			{
-				n_connections.resize(comm.size());
-				n_connections.allSet(0);
-
-
+				n_connections.resize(comm.size(), 0);
+				
 				if(lut.data_2_proc().empty()) {
 					desc = "Based on nodes";
 					for(auto &it : lut.node_2_proc_) {
@@ -293,7 +296,12 @@ namespace moonolith {
 			void describe(std::ostream &os) const
 			{
 				os << "Connetions with other processes " << desc << "\n";
-				os << n_connections << "\n"; 
+
+				for(auto c : n_connections) {
+					os << c << " ";
+				}
+
+				os << "\n";
 			}
 		};
 

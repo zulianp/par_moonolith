@@ -5,6 +5,11 @@
 #include "moonolith_output_stream.hpp"
 
 namespace moonolith {
+	inline std::ostream &logger()
+	{
+		return std::cout;
+	}
+
 	template<class MapT>
 	void read_map(MapT &map, InputStream &is)
 	{
@@ -47,6 +52,25 @@ namespace moonolith {
 		os << Integer(set.size());
 		os.write(set.begin(), set.end());
 
+	}
+
+	template<class Vector>
+	void write_vector(const Vector &vec, OutputStream &os)
+	{
+		os << Integer(vec.size());
+		if(vec.empty()) return;
+
+		os.write(&vec[0], vec.size());
+	}
+
+	template<class Vector>
+	void read_vector(Vector &vec, InputStream &is)
+	{
+		Integer n;
+		is >> n;
+		if(n == 0) return;
+		vec.resize(n);
+		is.read(&vec[0], vec.size());
 	}
 }
 

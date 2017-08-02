@@ -48,7 +48,7 @@ namespace moonolith {
 	void root_describe(const Object &obj, Communicator &comm, std::ostream &os)
 	{
 		comm.barrier();
-		if(comm.isRoot()) { os << obj << std::endl; }
+		if(comm.is_root()) { os << obj << std::endl; }
 		comm.barrier();
 	}
 }

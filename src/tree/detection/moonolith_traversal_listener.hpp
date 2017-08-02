@@ -12,7 +12,7 @@ namespace moonolith {
 		typedef moonolith::RemoteNode<Node> RemoteNode;
 
 		virtual ~TraversalListener() {}
-		virtual void entry_added(Tree &tree, Node &node, const RemoteNode &remoteNode, const SizeType remoteRank) = 0;
+		virtual void entry_added(Tree &tree, Node &node, const RemoteNode &remoteNode, const Integer remoteRank) = 0;
 		virtual void traversal_terminated() = 0;
 	};
 }

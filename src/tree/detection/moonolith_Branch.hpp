@@ -49,12 +49,12 @@ namespace moonolith {
 			children_.clear();
 		}
 
-		NodeHandle child_at(const SizeType index) const
+		NodeHandle child_at(const Integer index) const
 		{
 			return children_[index];
 		}
 
-		void set_child_at(const SizeType index, Node<Traits> &node)
+		void set_child_at(const Integer index, Node<Traits> &node)
 		{
 			children_[index] = node.handle();
 			node.set_parent(this->handle());
@@ -62,7 +62,7 @@ namespace moonolith {
 			node.set_position_in_parent(index);
 		}
 
-		void set_number_of_children(const SizeType n)
+		void set_number_of_children(const Integer n)
 		{
 			children_.resize(n);
 		}

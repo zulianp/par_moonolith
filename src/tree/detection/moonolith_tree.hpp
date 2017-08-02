@@ -1,5 +1,5 @@
-#ifndef CUTLIBPP_N_TREE_H
-#define CUTLIBPP_N_TREE_H 
+#ifndef MOONOLITH_TREE_HPP
+#define MOONOLITH_TREE_HPP 
 
 #include "moonolith_forward_declarations.hpp"
 #include "moonolith_detector.hpp"
@@ -9,7 +9,7 @@
 #include "moonolith_root.hpp"
 #include "moonolith_mutator.hpp"
 #include "moonolith_breadth_first_navigator.hpp"
-#include "moonolith_treememory_.hpp"
+#include "moonolith_tree_memory.hpp"
 #include "moonolith_iterable.hpp"
 #include "moonolith_refine_all.hpp"
 
@@ -17,6 +17,7 @@
 #include <assert.h>
 
 namespace moonolith {
+
 	template<class Traits>
 	class Tree : public Detector<Traits> {
 	public:
@@ -91,18 +92,18 @@ namespace moonolith {
 			return memory_.new_root();
 		}
 
-		bool can_refine_search_from(const NodeHandle &node) 
+		bool can_refine_search_from(const NodeHandle &node_handle) 
 		{
-			if(node(node)->is_branch()) return true;
+			if(node(node_handle)->is_branch()) return true;
 
-			std::shared_ptr<Leaf> leaf = std::static_pointer_cast<Leaf>( node(node) );
+			std::shared_ptr<Leaf> leaf = std::static_pointer_cast<Leaf>( node(node_handle) );
 			return can_refine(*leaf);
 		}
 
 		bool can_refine(const Leaf &leaf)
 		{
 			std::shared_ptr< Mutator<Traits> > m_can_refine = memory_.mutator_factory()->new_can_refine();
-			node(leaf.getHandle())->accept(*m_can_refine, memory_);
+			node(leaf.handle())->accept(*m_can_refine, memory_);
 			return m_can_refine->success();
 		}
 
@@ -119,7 +120,7 @@ namespace moonolith {
 			std::shared_ptr< Mutator<Traits> > m = memory_.mutator_factory()->new_refine_all();
 			apply_lazy_mutators();
 			BreadthFirstNavigator<Tree> nav;
-			nav.setVerbose(true);
+			nav.set_verbose(true);
 			nav.walk(*this, *m);
 		}
 
@@ -270,7 +271,7 @@ namespace moonolith {
 
 	private:
 		typedef std::shared_ptr<Mutator<Traits> > MutatorPtr;
-		typedef express::Array<MutatorPtr, express::Resizable> MutatorContainer;
+		typedef std::vector<MutatorPtr> MutatorContainer;
 
 
 		TreeMemory memory_;
@@ -289,6 +290,4 @@ namespace moonolith {
 	};
 }
 
-
-#endif //CUTLIBPP_N_TREE_H
-
+#endif //MOONOLITH_TREE_HPP

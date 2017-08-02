@@ -115,7 +115,7 @@ namespace moonolith {
 			: _offset(0), storage_(storage)
 		{}
 
-		inline void setstorage_(StorageType * storage)
+		inline void set_storage(StorageType * storage)
 		{
 			storage_ = storage;
 		}

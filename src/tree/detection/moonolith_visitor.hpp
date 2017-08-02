@@ -4,6 +4,7 @@
 
 #include "moonolith_forward_declarations.hpp"
 #include "moonolith_navigator_option.hpp"
+#include "moonolith_node_handle.hpp"
 
 namespace moonolith {
 
@@ -34,8 +35,8 @@ namespace moonolith {
 		virtual NavigatorOption visit(Node &node, TreeMemory &memory)
 		{
 			//do nothing
-			CUTK_UNUSED(node);
-			CUTK_UNUSED(memory);
+			(void)(node);
+			(void)(memory);
 			return CONTINUE;
 		}	
 

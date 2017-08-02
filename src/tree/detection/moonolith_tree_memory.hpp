@@ -12,9 +12,9 @@
 #include <vector>
 #include <memory>
 
-namespace cutlibpp {
+namespace moonolith {
 
-	class TreeStats : public cutk::Describable {
+	class TreeStats : public Describable {
 	public:
 		void clear()
 		{
@@ -58,14 +58,14 @@ namespace cutlibpp {
 
 
 	template<class Traits>
-	class TreeMemory : public moonolith::SynchedDescribable {
+	class TreeMemory : public SynchedDescribable {
 	public:
 		typedef typename Traits::DataType DataType;
 		
-		typedef cutlibpp::Node<Traits> Node;
-		typedef cutlibpp::Branch<Traits> Branch;
-		typedef cutlibpp::Leaf<Traits> Leaf;
-		typedef cutlibpp::Root<Traits> Root;
+		typedef moonolith::Node<Traits> Node;
+		typedef moonolith::Branch<Traits> Branch;
+		typedef moonolith::Leaf<Traits> Leaf;
+		typedef moonolith::Root<Traits> Root;
 		typedef std::shared_ptr<Node> NodePtr;
 		
 		typedef std::vector<DataType> DataContainer;
@@ -89,12 +89,11 @@ namespace cutlibpp {
 
 		std::shared_ptr<Leaf> new_leaf_for(const Branch &parent)
 		{
-			using moonolith::Math;
 			std::shared_ptr<Leaf> l = new_leaf();
 			l->set_level(parent.level() + 1);
 			add_node(l);
-			l->set_parent(parent.getHandle());
-			stats_.set_n_levels( Math<Integer>::Max( l->level(), stats_.n_levels() ) );
+			l->set_parent(parent.handle());
+			stats_.set_n_levels( std::max( l->level(), stats_.n_levels() ) );
 			return l;
 		}
 
@@ -123,27 +122,27 @@ namespace cutlibpp {
 
 		inline DataContainer &data()
 		{
-			return _data;
+			return data_;
 		}
 
 		inline const DataContainer &data() const
 		{
-			return _data;
+			return data_;
 		}
 
 		inline NodeContainer &nodes()
 		{
-			return _nodes;
+			return nodes_;
 		}
 
 		inline DataType &data(const DataHandle &handle) 
 		{
-			return _data[handle];
+			return data_[handle];
 		}
 
 		inline const DataType &data(const DataHandle &handle) const
 		{
-			return _data[handle];
+			return data_[handle];
 		}
 
 		inline DataHandle add_data(const DataType &data)
@@ -155,27 +154,27 @@ namespace cutlibpp {
 
 		inline const NodePtr &node(const NodeHandle &handle) const
 		{
-			return _nodes[handle];
+			return nodes_[handle];
 		}
 
 		inline void set_node(const NodeHandle &handle, const NodePtr &node)
 		{
-			_nodes[handle] = node;
+			nodes_[handle] = node;
 		}
 
-		inline NodeHandle add_node(const NodePtr &node)
+		inline NodeHandle add_node(const NodePtr &node_ptr)
 		{
 			const NodeHandle handle = nodes_.size();
-			node->set_handle(handle);
-			nodes_.push_back(node);
+			node_ptr->set_handle(handle);
+			nodes_.push_back(node_ptr);
 			return handle;
 		}
 
 		template<typename Functor>
 		void each(const NodeHandle &handle, Functor fun)
 		{
-			NodePtr node = node(handle);
-			for(auto it = node->data_begin(); it != node->data_end(); ++it) {
+			NodePtr node_ptr = node(handle);
+			for(auto it = node_ptr->data_begin(); it != node_ptr->data_end(); ++it) {
 				fun(*it, data(*it));
 			}
 		}
@@ -229,7 +228,7 @@ namespace cutlibpp {
 			Integer n_nodes = nodes_.size();
 			stats_.n_pointers = 0;
 			for(Integer i = 0; i < n_nodes; ++i) {
-				stats_.n_pointers += _nodes[i]->size();
+				stats_.n_pointers += nodes_[i]->size();
 			}
 
 			stats_.avg_n_pointers = stats_.n_pointers/float(n_nodes);
@@ -251,7 +250,7 @@ namespace cutlibpp {
 		void synchronize(moonolith::Communicator &comm)
 		{	
 			Integer n_levels = stats_.n_levels();
-			comm.allReduce(&n_levels, 1, moonolith::MPIMax());
+			comm.all_reduce(&n_levels, 1, moonolith::MPIMax());
 			stats_.set_n_levels(n_levels);
 		}
 

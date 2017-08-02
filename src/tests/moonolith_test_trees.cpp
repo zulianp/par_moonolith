@@ -1,19 +1,16 @@
 
 
 #include "moonolith_test_trees.hpp"
-
-// #include "moonolith_AsynchLookUpTableBuilder.hpp"
+#include "moonolith_synch_lookup_table_builder.hpp"
+#include "moonolith_asynch_lookup_table_builder.hpp"
 
 // using namespace express;
 
-// namespace moonolith {
+namespace moonolith {
 
-	void run_tests()
-	{
 
-	}
 // 		CUTK_TEST_CLASS(CutLibppTest) {
-			
+
 // 			CUTK_TEST_SUITE_BEGIN( CutLibppTest );
 // 			CUTK_ADD_TEST_CASE( testLocalNTree );
 // 			CUTK_ADD_TEST_CASE( testLocalNTreeWithSpan );
@@ -24,110 +21,105 @@
 // 			CUTK_ADD_TEST_CASE( testNTreeWithSpanExchange );
 // #endif //WITH_MPI
 // 			CUTK_TEST_SUITE_END( CutLibppTest );
-			
+
 // //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // ////////////////////////////////////////////////////////// TEST NTREE ///////////////////////////////////////////////////////////////////////
 // //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// 			template<class TreeT, int DIM>
-// 			void testLocalTree(const bool verbose = false)
-// 			{
-// 				//testing it in R^DIM
-// 				typedef typename TreeT::DataType DataT;
-// 				cutk::shared_ptr<TreeT> tree = BuildTestTree<TreeT, DIM>(200);
-				
-// 				tree->refine();
-				
-// 				MakeImmutable<TreeT> mImmutable;
-// 				tree->walk(mImmutable);
+	template<class TreeT, int DIM>
+	void test_local_tree(const bool verbose = false)
+	{
+				//testing it in R^DIM
+		typedef typename TreeT::DataType DataT;
+		std::shared_ptr<TreeT> tree = build_test_tree<TreeT, DIM>(200);
 
-// 				if(verbose) {
-// 					DescribeWithGeom<TreeT> desc(Express::Instance().logger().os());
-// 					tree->walk(desc);
-// 				}
+		tree->refine();
 
-// 				// std::cout << "xxxxxxxxxxxxxxxxxxxxxxx" << std::endl;
-// 				cutk::shared_ptr< CheckCanRefine<TreeT> > check = cutk::make_shared< CheckCanRefine<TreeT> >();
-// 				tree->apply(check);
-// 				// std::cout << "xxxxxxxxxxxxxxxxxxxxxxx" << std::endl;
+		MakeImmutable<TreeT> mImmutable;
+		tree->walk(mImmutable);
 
-// 				CUTK_TEST_ASSERT(!check->success());
+		if(verbose) {
+			DescribeWithGeom<TreeT> desc(logger() );
+			tree->walk(desc);
+		}
+
+				// std::cout << "xxxxxxxxxxxxxxxxxxxxxxx" << std::endl;
+		std::shared_ptr< CheckCanRefine<TreeT> > check = std::make_shared< CheckCanRefine<TreeT> >();
+		tree->apply(check);
+				// std::cout << "xxxxxxxxxxxxxxxxxxxxxxx" << std::endl;
+
+		assert(!check->success());
 
 
-// 				DataT &d1 = tree->getData(0);
-// 				cutk::shared_ptr< Iterable<DataHandle> > result;
-// 				bool ok = tree->match(d1, result);
-// 				CUTK_TEST_ASSERT(ok);
-// 			}
+		DataT &d1 = tree->data(0);
+		std::shared_ptr< Iterable<DataHandle> > result;
+		bool ok = tree->match(d1, result);
+		assert(ok);
+	}
 
 
 // #ifdef WITH_MPI
 
-// 			template<class TreeT, SizeType DIM>
-// 			void testLookUpTableBuilder(const bool verbose = false)
-// 			{
+	template<class TreeT, int DIM>
+	void test_lookup_table_builder(const bool verbose = false)
+	{
 
-// 				Communicator world;
-// 				world.barrier();
+		Communicator world;
+		world.barrier();
 
-// 				cutk::shared_ptr<TreeT> tree = BuildTestTree<TreeT, DIM>(1000);
-// 				// tree->refine();
+		std::shared_ptr<TreeT> tree = build_test_tree<TreeT, DIM>(1000);
 
-// 				// MakeImmutable<TreeT> mImmutable;
-// 				// tree->walk(mImmutable);
+		AsynchLookUpTableBuilder<TreeT> builder;
+		builder.set_verbose(verbose);
 
+		std::shared_ptr<LookUpTable> table = std::make_shared<LookUpTable>();
+		bool ok = builder.build_for(world, *tree,  table);
+		assert( table->check_consistency(world) );
 
-// 				AsynchLookUpTableBuilder<TreeT> builder;
-// 				builder.setVerbose(verbose);
+		if(!ok) {
+			if(world.is_alone()) {
+				std::cerr << "[Warning] Test needs more than one process" << std::endl; 
+				return;
+			} 
+			std::cerr << "[Error] Something wrong happened" << std::endl; 
+			return;
+		}
 
-// 				cutk::shared_ptr<LookUpTable> table = cutk::make_shared<LookUpTable>();
-// 				bool ok = builder.buildFor(world, *tree,  table);
-// 				CUTK_TEST_ASSERT( table->checkConsistency(world) );
+		if(table->empty()) {
+			std::cout << "[Status] No intersecting subregions in other procs" << std::endl;
+		}
 
-// 				if(!ok) {
-// 					if(world.isAlone()) {
-// 						std::cerr << "[Warning] Test needs more than one process" << std::endl; 
-// 						return;
-// 					} 
-// 					std::cerr << "[Error] Something wrong happened" << std::endl; 
-// 					return;
-// 				}
+		world.barrier();
 
-// 				if(table->isEmpty()) {
-// 					std::cout << "[Status] No intersecting subregions in other procs" << std::endl;
-// 				}
-
-// 				world.barrier();
-
-// 				if(world.isRoot() && verbose) {
-// 					std::cout << "LookUpTable : NodeToProc" << std::endl;
-// 				}
+		if(world.is_root() && verbose) {
+			std::cout << "LookUpTable : NodeToProc" << std::endl;
+		}
 
 
-// 				if(verbose) {
-// 					world.barrier();
+		if(verbose) {
+			world.barrier();
 
-// 					for(SizeType i = 0; i < world.size(); ++i) {
-// 						if(i == world.rank()) {
+			for(int i = 0; i < world.size(); ++i) {
+				if(i == world.rank()) {
 
-// 							Express::Instance().logger().os() << "--------------------------------------------------------------------------------" << std::endl;
-// 							tree->memory().computeStatistics();
-// 							tree->memory().describe(Express::Instance().logger().os());
-// 							table->describe(Express::Instance().logger().os());
-// 							Express::Instance().logger().os() << std::flush;
-// 							Express::Instance().logger().os() << "--------------------------------------------------------------------------------" << std::endl;
-// 						}
+					logger()  << "--------------------------------------------------------------------------------" << std::endl;
+					tree->memory().compute_statistics();
+					tree->memory().describe(logger());
+					table->describe(logger());
+					logger()  << std::flush;
+					logger()  << "--------------------------------------------------------------------------------" << std::endl;
+				}
 
-// 						world.barrier();
-// 					}
+				world.barrier();
+			}
 
-// 					world.barrier();
-// 				}
-// 			}
+			world.barrier();
+		}
+	}
 
-// 			template<class TreeT, SizeType DIM>
+// 			template<class TreeT, int DIM>
 // 			void testExchange()
 // 			{
 // 				typedef typename TreeT::DataType DataT;
@@ -137,16 +129,16 @@
 // 				Communicator world;
 // 				world.barrier();
 
-// 				cutk::shared_ptr<TreeT> tree = BuildTestTree<TreeT, DIM>(1000);
+// 				std::shared_ptr<TreeT> tree = build_test_tree<TreeT, DIM>(1000);
 
 // 				AsynchLookUpTableBuilder<TreeT> builder;
-// 				cutk::shared_ptr<LookUpTable> table = cutk::make_shared<LookUpTable>();
-// 				bool ok = builder.buildFor(world, *tree, table);
+// 				std::shared_ptr<LookUpTable> table = std::make_shared<LookUpTable>();
+// 				bool ok = builder.build_for(world, *tree, table);
 
-// 				CUTK_TEST_ASSERT( table->checkConsistency(world) ); 
-// 				table->computeStatistics(world);
-// 				table->describeStats(Express::Instance().logger().os());
-				
+// 				assert( table->check_consistency(world) ); 
+// 				table->compute_statistics(world);
+// 				table->describeStats(logger() );
+
 
 // 				//Exchange<TreeT> ex(table, world);
 // 				// express::Array< express::Array<DataT, express::Resizable> > resources;
@@ -155,12 +147,12 @@
 // 				// if(printAllInfo) {
 // 				// 	world.barrier();
 
-// 				// 	for(SizeType i = 0; i < world.size(); ++i) {
+// 				// 	for(int i = 0; i < world.size(); ++i) {
 // 				// 		if(i == world.rank()) {
-// 				// 			Express::Instance().logger().os() << "--------------------------------------------------------------------------------" << std::endl;
-// 				// 			Express::Instance().logger().os() << resources << std::endl;
-// 				// 			Express::Instance().logger().os() << std::flush;
-// 				// 			Express::Instance().logger().os()<< "--------------------------------------------------------------------------------" << std::endl;
+// 				// 			logger()  << "--------------------------------------------------------------------------------" << std::endl;
+// 				// 			logger()  << resources << std::endl;
+// 				// 			logger()  << std::flush;
+// 				// 			logger() << "--------------------------------------------------------------------------------" << std::endl;
 // 				// 		}
 
 // 				// 		world.barrier();
@@ -201,26 +193,26 @@
 // 				{
 // 					static const int DIM = 1;
 // 					typedef TestTree<DIM> TreeT;
-// 					testLookUpTableBuilder<TreeT, DIM>(verbose);
+// 					test_lookup_table_builder<TreeT, DIM>(verbose);
 // 				}
 
-// 				if(verbose) Express::Instance().logger().os()<< "--------------------------------------------------------------------------------" << std::endl;
+// 				if(verbose) logger() << "--------------------------------------------------------------------------------" << std::endl;
 
 // 				{
 // 					static const int DIM = 2;
 // 					typedef TestTree<DIM> TreeT;
-// 					testLookUpTableBuilder<TreeT, DIM>();
+// 					test_lookup_table_builder<TreeT, DIM>();
 // 				}
 
-// 				if(verbose) Express::Instance().logger().os()<< "--------------------------------------------------------------------------------" << std::endl;
+// 				if(verbose) logger() << "--------------------------------------------------------------------------------" << std::endl;
 
 // 				{
 // 					static const int DIM = 3;
 // 					typedef TestTree<DIM> TreeT;
-// 					testLookUpTableBuilder<TreeT, DIM>(verbose);
+// 					test_lookup_table_builder<TreeT, DIM>(verbose);
 // 				}
 
-// 				if(verbose) Express::Instance().logger().os()<< "--------------------------------------------------------------------------------" << std::endl;
+// 				if(verbose) logger() << "--------------------------------------------------------------------------------" << std::endl;
 
 // 			}
 
@@ -282,26 +274,26 @@
 // 				{
 // 					static const int DIM = 1;
 // 					typedef TestTreeWithSpan<DIM> TreeT;
-// 					testLookUpTableBuilder<TreeT, DIM>(verbose);
+// 					test_lookup_table_builder<TreeT, DIM>(verbose);
 // 				}
 
-// 				if(verbose) Express::Instance().logger().os()<< "--------------------------------------------------------------------------------" << std::endl;
+// 				if(verbose) logger() << "--------------------------------------------------------------------------------" << std::endl;
 
 // 				{
 // 					static const int DIM = 2;
 // 					typedef TestTreeWithSpan<DIM> TreeT;
-// 					testLookUpTableBuilder<TreeT, DIM>(verbose);
+// 					test_lookup_table_builder<TreeT, DIM>(verbose);
 // 				}
 
-// 				if(verbose) Express::Instance().logger().os()<< "--------------------------------------------------------------------------------" << std::endl;
+// 				if(verbose) logger() << "--------------------------------------------------------------------------------" << std::endl;
 
 // 				{
 // 					static const int DIM = 3;
 // 					typedef TestTreeWithSpan<DIM> TreeT;
-// 					testLookUpTableBuilder<TreeT, DIM>(verbose);
+// 					test_lookup_table_builder<TreeT, DIM>(verbose);
 // 				}
 
-// 				if(verbose) Express::Instance().logger().os()<< "--------------------------------------------------------------------------------" << std::endl;
+// 				if(verbose) logger() << "--------------------------------------------------------------------------------" << std::endl;
 
 // 			}
 
@@ -332,4 +324,14 @@
 // 		};
 // 		CUTK_TEST_SUITE_REGISTRATION(CutLibppTest);
 // 	}
-// }
+
+
+	void run_tests()
+	{
+		std::cout << "test_tree\n" << std::endl;
+		// auto tree_ptr = build_test_tree<TestTreeWithSpan<2>, 2>(10);
+
+		test_local_tree<TestTreeWithSpan<2>, 2>(true);
+		test_lookup_table_builder<TestTreeWithSpan<2>, 2>(true);
+	}
+}

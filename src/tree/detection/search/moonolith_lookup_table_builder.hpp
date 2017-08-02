@@ -4,7 +4,7 @@
 #include "moonolith_predicate.hpp"
 #include "moonolith_lookup_table.hpp"
 #include "moonolith_traversal_algorithm.hpp"
-#include "moonolith_collector_.hpp"
+#include "moonolith_collector.hpp"
 #include "moonolith_verbose_object.hpp"
 
 #include <memory>
@@ -31,7 +31,7 @@ namespace moonolith {
 		}
 
 		/// @brief !!!Use this to instatntiate the traversal algorithm
-		std::shared_ptr< TraversalAlgorithm<Tree> > new_traversal_algorithm(Tree &tree, const SizeType rank, const std::shared_ptr<LookUpTable> &lookup_table) 
+		std::shared_ptr< TraversalAlgorithm<Tree> > new_traversal_algorithm(Tree &tree, const Integer rank, const std::shared_ptr<LookUpTable> &lookup_table) 
 		{
 			std::shared_ptr< TraversalAlgorithm<Tree> > algorithm = std::make_shared< TraversalAlgorithm<Tree> >(tree, rank, lookup_table);
 			if(collector_) {
@@ -43,7 +43,7 @@ namespace moonolith {
 			return algorithm;
 		}
 
-		virtual bool build_for(express::Communicator &comm, Tree &tree, const std::shared_ptr<LookUpTable> &lookup_table) = 0;
+		virtual bool build_for(Communicator &comm, Tree &tree, const std::shared_ptr<LookUpTable> &lookup_table) = 0;
 		
 		LookUpTableBuilder()
 		: collector_(std::make_shared< Collector<Tree> >())

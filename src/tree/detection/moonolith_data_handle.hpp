@@ -4,6 +4,7 @@
 
 #include "moonolith_serializable.hpp"
 #include "moonolith_forward_declarations.hpp"
+#include "moonolith_stream.hpp"
 
 #include <set>
 

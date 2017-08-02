@@ -18,29 +18,29 @@ namespace moonolith {
 
 			if(comm.is_alone()) {
 				if(this->verbose() && comm.is_root()) {
-					moonolith::logger().os() << "[Status] algorithm not run for single process" << std::endl;
+					logger() << "[Status] algorithm not run for single process" << std::endl;
 				}
 				
 				return false;
 			}
 			
 			if(this->verbose() && comm.is_root()) {
-				moonolith::logger().os() << comm << "[Status] Broad-phase detection BEGIN" << std::endl;
+				logger() << comm << "[Status] Broad-phase detection BEGIN" << std::endl;
 			}
 			
 			//Exchange top level information
-			OutputBuffer os;
-			bound_synchronize.initialize(*tree.getRoot(), comm.size());
+			ByteOutputBuffer os;
+			bound_synchronize.initialize(*tree.root(), comm.size());
 			bound_synchronize.write_local(os);
 
 			if(bound_synchronize.has_static_serial_size()) {
 				if(this->verbose() && comm.is_root()) {
-					moonolith::logger().os() << comm << "[Status] Using static size bound synch" << std::endl;
+					logger() << comm << "[Status] Using static size bound synch" << std::endl;
 				}
 
-				InputBuffer is;
+				ByteInputBuffer is;
 				is.reserve(os.size() * comm.size());
-				comm.allGather(os.pointer(), is.pointer(), os.size());
+				comm.all_gather(os.pointer(), is.pointer(), os.size());
 
 				for(Integer rank = 0; rank < comm.size(); ++rank) {
 					bound_synchronize.read_merge_for(rank, is);
@@ -48,17 +48,17 @@ namespace moonolith {
 
 			} else {
 				if(this->verbose() && comm.is_root()) {
-					moonolith::logger().os() << comm << "[Status] Using dynamic size bound synch" << std::endl;
+					logger() << comm << "[Status] Using dynamic size bound synch" << std::endl;
 				}
 
-				std::vector<InputBuffer> recvBuffers;
+				std::vector<ByteInputBuffer> recvBuffers;
 				comm.unstructured_all_gather(os, recvBuffers, false);
 
 				const Integer nIncoming = comm.size() - 1;
 				for(Integer i = 0; i < nIncoming; ++i) {
 					Integer rank, index;
 					while (!comm.test_recv_any( &rank, &index )) {}
-						InputBuffer &is(recvBuffers[rank]);
+						ByteInputBuffer &is(recvBuffers[rank]);
 
 					bound_synchronize.read_merge_for(rank, is);
 				}
@@ -67,7 +67,7 @@ namespace moonolith {
 				comm.clear();
 			}
 
-			if(this->verbose()) { bound_synchronize.describe(moonolith::logger().os()); }
+			if(this->verbose()) { bound_synchronize.describe(logger()); }
 
 			int ok = tree.expand_bound(bound_synchronize.global_bound());
 			tree.finalize();

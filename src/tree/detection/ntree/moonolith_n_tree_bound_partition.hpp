@@ -22,7 +22,7 @@ namespace moonolith {
 		{
 			IntArray index;
 			MortonEncoder<Integer, Dimension>::decode(i, &index[0]);
-			assert( (MortonEncoder<Integer, Dimension>::encode(&index[0]) == i) );
+			assert( Integer(MortonEncoder<Integer, Dimension>::encode(&index[0])) == i );
 			return index;
 		}
 

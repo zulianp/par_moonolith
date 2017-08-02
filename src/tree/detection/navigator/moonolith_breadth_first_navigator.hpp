@@ -36,8 +36,8 @@ namespace moonolith {
 		{
 			this->_visitor = &visitor;
 
-			if(!tree.isVisitable()) {
-				if(!tree.makeVisitable()) {
+			if(!tree.is_visitable()) {
+				if(!tree.make_visitable()) {
 					//tree is either empty or there is a bug
 					assert(false);
 					return false;
@@ -45,13 +45,13 @@ namespace moonolith {
 			}
 
 			assert( this->_visitor != nullptr ); 
-			tree.rootAccept(*this);
+			tree.root_accept(*this);
 			return true;
 		}
 
 		NavigatorOption walk(Node &node, Visitor &visitor, TreeMemory &memory) 
 		{
-			if(node.isLeaf()) {
+			if(node.is_leaf()) {
 				return walk(static_cast<Leaf &>(node), visitor, memory);
 			}
 
@@ -59,7 +59,8 @@ namespace moonolith {
 				return walk(static_cast<Root &>(node), visitor, memory);
 			}
 
-			assert(node.isBranch());
+			assert(node.is_branch());
+			
 			return walk(static_cast<Branch &>(node), visitor, memory);
 		}
 
@@ -108,7 +109,7 @@ namespace moonolith {
 				std::shared_ptr<Node> refined = memory.node(handle);
 
 				if(refine->success()) {
-					assert(!refined->isLeaf());
+					assert(!refined->is_leaf());
 					return refined->accept(*this, memory);
 				} else {
 					assert(!can_refine(leaf, memory));
@@ -166,7 +167,7 @@ namespace moonolith {
 			_nodes.clear();
 
 			NavigatorOption opt = _visitor->visit(root, memory);
-			if(!root.isVisitable()) {
+			if(!root.is_visitable()) {
 				return STOP;
 			}
 

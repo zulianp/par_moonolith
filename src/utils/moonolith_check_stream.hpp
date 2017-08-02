@@ -12,8 +12,8 @@
 #define CHECK_STREAM_WRITE_END(arg, os)
 
 #else
-#define CHECK_STREAM_READ(arg, is) moonolith::CheckStream::Read(arg, is, __FILE__, __LINE__)
-#define CHECK_STREAM_WRITE(arg, os) moonolith::CheckStream::Write(arg, os)
+#define CHECK_STREAM_READ(arg, is) moonolith::CheckStream::read(arg, is, __FILE__, __LINE__)
+#define CHECK_STREAM_WRITE(arg, os) moonolith::CheckStream::write(arg, os)
 
 #define CHECK_STREAM_READ_BEGIN(arg, is) CHECK_STREAM_READ(arg "_begin", is)
 #define CHECK_STREAM_WRITE_BEGIN(arg, os) CHECK_STREAM_WRITE(arg "_begin", os) 
@@ -29,8 +29,8 @@ namespace moonolith {
 	
 	class CheckStream {
 	public:
-		static void Read(const std::string &expected, InputStream &is, const std::string &file, const int line);
-		static void Write(const std::string &expected, OutputStream &os);
+		static void read(const std::string &expected, InputStream &is, const std::string &file, const int line);
+		static void write(const std::string &expected, OutputStream &os);
 	};
 }
 

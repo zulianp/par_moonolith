@@ -32,7 +32,8 @@ namespace moonolith {
 			remote_node_ = &remote_node;
 			remote_rank_ = remote_rank;
 
-			if(lookup_table_->data_2_proc().empty() || lookup_table_->data_2_proc().size() != tree.memory().n_data()) {
+			if(lookup_table_->data_2_proc().empty() || 
+				Integer(lookup_table_->data_2_proc().size()) != tree.memory().n_data()) {
 				//lazy initialization
 				lookup_table_->data_2_proc().resize(tree.memory().n_data());
 			}
@@ -55,7 +56,7 @@ namespace moonolith {
 
 		void collect_data(Node &node, TreeMemory &memory)
 		{
-			memory.each(node.getHandle(), [&node, this](const DataHandle &handle, DataType &data)
+			memory.each(node.handle(), [&node, this](const DataHandle &handle, DataType &data)
 			{
  				if(remote_node_->match(data)) {
  					this->lookup_table_->data_2_proc()[handle].insert(this->remote_rank());
@@ -66,7 +67,7 @@ namespace moonolith {
 
 		NavigatorOption visit(Leaf &leaf, TreeMemory &memory)
 		{
-			if(leaf.isEmpty()) {
+			if(leaf.empty()) {
 				return CONTINUE;
 			}
 
@@ -103,7 +104,7 @@ namespace moonolith {
 			os << "Collecting for rank " << remote_rank_ << "\n";
 		}
 
-		void set_lookup_table(const cutk::shared_ptr<LookUpTable> &lookup_table)
+		void set_lookup_table(const std::shared_ptr<LookUpTable> &lookup_table)
 		{
 			lookup_table_ = lookup_table;
 		}
@@ -112,7 +113,7 @@ namespace moonolith {
 	private:
 		const RemoteNode * remote_node_;
 		Integer remote_rank_;
-		cutk::shared_ptr<LookUpTable>  lookup_table_;
+		std::shared_ptr<LookUpTable>  lookup_table_;
 	};
 }
 

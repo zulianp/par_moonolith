@@ -10,6 +10,8 @@
 #include "moonolith_traversal_algorithm.hpp"
 #include "moonolith_broad_phase_detector.hpp"
 
+#include <cmath>
+
 namespace moonolith {
 
 	template<class Tree>
@@ -17,12 +19,12 @@ namespace moonolith {
 	public:
 		void setBoundSynchronize(const std::shared_ptr< BoundSynchronize<typename Tree::Traits> > &boundSynchronize)
 		{
-			_boundSynchronize = boundSynchronize;
+			bound_synchronize_ = boundSynchronize;
 		}
 		
 		std::shared_ptr< BoundSynchronize<typename Tree::Traits> > getBoundSynchronize()
 		{
-			return _boundSynchronize;
+			return bound_synchronize_;
 		}
 
 		enum CommStatus {
@@ -32,8 +34,8 @@ namespace moonolith {
 		};
 
 		struct TraversalData {
-			InputBuffer is;
-			OutputBuffer os;
+			ByteInputBuffer is;
+			ByteOutputBuffer os;
 			std::shared_ptr< TraversalAlgorithm<Tree> > algorithm;
 			Integer current_level;
 			CommStatus posted_send;
@@ -56,10 +58,8 @@ namespace moonolith {
 			{}
 		};
 		
-		bool buildFor(moonolith::Communicator &comm, Tree &tree, const std::shared_ptr<LookUpTable> &lookUpTable)
+		bool build_for(moonolith::Communicator &comm, Tree &tree, const std::shared_ptr<LookUpTable> &lookUpTable)
 		{
-			using moonolith::Express;
-
 			if(comm.is_alone()) return true;
 
             assert(!comm.has_pending_requests());
@@ -69,34 +69,34 @@ namespace moonolith {
 				if(comm.is_root()) std::cout << "Using AsynchLookUpTableBuilder" << std::endl;
 			}
 
-			if(!_boundSynchronize) {
-				_boundSynchronize = tree.mutator_factory()->new_bound_synchronize();
+			if(!bound_synchronize_) {
+				bound_synchronize_ = tree.mutator_factory()->new_bound_synchronize();
 			}
 
-			BroadPhaseDetector<Tree> bpDetector;
-            bpDetector.set_verbose(this->verbose());
+			BroadPhaseDetector<Tree> broad_phase_detector;
+            broad_phase_detector.set_verbose(this->verbose());
 
-			if(!bpDetector.detect(comm, tree, *_boundSynchronize)) {
+			if(!broad_phase_detector.detect(comm, tree, *bound_synchronize_)) {
 				return false;
 			}
 
-			_traversals.resize(comm.size());
+			traversals_.resize(comm.size());
 			for(Integer rank = 0; rank < comm.size(); ++rank) {
 					//Skip self
 				if(rank == comm.rank()) continue;
 				
-				if(_boundSynchronize->intersecting(rank)) {
+				if(bound_synchronize_->intersecting(rank)) {
 					stats_.n_related_procs++;
 					std::shared_ptr< TraversalAlgorithm<Tree> > t = this->new_traversal_algorithm(tree, rank, lookUpTable); assert(t);
-					_traversals[rank] = std::make_shared<TraversalData>(t);
+					traversals_[rank] = std::make_shared<TraversalData>(t);
 				}
 			}
 
-			if(this->verbose()) moonolith::RootDescribe("[Status] Broad-phase detection END", comm, moonolith::logger().os());
+			if(this->verbose()) root_describe("[Status] Broad-phase detection END", comm, logger());
 			
 			////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			std::vector<Integer> ready_to_send;
-			for(auto t : _traversals) {
+			for(auto t : traversals_) {
 				if(t) ready_to_send.push_back(t->algorithm->rank());
 			}
 
@@ -111,9 +111,9 @@ namespace moonolith {
 				finished = true;
 				//Send all avaiable infor
 				for(auto ready : ready_to_send) {
-					assert(_traversals[ready]);
+					assert(traversals_[ready]);
 
-					TraversalData &d = *_traversals[ready];
+					TraversalData &d = *traversals_[ready];
 					assert(d.posted_send == UNDEFINED);
 
 					const Integer rank = d.algorithm->rank();
@@ -121,7 +121,7 @@ namespace moonolith {
 					d.os.clear();
 					d.algorithm->write_next_level(d.os);
 					if(this->verbose()) {
-						moonolith::logger().os() << comm <<  " sending at " << rank << " in level " << d.current_level << std::endl;
+						logger() << comm <<  " sending at " << rank << " in level " << d.current_level << std::endl;
 					}
 					comm.i_send(d.os, rank, d.current_level);
 					d.posted_send = POSTED;
@@ -139,19 +139,19 @@ namespace moonolith {
 				while(a.type == Activity::NONE) {
 					a = comm.test_activity<byte>();
 
-					if(this->verbose() && a.type != Activity::NONE) a.describe(moonolith::logger().os());
+					if(this->verbose() && a.type != Activity::NONE) a.describe(logger());
 
 					switch(a.type) {
 						case Activity::PROBE: 
 						{
-							assert(_traversals[a.rank]);
+							assert(traversals_[a.rank]);
 
-							if(!_traversals[a.rank]) {
-								std::cout << comm << " !_traversals[a.rank] is null for: " << a.rank << std::endl;
+							if(!traversals_[a.rank]) {
+								std::cout << comm << " !traversals_[a.rank] is null for: " << a.rank << std::endl;
 								continue;
 							}
 					
-							TraversalData &d = *_traversals[a.rank];
+							TraversalData &d = *traversals_[a.rank];
 
 							if(!d.posted_recv) {
 								assert(d.posted_recv == UNDEFINED);
@@ -172,8 +172,8 @@ namespace moonolith {
 
 						case Activity::RECV_COMPLETE: 
 						{
-							assert(_traversals[a.rank]);
-							TraversalData &d = *_traversals[a.rank];
+							assert(traversals_[a.rank]);
+							TraversalData &d = *traversals_[a.rank];
 							d.algorithm->read_next_level(d.is);
 
 							assert(d.posted_recv == POSTED);
@@ -190,9 +190,9 @@ namespace moonolith {
 
 						case Activity::SEND_COMPLETE: 
 						{ 
-							assert(_traversals[a.rank]);
+							assert(traversals_[a.rank]);
 							//finalizing send
-							TraversalData &d = *_traversals[a.rank];
+							TraversalData &d = *traversals_[a.rank];
 
 							assert(d.posted_send == POSTED);
 
@@ -213,33 +213,33 @@ namespace moonolith {
 				}
 
 				if(completed != -1) {
-					if(this->verbose()) moonolith::logger().os() << comm << " completed " << completed << std::endl;
-					assert(!_traversals[completed]->algorithm->terminated());
+					if(this->verbose()) logger() << comm << " completed " << completed << std::endl;
+					assert(!traversals_[completed]->algorithm->terminated());
 
-					_traversals[completed]->algorithm->process_level();
-					_traversals[completed]->posted_recv = UNDEFINED;
-					_traversals[completed]->posted_send = UNDEFINED;
+					traversals_[completed]->algorithm->process_level();
+					traversals_[completed]->posted_recv = UNDEFINED;
+					traversals_[completed]->posted_send = UNDEFINED;
 
-					if(!_traversals[completed]->algorithm->terminated()) {
-						_traversals[completed]->current_level += 1;
+					if(!traversals_[completed]->algorithm->terminated()) {
+						traversals_[completed]->current_level += 1;
 						ready_to_send.push_back(completed);
 
 						
 					} else {
-						stats_.n_levels = moonolith::Math<Integer>::Max(stats_.n_levels, _traversals[completed]->current_level + 1);
+						stats_.n_levels = std::max(stats_.n_levels, traversals_[completed]->current_level + 1);
 						--n_to_terminate;
-						if(this->verbose()) moonolith::logger().os() << comm << " terminated traversal " << std::endl;
+						if(this->verbose()) logger() << comm << " terminated traversal " << std::endl;
 					}
 				}
 
 				if(this->verbose())  {
-					moonolith::logger().os() << "Levels: ";
-					for(auto t : _traversals) {
+					logger() << "Levels: ";
+					for(auto t : traversals_) {
 						if(t)
-							moonolith::logger().os() << t->current_level << ", ";
+							logger() << t->current_level << ", ";
 					}
 
-					moonolith::logger().os() << std::endl;
+					logger() << std::endl;
 				}
 
 				finished = n_to_terminate == 0 && sends_to_complete == 0 && recvs_to_complete == 0;
@@ -247,10 +247,10 @@ namespace moonolith {
 
 
 			if(this->verbose() && comm.is_root()) {
-				moonolith::logger().os() << "[Status] Middle-phase detection END" << std::endl;
+				logger() << "[Status] Middle-phase detection END" << std::endl;
 			}
 
-			if(this->verbose()) { stats_.describe(moonolith::logger().os()); }
+			if(this->verbose()) { stats_.describe(logger()); }
             comm.clear();
 			return true;
 		}
@@ -258,7 +258,7 @@ namespace moonolith {
 
 		void clear()
 		{
-			_traversals.clear();
+			traversals_.clear();
 			stats_.clear();
 		}
 
@@ -266,12 +266,12 @@ namespace moonolith {
 		{}
 
 	private:
-		typedef moonolith::Array< std::shared_ptr<TraversalData>, moonolith::Resizable > TraversalList;
+		typedef std::vector< std::shared_ptr<TraversalData> > TraversalList;
 		typedef typename TraversalList::iterator TraversalIter;
 
 
-		TraversalList _traversals;
-		std::shared_ptr< BoundSynchronize<typename Tree::Traits> >  _boundSynchronize;
+		TraversalList traversals_;
+		std::shared_ptr< BoundSynchronize<typename Tree::Traits> >  bound_synchronize_;
 
 		class BuilderStats : public Describable {
 		public:

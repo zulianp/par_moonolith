@@ -34,7 +34,7 @@ namespace moonolith {
 		virtual bool make_branch(Branch &branch, TreeMemory &memory) const
 		{
 			typedef NTreeBoundPartition<typename Traits::Bound, Dimension> BoundPartitioner;
-			typedef typename BoundPartitioner::IntVector IntVector;
+			typedef typename BoundPartitioner::IntArray IntArray;
 
 			assert(!branch.bound().empty()); 
 			if(branch.bound().empty()) {

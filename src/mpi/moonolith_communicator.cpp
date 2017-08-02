@@ -6,41 +6,39 @@
 
 
 namespace moonolith {
-	namespace internals {
-		MPI_Datatype mpi_data_type_double()
-		{
-			return MPI_DOUBLE;
-		}
+	MPI_Datatype mpi_data_type_double()
+	{
+		return MPI_DOUBLE;
+	}
 
-		
-		MPI_Datatype mpi_data_type_long()
-		{
-			return MPI_LONG;
-		}
+	
+	MPI_Datatype mpi_data_type_long()
+	{
+		return MPI_LONG;
+	}
 
-		
-		MPI_Datatype mpi_data_type_float()
-		{
-			return MPI_FLOAT;
-		}
+	
+	MPI_Datatype mpi_data_type_float()
+	{
+		return MPI_FLOAT;
+	}
 
-		
-		MPI_Datatype mpi_data_type_int()
-		{
-			return MPI_INT;
-		}
+	
+	MPI_Datatype mpi_data_type_int()
+	{
+		return MPI_INT;
+	}
 
-		
-		MPI_Datatype mpi_data_type_char()
-		{
-			return MPI_CHAR;
-		}
+	
+	MPI_Datatype mpi_data_type_char()
+	{
+		return MPI_CHAR;
+	}
 
-		
-		MPI_Datatype mpi_data_type_byte()
-		{
-			return MPI_BYTE;
-		}
+	
+	MPI_Datatype mpi_data_type_byte()
+	{
+		return MPI_BYTE;
 	}
 
 	static int N_UNSTRUCTURED_ALL_GATHER = 0;

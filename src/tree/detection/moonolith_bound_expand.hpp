@@ -29,19 +29,19 @@ namespace moonolith {
 		virtual void mutate(Node &) const {}
 
 		virtual NavigatorOption visit(Root &root, TreeMemory &) { 
-			success_ = expand(root.getBound());
+			success_ = expand(root.bound());
 			mutate(root);
 			return CONTINUE;
 		}
 
 		inline NavigatorOption visit(Leaf &leaf, TreeMemory &) { 
-			success_ = expand(leaf.getBound());
+			success_ = expand(leaf.bound());
 			mutate(leaf);
 			return CONTINUE;
 		}
 
 		inline NavigatorOption visit(Branch &branch, TreeMemory &) { 
-			success_ = expand(branch.getBound());
+			success_ = expand(branch.bound());
 			mutate(branch);
 			return CONTINUE;
 		}

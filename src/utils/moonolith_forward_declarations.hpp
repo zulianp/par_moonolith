@@ -6,6 +6,8 @@
 namespace moonolith {
 	//base types
 	typedef unsigned char byte;
+	static const int DEFAULT_REFINE_DEPTH = 5;
+	static const int DEFAULT_REFINE_MAX_ELEMENTS = 40;
 	
 	class Serializable;
 	class Stream;

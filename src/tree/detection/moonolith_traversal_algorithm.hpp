@@ -40,37 +40,37 @@ namespace moonolith {
 
 		void add_listener(const std::shared_ptr< TraversalListener<Tree> > &listener)
 		{
-			_listeners.push_back(listener);
+			listeners_.push_back(listener);
 		}
 
 		template<class Iterator>
 		void add_listeners(const Iterator &begin, const Iterator &end)
 		{
-			_listeners.insert(_listeners.end(), begin, end);
+			listeners_.insert(listeners_.end(), begin, end);
 		}
 
 		void clear_listeners()
 		{
-			_listeners.clear();
+			listeners_.clear();
 		}
 
-		void fire_entry_added(Node &node, RemoteNode &remoteNode)
+		void fire_entry_added(Node &node, RemoteNode &remote_node)
 		{
-			for(auto &l : _listeners) {
-				l->entry_added(_tree, node, remoteNode, getRank());
+			for(auto &l : listeners_) {
+				l->entry_added(tree_, node, remote_node, rank());
 			}
 		}
 
 		void fire_traversal_terminated()
 		{
-			for(auto &l : _listeners) {
-				l->traversalTerminated();
+			for(auto &l : listeners_) {
+				l->traversal_terminated();
 			}
 		}
 
 		inline std::shared_ptr<RemoteNode> new_remote_node() const
 		{
-			return _tree.memory().mutator_factory()->new_remote_node();
+			return tree_.memory().mutator_factory()->new_remote_node();
 		}
 
 
@@ -86,7 +86,7 @@ namespace moonolith {
 
 		virtual bool terminated() const
 		{
-			return _localQueue.empty();
+			return local_queue_.empty();
 		}
 
 		///////////////////////////////////////////////////////// ///////////////////////////////////////////////////////// 
@@ -95,20 +95,20 @@ namespace moonolith {
 		/////////////////////////////////////////////////// Basic control methods /////////////////////////////////////////
 
 
-		inline bool can_continue_search(const Node &node, const RemoteNode &remoteNode) const
+		inline bool can_continue_search(const Node &node, const RemoteNode &remote_node) const
 		{
-			return  _tree.can_refine_search_from(node.handle()) && remoteNode.can_refine_search();
+			return  tree_.can_refine_search_from(node.handle()) && remote_node.can_refine_search();
 
 		}
 
-		inline bool must_add_to_lookup_table(const Node &node, const RemoteNode &remoteNode) const
+		inline bool must_add_to_lookup_table(const Node &node, const RemoteNode &remote_node) const
 		{
-			return !( node.empty() || remoteNode.empty() );
+			return !( node.empty() || remote_node.empty() );
 		}
 
-		inline bool not_related(const Node &node, const RemoteNode &remoteNode) const
+		inline bool not_related(const Node &node, const RemoteNode &remote_node) const
 		{
-			return ( node.empty() || remoteNode.empty() );
+			return ( node.empty() || remote_node.empty() );
 		}
 
 		///////////////////////////////////////////////////////// ///////////////////////////////////////////////////////// 
@@ -121,13 +121,13 @@ namespace moonolith {
 			CHECK_STREAM_READ_BEGIN("TraversalAlgorithm", is);
 
 			read_meta(is);
-			Integer nNodes;
-			is >> nNodes;
-			_remote_queue.clear();
-			for(Integer i = 0; i < nNodes; ++i) {
+			Integer n_nodes;
+			is >> n_nodes;
+			remote_queue_.clear();
+			for(Integer i = 0; i < n_nodes; ++i) {
 				std::shared_ptr<RemoteNode> node = new_remote_node();
 				is >> *node;
-				_remote_queue.push_back(node);
+				remote_queue_.push_back(node);
 			}
 
 			CHECK_STREAM_READ_END("TraversalAlgorithm", is);
@@ -135,22 +135,22 @@ namespace moonolith {
 
 		NavigatorOption visit(Branch &branch, TreeMemory &memory) override
 		{			
-			Integer nAdded = _localQueue.size();
+			Integer nAdded = local_queue_.size();
 			for(typename Branch::NodeIter nIt = branch.begin(); nIt != branch.end(); ++nIt) {
-				_localQueue.push_back(*nIt);
-				assert(nIt->id() < memory.nNodes());
+				local_queue_.push_back(*nIt);
+				assert(nIt->id() < memory.n_nodes());
 			}
 
-			nAdded = _localQueue.size() - nAdded;
+			nAdded = local_queue_.size() - nAdded;
 			return CONTINUE;
 		}
 
 		NavigatorOption visit(Leaf &leaf, TreeMemory &memory) override
 		{
 			const NodeHandle handle = leaf.handle();
-			if(_tree.refine(handle)) {
-				assert(_tree.node(handle)->isBranch());
-				return _tree.node(handle)->accept(*this, memory);
+			if(tree_.refine(handle)) {
+				assert(tree_.node(handle)->is_branch());
+				return tree_.node(handle)->accept(*this, memory);
 			}
 			
 			return SKIP_SUBTREE;
@@ -163,71 +163,71 @@ namespace moonolith {
 
 		void process_level()
 		{
-			assert( _localQueue.empty() == _remote_queue.empty() );
+			assert( local_queue_.empty() == remote_queue_.empty() );
 
-			if(_localQueue.empty() || _remote_queue.empty()) {
+			if(local_queue_.empty() || remote_queue_.empty()) {
 				return;
 			}
 			
-	 		const Integer level = _tree.node(_localQueue.front())->level();
+	 		const Integer level = tree_.node(local_queue_.front())->level();
 		
 			MOONOLITH_DEBUG( Integer nVisited = 0 );
 						
-			NodeIter localIt = _localQueue.begin();
-			RemoteNodeIter remoteIt = _remote_queue.begin();
+			NodeIter localIt = local_queue_.begin();
+			RemoteNodeIter remoteIt = remote_queue_.begin();
 
 			std::list<NodeHandle> to_visit;
 
-			for(;localIt != _localQueue.end() &&
-				 remoteIt != _remote_queue.end();
+			for(;localIt != local_queue_.end() &&
+				 remoteIt != remote_queue_.end();
 				++localIt, ++remoteIt) {
 
 
 				NodeHandle handle = *localIt;
-				std::shared_ptr<Node> node = _tree.node(handle);
-				std::shared_ptr<RemoteNode> remoteNode = *remoteIt;
+				std::shared_ptr<Node> node = tree_.node(handle);
+				std::shared_ptr<RemoteNode> remote_node = *remoteIt;
 
 				assert(handle.id() == node->handle().id());
 				assert(node->level() == level);
 				MOONOLITH_DEBUG( ++nVisited );
 
-				if( not_related(*node, *remoteNode)) {
+				if( not_related(*node, *remote_node)) {
 					//pruning path for node's subtree
-				} else if( remoteNode->match(*node) ) {
+				} else if( remote_node->match(*node) ) {
 					//If local node and remote match we visit if it is a leaf 
-					if( can_continue_search(*node, *remoteNode) ) { 
+					if( can_continue_search(*node, *remote_node) ) { 
 						to_visit.push_back(handle);
 						//is a branch or can be refined
-					} else if(must_add_to_lookup_table(*node, *remoteNode)) {
+					} else if(must_add_to_lookup_table(*node, *remote_node)) {
 						//adding binding to look up table
-						_lookUpTable->add_entry_for(handle, getRank(), remoteNode->handle());
-						fire_entry_added(*node, *remoteNode);
+						lookup_table_->add_entry_for(handle, rank(), remote_node->handle());
+						fire_entry_added(*node, *remote_node);
 					}
 				}
 			}
 
-			assert(nVisited == Integer(_remote_queue.size()));
+			assert(nVisited == Integer(remote_queue_.size()));
 
 			for(std::list<NodeHandle>::const_iterator it = to_visit.begin(); it != to_visit.end(); ++it) {
 				NodeHandle handle = *it;
-				std::shared_ptr<Node> node = _tree.node(handle);
-				if( node->accept(*this, _tree.memory()) != CONTINUE ) { assert(false); }
+				std::shared_ptr<Node> node = tree_.node(handle);
+				if( node->accept(*this, tree_.memory()) != CONTINUE ) { assert(false); }
 			}
 
 			//clean-up
 			to_visit.clear();
 			//remove the current level nodes
-			_remote_queue.clear();
+			remote_queue_.clear();
 
-			while(!_localQueue.empty()) {
-				NodeHandle handle = _localQueue.front();
-				std::shared_ptr<Node> node = _tree.node(handle);
+			while(!local_queue_.empty()) {
+				NodeHandle handle = local_queue_.front();
+				std::shared_ptr<Node> node = tree_.node(handle);
 
 				if(node->level() != level) {
 					break;
 				}
 
-				_localQueue.pop_front();
+				local_queue_.pop_front();
 			}
 
 			if(terminated()) {
@@ -237,27 +237,27 @@ namespace moonolith {
 
 		Integer count_nodes_in_local_queue_at_current_level() const
 		{
-			std::shared_ptr<Node> node = _tree.node( _localQueue.front() );
+			std::shared_ptr<Node> node = tree_.node( local_queue_.front() );
 			const Integer level = node->level();
 
-			Integer nNodes = 0;
-			for(NodeIter it = _localQueue.begin(); it != _localQueue.end(); ++it) {
-				node = _tree.node(*it);
+			Integer n_nodes = 0;
+			for(NodeIter it = local_queue_.begin(); it != local_queue_.end(); ++it) {
+				node = tree_.node(*it);
 
 				if(level != node->level()) {
 					break;
 				}
 
-				++nNodes;
+				++n_nodes;
 			}
 
-			return nNodes;
+			return n_nodes;
 		}
 		
 		
 		void print_queue()
 		{
-			for(NodeIter it = _localQueue.begin(); it != _localQueue.end(); ++it) {
+			for(NodeIter it = local_queue_.begin(); it != local_queue_.end(); ++it) {
 				moonolith::logger() << it->id() << " ";
 			}
 				moonolith::logger() << std::endl;
@@ -270,56 +270,53 @@ namespace moonolith {
 
 			write_meta(os);
 
-			if(_localQueue.empty()) {
+			if(local_queue_.empty()) {
 				std::cout << "Local queue is empty" << std::endl;
 				return;
 			}
 
-			const Integer nNodes = count_nodes_in_local_queue_at_current_level();
-			os << nNodes;
+			const Integer n_nodes = count_nodes_in_local_queue_at_current_level();
+			os << n_nodes;
 
-			const Integer level = _tree.node(_localQueue.front())->level();
-			for(NodeIter it = _localQueue.begin(); it != _localQueue.end(); ++it) {
+			const Integer level = tree_.node(local_queue_.front())->level();
+			for(NodeIter it = local_queue_.begin(); it != local_queue_.end(); ++it) {
 				const NodeHandle handle = *it;
-				const std::shared_ptr<Node> node = _tree.node(handle);
+				const std::shared_ptr<Node> node = tree_.node(handle);
 
 				if(level != node->level()) {
 					break;
 				}
 
-				std::shared_ptr<RemoteNode> remoteNode = this->new_remote_node();
-				remoteNode->initialize(*node,  _tree.can_refine_search_from(node->handle()));
-				os << *remoteNode;
+				std::shared_ptr<RemoteNode> remote_node = this->new_remote_node();
+				remote_node->initialize(*node,  tree_.can_refine_search_from(node->handle()));
+				os << *remote_node;
 			}
 
 			CHECK_STREAM_WRITE_END("TraversalAlgorithm", os);
 		}
 
-		inline Integer getRank() const
+		inline Integer rank() const
 		{
-			return _rank;
+			return rank_;
 		}
 
-		TraversalAlgorithm(Tree &tree, const Integer rank, const std::shared_ptr<LookUpTable> &lookUpTable)
-		: _tree(tree), _rank(rank), _lookUpTable(lookUpTable)
+		TraversalAlgorithm(Tree &tree, const Integer rank, const std::shared_ptr<LookUpTable> &lookup_table)
+		: tree_(tree), rank_(rank), lookup_table_(lookup_table)
 		{
-			_tree.rootAccept(*this);
+			tree_.root_accept(*this);
 		}
-
-	
 
 	private:
 
-		Tree &_tree;
-		Integer _rank;
-		std::shared_ptr<LookUpTable> _lookUpTable;
+		Tree &tree_;
+		Integer rank_;
+		std::shared_ptr<LookUpTable> lookup_table_;
 
-		std::deque<NodeHandle> _localQueue;
-		std::deque< std::shared_ptr<RemoteNode> > _remote_queue;
+		std::deque<NodeHandle> local_queue_;
+		std::deque< std::shared_ptr<RemoteNode> > remote_queue_;
 
 
-		std::vector< std::shared_ptr< TraversalListener<Tree> > > _listeners;
-
+		std::vector< std::shared_ptr< TraversalListener<Tree> > > listeners_;
 	};
 	
 }

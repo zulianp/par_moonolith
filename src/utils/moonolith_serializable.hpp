@@ -1,9 +1,10 @@
-
 #ifndef MOONOLITH_SERIALIZABLE_HPP
 #define MOONOLITH_SERIALIZABLE_HPP
 
 #include "moonolith_forward_declarations.hpp"
+
 #include <string>
+
 
 namespace moonolith {
 	class Serializable {

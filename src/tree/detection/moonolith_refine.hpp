@@ -87,14 +87,14 @@ namespace moonolith {
 
 			assert(  memory.node( leaf.parent() ) );
 
-			std::shared_ptr<Branch> newBranch = new_branch_from(leaf, memory);
-			assert(newBranch);
+			std::shared_ptr<Branch> new_branch = new_branch_from(leaf, memory);
+			assert(new_branch);
 
-			if(!newBranch) return false;
+			if(!new_branch) return false;
 
-			assert( newBranch->level() == leaf.level() );
+			assert( new_branch->level() == leaf.level() );
 			leaf.clear();
-			memory.setNode(handle, newBranch);
+			memory.set_node(handle, new_branch);
 			return true;
 		}
 

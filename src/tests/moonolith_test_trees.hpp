@@ -15,9 +15,9 @@
 
 namespace moonolith {
 
-	template<Integer Dimension, typename Real>
+	template<Integer Dimension, typename T>
 	class AABB : public Describable, public Serializable {
-
+	public:
 		void read(InputStream &is) override
 		{
 			for(Integer i = 0; i < Dimension; ++i) {
@@ -26,7 +26,7 @@ namespace moonolith {
 			}
 		}
 
-		void write(InputStream &os) const override
+		void write(OutputStream &os) const override
 		{
 			for(Integer i = 0; i < Dimension; ++i) {
 				os << min_[i];
@@ -45,22 +45,22 @@ namespace moonolith {
 			return true;
 		}
 
-		inline double min(const Integer coord) const
+		inline T min(const Integer coord) const
 		{
 			return min_[coord];
 		}
 
-		inline double max(const Integer coord) const
+		inline T max(const Integer coord) const
 		{
 			return max_[coord];
 		}
 
-		inline void set_min(const Integer coord, const double value) 
+		inline void set_min(const Integer coord, const T value) 
 		{
 			min_[coord] = value;
 		}
 
-		inline void set_max(const Integer coord, const double value) 
+		inline void set_max(const Integer coord, const T value) 
 		{
 			max_[coord] = value;
 		}
@@ -76,7 +76,7 @@ namespace moonolith {
 			return *this;
 		}
 
-		virtual AABB &operator +=(const std::array<double, Dimension> &point)
+		virtual AABB &operator +=(const std::array<T, Dimension> &point)
 		{
 			for(Integer i = 0; i < Dimension; ++i) {
 				min_[i] = std::min(min_[i], point[i]);
@@ -94,8 +94,8 @@ namespace moonolith {
 		//puts this in the intial state
 		virtual void clear()
 		{
-			std::fill(std::begin(min_), std::end(min_), std::numeric_limits<double>::max());
-			std::fill(std::begin(max_), std::end(max_), -std::numeric_limits<double>::max());
+			std::fill(std::begin(min_), std::end(min_), std::numeric_limits<T>::max());
+			std::fill(std::begin(max_), std::end(max_), -std::numeric_limits<T>::max());
 		}
 
 		AABB()
@@ -112,10 +112,10 @@ namespace moonolith {
 			}
 		}
 
-		std::array<double, Dimension> min_, max_;
+		std::array<T, Dimension> min_, max_;
 	};
 
-	template<Integer Dimension, typename Real>
+	template<Integer Dimension, typename T>
 	struct AABBWithSpan  : public Describable, public Serializable {
 
 		void apply_read_write(Stream &stream)
@@ -130,22 +130,22 @@ namespace moonolith {
 			dynamic_bound_.intersects(bound.dynamic_bound_);
 		}
 
-		inline double min(const Integer coord) const
+		inline T min(const Integer coord) const
 		{
 			return static_bound_.min(coord);
 		}
 
-		inline double max(const Integer coord) const
+		inline T max(const Integer coord) const
 		{
 			return static_bound_.max(coord);
 		}
 
-		inline void set_min(const Integer coord, const double value) 
+		inline void set_min(const Integer coord, const T value) 
 		{
 			static_bound_.set_min(coord, value);
 		}
 
-		inline void set_max(const Integer coord, const double value) 
+		inline void set_max(const Integer coord, const T value) 
 		{
 			static_bound_.set_max(coord, value);
 		}
@@ -158,7 +158,7 @@ namespace moonolith {
 			return *this;
 		}
 
-		virtual AABBWithSpan &operator +=(const std::vector<double> &point)
+		virtual AABBWithSpan &operator +=(const std::array<T, Dimension> &point)
 		{
 			static_bound_ += point;
 			dynamic_bound_ += point;
@@ -188,18 +188,18 @@ namespace moonolith {
 			os << "Dynamic bound:\n" << dynamic_bound_ << "\n";
 		}
 
-		inline AABB<Dimension, Real> &static_bound() { return static_bound_; }
-		inline const AABB<Dimension, Real> &static_bound() const { return static_bound_; }
+		inline AABB<Dimension, T> &static_bound() { return static_bound_; }
+		inline const AABB<Dimension, T> &static_bound() const { return static_bound_; }
 
-		inline AABB<Dimension, Real> &dynamic_bound() { return dynamic_bound_; }
-		inline const AABB<Dimension, Real> &dynamic_bound() const { return dynamic_bound_; }
+		inline AABB<Dimension, T> &dynamic_bound() { return dynamic_bound_; }
+		inline const AABB<Dimension, T> &dynamic_bound() const { return dynamic_bound_; }
 
 	private:
 		
-		AABB<Dimension, Real> static_bound_;
+		AABB<Dimension, T> static_bound_;
 
 		 //preferably another more describtive type
-		AABB<Dimension, Real> dynamic_bound_;
+		AABB<Dimension, T> dynamic_bound_;
 	};
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -207,26 +207,26 @@ namespace moonolith {
 	template<Integer Dimension, class Bound>
 	class TestData : public Serializable, public Describable {
 	public:
-		Bound bound;
+		Bound bound_;
 
 		const Bound &bound() const
 		{
-			return bound;
+			return bound_;
 		}
 
 		Bound &bound()
 		{
-			return bound;
+			return bound_;
 		}
 
 		void apply_read_write(Stream &stream) override
 		{
-			stream & bound;
+			stream & bound_;
 		}
 
 		void describe(std::ostream &os) const
 		{
-			bound.describe(os);
+			bound_.describe(os);
 		}
 	};
 
@@ -237,7 +237,7 @@ namespace moonolith {
 		};
 
 		typedef moonolith::AABB<Dimension, double> Bound;
-		typedef moonolith::TestData<Dimension> DataType;
+		typedef moonolith::TestData<Dimension, Bound> DataType;
 	};
 
 	template<Integer _Dimension>
@@ -246,8 +246,8 @@ namespace moonolith {
 			Dimension = _Dimension
 		};
 
-		typedef AABBWithSpan<Dimension, double> Bound;
-		typedef TestData<Dimension, Bound> DataType;
+		typedef moonolith::AABBWithSpan<Dimension, double> Bound;
+		typedef moonolith::TestData<Dimension, Bound> DataType;
 	};
 
 
@@ -276,7 +276,7 @@ namespace moonolith {
 
 		static std::shared_ptr<TestTreeWithSpan> New()
 		{
-			std::shared_ptr<TestTreeWithSpan> ret = make_shared<TestTreeWithSpan>();
+			std::shared_ptr<TestTreeWithSpan> ret = std::make_shared<TestTreeWithSpan>();
 			std::shared_ptr< NTreeWithSpanMutatorFactory<TestTreeWithSpan> > factory =std:: make_shared< NTreeWithSpanMutatorFactory<TestTreeWithSpan> >();
 			factory->set_refine_params(20, 6);
 			ret->set_mutator_factory(factory);
@@ -287,22 +287,19 @@ namespace moonolith {
 		{}
 	};
 
-	template<class Iterator, typename Real>
-	void fill_random(const Iterator &begin, const Iterator &end, const Real &lower_bound, const Real &upper_bound)
+	template<class Iterator, typename T>
+	void fill_random(const Iterator &begin, const Iterator &end, const T &lower_bound, const T &upper_bound)
 	{
-		const Real range = upper_bound - lower_bound;
+		const T range = upper_bound - lower_bound;
 		for(auto it = begin; it != end; ++it) {
-			*it = lower_bound + static_cast<Real>(rand())/RAND_MAX * range;
+			*it = lower_bound + static_cast<T>(rand())/RAND_MAX * range;
 		}
 	}
 
 	template<class TreeT, Integer Dimension>
 	std::shared_ptr<TreeT> build_test_tree(const Integer n = 10)
 	{
-		using namespace express;
 		typedef typename TreeT::DataType DataT;
-
-
 
 		Communicator world;
 		srand(world.rank());
@@ -328,7 +325,7 @@ namespace moonolith {
 		DataHandle dh1 = tree->insert(d1); 	assert(!DataHandle::is_null(dh1));
 		DataHandle dh2 = tree->insert(d2);	assert(!DataHandle::is_null(dh2));
 
-		std::array<double, Dimension> x1, x2, eps;
+		std::array<double, Dimension> x1, x2;
 
 		for(Integer i = 0; i < n; ++i) {
 			DataT d;
@@ -338,13 +335,9 @@ namespace moonolith {
 				fill_random(x1.begin(), x1.end(), -100, -2);
 			}
 
-			fill_random(eps.begin(), eps.end(), -10, 10);
-			x2 = x1 + eps;
+			d.bound() += x1;
+			d.bound() += x2;
 
-			d.bound() += x1;
-			d.bound() += x2;
-			d.bound() += x1;
-			d.bound() += x2;
 			tree->insert(d);
 		}
 
@@ -362,10 +355,7 @@ namespace moonolith {
 		}
 	};
 
-	void run_tests()
-	{
-		auto tree_ptr = build_test_tree<TestTreeWithSpan<2>, 2>(10);
-	}
+	void run_tests();
 }
 
 #endif //MOONOLITH_TEST_TREES_HPP

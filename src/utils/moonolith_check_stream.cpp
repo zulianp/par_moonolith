@@ -29,6 +29,7 @@ namespace moonolith {
 	{
 		os << Integer(str.size());
 		os.write(&str[0], str.size());
+		return true;
 	}
 
 	void CheckStream::read(const std::string &expected, 
@@ -44,12 +45,12 @@ namespace moonolith {
 
 		if(!read_string_with_max_length(expected.size(), actual, is)) {
 			std::cerr << "[Error] expected " << expected << " length differs. At " << file << ":" << line << "\n";
-			CUTK_ASSERT(false);
+			assert(false);
 		}
 
 		if(expected != actual) {
 			std::cerr << "[Error] expected " << expected << " read " << actual << " instead. At " << file << ":" << line << "\n";
-			CUTK_ASSERT(false);
+			assert(false);
 		}
 	}
 

@@ -11,11 +11,13 @@ list(APPEND LOCAL_HEADERS
 
 list(APPEND LOCAL_SOURCES 
 	moonolith_describable.cpp
-	# moonolith_input_stream.cpp
+	moonolith_input_stream.cpp
 	# moonolith_output_stream.cpp
 	# moonolith_stream.cpp
 	# moonolith_stream_utils.cpp
 	moonolith_verbose_object.cpp
+	moonolith_check_stream.cpp
+	moonolith_serializable.cpp
 	)
 
 

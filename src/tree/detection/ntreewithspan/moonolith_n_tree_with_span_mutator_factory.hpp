@@ -2,15 +2,14 @@
 #define MOONOLITH_NTREE_WITH_SPAN_MUTATOR_FACTORY_HPP
 
 #include "moonolith_mutator_factory.hpp"
-#include "moonolith_ntree_can_refine.hpp"
-#include "moonolith_ntree_refine.hpp"
-#include "moonolith_ntree_bound_expand.hpp"
-#include "moonolith_ntree_with_span_bound_expand.hpp"
-#include "moonolith_ntree_with_span_insert.hpp"
-#include "moonolith_ntree_with_span_match.hpp"
-
-#include "moonolith_ntree_boundsynchronize.hpp"
-#include "moonolith_ntree_hash.hpp"
+#include "moonolith_n_tree_can_refine.hpp"
+#include "moonolith_n_tree_refine.hpp"
+#include "moonolith_n_tree_bound_expand.hpp"
+#include "moonolith_n_tree_with_span_bound_expand.hpp"
+#include "moonolith_n_tree_with_span_insert.hpp"
+#include "moonolith_n_tree_with_span_match.hpp"
+#include "moonolith_n_tree_bound_synchronize.hpp"
+#include "moonolith_n_tree_hash.hpp"
 
 #include <memory>
 

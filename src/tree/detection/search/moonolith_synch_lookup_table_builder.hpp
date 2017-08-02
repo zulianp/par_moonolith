@@ -9,8 +9,9 @@
 #include "moonolith_bound_synchronize.hpp"
 #include "moonolith_traversal_algorithm.hpp"
 #include "moonolith_broad_phase_detector.hpp"
+#include "moonolith_assert.hpp"
 
-namespace cutlibpp {
+namespace moonolith {
 
 	template<class Tree>
 	class SynchLookUpTableBuilder : public LookUpTableBuilder<Tree> {
@@ -25,14 +26,14 @@ namespace cutlibpp {
 			return bound_synchronize_;
 		}
 		
-		bool build_for(express::Communicator &comm, Tree &tree, const std::shared_ptr<LookUpTable> &lookup_table)
+		bool build_for(Communicator &comm, Tree &tree, const std::shared_ptr<LookUpTable> &lookup_table)
 		{
 			assert(!comm.has_pending_requests());
 
 			clear();
 
 			if(this->verbose()) {
-				if(comm.isRoot()) std::cout << "Using SynchLookUpTableBuilder" << std::endl;
+				if(comm.is_root()) std::cout << "Using SynchLookUpTableBuilder" << std::endl;
 			}
 
 			if(!bound_synchronize_) {
@@ -63,7 +64,7 @@ namespace cutlibpp {
 				}
 			}
 
-			if(this->verbose()) express::root_describe("[Status] Broad-phase detection END", comm, moonolith::logger().os());
+			if(this->verbose()) root_describe("[Status] Broad-phase detection END", comm, logger());
 
 			MOONOLITH_DEBUG({ if(this->verbose()) { synch_describe(connected, comm, std::cout); }});
 			////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -92,12 +93,12 @@ namespace cutlibpp {
 
 				comm.clear();
 				
-				if(this->verbose()) moonolith::logger().os() << comm << "level " << stats_.n_levels << " nTraverals " << traversals_.size() << std::endl;
+				if(this->verbose()) logger() << comm << "level " << stats_.n_levels << " nTraverals " << traversals_.size() << std::endl;
 				
 				//Send all level info
 				for(TraversalIter it = traversals_.begin(); it != traversals_.end(); ++it) {
 					const Integer rank = (*it)->rank();
-					OutputBuffer &os = send_buffers_[rank];
+					ByteOutputBuffer &os = send_buffers_[rank];
 
 					MOONOLITH_ASSERT_EQUAL_MSG(rank, (*it)->rank(), "On rank: " + std::to_string(comm.rank()));
 
@@ -105,7 +106,7 @@ namespace cutlibpp {
 					(*it)->write_next_level(os);
 					comm.i_send(os, rank, level_tag);
 					
-					if(this->verbose())	moonolith::logger().os() << comm << " Sending " << os.size() << " bytes to " << rank << std::endl;
+					if(this->verbose())	logger() << comm << " Sending " << os.size() << " bytes to " << rank << std::endl;
 					assert(!send_check[rank]);
 					MOONOLITH_DEBUG( send_check[rank] = true );
 				}
@@ -128,41 +129,41 @@ namespace cutlibpp {
 
 
 						assert(size > 0);
-					InputBuffer &is(recv_buffers_[rank]);
+					ByteInputBuffer &is(recv_buffers_[rank]);
 					
 					MOONOLITH_DEBUG(
 						if(recv_check[rank]) {
-							moonolith::logger().os() << comm << " Already received " << is.size() << " bytes from " << rank << std::endl;
+							logger() << comm << " Already received " << is.size() << " bytes from " << rank << std::endl;
 						}
 						);
 					
-					if(this->verbose())	moonolith::logger().os() << comm << " Receiving " << size << " bytes from " << rank << " at level " << level_tag << std::endl;
+					if(this->verbose())	logger() << comm << " Receiving " << size << " bytes from " << rank << " at level " << level_tag << std::endl;
 					
 					MOONOLITH_ASSERT_MSG(!recv_check[rank], "On rank " + std::to_string(comm.rank()));
 					MOONOLITH_DEBUG( recv_check[rank] = true );
 					
 					is.clear();
 					is.reserve(size);
-					comm.i_recv(is.rawPtr(), size, rank, level_tag);
+					comm.i_recv(is.raw_ptr(), size, rank, level_tag);
 				}
 				
 				for(Integer i = 0; i < n_traversals; ++i) {
 					Integer rank, index;
 					while (!comm.test_recv_any( &rank, &index )) {}
 
-					InputBuffer &is(recv_buffers_[rank]);
+					ByteInputBuffer &is(recv_buffers_[rank]);
 					const Integer mapped_index = index_map[rank];
 					
-					if(this->verbose()) moonolith::logger().os() << "Processing Traversal for " << rank << std::endl;	
-					if(this->verbose()) moonolith::logger().os() << comm << " reading next level, index=" << mapped_index <<  ", rank=" << rank << std::endl;
-					if(this->verbose()) moonolith::logger().os() << std::to_string(index_map.begin(), index_map.end()) << std::endl;
+					if(this->verbose()) logger() << "Processing Traversal for " << rank << std::endl;	
+					if(this->verbose()) logger() << comm << " reading next level, index=" << mapped_index <<  ", rank=" << rank << std::endl;
+					// if(this->verbose()) logger() << std::to_string(index_map.begin(), index_map.end()) << std::endl;
 					
 					assert(mapped_index >= 0);
-					MOONOLITH_ASSERT_EQUAL_MSG(rank, _traversals[mapped_index]->rank(), "On rank: " + std::to_string(comm.rank()));
+					MOONOLITH_ASSERT_EQUAL_MSG(rank, traversals_[mapped_index]->rank(), "On rank: " + std::to_string(comm.rank()));
 					assert(mapped_index < Integer(traversals_.size()));
 					
-					_traversals[mapped_index]->read_next_level(is);
-					_traversals[mapped_index]->process_level();
+					traversals_[mapped_index]->read_next_level(is);
+					traversals_[mapped_index]->process_level();
 					
 				}
 				
@@ -171,17 +172,17 @@ namespace cutlibpp {
 				
 				//// clean-up buffers and remove terminated algorithms from _traversals
 				if(this->verbose()) {
-					moonolith::logger().os() << comm << " Cleaning up " << std::endl;
+					logger() << comm << " Cleaning up " << std::endl;
 				}
 				
 				for(TraversalIter it = traversals_.begin(); it != traversals_.end(); /* inside loop */) {
 				if((*it)->terminated()) {
-					if(this->verbose()) moonolith::logger().os() << comm << " " << (*it)->rank() << " terminated " << std::endl;
+					if(this->verbose()) logger() << comm << " " << (*it)->rank() << " terminated " << std::endl;
 						//free unused memory
 					send_buffers_[(*it)->rank()].clear();
 					recv_buffers_[(*it)->rank()].clear();
 
-					if(this->verbose()) moonolith::logger().os() << "Removed traversal" << std::endl;
+					if(this->verbose()) logger() << "Removed traversal" << std::endl;
 					it = traversals_.erase(it);
 
 				} else {
@@ -194,12 +195,12 @@ namespace cutlibpp {
 		}
 
 
-		if(this->verbose() && comm.isRoot()) {
-			moonolith::logger().os() << "[Status] Middle-phase detection END" << std::endl;
+		if(this->verbose() && comm.is_root()) {
+			logger() << "[Status] Middle-phase detection END" << std::endl;
 		}
 
 
-		if(this->verbose()) stats_.describe(moonolith::logger().os());
+		if(this->verbose()) stats_.describe(logger());
 			//END: Middle-phase detection
 
 		comm.barrier();
@@ -225,8 +226,8 @@ private:
 	typedef typename TraversalList::iterator TraversalIter;
 
 	TraversalList traversals_;
-	std::vector<InputBuffer> recv_buffers_;
-	std::vector<OutputBuffer> send_buffers_;
+	std::vector<ByteInputBuffer> recv_buffers_;
+	std::vector<ByteOutputBuffer> send_buffers_;
 	std::shared_ptr< BoundSynchronize<typename Tree::Traits> >  bound_synchronize_;
 
 	class BuilderStats : public Describable {

@@ -2,6 +2,7 @@
 #define MOONOLITH_NTREE_CAN_REFINE_HPP
 
 #include "moonolith_can_refine.hpp"
+#include <assert.h>
 
 namespace moonolith {
 
@@ -16,10 +17,9 @@ namespace moonolith {
 		: max_leaf_size_(max_leaf_size), max_depth_(max_depth)
 		{}
 
-		inline bool can_refine(const Leaf &leaf, const TreeMemory &memory) const
+		inline bool can_refine(const Leaf &leaf, const TreeMemory &) const
 		{
-			CUTK_UNUSED(memory);
-			CUTK_ASSERT(leaf.level() <= max_depth_);
+			assert(leaf.level() <= max_depth_);
 			return (leaf.size() > max_leaf_size_) && (leaf.level() < max_depth_);
 		}
 		

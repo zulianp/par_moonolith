@@ -1,6 +1,7 @@
 
 #include <stdlib.h>
 #include <iostream>
+#include <mpi.h>
 
 #ifndef NDEBUG
 #include "moonolith_test_trees.hpp"
@@ -9,10 +10,13 @@
 int main(int argc, char *argv[]) {
 	(void) argc;
 	(void) argv;
+
+	MPI_Init(&argc, &argv);
 	
-#ifdef NDEBUG
+#ifndef NDEBUG
+	using namespace moonolith;
 	run_tests();
 #endif	
 	
-	return EXIT_SUCCESS;
+	return MPI_Finalize();
 }

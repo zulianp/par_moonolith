@@ -26,8 +26,13 @@ namespace moonolith {
 			return bound_synchronize_;
 		}
 		
-		bool build_for(Communicator &comm, Tree &tree, const std::shared_ptr<LookUpTable> &lookup_table)
+		bool build_for(Communicator &comm, 
+					   Tree &tree, 
+					   const std::shared_ptr<LookUpTable> &lookup_table) override
 		{
+
+			if(comm.is_alone()) return true;
+			
 			assert(!comm.has_pending_requests());
 
 			clear();
@@ -42,6 +47,7 @@ namespace moonolith {
 
 			BroadPhaseDetector<Tree> broad_phase_detector;
 			broad_phase_detector.set_verbose(this->verbose());
+			
 			if(!broad_phase_detector.detect(comm, tree, *bound_synchronize_)) {
 				assert(false);
 				return false;
@@ -66,7 +72,7 @@ namespace moonolith {
 
 			if(this->verbose()) root_describe("[Status] Broad-phase detection END", comm, logger());
 
-			MOONOLITH_DEBUG({ if(this->verbose()) { synch_describe(connected, comm, std::cout); }});
+			// MOONOLITH_DEBUG({ if(this->verbose()) { synch_describe(connected, comm, std::cout); }});
 			////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			
 			//BEGIN: Middle-phase detection

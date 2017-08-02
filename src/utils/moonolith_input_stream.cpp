@@ -36,4 +36,18 @@ namespace moonolith {
 		return storage_[index];
 	}
 
+	ByteInputBuffer & ByteInputBuffer::operator=(const ByteInputBuffer &other)
+	{
+		super::operator=(other);
+		storage_ = other.storage_;
+		super::set_storage(&storage_);
+		return *this;
+	}
+
+	ByteInputBuffer::ByteInputBuffer(const ByteInputBuffer &other)
+	: super(other), storage_(other.storage_)
+	{
+		super::set_storage(&storage_);
+	}
+
 } /* moonolith */

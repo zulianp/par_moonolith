@@ -51,14 +51,14 @@ namespace moonolith {
 					logger() << comm << "[Status] Using dynamic size bound synch" << std::endl;
 				}
 
-				std::vector<ByteInputBuffer> recvBuffers;
-				comm.unstructured_all_gather(os, recvBuffers, false);
+				std::vector<ByteInputBuffer> recv_buffers;
+				comm.unstructured_all_gather(os, recv_buffers, false);
 
-				const Integer nIncoming = comm.size() - 1;
-				for(Integer i = 0; i < nIncoming; ++i) {
+				const Integer n_incoming = comm.size() - 1;
+				for(Integer i = 0; i < n_incoming; ++i) {
 					Integer rank, index;
 					while (!comm.test_recv_any( &rank, &index )) {}
-						ByteInputBuffer &is(recvBuffers[rank]);
+						ByteInputBuffer &is(recv_buffers[rank]);
 
 					bound_synchronize.read_merge_for(rank, is);
 				}

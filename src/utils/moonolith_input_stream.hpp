@@ -269,6 +269,9 @@ namespace moonolith {
 		ByteInputBuffer();
 		ByteInputBuffer(const Integer size);
 
+		ByteInputBuffer(const ByteInputBuffer &other);
+		ByteInputBuffer &operator=(const ByteInputBuffer &other);
+
 		void resize(const Integer newSize);
 		Integer size() const;
 		bool empty() const { return storage_.empty(); }

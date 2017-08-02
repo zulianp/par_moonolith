@@ -116,18 +116,25 @@ namespace moonolith {
 	};
 
 	template<Integer Dimension, typename T>
-	struct AABBWithSpan  : public Describable, public Serializable {
+	class AABBWithSpan  : public Describable, public Serializable {
+	public:
 
-		void apply_read_write(Stream &stream)
+		void read(InputStream &is) override
 		{
-			stream & static_bound_;
-			stream & dynamic_bound_;
+			static_bound_.read(is);
+			dynamic_bound_.read(is);
+		}
+
+		void write(OutputStream &os) const override
+		{
+			static_bound_.write(os);
+			dynamic_bound_.write(os);
 		}
 
 		virtual bool intersects(const AABBWithSpan &bound) const
 		{
 			return static_bound_.intersects(bound.static_bound_) && 
-			dynamic_bound_.intersects(bound.dynamic_bound_);
+				   dynamic_bound_.intersects(bound.dynamic_bound_);
 		}
 
 		inline T min(const Integer coord) const

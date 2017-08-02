@@ -1,6 +1,7 @@
 #include "moonolith_check_stream.hpp"
 #include "moonolith_input_stream.hpp"
 #include "moonolith_output_stream.hpp"
+#include "moonolith_stream_utils.hpp"
 
 #include <iostream>
 #include <string>
@@ -40,17 +41,24 @@ namespace moonolith {
 		std::string actual;
 
 		if(!is.good()) {
-			std::cerr << "[Error] expected " << expected << " but stream is not good. At " << file << ":" << line << "\n";
+			error_logger() << "[Error] expected " << expected << " but stream is not good. At " << file << ":" << line << std::endl;
+			error_logger() << std::flush;
+			assert(false);
+			return;
 		}
 
 		if(!read_string_with_max_length(expected.size(), actual, is)) {
-			std::cerr << "[Error] expected " << expected << " length differs. At " << file << ":" << line << "\n";
+			error_logger() << "[Error] expected " << expected << " length differs. At " << file << ":" << line << std::endl;
+			error_logger() << std::flush;
 			assert(false);
+			return;
 		}
 
 		if(expected != actual) {
-			std::cerr << "[Error] expected " << expected << " read " << actual << " instead. At " << file << ":" << line << "\n";
+			error_logger() << "[Error] expected " << expected << " read " << actual << " instead. At " << file << ":" << line << std::endl;
+			error_logger() << std::flush;
 			assert(false);
+			return;
 		}
 	}
 

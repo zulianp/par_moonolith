@@ -14,9 +14,9 @@ namespace moonolith {
         typedef typename Tree::Traits Traits;
         typedef typename Traits::Bound Bound;
 
-
         virtual bool has_static_serial_size() const override {
             return false;
+            // return true;
         }
 
         virtual bool intersecting(const Integer rank) const {

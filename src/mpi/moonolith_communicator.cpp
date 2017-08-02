@@ -203,7 +203,7 @@ namespace moonolith {
 		return *source>= 0;
 	}
 
-	bool Communicator::unstructured_all_gather(ByteOutputStream &sendBuffer, std::vector<ByteInputBuffer> &recv_buffer, const bool blocking)
+	bool Communicator::unstructured_all_gather(ByteOutputStream &send_buffer, std::vector<ByteInputBuffer> &recv_buffer, const bool blocking)
 	{
 
 		assert(!has_pending_requests());
@@ -214,21 +214,23 @@ namespace moonolith {
 		for(Integer i = 0; i < size(); ++i) {
 			if(i == rank())
 				continue;
-				// std::cout << (*this) << " sent packet with size: " << sendBuffer.size()  << "to " << i << std::endl;
-			i_send(sendBuffer.pointer(), sendBuffer.size(), i, tag);
+				// std::cout << (*this) << " sent packet with size: " << send_buffer.size()  << " bytes to " << i << std::endl;
+			i_send(send_buffer.pointer(), send_buffer.size(), i, tag);
 		}
 
 		recv_buffer.resize(size(), ByteInputBuffer());
-		const Integer nIncoming = size()-1;
-		for (Integer index = 0; index < nIncoming; ++index) {
-			Integer remoteRank, size;
-			while ( !this->i_probe_any<byte>(&remoteRank, &size) ) {}
+		const Integer n_incoming = size()-1;
+		
+		for (Integer index = 0; index < n_incoming; ++index) {
+			Integer remote_rank, size;
+			while ( !this->i_probe_any<byte>(&remote_rank, &size) ) {}
 				assert(size);
-				// std::cout << (*this) << " received packet with size: " << size  << " from " << remoteRank << std::endl;
-				//Recv Data
-			ByteInputStream &is = recv_buffer[remoteRank];
+
+			ByteInputStream &is = recv_buffer[remote_rank];
 			is.reserve(size);
-			i_recv(is.pointer(), size, remoteRank, tag);
+
+			// std::cout << (*this) << " recv packet with size: " << size  << " from " << remote_rank << std::endl;
+			i_recv(is.pointer(), size, remote_rank, tag);
 		}        
 
 		if(blocking)	
@@ -246,9 +248,9 @@ namespace moonolith {
 		MPI_Scan(input, output, size, type, op, mpi_comm_);
 	}
 
-	void Communicator::all_gather(void * sendBuffer, void * recv_buffer, const int size, MPI_Datatype type) const
+	void Communicator::all_gather(void * send_buffer, void * recv_buffer, const int size, MPI_Datatype type) const
 	{
-		MOONOLITH_MPI_CATCH_ERROR(MPI_Allgather(sendBuffer, size, type, recv_buffer, size, type, mpi_comm_));		
+		MOONOLITH_MPI_CATCH_ERROR(MPI_Allgather(send_buffer, size, type, recv_buffer, size, type, mpi_comm_));		
 	}
 
 	void Communicator::broadcast(void * buffer, const int size, const int root, MPI_Datatype type) const

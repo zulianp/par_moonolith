@@ -10,6 +10,11 @@ namespace moonolith {
 		return std::cout;
 	}
 
+	inline std::ostream &error_logger()
+	{
+		return std::cerr;
+	}
+
 	template<class MapT>
 	void read_map(MapT &map, InputStream &is)
 	{

@@ -1,32 +1,8 @@
-
-
 #include "moonolith_test_trees.hpp"
 #include "moonolith_synch_lookup_table_builder.hpp"
 #include "moonolith_asynch_lookup_table_builder.hpp"
 
-// using namespace express;
-
 namespace moonolith {
-
-
-// 		CUTK_TEST_CLASS(CutLibppTest) {
-
-// 			CUTK_TEST_SUITE_BEGIN( CutLibppTest );
-// 			CUTK_ADD_TEST_CASE( testLocalNTree );
-// 			CUTK_ADD_TEST_CASE( testLocalNTreeWithSpan );
-// #ifdef WITH_MPI
-// 			CUTK_ADD_TEST_CASE( testNTreeLookUpTableBuilder );
-// 			CUTK_ADD_TEST_CASE( testNTreeExchange );
-// 			CUTK_ADD_TEST_CASE( testNTreeWithSpanLookUpTableBuilder );
-// 			CUTK_ADD_TEST_CASE( testNTreeWithSpanExchange );
-// #endif //WITH_MPI
-// 			CUTK_TEST_SUITE_END( CutLibppTest );
-
-// //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// ////////////////////////////////////////////////////////// TEST NTREE ///////////////////////////////////////////////////////////////////////
-// //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	template<class TreeT, int DIM>
 	void test_local_tree(const bool verbose = false)
@@ -59,23 +35,21 @@ namespace moonolith {
 		assert(ok);
 	}
 
-
-// #ifdef WITH_MPI
-
 	template<class TreeT, int DIM>
 	void test_lookup_table_builder(const bool verbose = false)
 	{
-
 		Communicator world;
 		world.barrier();
 
-		std::shared_ptr<TreeT> tree = build_test_tree<TreeT, DIM>(1000);
+		std::shared_ptr<TreeT> tree = build_test_tree<TreeT, DIM>(10);
 
-		AsynchLookUpTableBuilder<TreeT> builder;
+		// AsynchLookUpTableBuilder<TreeT> builder;
+		SynchLookUpTableBuilder<TreeT> builder;
 		builder.set_verbose(verbose);
 
 		std::shared_ptr<LookUpTable> table = std::make_shared<LookUpTable>();
 		bool ok = builder.build_for(world, *tree,  table);
+		
 		assert( table->check_consistency(world) );
 
 		if(!ok) {
@@ -96,7 +70,6 @@ namespace moonolith {
 		if(world.is_root() && verbose) {
 			std::cout << "LookUpTable : NodeToProc" << std::endl;
 		}
-
 
 		if(verbose) {
 			world.barrier();
@@ -329,9 +302,8 @@ namespace moonolith {
 	void run_tests()
 	{
 		std::cout << "test_tree\n" << std::endl;
-		// auto tree_ptr = build_test_tree<TestTreeWithSpan<2>, 2>(10);
 
-		test_local_tree<TestTreeWithSpan<2>, 2>(true);
+		test_local_tree<TestTreeWithSpan<2>, 2>(false);
 		test_lookup_table_builder<TestTreeWithSpan<2>, 2>(true);
 	}
 }

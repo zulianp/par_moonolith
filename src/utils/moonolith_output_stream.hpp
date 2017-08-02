@@ -251,7 +251,6 @@ namespace moonolith {
 		}
 	};
 
-
 	class ByteOutputBuffer : public ByteOutputStream {
 	private:
 		typedef ByteOutputStream super;
@@ -263,6 +262,20 @@ namespace moonolith {
 		{
 			set_storage(&_storage);
 			assert( _storage.empty() );
+		}
+
+		inline ByteOutputBuffer(const ByteOutputBuffer &other)
+		: super(other), _storage(other._storage)
+		{
+			set_storage(&_storage);
+		}
+
+		inline ByteOutputBuffer &operator=(const ByteOutputBuffer &other)
+		{
+			super::operator=(other);
+			_storage = other._storage;
+			set_storage(&_storage);
+			return *this;
 		}
 
 		inline bool empty() const

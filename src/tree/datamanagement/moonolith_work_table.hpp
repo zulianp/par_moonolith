@@ -6,6 +6,7 @@
 
 #include <memory>
 #include <set>
+#include <vector>
 
 namespace moonolith {
 
@@ -126,7 +127,7 @@ namespace moonolith {
 
     class WorkTable : public SynchedDescribable {
     public:
-        typedef std::vecror<std::shared_ptr<WorkBatch> > WorkArray;
+        typedef std::vector<std::shared_ptr<WorkBatch> > WorkArray;
 
         inline void addBatch(const NodeHandle &handle, const Integer rank, const std::shared_ptr<WorkBatch> &batch)
         {
@@ -137,13 +138,13 @@ namespace moonolith {
 
         inline void describe(std::ostream &os) const override
         {
-            for(Integer i = 0; i < _work.size(); ++i) {
+            for(std::size_t i = 0; i < _work.size(); ++i) {
                 _work[i]->describe(os);
                 os << "\n";
             }
         }
 
-        inline void reserve(const Integer n)
+        inline void reserve(const std::size_t n)
         {
             if(_work.capacity() < n) _work.reserve(n);
         }
@@ -178,7 +179,7 @@ namespace moonolith {
         template<class TreeT>
         inline void sort_work(const TreeT &tree)
         {
-            const Integer depth = tree.memory().stats().n_levels();
+            // const Integer depth = tree.memory().stats().n_levels();
             auto hash = tree.memory().mutator_factory()->new_hash();
             for(auto w : _work) {
                 const Integer id = hash->flattened_hash(*tree.node(w->node()), tree.memory());

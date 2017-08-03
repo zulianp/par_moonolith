@@ -1,0 +1,328 @@
+#ifndef PAR_MOONOLITH_HPP
+#define PAR_MOONOLITH_HPP
+
+
+#include "moonolith_communicator.hpp"
+#include "moonolith_lookup_table.hpp"
+#include "moonolith_synch_lookup_table_builder.hpp"
+#include "moonolith_asynch_lookup_table_builder.hpp"
+#include "moonolith_profiler.hpp"
+#include "moonolith_work_table.hpp"
+#include "moonolith_node_and_proc_collector.hpp"
+#include "moonolith_predicate.hpp"
+#include "moonolith_load_balancer.hpp"
+#include "moonolith_workspace.hpp"
+
+#include <memory>
+#include <assert.h>
+
+
+namespace moonolith {
+
+    class SearchSettings {
+    public:
+        bool use_synch;
+        bool enable_stats;
+        int verbosity_level;
+        bool disable_data_lookup;
+        bool use_linear_cost;
+        bool disable_redistribution;
+
+        SearchSettings()
+        : use_synch(false),
+          enable_stats(false),
+          verbosity_level(0),
+          disable_data_lookup(false),
+          use_linear_cost(false),
+          disable_redistribution(false)
+        {}
+    };
+
+    template<class NTreeT>
+    std::shared_ptr<LookUpTable> make_lookup_table(
+        Communicator &comm, 
+        const std::shared_ptr<NTreeT> &tree,
+        const SearchSettings &settings = SearchSettings()
+        ) {
+
+        const bool use_synch = settings.use_synch;
+        const bool enable_stats = settings.enable_stats;
+        const int verbosity_level = settings.verbosity_level;
+        const bool disable_data_lookup = settings.disable_data_lookup;
+
+        // Clock clock;
+
+        std::shared_ptr<LookUpTableBuilder<NTreeT> > builder;
+
+        if (use_synch) {
+            builder = std::make_shared<SynchLookUpTableBuilder<NTreeT> >();
+        } else {
+            builder = std::make_shared<AsynchLookUpTableBuilder<NTreeT> >();
+        }
+
+        if (verbosity_level >= 3) {
+            builder->set_verbose(true);
+        }
+
+        if (disable_data_lookup) {
+            builder->set_must_build_data_lookup(false);
+        }
+
+
+        MOONOLITH_EVENT_BEGIN("middle_phase_detection");
+        ////////////////////////////////////////////////////////////////////////////////
+        std::shared_ptr<LookUpTable> table = std::make_shared<LookUpTable>();
+        bool ok = builder->build_for(comm, *tree, table);
+        ////////////////////////////////////////////////////////////////////////////////
+        MOONOLITH_EVENT_END("middle_phase_detection");
+
+
+        if (!ok && verbosity_level >= 1) {
+            if (comm.is_root()) std::cerr << "[Status] make_lookup_table: NOTHING TO BUILD " << std::endl;
+        }
+
+        ///asserting correctness
+        assert(table->check_consistency(comm));
+
+
+        // if (verbosity_level >= 1) {
+        //     comm.barrier();
+        //     clock.tick();
+        //     if (comm.is_root()) std::cout << "[Status] make_lookup_table time:\n" << clock << std::endl;
+        // }
+
+
+        if (enable_stats) {
+            table->compute_statistics(comm);
+            table->synch_describe_stats(comm, logger());
+            tree->memory().compute_statistics();
+            tree->memory().synch_describe(comm, logger());
+        }
+
+        return table;
+    }
+
+    //FIXME still creating look up table
+    template<class NTreeT>
+    std::shared_ptr<WorkTable> make_work_table(Communicator &comm, const std::shared_ptr<NTreeT> &tree,
+                                                const std::shared_ptr<Predicate> &predicate,
+                                                const SearchSettings &settings = SearchSettings()) {
+
+        const bool use_synch = settings.use_synch;
+        const bool enable_stats = settings.enable_stats;
+        const int verbosity_level = settings.verbosity_level;
+        const bool useLinearCost = settings.use_linear_cost;
+
+        // Clock clock;
+
+        std::shared_ptr<LookUpTableBuilder<NTreeT> > builder;
+        if (use_synch) {
+            builder = std::make_shared<SynchLookUpTableBuilder<NTreeT> >();
+        } else {
+            builder = std::make_shared<AsynchLookUpTableBuilder<NTreeT> >();
+        }
+
+        if (verbosity_level >= 3) {
+            builder->set_verbose(true);
+        }
+
+        std::shared_ptr<WorkTable> worktable = std::make_shared<WorkTable>();
+        auto collector = std::make_shared<NodeAndProcCollector<NTreeT> >(worktable);
+        collector->setOwnerRank(comm.rank());
+        builder->addTraversalListener(collector);
+        builder->set_must_build_data_lookup(false);
+
+
+        MOONOLITH_EVENT_BEGIN("middle_phase_detection");
+        ////////////////////////////////////////////////////////////////////////////////
+        std::shared_ptr<LookUpTable> table = std::make_shared<LookUpTable>();
+        table->set_verbose(verbosity_level >= 1);
+        bool ok = builder->build_for(comm, *tree, table);
+        assert(ok);
+        ////////////////////////////////////////////////////////////////////////////////
+
+
+        //LOCAL PORTION should be moved before
+        //Find local intersections cells if any and add them to the work table
+        if (predicate) {
+            if (predicate->match_local_data()) {
+                tree->refine();
+                for (auto nodeptr : tree->memory().nodes()) {
+                    //must compute intersection for local related data
+                    if (nodeptr->hasData() && predicate->tags_are_related(nodeptr->tags().begin(), nodeptr->tags().end(),
+                                                                        nodeptr->tags().begin(),
+                                                                        nodeptr->tags().end())) {
+
+                        collector->addLocalEntry(*tree, *nodeptr);
+                    }
+                }
+            }
+        } else {
+            tree->refine();
+            for (auto nodeptr : tree->memory().nodes()) {
+                //must compute intersection for local related data
+                if (nodeptr->hasData() && predicate->tags_are_related(nodeptr->tags().begin(), nodeptr->tags().end(),
+                                                                    nodeptr->tags().begin(), nodeptr->tags().end())) {
+
+                    collector->addLocalEntry(*tree, *nodeptr);
+                }
+            }
+        }
+
+        MOONOLITH_EVENT_END("middle_phase_detection");
+
+        if (!ok && verbosity_level >= 1) {
+            if (comm.is_root()) std::cerr << "make_work_table: NOTHING TO BUILD " << std::endl;
+        }
+
+        // if (verbosity_level >= 1) {
+        //     comm.barrier();
+        //     clock.tock();
+
+        //     if (comm.is_root()) std::cout << "make_work_table build time:\n" << clock << std::endl;
+
+        //     clock.tick();
+        // }
+
+        assert(table->check_consistency(comm));
+
+        MOONOLITH_EVENT_BEGIN("load_balancing");
+        tree->memory().synchronize(comm);
+        ////////////////////////////////////////////////////////////////////////////////
+        LoadBalancer<NTreeT> balancer;
+        balancer.setUseLinearCost(useLinearCost);
+        balancer.balance(comm, *tree, *worktable);
+        ////////////////////////////////////////////////////////////////////////////////
+        MOONOLITH_EVENT_END("load_balancing");
+
+
+        // if (verbosity_level >= 1) {
+        //     comm.barrier();
+        //     clock.tock();
+        //     if(comm.is_root()) std::cout << "LoadBalancer time:\n" << clock << std::endl;
+        // }
+
+        if (enable_stats) {
+            table->compute_statistics(comm);
+            table->synch_describe_stats(comm, logger());
+            tree->memory().compute_statistics();
+            tree->memory().synch_describe(comm, logger());
+
+        }
+
+        if (verbosity_level >= 3) {
+            worktable->synch_describe(comm, logger());
+        }
+
+        return worktable;
+    }
+
+    /// read:  [...](const Integer rank, NTreeT::DataContainerT &data, cutk::InputStream &in) {}
+    /// write: [...](const Integer rank, const SelectionIter begin, const SelectionIter end, cutk::OutputStream &out) {}
+    /// fun:   [...](const NTreeT::Traits::DataType &master, const  NTreeT::Traits::DataType &slave, Result &isect) -> bool {}
+    template<class NTreeT, class Read, class Write, class Fun>
+    void compute(Communicator &comm,
+                 const std::shared_ptr<NTreeT> &tree,
+                 const std::shared_ptr<Predicate> &predicate,
+                 const WorkTable &worktable,
+                 Read read, Write write, Fun fun,
+                 const SearchSettings &settings = SearchSettings()) {
+
+        typedef typename NTreeT::Traits::Bound::StaticBound StaticBound;
+        typedef typename NTreeT::DataType Adapter;
+        typedef moonolith::Workspace<NTreeT> WorkspaceT;
+        typedef typename WorkspaceT::SelectionIter SelectionIter;
+        typedef typename WorkspaceT::DataContainer DataContainerT;
+
+        // static const int Dimensions = NTreeT::Traits::Dimension;
+
+        const bool verbosity_level_1 = settings.verbosity_level >= 1;
+        const bool verbosity_level_2 = settings.verbosity_level >= 2;
+        // const bool verbosity_level_3 = settings.verbosity_level >= 3;
+
+        const bool enable_stats = settings.enable_stats;
+        const bool must_redistribute = !settings.disable_redistribution;
+
+        if(verbosity_level_1) {
+            comm.barrier();
+            if(comm.is_root()) { std::cout << "Creating workspace" << std::endl; }
+            comm.barrier();
+        }
+
+        MOONOLITH_EVENT_BEGIN("communicate_and_organize_dependencies");
+        ////////////////////////////////////////////////////////////////////////////////
+        WorkspaceT wp;
+        wp.set_verbose(verbosity_level_2);
+        wp.initialize(comm, worktable);
+        wp.exchange(comm, *tree, read, write);
+        ////////////////////////////////////////////////////////////////////////////////
+        MOONOLITH_EVENT_END("communicate_and_organize_dependencies");
+
+
+        if (verbosity_level_1 && comm.is_root()) std::cout << "[Status] Computing....." << std::endl;
+
+
+        Integer n_success = 0;
+        if (!must_redistribute || comm.is_alone()) {
+            MOONOLITH_EVENT_BEGIN("z_compute_results");
+            ////////////////////////////////////////////////////////////////////////////////
+            n_success = wp.apply(comm, *tree, predicate, fun);
+            ////////////////////////////////////////////////////////////////////////////////
+            MOONOLITH_EVENT_END("z_compute_results");
+        } else {
+            MOONOLITH_EVENT_BEGIN("rebalance");
+            typename WorkspaceT::Candidates candidates;
+            wp.determine_and_collect(comm, *tree, predicate, candidates);
+            wp.migrate(comm, *tree, candidates, read, write);
+            MOONOLITH_EVENT_END("rebalance");
+            MOONOLITH_EVENT_BEGIN("z_compute_results");
+            n_success = wp.compute(comm, *tree, candidates, predicate, fun);
+            MOONOLITH_EVENT_END("z_compute_results");
+        }
+
+        if (verbosity_level_1) {
+            if (comm.is_root()) std::cout << "[Status] Done computing." << std::endl;
+        }
+
+        if (enable_stats) {
+            synch_describe(std::to_string(n_success) + " results", comm, std::cout);
+
+            comm.all_reduce(&n_success, 1, MPISum());
+
+            if (comm.is_root()) {
+                std::cout << "[Stats] total results: " << n_success << std::endl;
+            }
+        }
+    }
+
+    template<class NTreeT, class Read, class Write, class Fun>
+    void search_and_compute(
+        Communicator &comm, 
+        const std::shared_ptr<NTreeT> &tree,
+        const std::shared_ptr<Predicate> &predicate,
+        Read read, 
+        Write write, 
+        Fun fun,
+        const SearchSettings &settings
+        ) {
+        
+        const bool enable_stats = settings.enable_stats >= 1;
+        const bool verbosity_level_1 = settings.verbosity_level >= 1;
+
+        if(comm.is_alone() && tree->memory().n_data() == 0) return;
+
+        if (enable_stats || verbosity_level_1) {
+            Integer n_elements = tree->memory().n_data();
+            comm.all_reduce(&n_elements, 1, MPISum());
+            if (comm.is_root()) {
+                std::cout << "[Stats] n adapters: " << n_elements << std::endl;
+            }
+        }
+
+        std::shared_ptr<WorkTable> worktable = make_work_table(comm, tree, predicate, settings);
+        compute(comm, tree, predicate, *worktable, read, write, fun, settings);
+    }
+
+}
+
+#endif //PAR_MOONOLITH_HPP

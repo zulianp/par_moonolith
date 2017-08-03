@@ -1,6 +1,7 @@
 #include "moonolith_test_trees.hpp"
 #include "moonolith_synch_lookup_table_builder.hpp"
 #include "moonolith_asynch_lookup_table_builder.hpp"
+#include "par_moonolith.hpp"
 
 namespace moonolith {
 

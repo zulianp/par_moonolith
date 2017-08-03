@@ -31,8 +31,6 @@ namespace moonolith {
 			//Communicate and compute quadratic weights
 			//create jobs for only one instance of the pairs'
 			//Partitioning algotrithm as in the paper: Bottom-up construction and 2:1 balance refinement of linear octrees in parallel linear octrees in parallel
-			using namespace express;
-
 			table.sort_work(tree);
 
 			if(comm.is_alone()) {
@@ -62,23 +60,21 @@ namespace moonolith {
 				if(os[r].empty() || r == comm.rank()) continue;
 
 				is[r].resize(os[r].size());
-				comm.i_send(os[r].rawPtr(), os[r].size(), r, r);
-				comm.i_recv(is[r].rawPtr(), is[r].size(), r, comm.rank());
+				comm.i_send(&os[r][0], os[r].size(), r, r);
+				comm.i_recv(&is[r][0], is[r].size(), r, comm.rank());
 			}
 
 			comm.wait_all();
 			
-			WorkTable::Workstd::vector work_ptrs;
+			WorkTable::WorkArray work_ptrs;
 			std::vector<Integer> weights;
 			weights.reserve(n);
 			work_ptrs.reserve(n);
 			// delegated.reserve(n/2);
-			std::vector<WorkTable::Workstd::vector> delegated(comm.size()); 
+			std::vector<WorkTable::WorkArray> delegated(comm.size()); 
 
 
-			std::vector<Integer> proc_offset(comm.size());
-			proc_offset.allSet(0);
-
+			std::vector<Integer> proc_offset(comm.size(), 0);
 
 			for(const auto &w : work) {
 				const Integer r = w->rank();
@@ -90,7 +86,7 @@ namespace moonolith {
                 } else {
                     const auto &in = is[r];
                     const auto &out = os[r];
-                    const Integer nodeId = in[i];
+                    // const Integer nodeId = in[i];
                     weight = cost(in[i + 1], out[i + 1]);
                 }
 
@@ -124,7 +120,7 @@ namespace moonolith {
 				std::cerr << "[Error] Integer overflow" << std::endl;
 			}
 
-			comm.all_reduce(&total, 1, express::MPIMax());
+			comm.all_reduce(&total, 1, MPIMax());
 
 
 			const Integer average = total/double(comm.size());
@@ -134,8 +130,7 @@ namespace moonolith {
 			std::vector<Integer> node_2_proc;
 			Integer offset = 0;
 			if(!weights.empty()) {
-				node_2_proc.resize(cum_sum.size());
-				node_2_proc.allSet(comm.rank());
+				node_2_proc.resize(cum_sum.size(), comm.rank());
 
 				// Integer offset = 0;
 				for(Integer r = 0; r < comm.size(); ++r) {
@@ -185,11 +180,10 @@ namespace moonolith {
 
 			for(Integer i = 0; i < comm.size(); ++i) {
 				if(os[i].empty()) continue;
-				comm.i_send(os[i].raw_ptr(), os[i].size(), i, i);
+				comm.i_send(&os[i][0], os[i].size(), i, i);
 			}
 			
-			std::vector<Integer> incoming(comm.size());
-			incoming.allSet(0);
+			std::vector<Integer> incoming(comm.size(), 0);
 
 			for(Integer r = 0; r < comm.size(); ++r) {
 				auto &delegated_to_r = delegated[r];
@@ -205,7 +199,7 @@ namespace moonolith {
 				if(!incoming[i]) continue;
 
 				is[i].resize(incoming[i]);
-				comm.iRecv(is[i].raw_ptr(), incoming[i], i, comm.rank());
+				comm.i_recv(&is[i][0], incoming[i], i, comm.rank());
 			}
 
 

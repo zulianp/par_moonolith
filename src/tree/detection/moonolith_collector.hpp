@@ -4,6 +4,8 @@
 // #include "moonolith_traversal_listener.hpp"
 // #include "moonolith_breadth_first_navigator.hpp"
 #include "moonolith_forward_declarations.hpp"
+#include "moonolith_data_handle.hpp"
+
 #include <assert.h>
 
 namespace moonolith {

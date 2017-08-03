@@ -9,7 +9,6 @@
 #include "moonolith_check_can_refine.hpp"
 #include "moonolith_exchange.hpp"
 #include "moonolith_collector.hpp"
-#include "moonolith_instance.hpp"
 #include "moonolith_node_and_proc_collector.hpp"
 #include "moonolith_load_balancer.hpp"
 #include "moonolith_profiler.hpp"
@@ -92,7 +91,7 @@ namespace moonolith {
         void exchange(Communicator &comm, const NTreeT &tree, Read read, Write write) {
             assert(!comm.has_pending_requests());
 
-            std::vector<OutputBuffer> os(comm.size());
+            std::vector<ByteOutputBuffer> os(comm.size());
             std::vector<Integer> mapping(tree.memory().nData());
 
             if(this->verbose()) {
@@ -117,7 +116,7 @@ namespace moonolith {
                     mapping[k] = index++;
                 }
 
-                OutputBuffer &out = os[r];
+                ByteOutputBuffer &out = os[r];
                 out.request_space(3 * sizeof(Integer) + nIndices * sizeof(Integer) + batches[r].size() *
                                                                                       (sizeof(Integer) +
                                                                                        NTreeT::Traits::Dimension * 2 *
@@ -150,14 +149,14 @@ namespace moonolith {
                 ///////////////////////////////////////////////////////////////////////
             }
 
-            std::vector<InputBuffer> is(comm.size());
+            std::vector<ByteInputBuffer> is(comm.size());
             const Integer n_incoming = comm.i_send_recv_all(os, is);
 
             for (Integer k = 0; k < n_incoming; ++k) {
                 Integer rank, index;
                 while (!comm.test_recv_any(&rank, &index)) { }
 
-                InputBuffer &in = is[rank];
+                ByteInputBuffer &in = is[rank];
 
                 ///////////////////////////////////////////////////////////////////////
                 Integer n_batches;
@@ -179,8 +178,8 @@ namespace moonolith {
                         boundptr = std::make_shared<StaticBound>(std::move(bound));
                     }
 
-                    w->setRank(relatedRank);
-                    w->setOwnerRank(rank);
+                    w->set_rank(relatedRank);
+                    w->set_owner_rank(rank);
 
                     Integer n_elements;
                     std::vector<Integer> elements;
@@ -198,11 +197,11 @@ namespace moonolith {
                     assert(workspace[std::make_tuple(gId, rank_1, rank_2)].size() <= 2);
                 }
 
-                std::shared_ptr<DataContainer> remote_dataForRank = std::make_shared<DataContainer>();
-                read(rank, rank, false, *remote_dataForRank, in);
+                std::shared_ptr<DataContainer> remote_data_for_rank = std::make_shared<DataContainer>();
+                read(rank, rank, false, *remote_data_for_rank, in);
                 ///////////////////////////////////////////////////////////////////////
 
-                remote_data[rank] = remote_dataForRank;
+                remote_data[rank] = remote_data_for_rank;
                 in.clear();
             }
 
@@ -221,11 +220,17 @@ namespace moonolith {
                    Function fun) {
 
             Integer  n_success = 0;
-            exec(comm, tree, [predicate, &fun, &n_success](const Integer rank_1, DataContainer &data1,
-                                               const SelectionIter &begin1, const SelectionIter &end1,
-                                               const Integer rank_2, DataContainer &data2,
-                                               const SelectionIter &begin2, const SelectionIter &end2,
-                                               const StaticBound &bound, const bool is_self_intersection
+            exec(comm, tree, [predicate, &fun, &n_success](
+                const Integer /*rank_1*/, 
+                DataContainer &data1,
+                const SelectionIter &begin1, 
+                const SelectionIter &end1,
+                const Integer /*rank_2*/,
+                DataContainer &data2,
+                const SelectionIter &begin2, 
+                const SelectionIter &end2,
+                const StaticBound &bound, 
+                const bool is_self_intersection
             ) {
                 n_success += determine_and_apply_aux(data1, begin1, end1, data2, begin2, end2, predicate, bound, fun,
                                      is_self_intersection);
@@ -235,7 +240,7 @@ namespace moonolith {
             return n_success;
         }
 
-        class ProcPairCandidates : public cutk::Describable {
+        class ProcPairCandidates : public Describable {
         public:
             typedef std::vector<std::pair<Integer, Integer> > CandidateVector;
 
@@ -273,10 +278,7 @@ namespace moonolith {
             std::map<std::pair<Integer, Integer>, std::shared_ptr<ProcPairCandidates> > rank_2_candidates;
             std::vector<std::vector<std::shared_ptr<ProcPairCandidates> > > assigned_cands;
 
-            void finalizeOn(Communicator &comm) {
-
-                using namespace express;
-                using namespace cutk;
+            void finalize_on(Communicator &comm) {
 
                 Integer local_candidates = 0;
                 for (auto r_2_c : rank_2_candidates) {
@@ -292,9 +294,9 @@ namespace moonolith {
                 const Integer avg = total / comm.size();
                 const Integer remainder = total % comm.size();
 
-                const Integer r = comm.rank();
-                const Integer begin = avg * r + std::min(r, remainder);
-                const Integer end = avg * (r + 1) + std::min(r + 1, remainder);
+                // const Integer r = comm.rank();
+                // const Integer begin = avg * r + std::min(r, remainder);
+                // const Integer end = avg * (r + 1) + std::min(r + 1, remainder);
 
                 Integer current = cum_sum;
 
@@ -305,23 +307,23 @@ namespace moonolith {
                 assigned_cands.resize(comm.size());
 
                 for (Integer rr = 0; rr < comm.size() && r_2_c_iter != rank_2_candidates.end(); ++rr) {
-                    const Integer remoteBegin = avg * rr + std::min(rr, remainder);
-                    const Integer remoteEnd = avg * (rr + 1) + std::min(rr + 1, remainder);
-                    const Integer rangeSize = remoteEnd - remoteBegin;
+                    const Integer remote_begin = avg * rr + std::min(rr, remainder);
+                    const Integer remote_end = avg * (rr + 1) + std::min(rr + 1, remainder);
+                    // const Integer range_size = remote_end - remote_begin;
 
                     const Integer rank_1 = r_2_c_iter->first.first;
                     const Integer rank_2 = r_2_c_iter->first.second;
 
-                    auto cand_ptr = make_shared<ProcPairCandidates>(rank_1, rank_2);
+                    auto cand_ptr = std::make_shared<ProcPairCandidates>(rank_1, rank_2);
 
                     for (; r_2_c_iter != rank_2_candidates.end();) {
 
-                        if (current >= remoteBegin && current < remoteEnd) {
+                        if (current >= remote_begin && current < remote_end) {
                             auto &cand_to_move = r_2_c_iter->second->candidates();
                             auto &candidates = cand_ptr->candidates();
 
                             const Integer nmax = cand_to_move.size();
-                            const Integer n = std::min(remoteEnd - current, nmax - offset);
+                            const Integer n = std::min(remote_end - current, nmax - offset);
                             //Move to other proc
                             candidates.insert(candidates.end(),
                                               cand_to_move.begin() + offset,
@@ -337,7 +339,7 @@ namespace moonolith {
                                 assigned_cands[rr].push_back(cand_ptr);
 
                                 if(r_2_c_iter != rank_2_candidates.end()) {
-                                    cand_ptr = make_shared<ProcPairCandidates>(r_2_c_iter->first.first, r_2_c_iter->first.second);
+                                    cand_ptr = std::make_shared<ProcPairCandidates>(r_2_c_iter->first.first, r_2_c_iter->first.second);
                                 }
                             }
                         } else {
@@ -405,7 +407,7 @@ namespace moonolith {
         Integer compute(Communicator &comm, NTreeT &tree, Candidates &candidates,
                      const std::shared_ptr<Predicate> &predicate,
                      Function fun) {
-            using namespace express;
+            
 
             Integer total = 0;
             Integer n_success = 0;
@@ -466,7 +468,7 @@ namespace moonolith {
                      MigrateRead migrate_read,
                      MigrateWrite migrate_write) {
 
-            std::vector<OutputBuffer> outputs(comm.size());
+            std::vector<ByteOutputBuffer> outputs(comm.size());
             std::vector< std::set<Integer> > buffer(comm.size());
             std::vector< std::vector<Integer> > mappings(comm.size());
 
@@ -569,7 +571,7 @@ namespace moonolith {
                 }
             }
 
-            std::vector<InputBuffer> inputs(comm.size());
+            std::vector<ByteInputBuffer> inputs(comm.size());
             const Integer n_incoming = comm.i_send_recv_all(outputs, inputs);
 
             std::vector<Integer> offsets(comm.size(), 0);
@@ -658,13 +660,12 @@ namespace moonolith {
             }
             );
 
-            candidates.finalizeOn(comm);
+            candidates.finalize_on(comm);
         }
 
         template<class DataT>
         static bool must_discard_pair(DataT &a1, DataT &a2, const std::shared_ptr<Predicate> &predicate,
                                     const StaticBound &bound) {
-            using namespace express;
 
             const auto &bound_1 = a1.bound().static_bound();
             const auto &bound_2 = a2.bound().static_bound();
@@ -683,7 +684,7 @@ namespace moonolith {
                 return true;
             }
 
-            if (predicate && !predicate->tagsAreRelated(a1.tag(), a2.tag())) {
+            if (predicate && !predicate->tags_are_related(a1.tag(), a2.tag())) {
                 return true;
             }
 

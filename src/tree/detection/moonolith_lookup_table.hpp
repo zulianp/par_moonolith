@@ -6,6 +6,7 @@
 #include "moonolith_synched_describable.hpp"
 
 #include <vector>
+#include <set>
 
 namespace moonolith {
 

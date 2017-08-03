@@ -5,6 +5,7 @@
 #include "moonolith_remote_node.hpp"
 #include "moonolith_traversal_listener.hpp"
 #include "moonolith_stream_utils.hpp"
+#include "moonolith_navigator_option.hpp"
 
 #include <deque>
 #include <list>

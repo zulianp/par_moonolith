@@ -43,8 +43,8 @@ namespace moonolith {
 
 		std::shared_ptr<TreeT> tree = build_test_tree<TreeT, DIM>(10);
 
-		// AsynchLookUpTableBuilder<TreeT> builder;
-		SynchLookUpTableBuilder<TreeT> builder;
+		AsynchLookUpTableBuilder<TreeT> builder;
+		// SynchLookUpTableBuilder<TreeT> builder;
 		builder.set_verbose(verbose);
 
 		std::shared_ptr<LookUpTable> table = std::make_shared<LookUpTable>();
@@ -92,48 +92,55 @@ namespace moonolith {
 		}
 	}
 
-// 			template<class TreeT, int DIM>
-// 			void testExchange()
-// 			{
-// 				typedef typename TreeT::DataType DataT;
+			template<class TreeT, int DIM>
+			void test_exchange()
+			{
+				typedef typename TreeT::DataType DataT;
 
-// 				bool printAllInfo = false;
+				bool printAllInfo = false;
 
-// 				Communicator world;
-// 				world.barrier();
+				Communicator world;
+				world.barrier();
 
-// 				std::shared_ptr<TreeT> tree = build_test_tree<TreeT, DIM>(1000);
+				std::shared_ptr<TreeT> tree = build_test_tree<TreeT, DIM>(1000);
 
-// 				AsynchLookUpTableBuilder<TreeT> builder;
-// 				std::shared_ptr<LookUpTable> table = std::make_shared<LookUpTable>();
-// 				bool ok = builder.build_for(world, *tree, table);
+				AsynchLookUpTableBuilder<TreeT> builder;
+				std::shared_ptr<LookUpTable> table = std::make_shared<LookUpTable>();
+				bool ok = builder.build_for(world, *tree, table);
 
-// 				assert( table->check_consistency(world) ); 
-// 				table->compute_statistics(world);
-// 				table->describeStats(logger() );
+				assert(ok);
+				assert( table->check_consistency(world) ); 
+				table->compute_statistics(world);
+				table->describe_stats(logger() );
 
 
-// 				//Exchange<TreeT> ex(table, world);
-// 				// express::Array< express::Array<DataT, express::Resizable> > resources;
-// 				// ex.apply(*tree, resources);
+				Exchange<TreeT> ex(table, world);
+				std::vector< std::vector<DataT> > resources;
+				ex.apply(*tree, resources);
 
-// 				// if(printAllInfo) {
-// 				// 	world.barrier();
+				if(printAllInfo) {
+					world.barrier();
 
-// 				// 	for(int i = 0; i < world.size(); ++i) {
-// 				// 		if(i == world.rank()) {
-// 				// 			logger()  << "--------------------------------------------------------------------------------" << std::endl;
-// 				// 			logger()  << resources << std::endl;
-// 				// 			logger()  << std::flush;
-// 				// 			logger() << "--------------------------------------------------------------------------------" << std::endl;
-// 				// 		}
+					for(int i = 0; i < world.size(); ++i) {
+						if(i == world.rank()) {
+							logger()  << "--------------------------------------------------------------------------------" << std::endl;
+							for(auto &r : resources) {
+								for(auto r1 : r) {
+									logger() << r1 << " ";
+								}
+								logger() << std::endl;
+							}
 
-// 				// 		world.barrier();
-// 				// 	}
+							logger()  << std::flush;
+							logger() << "--------------------------------------------------------------------------------" << std::endl;
+						}
 
-// 				// 	world.barrier();
-// 				// }
-// 			}
+						world.barrier();
+					}
+
+					world.barrier();
+				}
+			}
 // #endif //WITH_MPI
 
 // 			CUTK_TEST_CASE(CutLibppTest, testLocalNTree)
@@ -194,19 +201,19 @@ namespace moonolith {
 // 				{
 // 					static const int DIM = 1;
 // 					typedef TestTree<DIM> TreeT;
-// 					testExchange<TreeT, DIM>();
+// 					test_exchange<TreeT, DIM>();
 // 				}
 
 // 				{
 // 					static const int DIM = 2;
 // 					typedef TestTree<DIM> TreeT;
-// 					testExchange<TreeT, DIM>();
+// 					test_exchange<TreeT, DIM>();
 // 				}
 
 // 				{
 // 					static const int DIM = 3;
 // 					typedef TestTree<DIM> TreeT;
-// 					testExchange<TreeT, DIM>();
+// 					test_exchange<TreeT, DIM>();
 // 				}
 // 			}
 // #endif //WITH_MPI
@@ -275,19 +282,19 @@ namespace moonolith {
 // 				{
 // 					static const int DIM = 1;
 // 					typedef TestTreeWithSpan<DIM> TreeT;
-// 					testExchange<TreeT, DIM>();
+// 					test_exchange<TreeT, DIM>();
 // 				}
 
 // 				{
 // 					static const int DIM = 2;
 // 					typedef TestTreeWithSpan<DIM> TreeT;
-// 					testExchange<TreeT, DIM>();
+// 					test_exchange<TreeT, DIM>();
 // 				}
 
 // 				{
 // 					static const int DIM = 3;
 // 					typedef TestTreeWithSpan<DIM> TreeT;
-// 					testExchange<TreeT, DIM>();
+// 					test_exchange<TreeT, DIM>();
 // 				}
 // 			}
 // #endif //WITH_MPI
@@ -304,6 +311,7 @@ namespace moonolith {
 		std::cout << "test_tree\n" << std::endl;
 
 		test_local_tree<TestTreeWithSpan<2>, 2>(false);
-		test_lookup_table_builder<TestTreeWithSpan<2>, 2>(true);
+		test_lookup_table_builder<TestTreeWithSpan<2>, 2>(false);
+		test_exchange<TestTreeWithSpan<2>, 2>();
 	}
 }

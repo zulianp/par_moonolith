@@ -27,10 +27,10 @@ namespace moonolith {
 		{
 			typedef std::set<DataHandle> DataHandleSet;
 
-			std::vector<ByteInputStream> recv_buffers(comm_.size());
+			std::vector<ByteInputBuffer> recv_buffers(comm_.size());
 			std::vector<ByteOutputBuffer> send_buffers(comm_.size());
 
-			for(Integer d = 0; d < lookup_table_->data_2_proc().size(); ++d) {
+			for(std::size_t d = 0; d < lookup_table_->data_2_proc().size(); ++d) {
 				for(auto r : lookup_table_->data_2_proc()[d]) {
 					if(r == comm_.rank()) continue;
 
@@ -45,7 +45,8 @@ namespace moonolith {
 			for(Integer i = 0; i < n_connections; ++i) {
 				Integer rank, index;
 				while (!comm_.test_recv_any( &rank, &index )) {}
-				ByteInputStream &is(recv_buffers[rank]);
+				ByteInputStream &is = recv_buffers[rank];
+
 				while(is.good()) {
 					DataType d;
 					is >> d;
@@ -63,7 +64,7 @@ namespace moonolith {
 		{
 			typedef std::set<DataHandle> DataHandleSet;
 
-			std::vector<ByteInputStream> recv_buffers(comm_.size());
+			std::vector<ByteInputBuffer> recv_buffers(comm_.size());
 			std::vector<ByteOutputBuffer> send_buffers(comm_.size());
 
 			for(Integer d = 0; d < lookup_table_->data_2_proc().size(); ++d) {
@@ -81,7 +82,8 @@ namespace moonolith {
 			for(Integer i = 0; i < n_connections; ++i) {
 				Integer rank, index;
 				while (!comm_.test_recv_any( &rank, &index )) {}
-				ByteInputStream &is(recv_buffers[rank]);
+				ByteInputStream &is = recv_buffers[rank];
+				
 				while(is.good()) {
 					typename RemoteResources::value_type::value_type d;
 					is >> d;

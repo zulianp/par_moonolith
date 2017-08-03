@@ -293,9 +293,7 @@ namespace moonolith {
 			return _storage[index];
 		}
 	};
-
-
-
+	
 }
 
 #endif //MOONOLITH_OUTPUT_STREAM_HPP

@@ -37,7 +37,7 @@ namespace moonolith {
 		bool intersects(const AABB &bound) const
 		{
 			for(Integer i = 0; i < Dimension; ++i) {
-				if(min_[i] > bound.max_[i] || max_[i] < bound.min_[i]) {
+				if(min(i) > bound.max(i) || max(i) < bound.min(i)) {
 					return false;
 				}
 			}
@@ -69,8 +69,8 @@ namespace moonolith {
 		virtual AABB &operator +=(const AABB &bound)
 		{
 			for(Integer i = 0; i < Dimension; ++i) {
-				min_[i] = std::min(min_[i], bound.min_[i]);
-				max_[i] = std::max(max_[i], bound.max_[i]);
+				set_min(i, std::min(min(i), bound.min(i)));
+				set_max(i, std::max(max(i), bound.max(i)));
 			}
 
 			return *this;
@@ -79,8 +79,8 @@ namespace moonolith {
 		virtual AABB &operator +=(const std::array<T, Dimension> &point)
 		{
 			for(Integer i = 0; i < Dimension; ++i) {
-				min_[i] = std::min(min_[i], point[i]);
-				max_[i] = std::max(max_[i], point[i]);
+				set_min(i, std::min(min(i), point[i]));
+				set_max(i, std::max(max(i), point[i]));
 			}
 
 			return *this;
@@ -88,7 +88,7 @@ namespace moonolith {
 
 		virtual bool empty() const
 		{
-			return max_[0] < min_[0];
+			return max(0) < min(0);
 		}
 
 		//puts this in the intial state

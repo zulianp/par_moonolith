@@ -7,9 +7,8 @@ namespace moonolith {
 	template<class TreeT, int DIM>
 	void test_local_tree(const bool verbose = false)
 	{
-				//testing it in R^DIM
 		typedef typename TreeT::DataType DataT;
-		std::shared_ptr<TreeT> tree = build_test_tree<TreeT, DIM>(200);
+		std::shared_ptr<TreeT> tree = build_test_tree<TreeT, DIM>(10);
 
 		tree->refine();
 
@@ -21,10 +20,8 @@ namespace moonolith {
 			tree->walk(desc);
 		}
 
-				// std::cout << "xxxxxxxxxxxxxxxxxxxxxxx" << std::endl;
 		std::shared_ptr< CheckCanRefine<TreeT> > check = std::make_shared< CheckCanRefine<TreeT> >();
 		tree->apply(check);
-				// std::cout << "xxxxxxxxxxxxxxxxxxxxxxx" << std::endl;
 
 		assert(!check->success());
 
@@ -32,6 +29,7 @@ namespace moonolith {
 		DataT &d1 = tree->data(0);
 		std::shared_ptr< Iterable<DataHandle> > result;
 		bool ok = tree->match(d1, result);
+
 		assert(ok);
 	}
 
@@ -92,226 +90,120 @@ namespace moonolith {
 		}
 	}
 
-			template<class TreeT, int DIM>
-			void test_exchange()
-			{
-				typedef typename TreeT::DataType DataT;
+	template<class TreeT, int DIM>
+	void test_exchange()
+	{
+		typedef typename TreeT::DataType DataT;
 
-				bool printAllInfo = false;
+		bool print_all_info = false;
 
-				Communicator world;
-				world.barrier();
+		Communicator world;
+		world.barrier();
 
-				std::shared_ptr<TreeT> tree = build_test_tree<TreeT, DIM>(1000);
+		std::shared_ptr<TreeT> tree = build_test_tree<TreeT, DIM>(50);
 
-				AsynchLookUpTableBuilder<TreeT> builder;
-				std::shared_ptr<LookUpTable> table = std::make_shared<LookUpTable>();
-				bool ok = builder.build_for(world, *tree, table);
+		AsynchLookUpTableBuilder<TreeT> builder;
+		std::shared_ptr<LookUpTable> table = std::make_shared<LookUpTable>();
+		bool ok = builder.build_for(world, *tree, table);
 
-				assert(ok);
-				assert( table->check_consistency(world) ); 
-				table->compute_statistics(world);
-				table->describe_stats(logger() );
+		assert(ok);
+		assert( table->check_consistency(world) ); 
+		table->compute_statistics(world);
+		table->describe_stats(logger() );
 
 
-				Exchange<TreeT> ex(table, world);
-				std::vector< std::vector<DataT> > resources;
-				ex.apply(*tree, resources);
+		Exchange<TreeT> ex(table, world);
+		std::vector< std::vector<DataT> > resources;
+		ex.apply(*tree, resources);
 
-				if(printAllInfo) {
-					world.barrier();
+		if(print_all_info) {
+			world.barrier();
 
-					for(int i = 0; i < world.size(); ++i) {
-						if(i == world.rank()) {
-							logger()  << "--------------------------------------------------------------------------------" << std::endl;
-							for(auto &r : resources) {
-								for(auto r1 : r) {
-									logger() << r1 << " ";
-								}
-								logger() << std::endl;
-							}
-
-							logger()  << std::flush;
-							logger() << "--------------------------------------------------------------------------------" << std::endl;
+			for(int i = 0; i < world.size(); ++i) {
+				if(i == world.rank()) {
+					logger()  << "--------------------------------------------------------------------------------" << std::endl;
+					for(auto &r : resources) {
+						for(auto r1 : r) {
+							logger() << r1 << " ";
 						}
-
-						world.barrier();
+						logger() << std::endl;
 					}
 
-					world.barrier();
+					logger()  << std::flush;
+					logger() << "--------------------------------------------------------------------------------" << std::endl;
 				}
+
+				world.barrier();
 			}
-// #endif //WITH_MPI
 
-// 			CUTK_TEST_CASE(CutLibppTest, testLocalNTree)
-// 			{
-// 				//testing it in R^DIM
-// 				{
-// 					static const int DIM = 1;
-// 					typedef TestTree<DIM> TreeT;
-// 					testLocalTree<TreeT, DIM>();
-// 				}
-
-// 				{
-// 					static const int DIM = 2;
-// 					typedef TestTree<DIM> TreeT;
-// 					testLocalTree<TreeT, DIM>();
-// 				}
-
-// 				{
-// 					static const int DIM = 3;
-// 					typedef TestTree<DIM> TreeT;
-// 					testLocalTree<TreeT, DIM>();
-// 				}
-// 			}
-
-// #ifdef WITH_MPI
-// 			CUTK_TEST_CASE(CutLibppTest, testNTreeLookUpTableBuilder)
-// 			{
-// 				bool verbose = false;
-// 				//testing it in R^DIM
-// 				{
-// 					static const int DIM = 1;
-// 					typedef TestTree<DIM> TreeT;
-// 					test_lookup_table_builder<TreeT, DIM>(verbose);
-// 				}
-
-// 				if(verbose) logger() << "--------------------------------------------------------------------------------" << std::endl;
-
-// 				{
-// 					static const int DIM = 2;
-// 					typedef TestTree<DIM> TreeT;
-// 					test_lookup_table_builder<TreeT, DIM>();
-// 				}
-
-// 				if(verbose) logger() << "--------------------------------------------------------------------------------" << std::endl;
-
-// 				{
-// 					static const int DIM = 3;
-// 					typedef TestTree<DIM> TreeT;
-// 					test_lookup_table_builder<TreeT, DIM>(verbose);
-// 				}
-
-// 				if(verbose) logger() << "--------------------------------------------------------------------------------" << std::endl;
-
-// 			}
-
-// 			CUTK_TEST_CASE(CutLibppTest, testNTreeExchange)
-// 			{
-// 				{
-// 					static const int DIM = 1;
-// 					typedef TestTree<DIM> TreeT;
-// 					test_exchange<TreeT, DIM>();
-// 				}
-
-// 				{
-// 					static const int DIM = 2;
-// 					typedef TestTree<DIM> TreeT;
-// 					test_exchange<TreeT, DIM>();
-// 				}
-
-// 				{
-// 					static const int DIM = 3;
-// 					typedef TestTree<DIM> TreeT;
-// 					test_exchange<TreeT, DIM>();
-// 				}
-// 			}
-// #endif //WITH_MPI
-
-// //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// ////////////////////////////////////////////////////////// TEST NTREE WITH SPAN //////////////////////////////////////////////////////////////
-// //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// 			CUTK_TEST_CASE(CutLibppTest, testLocalNTreeWithSpan)
-// 			{
-
-// 				{
-// 					static const int DIM = 1;
-// 					typedef TestTreeWithSpan<DIM> TreeT;
-// 					testLocalTree<TreeT, DIM>();
-// 				}
-
-// 				{
-// 					static const int DIM = 2;
-// 					typedef TestTreeWithSpan<DIM> TreeT;
-// 					testLocalTree<TreeT, DIM>();
-// 				}
-
-// 				{
-// 					static const int DIM = 3;
-// 					typedef TestTreeWithSpan<DIM> TreeT;
-// 					testLocalTree<TreeT, DIM>();
-// 				}
-// 			}
-
-
-// #ifdef WITH_MPI
-// 			CUTK_TEST_CASE(CutLibppTest, testNTreeWithSpanLookUpTableBuilder)
-// 			{
-// 				bool verbose = false;
-// 							//testing it in R^DIM
-// 				{
-// 					static const int DIM = 1;
-// 					typedef TestTreeWithSpan<DIM> TreeT;
-// 					test_lookup_table_builder<TreeT, DIM>(verbose);
-// 				}
-
-// 				if(verbose) logger() << "--------------------------------------------------------------------------------" << std::endl;
-
-// 				{
-// 					static const int DIM = 2;
-// 					typedef TestTreeWithSpan<DIM> TreeT;
-// 					test_lookup_table_builder<TreeT, DIM>(verbose);
-// 				}
-
-// 				if(verbose) logger() << "--------------------------------------------------------------------------------" << std::endl;
-
-// 				{
-// 					static const int DIM = 3;
-// 					typedef TestTreeWithSpan<DIM> TreeT;
-// 					test_lookup_table_builder<TreeT, DIM>(verbose);
-// 				}
-
-// 				if(verbose) logger() << "--------------------------------------------------------------------------------" << std::endl;
-
-// 			}
-
-// 			CUTK_TEST_CASE(CutLibppTest, testNTreeWithSpanExchange)
-// 			{
-// 				{
-// 					static const int DIM = 1;
-// 					typedef TestTreeWithSpan<DIM> TreeT;
-// 					test_exchange<TreeT, DIM>();
-// 				}
-
-// 				{
-// 					static const int DIM = 2;
-// 					typedef TestTreeWithSpan<DIM> TreeT;
-// 					test_exchange<TreeT, DIM>();
-// 				}
-
-// 				{
-// 					static const int DIM = 3;
-// 					typedef TestTreeWithSpan<DIM> TreeT;
-// 					test_exchange<TreeT, DIM>();
-// 				}
-// 			}
-// #endif //WITH_MPI
-
-
-
-// 		};
-// 		CUTK_TEST_SUITE_REGISTRATION(CutLibppTest);
-// 	}
-
+			world.barrier();
+		}
+	}
 
 	void run_tests()
 	{
 		std::cout << "test_tree\n" << std::endl;
 
-		test_local_tree<TestTreeWithSpan<2>, 2>(false);
-		test_lookup_table_builder<TestTreeWithSpan<2>, 2>(false);
-		test_exchange<TestTreeWithSpan<2>, 2>();
+		{
+			static const int DIM = 1;
+			typedef TestTree<DIM> TreeT;
+			test_local_tree<TreeT, DIM>();
+		}
+
+		{
+			static const int DIM = 2;
+			typedef TestTree<DIM> TreeT;
+			test_local_tree<TreeT, DIM>();
+		}
+
+		{
+			static const int DIM = 3;
+			typedef TestTree<DIM> TreeT;
+			test_local_tree<TreeT, DIM>();
+		}
+
+		{
+			static const int DIM = 1;
+			typedef TestTreeWithSpan<DIM> TreeT;
+			test_lookup_table_builder<TreeT, DIM>();
+		}
+
+		{
+			static const int DIM = 2;
+			typedef TestTreeWithSpan<DIM> TreeT;
+			test_lookup_table_builder<TreeT, DIM>();
+		}
+
+
+		{
+			static const int DIM = 3;
+			typedef TestTreeWithSpan<DIM> TreeT;
+			test_lookup_table_builder<TreeT, DIM>();
+		}
+
+		{
+			static const int DIM = 1;
+			typedef TestTreeWithSpan<DIM> TreeT;
+			test_exchange<TreeT, DIM>();
+		}
+
+		{
+			static const int DIM = 2;
+			typedef TestTreeWithSpan<DIM> TreeT;
+			test_exchange<TreeT, DIM>();
+		}
+
+		{
+			static const int DIM = 3;
+			typedef TestTreeWithSpan<DIM> TreeT;
+			test_exchange<TreeT, DIM>();
+		}
+
+		// {
+		// 	static const int DIM = 4;
+		// 	typedef TestTreeWithSpan<DIM> TreeT;
+		// 	test_exchange<TreeT, DIM>();
+		// }
 	}
 }
+

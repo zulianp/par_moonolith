@@ -19,12 +19,12 @@ namespace moonolith {
 
 		typedef moonolith::TreeMemory<Traits> TreeMemory;
 
-		virtual bool match(const Node &node) const 
+		virtual bool match(const Node &node) const override
 		{
 			return node.bound().intersects(this->object().bound());
 		}
 
-		virtual bool mustInsert(Leaf &, TreeMemory &) {
+		virtual bool must_insert(Leaf &, TreeMemory &) override {
 			return true;
 		}
 

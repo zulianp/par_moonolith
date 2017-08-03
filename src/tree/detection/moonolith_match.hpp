@@ -60,11 +60,11 @@ namespace moonolith {
 			matches().insert(handle);
 		}
 
-		virtual NavigatorOption visit(Root &root, TreeMemory &memory) { 
+		virtual NavigatorOption visit(Root &root, TreeMemory &memory) override { 
 			return visit(static_cast< Branch &>(root), memory); 
 		}
 
-		inline NavigatorOption visit(Leaf &leaf, TreeMemory &memory) { 
+		inline NavigatorOption visit(Leaf &leaf, TreeMemory &memory) override { 
 			if(leaf.empty()) {
 				return CONTINUE;
 			}
@@ -81,7 +81,7 @@ namespace moonolith {
 			return CONTINUE; 
 		}
 
-		inline NavigatorOption visit(Branch &branch, TreeMemory &memory) { 
+		inline NavigatorOption visit(Branch &branch, TreeMemory &memory) override { 
 			if(!match(branch)) {
 				return SKIP_SUBTREE;
 			}

@@ -32,7 +32,7 @@ namespace moonolith {
 	public:
 		using Navigator<Tree>::walk;
 
-		bool walk(Tree &tree, Visitor &visitor)
+		bool walk(Tree &tree, Visitor &visitor) override
 		{
 			this->_visitor = &visitor;
 
@@ -64,7 +64,7 @@ namespace moonolith {
 			return walk(static_cast<Branch &>(node), visitor, memory);
 		}
 
-		NavigatorOption walk(Branch &branch, Visitor &visitor, TreeMemory &memory) 
+		NavigatorOption walk(Branch &branch, Visitor &visitor, TreeMemory &memory) override
 		{
 			this->_visitor = &visitor;
 
@@ -76,7 +76,7 @@ namespace moonolith {
 			}
 		}
 
-		NavigatorOption walk(Leaf &leaf, Visitor &visitor, TreeMemory &memory) 
+		NavigatorOption walk(Leaf &leaf, Visitor &visitor, TreeMemory &memory) override
 		{
 			this->_visitor = &visitor;
 			return leaf.accept(*this, memory);
@@ -95,7 +95,7 @@ namespace moonolith {
 		}
 
 
-		NavigatorOption visit(Leaf &leaf, TreeMemory &memory) {		
+		NavigatorOption visit(Leaf &leaf, TreeMemory &memory) override {		
 			NavigatorOption opt = _visitor->visit(leaf, memory);
 			if(REFINE == opt) {
 				//begin new 
@@ -121,7 +121,7 @@ namespace moonolith {
 		}
 
 
-		NavigatorOption visit(Branch &branch, TreeMemory &memory) {
+		NavigatorOption visit(Branch &branch, TreeMemory &memory) override {
 			if(!branch.is_root()) {
 				switch ( _visitor->visit(branch, memory) ) {
 					case STOP: return STOP;
@@ -163,7 +163,7 @@ namespace moonolith {
 
 
 
-		NavigatorOption visit(Root &root, TreeMemory &memory) {
+		NavigatorOption visit(Root &root, TreeMemory &memory) override {
 			_nodes.clear();
 
 			NavigatorOption opt = _visitor->visit(root, memory);

@@ -7,6 +7,7 @@ set(MOONOLITH_MODULES
 	utils
 	mpi
 	tree
+	intersection
 	tests
 	)
 

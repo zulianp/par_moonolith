@@ -247,7 +247,7 @@ namespace moonolith {
 			return linear_index_;
 		}
 
-		void synchronize(moonolith::Communicator &comm)
+		void synchronize(Communicator &comm)
 		{	
 			Integer n_levels = stats_.n_levels();
 			comm.all_reduce(&n_levels, 1, moonolith::MPIMax());

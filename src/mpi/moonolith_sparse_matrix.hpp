@@ -26,7 +26,7 @@ namespace express {
 
 	public:
 
-		SparseMatrix(const Communicator &comm = Communicator())
+		SparseMatrix(const Communicator &comm)
 		: comm_(comm), 
 		data_(), 
 		rows_(0), 

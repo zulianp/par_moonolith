@@ -58,7 +58,7 @@ namespace moonolith {
 			{}
 		};
 		
-		bool build_for(moonolith::Communicator &comm, Tree &tree, const std::shared_ptr<LookUpTable> &lookUpTable)
+		bool build_for(Communicator &comm, Tree &tree, const std::shared_ptr<LookUpTable> &lookUpTable)
 		{
 			if(comm.is_alone()) return true;
 
@@ -133,7 +133,7 @@ namespace moonolith {
 
 				ready_to_send.clear();
 
-				typedef moonolith::Communicator::Activity Activity;
+				typedef Communicator::Activity Activity;
 				Activity a;
 				Integer completed = -1;
 				while(a.type == Activity::NONE) {

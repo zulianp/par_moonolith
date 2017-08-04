@@ -18,7 +18,6 @@ namespace moonolith {
 	std::string mpi_error_2_string(const int errorCode);
 	int world_rank();
 	
-	
 	MPI_Datatype mpi_data_type_double();
 	MPI_Datatype mpi_data_type_long();
 	MPI_Datatype mpi_data_type_float();
@@ -148,7 +147,6 @@ namespace moonolith {
 			return *this;
 		}
 		
-		
 		/**
 		 * @param buffer the outgoing message
 		 * @param size the size of the outgoing message
@@ -162,7 +160,6 @@ namespace moonolith {
 		}
 		
 		int i_send(void * buffer, const int size, const int to, const int tag, MPI_Datatype type);
-		
 		
 		template<class OutputStream>
 		void i_send(OutputStream &os, const int to, const int tag)
@@ -185,17 +182,16 @@ namespace moonolith {
 		
 		int i_recv(void *buffer, const int size, const int from, const int tag, MPI_Datatype type);
 		
-		
 		void exscan(void *input, void *output, const int n, MPI_Datatype type, MPI_Op op);
 		
 		template<typename T>
 		void v_cum_sum(T *input, T *output, const int size)
 		{
-			T localCumSum = 0;
-			for(int i = 0; i < size; ++i) localCumSum += input[i];
+			T local_cum_sum = 0;
+			for(int i = 0; i < size; ++i) local_cum_sum += input[i];
 			
 			T temp = 0;
-			exscan((void *) &localCumSum, (void *) &temp, 1, mpi_data_type<T>(), MPISum().value());
+			exscan((void *) &local_cum_sum, (void *) &temp, 1, mpi_data_type<T>(), MPISum().value());
 			
 			if(!size) return;
 			
@@ -280,7 +276,6 @@ namespace moonolith {
 			assert(size >= 0);
 			all_reduce_in_place(val, size, mpi_data_type<T>(), op);
 		}
-		
 		
 		template< typename T >
 		void all_reduce(T * val, const int size, const MPIOp &op) const
@@ -384,8 +379,7 @@ namespace moonolith {
 		template< typename T >
 		int i_probe_any(Integer * source)
 		{
-			return i_probe_any(source, mpi_data_type<T>());
-			
+			return i_probe_any(source, mpi_data_type<T>());	
 		}
 		
 		int i_probe_any(Integer * source, MPI_Datatype type);
@@ -485,7 +479,6 @@ namespace moonolith {
 		}
 		
 		bool unstructured_all_gather(ByteOutputStream &send_buffer, std::vector<ByteInputBuffer> &recv_buffer, const bool blocking);
-		
 	};
 }
 

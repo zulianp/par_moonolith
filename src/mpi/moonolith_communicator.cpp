@@ -1,41 +1,35 @@
 
 #include "moonolith_communicator.hpp"
 
-
 #define MOONOLITH_MPI_CATCH_ERROR(expr)  { int ret = (expr); if(MPI_SUCCESS != ret)  std::cerr << "[" << world_rank() << "][Error] mpi error " << mpi_error_2_string(ret) << " code: " << ret << "(" << __FILE__ << ":" << __LINE__ << ")" << std::endl; }
 
-
 namespace moonolith {
+
 	MPI_Datatype mpi_data_type_double()
 	{
 		return MPI_DOUBLE;
 	}
-
 	
 	MPI_Datatype mpi_data_type_long()
 	{
 		return MPI_LONG;
 	}
-
 	
 	MPI_Datatype mpi_data_type_float()
 	{
 		return MPI_FLOAT;
 	}
 
-	
 	MPI_Datatype mpi_data_type_int()
 	{
 		return MPI_INT;
 	}
-
 	
 	MPI_Datatype mpi_data_type_char()
 	{
 		return MPI_CHAR;
 	}
 
-	
 	MPI_Datatype mpi_data_type_byte()
 	{
 		return MPI_BYTE;

@@ -18,7 +18,7 @@ namespace moonolith {
 		typedef typename Tree::Node Node;
 		typedef typename Traits::DataType DataType;
 
-		Exchange(const std::shared_ptr<LookUpTable> &table, const Communicator &comm = Communicator())
+		Exchange(const std::shared_ptr<LookUpTable> &table, const Communicator &comm)
 		: comm_(comm), lookup_table_(table)
 		{}
 

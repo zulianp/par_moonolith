@@ -178,6 +178,10 @@ namespace moonolith {
 			   	for(Integer i = 0; i < n; ++i) {
 			   		auto &d = remote_data_for_rank[offset + i];
 					is >> d;
+
+					//for simplifying the writing i change the handle 
+					//by adding the offset such that the handle is unique 
+					//and aligned with the data position in the container
 					d.set_handle(offset + i);
 			   	}
 			},
@@ -185,7 +189,7 @@ namespace moonolith {
 			   const Integer recv_rank,
 			   const std::vector<Integer>::const_iterator &begin,
 			   const std::vector<Integer>::const_iterator &end,
-			   const DataContainer &data,
+			   const DataContainer &data_container,
 			   OutputStream &os) {
 
 			   	(void) owner_rank;
@@ -194,7 +198,7 @@ namespace moonolith {
 				const Integer n = std::distance(begin, end);
 				os << n;
 				for(auto it = begin; it != end; ++it) {
-					os << data[*it];
+					os << data_container[*it];
 				}
 			},	
 			[&n_isect, &n_false_positives](const DataT &left, const DataT &right) {

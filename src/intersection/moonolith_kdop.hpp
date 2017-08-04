@@ -1,6 +1,7 @@
 #ifndef MOONOLITH_K_DOP_HPP
 #define MOONOLITH_K_DOP_HPP 
 
+#include "moonolith_stream.hpp"
 #include "moonolith_serializable.hpp"
 #include "moonolith_describable.hpp"
 #include <vector>
@@ -103,11 +104,6 @@ namespace moonolith {
 		std::array<T, Directions> min_, max_;
 	};
 
-	template<Integer Dimensions, 
-	Integer Directions,
-	typename T>
-	class KDOP {};
-
 	template<typename T>
 	struct kdop_projector_2_2
 	{
@@ -132,7 +128,6 @@ namespace moonolith {
 			projections[2] =  point[0] - point[1] + point[2];
 			projections[4] = -point[0] + point[1] + point[2];
 		}
-
 	};
 
 	template<typename T>
@@ -151,7 +146,6 @@ namespace moonolith {
 			projections[7] = point[0] - point[1];
 			projections[8] = point[0] - point[2];
 		}
-
 	};
 
 	template<typename T>
@@ -175,8 +169,14 @@ namespace moonolith {
 			projections[11] = point[0] + point[1] + point[2];
 			projections[12] = point[1] - point[2];
 		}
-
 	};
+
+	template<
+	Integer Dimensions, 
+	Integer Directions,
+	typename T
+	>
+	class KDOP {};
 
 	template<typename T>
 	class KDOP<2, 2, T> : public KDOPBase<2, 2, T, kdop_projector_2_2<T> > {};
@@ -190,7 +190,10 @@ namespace moonolith {
 	template<typename T>
 	class KDOP<3, 13, T> : public KDOPBase<3, 13, T, kdop_projector_3_13<T> > {};
 
-	typedef moonolith::KDOP<2, 2, double> KDOP22d;
+	typedef moonolith::KDOP<2, 2, double>  KDOP2x2d;
+	typedef moonolith::KDOP<3, 4, double>  KDOP3x4d;
+	typedef moonolith::KDOP<3, 9, double>  KDOP3x9d;
+	typedef moonolith::KDOP<3, 13, double> KDOP3x13d;
 }
 
 #endif //MOONOLITH_K_DOP_HPP

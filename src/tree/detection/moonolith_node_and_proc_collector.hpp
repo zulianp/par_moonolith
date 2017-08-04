@@ -30,17 +30,17 @@ namespace moonolith {
 			remote_node_ = &remote_node;
 			remote_rank_ = remote_rank;
 
-			_current_work_batch = std::make_shared<WorkBatch>();
+			current_work_batch_ = std::make_shared<WorkBatch>();
 
 
 			BreadthFirstNavigator<Tree> nav;
 			nav.walk(node, *this, tree.memory());
 
 			
-			_work->reserve(tree.memory().nNodes());
-			_current_work_batch->set_global_handle(node.global_handle());
-			_current_work_batch->set_owner_rank(owner_rank_);
-			_work->addBatch(node.handle(), remote_rank, _current_work_batch);
+			_work->reserve(tree.memory().n_nodes());
+			current_work_batch_->set_global_handle(node.global_handle());
+			current_work_batch_->set_owner_rank(owner_rank_);
+			_work->add_batch(node.handle(), remote_rank, current_work_batch_);
 
 
 			remote_node_ = NULL; 
@@ -55,7 +55,7 @@ namespace moonolith {
 			batch->set_global_handle(node.global_handle());
 			batch->set_owner_rank(owner_rank_);
 			batch->insert(node.data_begin(), node.data_end());
-			_work->addBatch(node.handle(), owner_rank_, batch);
+			_work->add_batch(node.handle(), owner_rank_, batch);
 		}
 
 		virtual void traversal_terminated() override {}
@@ -71,7 +71,7 @@ namespace moonolith {
 			memory.each(node.handle(), [&node, this](const DataHandle &handle, DataType &data)
 			{
 				if(remote_node_->match(data)) {
-					this- _current_work_batch->insert(handle);
+					this->current_work_batch_->insert(handle);
 				}
 			}
 			);
@@ -124,7 +124,7 @@ namespace moonolith {
 		const RemoteNode * remote_node_;
 		Integer remote_rank_;
 		Integer owner_rank_;
-		std::shared_ptr<WorkBatch> _current_work_batch;
+		std::shared_ptr<WorkBatch> current_work_batch_;
 		std::shared_ptr<WorkTable> _work;
 	};
 }

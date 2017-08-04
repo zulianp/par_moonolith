@@ -141,6 +141,77 @@ namespace moonolith {
 		}
 	}
 
+	template<class TreeT, int DIM>
+	void test_search_and_compute()
+	{
+		typedef typename TreeT::DataType DataT;
+		typedef typename TreeT::DataContainer DataContainer;
+
+		Communicator world;
+		world.barrier();
+
+		std::shared_ptr<TreeT> tree = build_test_tree<TreeT, DIM>(50);
+		std::shared_ptr<Predicate> predicate = std::make_shared<Predicate>();
+
+		SearchSettings ss;
+		ss.verbosity_level = 2;
+
+		Integer n_isect = 0;
+		Integer n_false_positives = 0;
+		search_and_compute(world, tree, predicate, 
+			[](const Integer owner_rank, 
+			   const Integer sender_rank, 
+			   const bool is_forwarding, 
+			   DataContainer &remote_data_for_rank, 
+			   InputStream &is) {
+
+				(void) owner_rank;
+				(void) sender_rank;
+				(void) is_forwarding;
+
+			   	Integer n;
+			   	is >> n;
+
+			   	const Integer offset = remote_data_for_rank.size();
+			   	remote_data_for_rank.resize(offset + n);
+			   	
+			   	for(Integer i = 0; i < n; ++i) {
+			   		auto &d = remote_data_for_rank[offset + i];
+					is >> d;
+					d.set_handle(offset + i);
+			   	}
+			},
+			[](const Integer owner_rank, 
+			   const Integer recv_rank,
+			   const std::vector<Integer>::const_iterator &begin,
+			   const std::vector<Integer>::const_iterator &end,
+			   const DataContainer &data,
+			   OutputStream &os) {
+
+			   	(void) owner_rank;
+			   	(void) recv_rank;
+
+				const Integer n = std::distance(begin, end);
+				os << n;
+				for(auto it = begin; it != end; ++it) {
+					os << data[*it];
+				}
+			},	
+			[&n_isect, &n_false_positives](const DataT &left, const DataT &right) {
+				if(left.bound().intersects(right.bound())) {
+					++n_isect;
+					return true;
+				} else {
+					++n_false_positives;
+					return false;
+				}
+			},
+			ss
+			);
+
+		std::cout << world << " n_isect: " << n_isect << ", n_false_positives: " << n_false_positives << std::endl;
+	}
+
 	void run_tests()
 	{
 		std::cout << "test_tree\n" << std::endl;
@@ -205,6 +276,11 @@ namespace moonolith {
 		// 	typedef TestTreeWithSpan<DIM> TreeT;
 		// 	test_exchange<TreeT, DIM>();
 		// }
+		{
+			static const int DIM = 2;
+			typedef TestTreeWithSpan<DIM> TreeT;
+			test_search_and_compute<TreeT, DIM>();
+		}
 	}
 }
 

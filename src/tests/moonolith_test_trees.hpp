@@ -112,12 +112,19 @@ namespace moonolith {
 			}
 		}
 
+		static inline Integer n_dims() 
+		{
+			return Dimension;
+		}
+
 		std::array<T, Dimension> min_, max_;
 	};
 
 	template<Integer Dimension, typename T>
 	class AABBWithSpan  : public Describable, public Serializable {
 	public:
+		typedef moonolith::AABB<Dimension, T> StaticBound;
+		typedef moonolith::AABB<Dimension, T> DynamicBound;
 
 		void read(InputStream &is) override
 		{
@@ -184,6 +191,11 @@ namespace moonolith {
 			dynamic_bound_.clear();
 		}
 
+		static inline Integer n_dims() 
+		{
+			return Dimension;
+		}
+
 		AABBWithSpan()
 		{
 			clear();
@@ -214,7 +226,13 @@ namespace moonolith {
 	template<Integer Dimension, class Bound>
 	class TestData : public Serializable, public Describable {
 	public:
+
+		Integer handle_;
 		Bound bound_;
+
+		TestData(const Integer handle = -1)
+		: handle_(handle)
+		{}
 
 		const Bound &bound() const
 		{
@@ -228,12 +246,28 @@ namespace moonolith {
 
 		void apply_read_write(Stream &stream) override
 		{
+			stream & handle_;
 			stream & bound_;
 		}
 
 		void describe(std::ostream &os) const
 		{
 			bound_.describe(os);
+		}
+
+		inline Integer handle() const
+		{
+			return handle_;
+		}
+
+		inline void set_handle(const Integer handle)
+		{
+			handle_ = handle;
+		}
+
+		inline Integer tag() const
+		{
+			return -1;
 		}
 	};
 
@@ -310,12 +344,12 @@ namespace moonolith {
 
 		Communicator world;
 		srand(world.rank());
-		bool isOdd = world.rank() % 2;
+		bool is_odd = world.rank() % 2;
 
 		std::shared_ptr<TreeT> tree = TreeT::New();
 		tree->reserve(n + 2);
 
-		DataT d1, d2;
+		DataT d1(0), d2(1);
 
 		std::array<double, Dimension> min1, min2, max1, max2;
 		std::fill(min1.begin(), min1.end(), -1.);
@@ -335,11 +369,13 @@ namespace moonolith {
 		std::array<double, Dimension> x1, x2;
 
 		for(Integer i = 0; i < n; ++i) {
-			DataT d;
-			if(isOdd) {
+			DataT d(2 + i);
+			if(is_odd) {
 				fill_random(x1.begin(), x1.end(), 0, 99);
+				fill_random(x2.begin(), x2.end(), 0, 99);
 			} else {
 				fill_random(x1.begin(), x1.end(), -100, -2);
+				fill_random(x2.begin(), x2.end(), -100, -2);
 			}
 
 			d.bound() += x1;

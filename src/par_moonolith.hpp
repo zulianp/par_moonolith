@@ -111,7 +111,7 @@ namespace moonolith {
         const bool use_synch = settings.use_synch;
         const bool enable_stats = settings.enable_stats;
         const int verbosity_level = settings.verbosity_level;
-        const bool useLinearCost = settings.use_linear_cost;
+        const bool use_linear_cost = settings.use_linear_cost;
 
         // Clock clock;
 
@@ -128,8 +128,8 @@ namespace moonolith {
 
         std::shared_ptr<WorkTable> worktable = std::make_shared<WorkTable>();
         auto collector = std::make_shared<NodeAndProcCollector<NTreeT> >(worktable);
-        collector->setOwnerRank(comm.rank());
-        builder->addTraversalListener(collector);
+        collector->set_owner_rank(comm.rank());
+        builder->add_traversal_listener(collector);
         builder->set_must_build_data_lookup(false);
 
 
@@ -147,24 +147,24 @@ namespace moonolith {
         if (predicate) {
             if (predicate->match_local_data()) {
                 tree->refine();
-                for (auto nodeptr : tree->memory().nodes()) {
+                for (auto node_ptr : tree->memory().nodes()) {
                     //must compute intersection for local related data
-                    if (nodeptr->hasData() && predicate->tags_are_related(nodeptr->tags().begin(), nodeptr->tags().end(),
-                                                                        nodeptr->tags().begin(),
-                                                                        nodeptr->tags().end())) {
+                    if (node_ptr->has_data() && predicate->tags_are_related(node_ptr->tags().begin(), node_ptr->tags().end(),
+                                                                        node_ptr->tags().begin(),
+                                                                        node_ptr->tags().end())) {
 
-                        collector->addLocalEntry(*tree, *nodeptr);
+                        collector->add_local_entry(*tree, *node_ptr);
                     }
                 }
             }
         } else {
             tree->refine();
-            for (auto nodeptr : tree->memory().nodes()) {
+            for (auto node_ptr : tree->memory().nodes()) {
                 //must compute intersection for local related data
-                if (nodeptr->hasData() && predicate->tags_are_related(nodeptr->tags().begin(), nodeptr->tags().end(),
-                                                                    nodeptr->tags().begin(), nodeptr->tags().end())) {
+                if (node_ptr->has_data() && predicate->tags_are_related(node_ptr->tags().begin(), node_ptr->tags().end(),
+                                                                    node_ptr->tags().begin(), node_ptr->tags().end())) {
 
-                    collector->addLocalEntry(*tree, *nodeptr);
+                    collector->add_local_entry(*tree, *node_ptr);
                 }
             }
         }
@@ -190,7 +190,7 @@ namespace moonolith {
         tree->memory().synchronize(comm);
         ////////////////////////////////////////////////////////////////////////////////
         LoadBalancer<NTreeT> balancer;
-        balancer.setUseLinearCost(useLinearCost);
+        balancer.set_use_linear_cost(use_linear_cost);
         balancer.balance(comm, *tree, *worktable);
         ////////////////////////////////////////////////////////////////////////////////
         MOONOLITH_EVENT_END("load_balancing");

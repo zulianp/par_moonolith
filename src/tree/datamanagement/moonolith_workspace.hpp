@@ -92,7 +92,7 @@ namespace moonolith {
             assert(!comm.has_pending_requests());
 
             std::vector<ByteOutputBuffer> os(comm.size());
-            std::vector<Integer> mapping(tree.memory().nData());
+            std::vector<Integer> mapping(tree.memory().n_data());
 
             if(this->verbose()) {
                 root_describe("Workspace: exchange begin", comm, std::cout);
@@ -142,7 +142,7 @@ namespace moonolith {
                 handles.reserve(selection.size());
 
                 for (auto it = selection.begin(); it != selection.end(); ++it) {
-                    handles.push_back(tree.getData(*it).handle());
+                    handles.push_back(tree.data(*it).handle());
                 }
 
                 write(comm.rank(), r, handles.begin(), handles.end(), tree.memory().data(), out);
@@ -375,7 +375,7 @@ namespace moonolith {
 
             Integer index = 0;
             for (auto i : set) {
-                assert(i < mapping.size());
+                assert(std::size_t(i) < mapping.size());
                 assert(i >= 0);
 
                 mapping[i] = index++;
@@ -518,7 +518,7 @@ namespace moonolith {
                         handles.reserve(buffer[t].size());
 
                         for (auto it = buffer[t].begin(); it != buffer[t].end(); ++it) {
-                            handles.push_back(tree.getData(*it).handle());
+                            handles.push_back(tree.data(*it).handle());
                             assert(handles.back() >= 0);
                         }
                         migrate_write(t, r, handles.begin(), handles.end(), tree.memory().data(), os); //WRITE 3
@@ -552,10 +552,10 @@ namespace moonolith {
                     os << rank_1 << rank_2 << nCandidates; //WRITE 5 6 7
                     for (auto canditer : cand_ptr->candidates()) {
                         assert(canditer.first >= 0);
-                        assert(canditer.first < map_first.size());
+                        assert(std::size_t(canditer.first) < map_first.size());
 
                         assert(canditer.second >= 0);
-                        assert(canditer.second < map_second.size());
+                        assert(std::size_t(canditer.second) < map_second.size());
 
                         const Integer first = map_first[canditer.first];
                         const Integer second = map_second[canditer.second];
@@ -671,7 +671,7 @@ namespace moonolith {
             const auto &bound_2 = a2.bound().static_bound();
 
             //skip duplicate intersections (pair will be computed in adjacent node)
-            for (Integer d = 0; d < bound_1.nDims(); ++d) {
+            for (Integer d = 0; d < bound_1.n_dims(); ++d) {
                 const auto m1 = bound_1.min(d);
                 const auto m2 = bound_2.min(d);
 

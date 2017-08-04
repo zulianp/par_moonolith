@@ -129,7 +129,7 @@ namespace moonolith {
     public:
         typedef std::vector<std::shared_ptr<WorkBatch> > WorkArray;
 
-        inline void addBatch(const NodeHandle &handle, const Integer rank, const std::shared_ptr<WorkBatch> &batch)
+        inline void add_batch(const NodeHandle &handle, const Integer rank, const std::shared_ptr<WorkBatch> &batch)
         {
             batch->set_node(handle);
             batch->set_rank(rank);

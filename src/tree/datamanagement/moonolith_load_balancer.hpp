@@ -56,7 +56,8 @@ namespace moonolith {
 
 
 			comm.clear();
-			for(Integer r = 0; r < os.size(); ++r) {
+			const Integer n_os = os.size();
+			for(Integer r = 0; r < n_os; ++r) {
 				if(os[r].empty() || r == comm.rank()) continue;
 
 				is[r].resize(os[r].size());
@@ -146,7 +147,8 @@ namespace moonolith {
 						upbo  = p * average + modulo;
 					}
 
-					for(; offset < node_2_proc.size(); ++offset) {
+					const Integer n2p_size = node_2_proc.size();
+					for(; offset < n2p_size; ++offset) {
 						if(lowbo <= cum_sum[offset] && cum_sum[offset] <= upbo) {
 							node_2_proc[offset] = r;
 						} else //if( cum_sum[offset] > upbo) 
@@ -160,7 +162,9 @@ namespace moonolith {
 			const static int TUPLE_SIZE = 3;
 
 			os.resize(comm.size());
-			for(Integer i = 0; i < node_2_proc.size(); ++i) {
+
+			const Integer n2p_size = node_2_proc.size();
+			for(Integer i = 0; i < n2p_size; ++i) {
 				auto w = work_ptrs[i];
 				const Integer nodeId = tree.node(w->node())->global_handle();
 				const Integer rank = w->rank();
@@ -187,7 +191,9 @@ namespace moonolith {
 
 			for(Integer r = 0; r < comm.size(); ++r) {
 				auto &delegated_to_r = delegated[r];
-				for(Integer i = 0; i < delegated_to_r.size(); ++i) {
+
+				const Integer dtr_size = delegated_to_r.size();
+				for(Integer i = 0; i < dtr_size; ++i) {
 					auto w = delegated_to_r[i];
 					const Integer rank = w->rank();
 					incoming[rank] += TUPLE_SIZE;
@@ -195,7 +201,9 @@ namespace moonolith {
 			}
 
 			is.resize(comm.size());
-			for(Integer i = 0; i < incoming.size(); ++i) {
+
+			const Integer i_size = incoming.size();
+			for(Integer i = 0; i < i_size; ++i) {
 				if(!incoming[i]) continue;
 
 				is[i].resize(incoming[i]);
@@ -209,14 +217,17 @@ namespace moonolith {
 
 			comm.wait_all_recv();
 
-			for(Integer r = 0; r < is.size(); ++r) {
+			const Integer is_size = is.size();
+			for(Integer r = 0; r < is_size; ++r) {
 				if(is[r].empty()) continue;
 
 				auto &input = is[r];
 				auto &delegated_to_r = delegated[r];
 
 				Integer delegated_index = 0;
-				for(Integer k = 0; k < input.size(); k += TUPLE_SIZE) {
+
+				const Integer i_size = input.size();
+				for(Integer k = 0; k < i_size; k += TUPLE_SIZE) {
 					const Integer nodeId = input[k];
 					const Integer worker = input[k+1];
 					const Integer weight = input[k+2];

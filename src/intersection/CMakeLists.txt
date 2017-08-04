@@ -6,11 +6,13 @@ list(APPEND LOCAL_HEADERS
 
 list(APPEND LOCAL_SOURCES 
 	moonolith_aabb.cpp
+	moonolith_kdop.cpp
 	)
 
 
 add_library(par_moonolith_intersection STATIC ${LOCAL_SOURCES})
 target_include_directories(par_moonolith_intersection PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(par_moonolith_intersection par_moonolith_utils)
 
 install(TARGETS par_moonolith_intersection
 	RUNTIME DESTINATION bin 

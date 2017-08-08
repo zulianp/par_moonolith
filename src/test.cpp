@@ -4,7 +4,7 @@
 #include <mpi.h>
 
 #ifndef NDEBUG
-#include "moonolith_test_trees.hpp"
+#include "moonolith_run_tests.hpp"
 #endif
 
 int main(int argc, char *argv[]) {

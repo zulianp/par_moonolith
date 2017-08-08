@@ -35,7 +35,8 @@ namespace moonolith {
 			const Integer remainder = rows % comm_.size();
 
 			offsets[0] = 0;
-			for(Integer i = 1; i < offsets.size(); ++i) {
+			const Integer offsets_size = offsets.size();
+			for(Integer i = 1; i < offsets_size; ++i) {
 				offsets[i] = offsets[i-1] + per_proc + (i <= remainder);
 
 			}			
@@ -72,8 +73,6 @@ namespace moonolith {
 		template<class InsertMode>
 		bool apply(const std::vector<Integer> &offsets, SparseMatrix &matrix, const InsertMode &insert)
 		{
-			typedef cutk::ByteInputBuffer InputBuffer;
-			typedef cutk::ByteOutputBuffer OutputBuffer;
 			typedef std::vector<Integer>::const_iterator Iter;
 
 			if(comm_.is_alone()) return true;
@@ -83,15 +82,15 @@ namespace moonolith {
 			const Integer rank = comm_.rank();
 			const Integer size = comm_.size();
 
-			assert(offsets.size()-1 == size);
+			assert(offsets.size() - 1 == std::size_t(size));
 
-			std::vector<OutputBuffer> send_buffers(size);
-			std::vector<InputBuffer> recv_buffers(size);
+			std::vector<ByteOutputBuffer> send_buffers(size);
+			std::vector<ByteInputBuffer> recv_buffers(size);
 
 			std::vector<Integer> rows_to_remove;
-			Integer proc_start, proc_end, prev_row = -1; 
+			Integer proc_start, prev_row = -1; 
 
-			for(typename SparseMatrix::Iter it = matrix.iter(); it; ++it)  {
+			for(typename SparseMatrix::ConstIter it = matrix.iter(); it; ++it)  {
 				const Integer row = it.row();
 				if(row != prev_row) {
 
@@ -100,9 +99,6 @@ namespace moonolith {
 					if(proc_start == -1) {
 						std::cout << "bound not found for " << row << std::endl;
 						std::cout << "last offset == " << offsets[offsets.size() - 1] << std::endl;
-						if(comm_.isRoot()) {
-							std::cout << offsets << std::endl;
-						}
 						continue;
 					}
 
@@ -135,7 +131,7 @@ namespace moonolith {
 			for(Integer i = 0; i < n_incoming; ++i) {
 				Integer rank, index;
 				while (!comm_.test_recv_any( &rank, &index )) {}
-					InputBuffer &is(recv_buffers[rank]);
+					ByteInputBuffer &is(recv_buffers[rank]);
 
 				while(is.good()) {
 					EntryType val;

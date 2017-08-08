@@ -16,7 +16,7 @@
 #include <array>
 
 namespace moonolith {
-
+	void run_test_trees();
 	
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -84,7 +84,6 @@ namespace moonolith {
 			Dimension = _Dimension
 		};
 
-		// typedef moonolith::AABBWithSpan<Dimension, double> Bound;
 		typedef moonolith::AABBWithKDOPSpan<Dimension, double> Bound;
 		typedef moonolith::TestData<Dimension, Bound> DataType;
 	};
@@ -195,8 +194,6 @@ namespace moonolith {
 			return CONTINUE;
 		}
 	};
-
-	void run_tests();
 }
 
 #endif //MOONOLITH_TEST_TREES_HPP

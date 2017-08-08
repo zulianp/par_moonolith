@@ -3,23 +3,27 @@
 
 #include "moonolith_forward_declarations.hpp"
 #include "moonolith_redistribute.hpp"
+#include "moonolith_check_stream.hpp"
+#include "moonolith_synched_describable.hpp"
 
 #include <map>
 #include <cmath>
 
-namespace express {
-	template<typename _Real>
-	class SparseMatrix : public Serializable {
+namespace moonolith {
+
+	template<typename _EntryType>
+	class SparseMatrix : public SynchedDescribable, public Describable {
 	public:
-		typedef _Real Real;
+		typedef _EntryType EntryType;
 
 	private:
 		typedef std::pair<Integer, Integer> IntPair;
-		typedef std::map<IntPair, Real> Map;
+		typedef std::map<IntPair, EntryType> Map;
 
+		Communicator comm_;
 		Map data_;
 		Integer rows_, cols_, local_rows_, local_cols_;
-		Communicator comm_;
+		
 
 		typedef typename Map::const_iterator ConstMapIter;
 		typedef typename Map::iterator MapIter;
@@ -44,12 +48,33 @@ namespace express {
 		inline Integer n_local_entries() const { return data_.size(); }
 
 		// distribution is long rows() + 1
+		template<class InsertMode>
 		bool finalize(const InsertMode &insert_mode, 
 			const std::vector<Integer> &distribution) 
 		{
 			local_rows_ = distribution[comm_.rank() + 1];
 			Redistribute<SparseMatrix> redist(comm_);
 			return redist.apply(distribution, *this, insert_mode);
+		}
+
+		template<class InsertMode>
+		bool finalize(const InsertMode &insert_mode, const Integer rows, const Integer local_rows)
+		{
+			rows_ = rows;
+			local_rows_ = local_rows;
+
+			std::vector<Integer> distribution(comm_.size() + 1, 0);
+
+			distribution[comm_.rank() + 1] = local_rows;
+
+			comm_.all_reduce(&distribution[0], distribution.size(), MPIMax());
+
+			//skip first since it is always zero
+			for(Integer i = 1; i < comm_.size(); ++i) {
+				distribution[i+1] += distribution[i];
+			}
+
+			return finalize(insert_mode, distribution);
 		}
 
 		inline void resize(
@@ -130,27 +155,27 @@ namespace express {
 		local_cols_(local_cols)
 		{}
 
-		inline Real &add(const Integer i, const Integer j, const Real value)
+		inline EntryType &add(const Integer i, const Integer j, const EntryType value)
 		{
 			return at(i, j) += value;
 		}
 
-		inline Real & push_entry(const Integer i, const Integer j, const Real &entry)
+		inline EntryType & push_entry(const Integer i, const Integer j, const EntryType &entry)
 		{
 			return (at(i, j) = entry);
 		}
 
-		inline void set(const Integer i, const Integer j, const Real &entry)
+		inline void set(const Integer i, const Integer j, const EntryType &entry)
 		{
 			push_entry(i, j, entry);
 		}
 
-		inline Real operator()(const Integer i, const Integer j) const
+		inline EntryType operator()(const Integer i, const Integer j) const
 		{
 			return at(i, j);
 		}
 
-		inline Real at(const Integer i, const Integer j) const {
+		inline EntryType at(const Integer i, const Integer j) const {
 			assert(i < rows() || rows() == 0);
 			assert(j < cols() || cols() == 0);
 			assert(i >= 0);
@@ -163,7 +188,7 @@ namespace express {
 			return it->second;
 		}
 
-		inline void remove_zeros(const Real tol)
+		inline void remove_zeros(const EntryType tol)
 		{
 			for(MapIter it = data_.begin(); it != data_.end(); ) {
 				if(std::abs(it->second) < tol) {
@@ -182,8 +207,8 @@ namespace express {
 
 			assert(std::is_sorted(begin, end));
 
-			Iterator remit_ = begin;
-			for(MapIter it = data_.begin(); it != data_.end() && remit_ != end; ) {
+			Iterator rem_it = begin;
+			for(MapIter it = data_.begin(); it != data_.end() && rem_it != end; ) {
 				const Integer r = it->first.first;
 				const Integer row = *rem_it;
 
@@ -201,7 +226,7 @@ namespace express {
 			}
 		}
 
-		inline Real & at(const Integer i, const Integer j)  {
+		inline EntryType & at(const Integer i, const Integer j)  {
 			assert(i < rows() || rows() == 0);
 			assert(j < cols() || cols() == 0);
 			assert(i >= 0);
@@ -254,7 +279,7 @@ namespace express {
 		SparseMatrix &operator += (const SparseMatrix &expr)
 		{
 			for(auto it = expr.iter(); it; ++it) {
-				const Real value = *it;
+				const EntryType value = *it;
 				if(value != 0) {
 					add(it.row() , it.col(), value);
 				}
@@ -267,9 +292,9 @@ namespace express {
 		SparseMatrix &aggregate(const SparseMatrix &expr, const Aggregator &aggr)
 		{
 			for(auto it = expr.iter(); it; ++it) {
-				const Real value = *it;
-				Real &val = at(it.row() , it.col());
-				Real temp = val;
+				const EntryType value = *it;
+				EntryType &val = at(it.row() , it.col());
+				EntryType temp = val;
 				aggr(temp, value);
 				if(temp != 0) {
 					val = temp;
@@ -281,7 +306,7 @@ namespace express {
 		SparseMatrix & operator += (const SparseMatrix &expr)
 		{
 			for(auto it = expr.iter(); it; ++it) {
-				const Real value = *it;
+				const EntryType value = *it;
 				if(value != 0) {
 					add(it.row() , it.col(), value);
 				}
@@ -344,23 +369,23 @@ namespace express {
 			CHECK_STREAM_READ_END("SparseMatrix", is);
 		}
 
-		SparseMatrix &operator *=(const Real &scale_factor)
+		SparseMatrix &operator *=(const EntryType &scale_factor)
 		{
 			for(MapIter vIt = data_.begin(); vIt != data_.end(); ++vIt) {
-				vIt->second *= scaleFactor;
+				vIt->second *= scale_factor;
 			}
 
 			return *this;
 		}
 
-		template<class Iterator, typename OtherReal>
-		void copy_rows(const Iterator &begin, const Iterator &end, SparseMatrix<OtherReal> &result) const
+		template<class Iterator, typename OtherEntryType>
+		void copy_rows(const Iterator &begin, const Iterator &end, SparseMatrix<OtherEntryType> &result) const
 		{
 			if(begin == end) return;
 			assert(std::is_sorted(begin, end));
 
-			Iterator remit_ = begin;
-			for(ConstMapIter it = data_.begin(); it != data_.end() && remit_ != end; ) {
+			Iterator rem_it = begin;
+			for(ConstMapIter it = data_.begin(); it != data_.end() && rem_it != end; ) {
 				const Integer r = it->first.first;
 				const Integer row = *rem_it;
 
@@ -402,9 +427,9 @@ namespace express {
 			return ret;
 		}
 
-		inline std::vector<Real> sum_cols() const
+		inline std::vector<EntryType> sum_cols() const
 		{
-			std::vector<Real> ret(local_rows(), 0);
+			std::vector<EntryType> ret(local_rows(), 0);
 
 			for(ConstMapIter it = data_.begin(); it != data_.end(); ++it) {
 				ret[it->first.first] += it->second;
@@ -413,9 +438,9 @@ namespace express {
 			return ret;
 		}
 
-		class ConstIter : public std::iterator<std::forward_iterator_tag, Real> {
+		class ConstIter : public std::iterator<std::forward_iterator_tag, EntryType> {
 		public:
-			typedef _Real Real;
+			typedef _EntryType EntryType;
 
 		private:
 			typedef typename SparseMatrix::ConstMapIter Iter;
@@ -429,7 +454,7 @@ namespace express {
 			{}
 
 			inline ConstIter(const ConstIter &other)
-			: expr_(other.expr()), it_(other.it())
+			: expr_(other.expr_), it_(other.it_)
 			{}
 
 			inline ConstIter(const SparseMatrix &expr, const Iter &begin)
@@ -452,7 +477,7 @@ namespace express {
 				return it_ != expr_.data().end();
 			}
 
-			inline const Real & operator *() const{
+			inline const EntryType & operator *() const{
 				return it_->second;
 			}
 
@@ -568,13 +593,13 @@ namespace express {
 		}
 
 		template< typename AssociativeOperator >
-		inline const Real local_reduce(AssociativeOperator op) const {
-			return local_reduce(*this, op, 0);
+		inline const EntryType local_reduce(AssociativeOperator op) const {
+			return local_reduce(op, 0);
 		}
 
 		template< typename AssociativeOperator >
-		inline Real local_reduce(AssociativeOperator op, const Real initial_value) const {
-			Real result = initial_value;
+		inline EntryType local_reduce(AssociativeOperator op, const EntryType initial_value) const {
+			EntryType result = initial_value;
 
 			for(auto it = iter(); it; ++it) {
 				result = op(result, *it);
@@ -583,43 +608,55 @@ namespace express {
 			return result;
 		}
 
-		inline Real local_max() const {
-			return local_reduce(std::max<Real>);
+		inline EntryType local_max() const {
+			return local_reduce(std::max<EntryType>);
 		}
 
-		inline Real local_min() const {
-			return local_reduce(std::min<Real>);
+		inline EntryType local_min() const {
+			return local_reduce(std::min<EntryType>);
 		}
 
-		inline Real local_abs_max() const {
-			return local_reduce([](const Real left, const Real right) -> Real{
+		inline EntryType local_abs_max() const {
+			return local_reduce([](const EntryType left, const EntryType right) -> EntryType {
 				return std::max(std::abs(left), std::abs(right));
 			});
 		}
 
-		inline Real local_abs_min() const {
-			return local_reduce([](const Real left, const Real right) -> Real{
+		inline EntryType local_abs_min() const {
+			return local_reduce([](const EntryType left, const EntryType right) -> EntryType {
 				return std::min(std::abs(left), std::abs(right));
 			});
 		}
 
-		inline Real local_abs_sum() const {
-			return local_reduce([](const Real left, const Real right) -> Real {
+		inline EntryType local_abs_sum() const {
+			return local_reduce([](const EntryType left, const EntryType right) -> EntryType {
 				return left + std::abs(right);
 			});
 		}
 
-		inline Real local_sum() const {
-			return local_reduce(std::plus<Real>());
+		inline EntryType local_sum() const {
+			return local_reduce(std::plus<EntryType>());
 		}
 
 		//synched
-		inline Real sum() const
+		inline EntryType sum() const
 		{
-			Real res = local_sum();
-			comm.all_reduce(&res, 1, MPISum());
+			EntryType res = local_sum();
+			comm_.all_reduce(&res, 1, MPISum());
 			return res;
 		}
+
+		void describe(std::ostream &os) const override {
+			for(auto it = iter(); it; ++it) {
+				os << it.row() << ", " << it.col() << "\t-> " << *it << "\n";
+			}
+		}
+
+		void synch_describe(std::ostream &os) const
+		{
+			Communicator comm_copy(comm_);
+			SynchedDescribable::synch_describe(comm_copy, os);
+		}
 	};
-} /* express */
+} /* moonolith */
 #endif // MOONOLITH_MAP_SPARSE_MATRIX_HPP

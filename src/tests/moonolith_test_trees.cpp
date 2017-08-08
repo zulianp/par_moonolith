@@ -216,7 +216,7 @@ namespace moonolith {
 		std::cout << world << " n_isect: " << n_isect << ", n_false_positives: " << n_false_positives << std::endl;
 	}
 
-	void run_tests()
+	void run_test_trees()
 	{
 		std::cout << "test_tree\n" << std::endl;
 

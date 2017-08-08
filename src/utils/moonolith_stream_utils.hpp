@@ -3,11 +3,40 @@
 
 #include "moonolith_input_stream.hpp"
 #include "moonolith_output_stream.hpp"
+#include <fstream>
 
 namespace moonolith {
+	class Logger {
+	public:
+
+		inline static Logger &instance()
+		{
+			static Logger instance_;
+			return instance_;
+		}
+
+		std::ostream &stream();
+
+		inline void set_use_file_stream(const std::string &file_name)
+		{
+			use_file_stream_ = true;
+			file_name_ = file_name;
+		}
+
+		Logger()
+		: use_file_stream_(false)
+		{}
+
+	private:
+		bool use_file_stream_;
+		std::string file_name_;
+		std::ofstream file_stream_;
+	};
+
+
 	inline std::ostream &logger()
 	{
-		return std::cout;
+		return Logger::instance().stream();
 	}
 
 	inline std::ostream &error_logger()

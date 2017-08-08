@@ -7,14 +7,20 @@
 #include "moonolith_run_tests.hpp"
 #endif
 
+
+#include "moonolith_stream_utils.hpp"
+#include "moonolith_communicator.hpp"
+
 int main(int argc, char *argv[]) {
 	(void) argc;
 	(void) argv;
 
+	using namespace moonolith;
+
 	MPI_Init(&argc, &argv);
+	Logger::instance().set_use_file_stream("log_" + std::to_string(Communicator().rank()) + ".txt");
 	
 #ifndef NDEBUG
-	using namespace moonolith;
 	run_tests();
 #endif	
 	

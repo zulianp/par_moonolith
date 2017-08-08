@@ -29,13 +29,13 @@ namespace moonolith {
 		}
 
 		mat.finalize(AddAssign<Real>(), rows, local_rows);
-		mat.synch_describe(logger());
+		// mat.synch_describe(logger());
 
 		world.all_reduce(&expected_total, 1, MPISum());
 
 		const Real actual = mat.sum();
 		assert(std::abs(actual - expected_total) < 1e-16);
 
-		root_describe(actual, world, std::cout);
+		// root_describe(actual, world, std::cout);
 	}
 }

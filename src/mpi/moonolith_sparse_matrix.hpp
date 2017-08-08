@@ -12,7 +12,7 @@
 namespace moonolith {
 
 	template<typename _EntryType>
-	class SparseMatrix : public SynchedDescribable, public Describable {
+	class SparseMatrix : public SynchedDescribable, public Serializable {
 	public:
 		typedef _EntryType EntryType;
 
@@ -47,7 +47,7 @@ namespace moonolith {
 
 		inline Integer n_local_entries() const { return data_.size(); }
 
-		// distribution is long rows() + 1
+		// distribution is of size: rows() + 1
 		template<class InsertMode>
 		bool finalize(const InsertMode &insert_mode, 
 			const std::vector<Integer> &distribution) 
@@ -327,7 +327,7 @@ namespace moonolith {
 			return data_.empty();
 		}
 
-		void write(OutputStream &os) const
+		void write(OutputStream &os) const override
 		{
 			CHECK_STREAM_WRITE_BEGIN("SparseMatrix", os);
 
@@ -347,21 +347,21 @@ namespace moonolith {
 			CHECK_STREAM_WRITE_END("SparseMatrix", os);
 		}
 
-		void read(InputStream &is)
+		void read(InputStream &is) override
 		{
 			CHECK_STREAM_READ_BEGIN("SparseMatrix", is);
 
-			Integer nValues;
+			Integer n_values;
 
-			is >> nValues;
+			is >> n_values;
 			is >> rows_;
 			is >> cols_;
 
-			assert(rows() != 0 || nValues == 0);
-			assert(cols() != 0 || nValues == 0);
+			assert(rows() != 0 || n_values == 0);
+			assert(cols() != 0 || n_values == 0);
 
 			Integer row, col;
-			for(Integer v = 0; v < nValues; ++v) {
+			for(Integer v = 0; v < n_values; ++v) {
 				is >> row >> col;
 				is >> at(row, col);
 			}

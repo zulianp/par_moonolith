@@ -21,8 +21,8 @@ namespace moonolith {
 		void apply_read_write(Stream &stream)
 		{
 			for(Integer i = 0; i < Directions; ++i) {
-				min_[i] & stream;
-				max_[i] & stream;
+				stream & (min_[i]);
+				stream & (max_[i]);
 			}
 		}
 
@@ -41,7 +41,7 @@ namespace moonolith {
 			return (*this) += a;
 		}
 
-		inline KDOPBase &operator+=(const std::array<T, 2> &point)
+		inline KDOPBase &operator+=(const std::array<T, Dimensions> &point)
 		{
 			std::array<T, Directions> projections;
 			Projector::project(point, projections);
@@ -67,7 +67,7 @@ namespace moonolith {
 			}
 		}
 
-		inline bool intersect(const KDOPBase &other, const T tol) const
+		inline bool intersects(const KDOPBase &other, const T tol = 0) const
 		{
 			for(Integer i = 0; i < Directions; ++i) {
 				if(min_[i] > other.max_[i] + tol || other.min_[i] > max_[i] + tol) {
@@ -93,6 +93,10 @@ namespace moonolith {
 				min_[i] = std::numeric_limits<T>::max();
 				max_[i] = -std::numeric_limits<T>::max();
 			}
+		}
+
+		inline bool empty() const {
+			return min_[0] > max_[0];
 		}
 
 		KDOPBase()

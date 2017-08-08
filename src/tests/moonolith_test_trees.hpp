@@ -11,6 +11,8 @@
 #include "moonolith_exchange.hpp"
 #include "moonolith_n_tree_with_span_mutator_factory.hpp"
 #include "moonolith_aabb.hpp"
+#include "moonolith_bounding_volume_with_span.hpp"
+
 #include <array>
 
 namespace moonolith {
@@ -82,7 +84,8 @@ namespace moonolith {
 			Dimension = _Dimension
 		};
 
-		typedef moonolith::AABBWithSpan<Dimension, double> Bound;
+		// typedef moonolith::AABBWithSpan<Dimension, double> Bound;
+		typedef moonolith::AABBWithKDOPSpan<Dimension, double> Bound;
 		typedef moonolith::TestData<Dimension, Bound> DataType;
 	};
 

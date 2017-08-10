@@ -12,11 +12,12 @@ namespace moonolith {
 
 		const Integer local_rows = 4;
 		const Integer rows = local_rows * world.size();
-		const Integer cols = 10;
+		const Integer local_cols = 3;
+		const Integer cols = local_cols * world.size();
 
 		const Integer nnz = 9;
 
-		SparseMatrix<Real> mat(world);
+		SparseMatrix<Real> mat(world, rows, cols, local_rows, local_cols);
 
 		Real expected_total = 0;
 
@@ -28,14 +29,14 @@ namespace moonolith {
 			expected_total += value;
 		}
 
-		mat.finalize(AddAssign<Real>(), rows, local_rows);
-		// mat.synch_describe(logger());
+		mat.finalize(AddAssign<Real>());
 
+		mat.synch_describe(logger());
 		world.all_reduce(&expected_total, 1, MPISum());
 
 		const Real actual = mat.sum();
 		assert(std::abs(actual - expected_total) < 1e-16);
 
-		// root_describe(actual, world, std::cout);
+		root_describe(actual, world, logger());
 	}
 }

@@ -61,13 +61,13 @@ namespace moonolith {
 		}
 
 		if(table->empty()) {
-			std::cout << "[Status] No intersecting subregions in other procs" << std::endl;
+			logger() << "[Status] No intersecting subregions in other procs" << std::endl;
 		}
 
 		world.barrier();
 
 		if(world.is_root() && verbose) {
-			std::cout << "LookUpTable : NodeToProc" << std::endl;
+			logger() << "LookUpTable : NodeToProc" << std::endl;
 		}
 
 		if(verbose) {
@@ -213,12 +213,12 @@ namespace moonolith {
 			ss
 			);
 
-		std::cout << world << " n_isect: " << n_isect << ", n_false_positives: " << n_false_positives << std::endl;
+		logger() << world << " n_isect: " << n_isect << ", n_false_positives: " << n_false_positives << std::endl;
 	}
 
 	void run_test_trees()
 	{
-		std::cout << "test_tree\n" << std::endl;
+		logger() << "test_tree\n" << std::endl;
 
 		{
 			static const int DIM = 1;

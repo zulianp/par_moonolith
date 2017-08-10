@@ -39,6 +39,21 @@ namespace moonolith {
 		local_cols_(0)
 		{}
 
+		SparseMatrix(
+			const Communicator &comm, 
+			const Integer rows, 
+			const Integer cols, 
+			const Integer local_rows,
+			const Integer local_cols)
+		: comm_(comm), 
+		data_(), 
+		rows_(rows), 
+		cols_(cols), 
+		local_rows_(local_rows),  
+		local_cols_(local_cols)
+		{}
+
+
 		inline Integer rows() const { return rows_; }
 		inline Integer cols() const { return cols_; }
 
@@ -75,6 +90,15 @@ namespace moonolith {
 			}
 
 			return finalize(insert_mode, distribution);
+		}
+
+		template<class InsertMode>
+		bool finalize(const InsertMode &insert_mode)
+		{
+			assert(rows_ > 0);
+			assert(local_rows_ > 0);
+			
+			return finalize(insert_mode, rows_, local_rows_);
 		}
 
 		inline void resize(
@@ -141,19 +165,6 @@ namespace moonolith {
 		}
 
 		inline bool is_zero() const { return (rows_ == 0) | (cols_ == 0); }
-
-		SparseMatrix(const Communicator &comm,
-			const Integer rows, 
-			const Integer cols, 
-			const Integer local_rows, 
-			const Integer local_cols)
-		: comm_(comm), 
-		data_(), 
-		rows_(rows), 
-		cols_(cols), 
-		local_rows_(local_rows), 
-		local_cols_(local_cols)
-		{}
 
 		inline EntryType &add(const Integer i, const Integer j, const EntryType value)
 		{

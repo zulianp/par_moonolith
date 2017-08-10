@@ -83,7 +83,7 @@ namespace moonolith {
 
 
             if(this->verbose()) {
-                root_describe("Workspace: initialization complete", comm, std::cout);
+                root_describe("Workspace: initialization complete", comm, logger());
             }
         }
 
@@ -95,7 +95,7 @@ namespace moonolith {
             std::vector<Integer> mapping(tree.memory().n_data());
 
             if(this->verbose()) {
-                root_describe("Workspace: exchange begin", comm, std::cout);
+                root_describe("Workspace: exchange begin", comm, logger());
             }
 
             for (Integer r = 0; r < comm.size(); ++r) {
@@ -211,7 +211,7 @@ namespace moonolith {
 
 
             if(this->verbose()) {
-                root_describe("Workspace: exchange end", comm, std::cout);
+                root_describe("Workspace: exchange end", comm, logger());
             }
         }
 
@@ -340,6 +340,8 @@ namespace moonolith {
 
                                 if(r_2_c_iter != rank_2_candidates.end()) {
                                     cand_ptr = std::make_shared<ProcPairCandidates>(r_2_c_iter->first.first, r_2_c_iter->first.second);
+                                } else {
+                                    cand_ptr = nullptr;
                                 }
                             }
                         } else {
@@ -348,7 +350,7 @@ namespace moonolith {
                         }
                     }
 
-                    if (!cand_ptr->candidates().empty()) {
+                    if (cand_ptr && !cand_ptr->candidates().empty()) {
                         assigned_cands[rr].push_back(cand_ptr);
                     }
                 }

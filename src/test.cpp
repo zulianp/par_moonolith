@@ -18,7 +18,13 @@ int main(int argc, char *argv[]) {
 	using namespace moonolith;
 
 	MPI_Init(&argc, &argv);
-	Logger::instance().set_use_file_stream("log_" + std::to_string(Communicator().rank()) + ".txt");
+
+	const std::string log_file_opt = "-log_file";
+	for(Integer i = 1; i < argc; ++i) {
+		if(log_file_opt == argv[i]) {
+			Logger::instance().set_use_file_stream("log_" + std::to_string(Communicator().rank()) + ".txt");
+		}
+	}
 	
 #ifndef NDEBUG
 	run_tests();

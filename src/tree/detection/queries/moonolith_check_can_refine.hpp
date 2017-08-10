@@ -33,9 +33,9 @@ namespace moonolith {
 			_success |= can_refine_->success();
 
 			if(_success) {
-				std::cout << "iiiiiiiiiiiiiiiiiiiiiiiiii" <<std::endl;
-				leaf.describe(std::cout);
-				std::cout << "iiiiiiiiiiiiiiiiiiiiiiiiii" <<std::endl;
+				logger() << "iiiiiiiiiiiiiiiiiiiiiiiiii" <<std::endl;
+				leaf.describe(logger());
+				logger() << "iiiiiiiiiiiiiiiiiiiiiiiiii" <<std::endl;
 			}
 			
 			if(_success) return STOP;

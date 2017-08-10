@@ -272,7 +272,7 @@ namespace moonolith {
 			write_meta(os);
 
 			if(local_queue_.empty()) {
-				std::cout << "Local queue is empty" << std::endl;
+				logger() << "Local queue is empty" << std::endl;
 				return;
 			}
 

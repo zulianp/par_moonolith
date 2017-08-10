@@ -124,7 +124,7 @@ namespace moonolith {
 			node_2_proc_[handle.id()].remote_nodes().push_back(remote_handle);
 
 
-			// std::cout << "Adding " << handle.id() << ", " << remote_rank << ", " << remote_handle.id() << std::endl;
+			// logger() << "Adding " << handle.id() << ", " << remote_rank << ", " << remote_handle.id() << std::endl;
 		}
 
 		///!!!! SUPER EXPENSIVE (assertion based in debug)
@@ -135,7 +135,7 @@ namespace moonolith {
 			// if(comm.isAlone()) return true;
 
    //          if(this->verbose()) {
-   //              moonolith::RootDescribe("LookUpTable::check_consistency BEGIN", comm, std::cout);
+   //              moonolith::RootDescribe("LookUpTable::check_consistency BEGIN", comm, logger());
    //          }
 
 
@@ -201,7 +201,7 @@ namespace moonolith {
 			// }
 
    //          if(this->verbose()) {
-   //              moonolith::RootDescribe("LookUpTable::check_consistency END faulty: " + ToString(is_faulty), comm, std::cout);
+   //              moonolith::RootDescribe("LookUpTable::check_consistency END faulty: " + ToString(is_faulty), comm, logger());
    //          }
 
    //          comm.barrier();

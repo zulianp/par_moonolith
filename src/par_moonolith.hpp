@@ -88,7 +88,7 @@ namespace moonolith {
         // if (verbosity_level >= 1) {
         //     comm.barrier();
         //     clock.tick();
-        //     if (comm.is_root()) std::cout << "[Status] make_lookup_table time:\n" << clock << std::endl;
+        //     if (comm.is_root()) logger() << "[Status] make_lookup_table time:\n" << clock << std::endl;
         // }
 
 
@@ -179,7 +179,7 @@ namespace moonolith {
         //     comm.barrier();
         //     clock.tock();
 
-        //     if (comm.is_root()) std::cout << "make_work_table build time:\n" << clock << std::endl;
+        //     if (comm.is_root()) logger() << "make_work_table build time:\n" << clock << std::endl;
 
         //     clock.tick();
         // }
@@ -199,7 +199,7 @@ namespace moonolith {
         // if (verbosity_level >= 1) {
         //     comm.barrier();
         //     clock.tock();
-        //     if(comm.is_root()) std::cout << "LoadBalancer time:\n" << clock << std::endl;
+        //     if(comm.is_root()) logger() << "LoadBalancer time:\n" << clock << std::endl;
         // }
 
         if (enable_stats) {
@@ -245,7 +245,7 @@ namespace moonolith {
 
         if(verbosity_level_1) {
             comm.barrier();
-            if(comm.is_root()) { std::cout << "Creating workspace" << std::endl; }
+            if(comm.is_root()) { logger() << "Creating workspace" << std::endl; }
             comm.barrier();
         }
 
@@ -259,7 +259,7 @@ namespace moonolith {
         MOONOLITH_EVENT_END("communicate_and_organize_dependencies");
 
 
-        if (verbosity_level_1 && comm.is_root()) std::cout << "[Status] Computing....." << std::endl;
+        if (verbosity_level_1 && comm.is_root()) logger() << "[Status] Computing....." << std::endl;
 
 
         Integer n_success = 0;
@@ -281,16 +281,16 @@ namespace moonolith {
         }
 
         if (verbosity_level_1) {
-            if (comm.is_root()) std::cout << "[Status] Done computing." << std::endl;
+            if (comm.is_root()) logger() << "[Status] Done computing." << std::endl;
         }
 
         if (enable_stats) {
-            synch_describe(std::to_string(n_success) + " results", comm, std::cout);
+            synch_describe(std::to_string(n_success) + " results", comm, logger());
 
             comm.all_reduce(&n_success, 1, MPISum());
 
             if (comm.is_root()) {
-                std::cout << "[Stats] total results: " << n_success << std::endl;
+                logger() << "[Stats] total results: " << n_success << std::endl;
             }
         }
     }
@@ -315,7 +315,7 @@ namespace moonolith {
             Integer n_elements = tree->memory().n_data();
             comm.all_reduce(&n_elements, 1, MPISum());
             if (comm.is_root()) {
-                std::cout << "[Stats] n adapters: " << n_elements << std::endl;
+                logger() << "[Stats] n adapters: " << n_elements << std::endl;
             }
         }
 

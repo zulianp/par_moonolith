@@ -53,7 +53,7 @@ namespace moonolith {
 				n += 2;
 			}
 
-			// SynchDescribe(os, comm, std::cout);
+			// SynchDescribe(os, comm, logger());
 
 
 			comm.clear();
@@ -104,8 +104,8 @@ namespace moonolith {
 			is.clear();
 			os.clear();
 
-			// SynchDescribe(weights, comm, std::cout);
-			// SynchDescribe(globalIds, comm, std::cout);
+			// SynchDescribe(weights, comm, logger());
+			// SynchDescribe(globalIds, comm, logger());
 
 			std::vector<Integer> cum_sum(weights.size());
 			comm.v_cum_sum(weights.raw_ptr(), cum_sum.raw_ptr(), weights.size());
@@ -233,8 +233,8 @@ namespace moonolith {
 			}
 
 			comm.wait_all_send();
-			// SynchDescribe(node2proc, comm, std::cout);
-			// table.synchDescribe(comm, std::cout);
+			// SynchDescribe(node2proc, comm, logger());
+			// table.synchDescribe(comm, logger());
 			return false;
 		}
 

@@ -4,6 +4,7 @@
 
 #include "moonolith_communicator.hpp"
 #include "moonolith_assign_functions.hpp"
+#include "moonolith_stream_utils.hpp"
 
 #include <algorithm>
 
@@ -97,8 +98,8 @@ namespace moonolith {
 					proc_start = this->lower_bound(offsets, row);
 
 					if(proc_start == -1) {
-						std::cout << "bound not found for " << row << std::endl;
-						std::cout << "last offset == " << offsets[offsets.size() - 1] << std::endl;
+						logger() << "bound not found for " << row << std::endl;
+						logger() << "last offset == " << offsets[offsets.size() - 1] << std::endl;
 						continue;
 					}
 
@@ -106,7 +107,7 @@ namespace moonolith {
 						proc_start += 1;
 					}
 
-					if(proc_start == size) std::cout << "[" << rank << "]" << "->" << proc_start << " gets " << row  << std::endl;
+					if(proc_start == size) logger() << "[" << rank << "]" << "->" << proc_start << " gets " << row  << std::endl;
 					assert(proc_start < size);
 
 					prev_row = row;

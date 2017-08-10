@@ -38,7 +38,7 @@ namespace moonolith {
 			clear();
 
 			if(this->verbose()) {
-				if(comm.is_root()) std::cout << "Using SynchLookUpTableBuilder" << std::endl;
+				if(comm.is_root()) logger() << "Using SynchLookUpTableBuilder" << std::endl;
 			}
 
 			if(!bound_synchronize_) {
@@ -72,7 +72,7 @@ namespace moonolith {
 
 			if(this->verbose()) root_describe("[Status] Broad-phase detection END", comm, logger());
 
-			// MOONOLITH_DEBUG({ if(this->verbose()) { synch_describe(connected, comm, std::cout); }});
+			// MOONOLITH_DEBUG({ if(this->verbose()) { synch_describe(connected, comm, logger()); }});
 			////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			
 			//BEGIN: Middle-phase detection

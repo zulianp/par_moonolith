@@ -66,7 +66,7 @@ namespace moonolith {
 			clear();
 
 			if(this->verbose()) {
-				if(comm.is_root()) std::cout << "Using AsynchLookUpTableBuilder" << std::endl;
+				if(comm.is_root()) logger() << "Using AsynchLookUpTableBuilder" << std::endl;
 			}
 
 			if(!bound_synchronize_) {
@@ -147,7 +147,7 @@ namespace moonolith {
 							assert(traversals_[a.rank]);
 
 							if(!traversals_[a.rank]) {
-								std::cout << comm << " !traversals_[a.rank] is null for: " << a.rank << std::endl;
+								logger() << comm << " !traversals_[a.rank] is null for: " << a.rank << std::endl;
 								continue;
 							}
 					

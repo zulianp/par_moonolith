@@ -1,5 +1,6 @@
 
 #include "moonolith_communicator.hpp"
+#include "moonolith_stream_utils.hpp"
 
 #define MOONOLITH_MPI_CATCH_ERROR(expr)  { int ret = (expr); if(MPI_SUCCESS != ret)  std::cerr << "[" << world_rank() << "][Error] mpi error " << mpi_error_2_string(ret) << " code: " << ret << "(" << __FILE__ << ":" << __LINE__ << ")" << std::endl; }
 
@@ -95,16 +96,16 @@ namespace moonolith {
 	{
 		if(COMMUNICATOR_CHECK_BARRIERS) {
 
-			if(is_root()) std::cout << "X----------------------------------------------------X" << std::endl;
+			if(is_root()) logger() << "X----------------------------------------------------X" << std::endl;
 			MPI_Barrier(mpi_comm_);
 			for(Integer i = 0; i < size(); ++i) {
 				if(i == rank()) {
-					std::cout << *this << " n_barriers: " << COMMUNICATOR_N_BARRIERS << std::endl;
+					logger() << *this << " n_barriers: " << COMMUNICATOR_N_BARRIERS << std::endl;
 				}
 				MPI_Barrier(mpi_comm_);
 			}
 
-			if(is_root()) std::cout << "X----------------------------------------------------X" << std::endl;
+			if(is_root()) logger() << "X----------------------------------------------------X" << std::endl;
 		}
 
 		MPI_Barrier(mpi_comm_);
@@ -208,7 +209,7 @@ namespace moonolith {
 		for(Integer i = 0; i < size(); ++i) {
 			if(i == rank())
 				continue;
-				// std::cout << (*this) << " sent packet with size: " << send_buffer.size()  << " bytes to " << i << std::endl;
+				// logger() << (*this) << " sent packet with size: " << send_buffer.size()  << " bytes to " << i << std::endl;
 			i_send(send_buffer.pointer(), send_buffer.size(), i, tag);
 		}
 
@@ -223,7 +224,7 @@ namespace moonolith {
 			ByteInputStream &is = recv_buffer[remote_rank];
 			is.reserve(size);
 
-			// std::cout << (*this) << " recv packet with size: " << size  << " from " << remote_rank << std::endl;
+			// logger() << (*this) << " recv packet with size: " << size  << " from " << remote_rank << std::endl;
 			i_recv(is.pointer(), size, remote_rank, tag);
 		}        
 
@@ -255,8 +256,8 @@ namespace moonolith {
 	int Communicator::i_recv(void *buffer, const int size, const int from, const int tag, MPI_Datatype type)
 	{
 		if(this->verbose()) {
-			std::cout << *this << " i_receving: " << size << " bytes from " << from << " (tag=" << tag << ")" << std::endl;
-			std::cout << std::flush;
+			logger() << *this << " i_receving: " << size << " bytes from " << from << " (tag=" << tag << ")" << std::endl;
+			logger() << std::flush;
 		}
 
 		assert(size > 0);
@@ -269,8 +270,8 @@ namespace moonolith {
 	int Communicator::i_send(void * buffer, const int size, const int to, const int tag, MPI_Datatype type)
 	{
 		if(this->verbose()) {
-			std::cout << *this << " i_sending: " << size << " bytes to " << to << " (tag=" << tag << ")" << std::endl;
-			std::cout << std::flush;
+			logger() << *this << " i_sending: " << size << " bytes to " << to << " (tag=" << tag << ")" << std::endl;
+			logger() << std::flush;
 		}
 
 		assert(size > 0);
@@ -353,7 +354,7 @@ namespace moonolith {
 			return false;
 
 		*source = status.MPI_SOURCE;
-		// std::cout << _rank << "<=" << *source << std::endl;
+		// logger() << _rank << "<=" << *source << std::endl;
 
 		if(tag) {
 			*tag = status.MPI_TAG;

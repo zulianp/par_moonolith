@@ -96,7 +96,7 @@ namespace moonolith {
 		typedef typename Node::Bound Bound;
 
 
-		virtual bool match(const Node &node) const
+		virtual bool match(const Node &node) const override
 		{
 			const bool res = _bound.intersects(node.bound());
 			return res;
@@ -124,19 +124,19 @@ namespace moonolith {
 			CHECK_STREAM_READ_END("RemoteNodeWithBounds", is);
 		}
 
-		virtual void initialize(const Node &node, const bool can_refine_search)
+		virtual void initialize(const Node &node, const bool can_refine_search) override
 		{
 			RemoteNode<Node>::initialize(node, can_refine_search);
 			_bound = node.bound();
 		}
 
-		virtual void describe(std::ostream &os) const
+		virtual void describe(std::ostream &os) const override
 		{
 			RemoteNode<Node>::describe(os);
 			//Other usefull descriptions?
 		}
 
-		virtual bool match(const DataType &data) const
+		virtual bool match(const DataType &data) const override
 		{
 			return data.bound().intersects(_bound);
 		}

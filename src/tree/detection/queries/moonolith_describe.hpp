@@ -4,7 +4,7 @@
 #include "moonolith_forward_declarations.hpp"
 #include "moonolith_navigator_option.hpp"
 
-#include <ostreaM>
+#include <ostream>
 
 namespace moonolith {
 

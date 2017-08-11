@@ -48,7 +48,7 @@ namespace moonolith {
 			return m_can_refine->success();
 		}
 
-		inline bool success() const { return !matches().empty(); }
+		inline bool success() const override { return !matches().empty(); }
 		inline const Iter begin() { return matches().begin(); }
 		inline const Iter end() { return matches().end(); }
 

@@ -28,7 +28,7 @@ namespace moonolith {
 		{}
 
 
-		inline bool success() const { return _success; }
+		inline bool success() const override { return _success; }
 
 
 		virtual NavigatorOption visit(Leaf &leaf, TreeMemory &memory) override { 
@@ -156,7 +156,7 @@ namespace moonolith {
 		}
 
 
-		virtual std::string name() const
+		virtual std::string name() const override
 		{
 			return "Insert";
 		}

@@ -101,7 +101,7 @@ namespace moonolith {
 			clear();
 		}
 
-		void describe(std::ostream &os) const
+		void describe(std::ostream &os) const override
 		{
 			os << "Static bound:\n"  << static_bound_  << "\n";
 			os << "Dynamic bound:\n" << dynamic_bound_ << "\n";

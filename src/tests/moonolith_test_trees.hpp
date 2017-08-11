@@ -47,7 +47,7 @@ namespace moonolith {
 			stream & bound_;
 		}
 
-		void describe(std::ostream &os) const
+		void describe(std::ostream &os) const override
 		{
 			bound_.describe(os);
 		}

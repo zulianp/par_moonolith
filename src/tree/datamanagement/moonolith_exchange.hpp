@@ -25,8 +25,6 @@ namespace moonolith {
 		template<class Resources>
 		bool apply(const Tree &tree, Resources &resources)
 		{
-			typedef std::set<DataHandle> DataHandleSet;
-
 			std::vector<ByteInputBuffer> recv_buffers(comm_.size());
 			std::vector<ByteOutputBuffer> send_buffers(comm_.size());
 
@@ -62,8 +60,6 @@ namespace moonolith {
 		template<class LocalResources, class RemoteResources>
 		bool apply(const Tree &, const LocalResources &local_resources, RemoteResources &remote_resources)
 		{
-			typedef std::set<DataHandle> DataHandleSet;
-
 			std::vector<ByteInputBuffer> recv_buffers(comm_.size());
 			std::vector<ByteOutputBuffer> send_buffers(comm_.size());
 

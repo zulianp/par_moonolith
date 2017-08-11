@@ -9,7 +9,7 @@
 
 #include <deque>
 #include <list>
-#include <memorY>
+#include <memory>
 
 namespace moonolith {
 

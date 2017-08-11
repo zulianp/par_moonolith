@@ -18,7 +18,7 @@ namespace moonolith {
 			return visitor.visit(*this, memory);
 		}
 
-		virtual bool is_root() const { return true; }
+		virtual bool is_root() const override { return true; }
 
 		Root()
 		{

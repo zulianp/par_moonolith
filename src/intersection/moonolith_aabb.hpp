@@ -94,7 +94,7 @@ namespace moonolith {
 			clear();
 		}
 
-		void describe(std::ostream &os) const
+		void describe(std::ostream &os) const override
 		{
 			for(Integer i = 0; i < Dimension; ++i) {
 				os << "["; 

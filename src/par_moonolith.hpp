@@ -228,11 +228,11 @@ namespace moonolith {
                  Read read, Write write, Fun fun,
                  const SearchSettings &settings = SearchSettings()) {
 
-        typedef typename NTreeT::Traits::Bound::StaticBound StaticBound;
-        typedef typename NTreeT::DataType Adapter;
+        // typedef typename NTreeT::Traits::Bound::StaticBound StaticBound;
+        // typedef typename NTreeT::DataType Adapter;
         typedef moonolith::Workspace<NTreeT> WorkspaceT;
-        typedef typename WorkspaceT::SelectionIter SelectionIter;
-        typedef typename WorkspaceT::DataContainer DataContainerT;
+        // typedef typename WorkspaceT::SelectionIter SelectionIter;
+        // typedef typename WorkspaceT::DataContainer DataContainerT;
 
         // static const int Dimensions = NTreeT::Traits::Dimension;
 

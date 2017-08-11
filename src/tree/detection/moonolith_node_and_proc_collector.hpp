@@ -115,7 +115,7 @@ namespace moonolith {
 			remote_rank_ = rank;
 		}
 
-		void describe(std::ostream &os) const
+		void describe(std::ostream &os) const override
 		{
 			os << "Collecting for rank " << remote_rank_ << "\n";
 		}

@@ -20,7 +20,7 @@ namespace moonolith {
 
 		virtual ~NTreeHash() {}
 		
-		virtual std::string name() const
+		virtual std::string name() const override
 		{
 			return "Hash";
 		}

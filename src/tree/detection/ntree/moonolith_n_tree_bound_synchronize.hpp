@@ -19,7 +19,7 @@ namespace moonolith {
             // return true;
         }
 
-        virtual bool intersecting(const Integer rank) const {
+        virtual bool intersecting(const Integer rank) const override {
             return intersecting_[rank];
         }
 
@@ -28,7 +28,7 @@ namespace moonolith {
         }
 
         /////////////////////////////////////////////////////////////////////////////////////
-        virtual bool read_merge_for(const Integer rank, InputStream &is) {
+        virtual bool read_merge_for(const Integer rank, InputStream &is) override {
             CHECK_STREAM_READ_BEGIN("NTreeBoundSynchronize::{write_local|read_merge_for}", is);
             remote_bound_[rank] << is;
             CHECK_STREAM_READ_END("NTreeBoundSynchronize::{write_local|read_merge_for}", is);
@@ -44,7 +44,7 @@ namespace moonolith {
             return true;
         }
 
-        virtual bool write_local(OutputStream &os) const {
+        virtual bool write_local(OutputStream &os) const override {
             CHECK_STREAM_WRITE_BEGIN("NTreeBoundSynchronize::{write_local|read_merge_for}", os);
             os << local_bound_;
             CHECK_STREAM_WRITE_END("NTreeBoundSynchronize::{write_local|read_merge_for}", os);
@@ -53,7 +53,7 @@ namespace moonolith {
 
         /////////////////////////////////////////////////////////////////////////////////////
 
-        virtual const Bound &global_bound() const {
+        virtual const Bound &global_bound() const override {
             return global_bound_;
         }
 
@@ -61,7 +61,7 @@ namespace moonolith {
             return remote_bound_[rank];
         }
 
-        virtual void initialize(const Node <Traits> &root, const Integer n_procs) {
+        virtual void initialize(const Node <Traits> &root, const Integer n_procs) override {
             local_bound_ = root.bound();
             global_bound_ += local_bound_;
             intersecting_.resize(n_procs);
@@ -75,7 +75,7 @@ namespace moonolith {
             intersecting_.clear();
         }
 
-        virtual void describe(std::ostream &os) const {
+        virtual void describe(std::ostream &os) const override {
             os << "Intersections on ranks: ";
 
             const Integer n = intersecting_.size();

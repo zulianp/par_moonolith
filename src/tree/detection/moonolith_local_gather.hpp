@@ -13,7 +13,7 @@ namespace moonolith {
 
         virtual ~LocalGather() {}
         
-        virtual bool success() const
+        virtual bool success() const override
         {
             return true;
         }
@@ -30,15 +30,15 @@ namespace moonolith {
             assert(false);
         }
 
-        virtual void clear() {}
+        virtual void clear() override {}
 
 
-        virtual std::string name() const
+        virtual std::string name() const override
         {
             return "LocalGather";
         }
 
-        virtual NavigatorOption visit(Node &, TreeMemory &)
+        virtual NavigatorOption visit(Node &, TreeMemory &) override
         {
             return STOP;
         }

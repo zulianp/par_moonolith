@@ -74,8 +74,6 @@ namespace moonolith {
 		template<class InsertMode>
 		bool apply(const std::vector<Integer> &offsets, SparseMatrix &matrix, const InsertMode &insert)
 		{
-			typedef std::vector<Integer>::const_iterator Iter;
-
 			if(comm_.is_alone()) return true;
 
 			assert(std::is_sorted(offsets.begin(), offsets.end()));

@@ -132,7 +132,7 @@ namespace moonolith {
 			clear();
 		}
 
-		void finalize_structure()
+		void finalize_local_structure()
 		{
 			for(ConstMapIter it = data_.begin(); it != data_.end(); ++it) {
 				rows_ = std::max(it->first.first + 1, rows_);
@@ -141,6 +141,11 @@ namespace moonolith {
 
 			assert(rows_ > 0 || data_.empty());
 			assert(cols_ > 0 || data_.empty());
+		}
+
+		void finalize_structure()
+		{
+			finalize_local_structure();
 
 			Integer structure[2] = { rows_, cols_ };
 			comm_.all_reduce(&structure, 2, MPIMax());

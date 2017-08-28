@@ -113,6 +113,17 @@ namespace moonolith {
 
 		inline void set_size(
 			const Integer rows, 
+			const Integer cols)
+		{
+			rows_ = rows;
+			cols_ = cols;
+
+			local_rows_ = -1;
+			local_cols_ = -1;
+		}
+
+		inline void set_size(
+			const Integer rows, 
 			const Integer cols, 
 			const Integer local_rows, 
 			const Integer local_cols)

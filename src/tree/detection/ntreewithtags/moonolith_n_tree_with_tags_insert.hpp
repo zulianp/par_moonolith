@@ -31,7 +31,7 @@ namespace moonolith {
 			return std::find (node.tags().begin(), node.tags().end(), tag) != node.tags().end();
 		}
 
-		virtual bool mustInsert(Leaf &, TreeMemory &) override {
+		virtual bool must_insert(Leaf &, TreeMemory &) override {
 			return true;
 		}
 

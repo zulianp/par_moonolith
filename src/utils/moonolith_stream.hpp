@@ -4,6 +4,7 @@
 
 #include "moonolith_forward_declarations.hpp"
 #include "moonolith_describable.hpp"
+#include "par_moonolith_config.hpp"
 
 #include <iostream>
 #include <string>

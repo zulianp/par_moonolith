@@ -10,9 +10,9 @@ set(CMAKE_MACOSX_RPATH 1)
 
 set(MOONOLITH_DEV_FLAGS "-Wall -Wextra -pedantic -Werror ")
 
-add_definitions("-DReal=double")
+# add_definitions("-DReal=double")
 # add_definitions("-DInteger=long")
-add_definitions("-DInteger=long")
+# add_definitions("-DInteger=long")
 
 IF(WIN32)
 	SET(CMAKE_CXX_FLAGS_DEBUG   "${CMAKE_CXX_FLAGS_DEBUG}   -MP -DWIN32_LEAN_AND_MEAN -DNOMINMAX")

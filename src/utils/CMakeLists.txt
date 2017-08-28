@@ -29,6 +29,7 @@ list(APPEND LOCAL_SOURCES
 
 add_library(par_moonolith_utils STATIC ${LOCAL_SOURCES})
 target_include_directories(par_moonolith_utils PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(par_moonolith_utils PUBLIC ${CMAKE_BINARY_DIR})
 
 install(TARGETS par_moonolith_utils
 	RUNTIME DESTINATION bin 

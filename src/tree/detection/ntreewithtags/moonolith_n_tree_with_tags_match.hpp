@@ -5,7 +5,7 @@
 #include "moonolith_node.hpp"
 #include "moonolith_leaf.hpp"
 #include "moonolith_branch.hpp"
-#include "moonolith_predicate_.hpp"
+#include "moonolith_predicate.hpp"
 
 namespace moonolith {
 

@@ -27,6 +27,8 @@ namespace moonolith {
         bool disable_data_lookup;
         bool use_linear_cost;
         bool disable_redistribution;
+        int max_depth;
+        int max_elements;
 
         SearchSettings()
         : use_synch(false),
@@ -34,7 +36,9 @@ namespace moonolith {
           verbosity_level(0),
           disable_data_lookup(false),
           use_linear_cost(false),
-          disable_redistribution(false)
+          disable_redistribution(false),
+          max_depth(DEFAULT_REFINE_DEPTH),
+          max_elements(DEFAULT_REFINE_MAX_ELEMENTS)
         {}
     };
 

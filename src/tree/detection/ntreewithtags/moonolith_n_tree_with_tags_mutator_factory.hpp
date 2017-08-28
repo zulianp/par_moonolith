@@ -86,7 +86,7 @@ namespace moonolith {
 			return std::make_shared< NTreeHash<Tree> >();
 		}
 
-		virtual std::shared_ptr< Mutator<Traits> > new_refin_eall() const override
+		virtual std::shared_ptr< Mutator<Traits> > new_refine_all() const override
 		{
 			return std::make_shared< NTreeWithTagsRefineAll<Tree> >(predicate_);
 		}

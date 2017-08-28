@@ -4,7 +4,10 @@
 #include "moonolith_describable.hpp"
 #include "moonolith_serializable.hpp"
 
+#include <array>
+#include <vector>
 #include <cmath>
+
 
 namespace moonolith {
 
@@ -71,6 +74,17 @@ namespace moonolith {
 
 		virtual AABB &operator +=(const std::array<T, Dimension> &point)
 		{
+			for(Integer i = 0; i < Dimension; ++i) {
+				set_min(i, std::min(min(i), point[i]));
+				set_max(i, std::max(max(i), point[i]));
+			}
+
+			return *this;
+		}
+
+		virtual AABB &operator +=(const std::vector<T> &point)
+		{
+			assert(point.size() == Dimension);
 			for(Integer i = 0; i < Dimension; ++i) {
 				set_min(i, std::min(min(i), point[i]));
 				set_max(i, std::max(max(i), point[i]));

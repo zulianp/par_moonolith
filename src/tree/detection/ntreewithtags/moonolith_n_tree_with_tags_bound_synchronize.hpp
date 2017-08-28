@@ -41,7 +41,7 @@ namespace moonolith {
 			if(!this->intersecting(rank)) return true;
 
             if(predicate_) {
-                this->setIntersecting(rank, predicate_->tags_are_related(_tags.begin(), _tags.end(), remote_tags.begin(),
+                this->set_intersecting(rank, predicate_->tags_are_related(_tags.begin(), _tags.end(), remote_tags.begin(),
                                                                        remote_tags.end()));
             } else {
                 assert(predicate_);

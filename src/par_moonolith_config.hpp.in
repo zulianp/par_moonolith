@@ -1,2 +1,5 @@
-typedef double Real;
-typedef long Integer;
+
+namespace moonolith {
+	typedef double Real;
+	typedef long Integer;
+}

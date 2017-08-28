@@ -292,7 +292,7 @@ namespace clipp {
 			return Vector2(x, y);
 		}
 
-		inline static const int sign(const Scalar x)
+		inline static int sign(const Scalar x)
 		{
 			return (x < 0)? -1 : (x > 0? 1 : 0);
 		}

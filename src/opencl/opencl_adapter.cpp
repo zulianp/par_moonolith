@@ -27,7 +27,7 @@ namespace clipp {
 		global_size[i] = size;
 	}
 
-	int OpenCLAdapter::get_global_id(const int i) const
+	int OpenCLAdapter::get_global_id(const int) const
 	{
 		return 0;
 	}
@@ -37,17 +37,17 @@ namespace clipp {
 		return global_size[i];
 	}
 
-	int OpenCLAdapter::get_group_id(const int i) const
+	int OpenCLAdapter::get_group_id(const int) const
 	{
 		return 0;
 	}
 
-	int OpenCLAdapter::get_local_size(const int i) const
+	int OpenCLAdapter::get_local_size(const int) const
 	{
 		return 1;
 	}
 
-	int OpenCLAdapter::get_local_id(const int i) const
+	int OpenCLAdapter::get_local_id(const int) const
 	{
 		return 0;
 	}

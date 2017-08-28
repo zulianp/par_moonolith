@@ -9,6 +9,7 @@ set(MOONOLITH_MODULES
 	tree
 	intersection
 	tests
+	opencl
 	)
 
 FOREACH(MODULE ${MOONOLITH_MODULES})

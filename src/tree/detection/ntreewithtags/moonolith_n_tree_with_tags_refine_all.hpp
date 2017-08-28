@@ -29,7 +29,7 @@ namespace moonolith {
                     ) ? REFINE : CONTINUE;
         }
 
-        virtual bool success() const
+        virtual bool success() const override
         {
             return true;
         }

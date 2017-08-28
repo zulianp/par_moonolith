@@ -155,7 +155,7 @@ namespace moonolith {
 		public:
 			typedef typename Node::Traits::DataType DataType;
 
-			virtual bool match(const Node &node) const
+			virtual bool match(const Node &node) const override
 			{
 				return RemoteNodeWithBounds<Node>::match(node) && 
 					   _predicate->tags_are_related(node.tags().begin(), node.tags().end(), 
@@ -191,19 +191,19 @@ namespace moonolith {
 				CHECK_STREAM_READ_END("RemoteNodeWithBounds", is);
 			}
 
-			virtual void initialize(const Node &node, const bool can_refine_search)
+			virtual void initialize(const Node &node, const bool can_refine_search) override
 			{
 				RemoteNodeWithBounds<Node>::initialize(node, can_refine_search);
 				_tags = node.tags();
 			}
 
-			virtual void describe(std::ostream &os) const
+			virtual void describe(std::ostream &os) const override
 			{
 				RemoteNodeWithBounds<Node>::describe(os);
 				//Other usefull descriptions?
 			}
 
-			virtual bool match(const DataType &data) const
+			virtual bool match(const DataType &data) const override
 			{
 				return RemoteNodeWithBounds<Node>::match(data) && _predicate->tags_are_related(data.tag(), _tags.begin(), _tags.end());
 			}

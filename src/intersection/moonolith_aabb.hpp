@@ -4,6 +4,8 @@
 #include "moonolith_describable.hpp"
 #include "moonolith_serializable.hpp"
 
+#include <cmath>
+
 namespace moonolith {
 
 	template<Integer Dimension, typename T>
@@ -75,6 +77,15 @@ namespace moonolith {
 			}
 
 			return *this;
+		}
+
+		void enlarge(const T value)
+		{  
+			auto abs_value = std::abs(value);
+			for(int i = 0; i < Dimension; ++i) {
+				min_[i] -= abs_value;
+				max_[i] += abs_value;
+			}
 		}
 
 		virtual bool empty() const

@@ -1,9 +1,15 @@
 
 
 list(APPEND LOCAL_HEADERS 
+	moonolith_assert.hpp
+	moonolith_check_stream.hpp
 	moonolith_describable.hpp
+	moonolith_forward_declarations.hpp
 	moonolith_input_stream.hpp
 	moonolith_output_stream.hpp
+	moonolith_profiler.hpp
+	moonolith_serializable.hpp
+	moonolith_static_math.hpp
 	moonolith_stream.hpp
 	moonolith_stream_utils.hpp
 	moonolith_verbose_object.hpp

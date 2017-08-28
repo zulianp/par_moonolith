@@ -1,9 +1,15 @@
 
 
 list(APPEND LOCAL_HEADERS 
+	moonolith_assign_functions.hpp
+	moonolith_communicator.hpp
+	moonolith_redistribute.hpp
+	moonolith_sparse_matrix.hpp
+	moonolith_synched_describable.hpp
 	)
 
 list(APPEND LOCAL_SOURCES 
+	moonolith_communicator.cpp
 	)
 
 message(STATUS "[Status] par_moonolith_mpi available")

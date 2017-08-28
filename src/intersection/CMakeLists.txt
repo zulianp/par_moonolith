@@ -1,7 +1,9 @@
 
 
 list(APPEND LOCAL_HEADERS 
-		moonolith_aabb.hpp
+	moonolith_aabb.hpp
+	moonolith_bounding_volume_with_span.hpp
+	moonolith_kdop.hpp
 	)
 
 list(APPEND LOCAL_SOURCES 

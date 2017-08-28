@@ -31,7 +31,7 @@ namespace moonolith {
 		{}
 		
 	private:
-		SizeType _tag;
+		Integer _tag;
 	};
 }
 

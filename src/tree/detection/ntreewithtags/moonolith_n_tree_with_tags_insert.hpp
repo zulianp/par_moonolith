@@ -26,7 +26,7 @@ namespace moonolith {
 			return this->object().bound().static_bound().intersects(node.bound().static_bound());
 		}
 
-		inline bool has_tag(const Node &node, const SizeType tag) const 
+		inline bool has_tag(const Node &node, const Integer tag) const 
 		{
 			return std::find (node.tags().begin(), node.tags().end(), tag) != node.tags().end();
 		}

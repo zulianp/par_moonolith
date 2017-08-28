@@ -43,8 +43,8 @@ IF (NOT DOXYGEN_FOUND)
 	message(WARNING "Doxygen is needed to build the documentation. Please install it correctly")
 ENDIF()
 
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.txt  ${CMAKE_CURRENT_SOURCE_DIR}/bin  @ONLY IMMEDIATE)
-add_custom_target(docs COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/bin/Doxyfile.txt SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/bin/Doxyfile.txt)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.txt  ${CMAKE_BINARY_DIR}  @ONLY IMMEDIATE)
+add_custom_target(docs COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_BINARY_DIR}/Doxyfile.txt SOURCES ${CMAKE_BINARY_DIR}/Doxyfile.txt)
 
 
 

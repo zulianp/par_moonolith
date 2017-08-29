@@ -3,6 +3,7 @@ project(par_moonolith)
 
 #To kill the policy warning  (maybe not a good idea yet)
 set(CMAKE_MACOSX_RPATH 1)
+option(ENABLE_SANITIZER "check for memory access problems" OFF)
 
 #################################################################################
 #################################################################################
@@ -28,7 +29,7 @@ if( CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR AND NOT MSVC_IDE )
     message(FATAL_ERROR "In-source builds are not allowed.")
 endif()
 
-if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
+if (ENABLE_SANITIZER AND "${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
 	if(${CMAKE_CXX_COMPILER_VERSION} VERSION_GREATER "8.1")
 		SET(CMAKE_CXX_FLAGS_DEBUG  "${CMAKE_CXX_FLAGS_DEBUG} -fsanitize=address -fno-omit-frame-pointer -fno-optimize-sibling-calls ")
 	endif()

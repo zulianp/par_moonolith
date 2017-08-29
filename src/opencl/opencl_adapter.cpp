@@ -5,7 +5,7 @@
 
 #include "opencl_adapter.hpp"
 
-namespace clipp {
+namespace moonolith {
 
 	// void OpenCLAdapter::ASSERT(const bool cond, const std::string &msg)
 	// {

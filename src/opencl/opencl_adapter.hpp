@@ -16,7 +16,7 @@
 
 #define CLIPP_HOST_CL
 
-namespace clipp {
+namespace moonolith {
 	template<typename T, int D>
 	class Vector { };
 

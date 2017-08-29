@@ -18,11 +18,27 @@ namespace moonolith {
 	class KDOPBase : public Serializable, public Describable {
 	public:
 
-		void apply_read_write(Stream &stream) override
+		// void apply_read_write(Stream &stream) override
+		// {
+		// 	for(Integer i = 0; i < Directions; ++i) {
+		// 		stream & (min_[i]);
+		// 		stream & (max_[i]);
+		// 	}
+		// }
+
+		void read(InputStream &is) override
 		{
 			for(Integer i = 0; i < Directions; ++i) {
-				stream & (min_[i]);
-				stream & (max_[i]);
+				is >> min_[i];
+				is >> max_[i];
+			}
+		}
+
+		void write(OutputStream &os) const override
+		{
+			for(Integer i = 0; i < Directions; ++i) {
+				os << min_[i];
+				os << max_[i];
 			}
 		}
 

@@ -12,7 +12,7 @@ namespace moonolith {
 		typedef typename Traits::Bound Bound;
 		typedef typename Traits::DataType DataType;
 		
-		virtual bool expand(Bound &bound)
+		virtual bool expand(Bound &bound) override
 		{
 			bound += _bound;
 			return true;

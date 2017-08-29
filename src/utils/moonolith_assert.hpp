@@ -17,6 +17,7 @@
 #define MOONOLITH_PRECONDITION(_Expr) ((void)0)/*_Expr*/
 #define MOONOLITH_POSTCONDITION(_Expr) ((void)0)/*_Expr*/
 #define MOONOLITH_DEBUG(_Expr)
+
 #else //NDEBUG
 
 

@@ -1,5 +1,9 @@
+#ifndef PAR_MOONOLITH_CONFIG_HPP
+#define PAR_MOONOLITH_CONFIG_HPP 
 
 namespace moonolith {
 	typedef double Real;
 	typedef long Integer;
 }
+
+#endif //PAR_MOONOLITH_CONFIG_HPP

@@ -136,6 +136,8 @@ namespace moonolith {
 
 		NavigatorOption visit(Branch &branch, TreeMemory &memory) override
 		{			
+			(void) memory;
+			
 			Integer nAdded = local_queue_.size();
 			for(typename Branch::NodeIter nIt = branch.begin(); nIt != branch.end(); ++nIt) {
 				local_queue_.push_back(*nIt);

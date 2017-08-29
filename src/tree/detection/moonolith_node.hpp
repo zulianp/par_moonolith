@@ -208,7 +208,7 @@ namespace moonolith {
 		Integer _positionInParent;
 
 
-		MOONOLITH_DEBUG( bool _immutable );
+		MOONOLITH_DEBUG( bool _immutable; )
 
 		std::vector<Integer> _tags;
 	};

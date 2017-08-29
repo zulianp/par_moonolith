@@ -1,7 +1,13 @@
 #ifndef MOONOLITH_FORWARD_DECLARATIONS_HPP
 #define MOONOLITH_FORWARD_DECLARATIONS_HPP
 
-#define MOONOLITH_DEBUG(_Expr) _Expr
+// #define MOONOLITH_DEBUG(_Expr) _Expr
+#include "par_moonolith_config.hpp"
+
+#ifndef MOONOLITH_DEBUG
+// #warning "MOONOLITH_DEBUG define with fallback macro"
+#define MOONOLITH_DEBUG(_Expr)
+#endif
 
 namespace moonolith {
 	//base types

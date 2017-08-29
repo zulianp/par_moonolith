@@ -3,9 +3,10 @@
 #define MOONOLITH_INPUT_STREAM_HPP
 
 
-
 #include "moonolith_stream.hpp"
 #include "moonolith_serializable.hpp"
+#include "par_moonolith_config.hpp"
+#include "moonolith_assert.hpp"
 
 #include <vector>
 #include <map>

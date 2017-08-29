@@ -228,12 +228,12 @@ namespace moonolith {
 
 				const Integer i_size = input.size();
 				for(Integer k = 0; k < i_size; k += TUPLE_SIZE) {
-					const Integer nodeId = input[k];
+					// const Integer nodeId = input[k];
 					const Integer worker = input[k+1];
 					const Integer weight = input[k+2];
 					auto w = delegated_to_r[delegated_index];
 
-					assert(tree.node(w->node())->global_handle() == nodeId);
+					assert(tree.node(w->node())->global_handle() == input[k]); //nodeId = input[k]
 					assert(w->rank() == r);
 
 					w->set_worker(worker);

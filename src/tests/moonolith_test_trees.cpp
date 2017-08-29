@@ -6,7 +6,7 @@
 namespace moonolith {
 
 	template<class TreeT, int DIM>
-	void test_local_tree(const bool verbose = false)
+	bool test_local_tree(const bool verbose = false)
 	{
 		typedef typename TreeT::DataType DataT;
 		std::shared_ptr<TreeT> tree = build_test_tree<TreeT, DIM>(10);
@@ -32,6 +32,7 @@ namespace moonolith {
 		bool ok = tree->match(d1, result);
 
 		assert(ok);
+		return ok;
 	}
 
 	template<class TreeT, int DIM>
@@ -92,7 +93,7 @@ namespace moonolith {
 	}
 
 	template<class TreeT, int DIM>
-	void test_exchange()
+	bool test_exchange()
 	{
 		typedef typename TreeT::DataType DataT;
 
@@ -139,6 +140,8 @@ namespace moonolith {
 
 			world.barrier();
 		}
+
+		return ok;
 	}
 
 	template<class TreeT, int DIM>

@@ -86,7 +86,7 @@ namespace moonolith {
 		inline bool intersects(const KDOPBase &other, const T tol = 0) const
 		{
 			for(Integer i = 0; i < Directions; ++i) {
-				if(min_[i] > other.max_[i] - tol || other.min_[i] > max_[i] - tol) {
+				if(min_[i] > (other.max_[i] + tol) || other.min_[i] > (max_[i] + tol)) {
 					return false;
 				}
 			}

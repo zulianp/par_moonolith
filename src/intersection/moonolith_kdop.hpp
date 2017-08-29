@@ -160,11 +160,12 @@ namespace moonolith {
 			projections[0] = point[0];
 			projections[1] = point[1];
 			projections[2] = point[2];
-			projections[4] = -point[0] + point[1];
-			projections[5] = point[0] + point[2];
-			projections[6] = point[1] + point[2];
-			projections[7] = point[0] - point[1];
-			projections[8] = point[0] - point[2];
+			projections[3] = point[0] + point[1];
+			projections[4] = point[0] + point[2];
+			projections[5] = point[1] + point[2];
+			projections[6] = point[0] - point[1];
+			projections[7] = point[0] - point[2];
+			projections[8] = point[1] - point[2];
 		}
 	};
 

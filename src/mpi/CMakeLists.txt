@@ -18,7 +18,10 @@ list(APPEND LOCAL_SOURCES moonolith_communicator.cpp)
 add_library(par_moonolith_mpi STATIC ${LOCAL_SOURCES})
 
 target_include_directories(par_moonolith_mpi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_include_directories(par_moonolith_mpi PRIVATE ${MPI_CXX_INCLUDE_PATH})
+
+if(MPI_CXX_INCLUDE_PATH)
+	target_include_directories(par_moonolith_mpi PRIVATE ${MPI_CXX_INCLUDE_PATH})
+endif()
 
 target_link_libraries(par_moonolith_mpi ${MPI_LIBRARIES})
 target_link_libraries(par_moonolith_mpi par_moonolith_utils)

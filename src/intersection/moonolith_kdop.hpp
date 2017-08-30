@@ -4,8 +4,10 @@
 #include "moonolith_stream.hpp"
 #include "moonolith_serializable.hpp"
 #include "moonolith_describable.hpp"
+
 #include <vector>
 #include <functional>
+#include <limits>
 
 namespace moonolith {
 

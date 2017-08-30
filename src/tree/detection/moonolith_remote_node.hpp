@@ -5,6 +5,8 @@
 #include "moonolith_node_handle.hpp"
 #include "moonolith_predicate.hpp"
 
+#include <memory>
+
 namespace moonolith {
 	template<class Node>
 	class RemoteNode : public Serializable {

@@ -19,9 +19,14 @@ add_library(par_moonolith_mpi STATIC ${LOCAL_SOURCES})
 
 target_include_directories(par_moonolith_mpi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
+if(MPI_C_INCLUDE_PATH)
+	target_include_directories(par_moonolith_mpi PRIVATE ${MPI_C_INCLUDE_PATH})
+endif()
+
 if(MPI_CXX_INCLUDE_PATH)
 	target_include_directories(par_moonolith_mpi PRIVATE ${MPI_CXX_INCLUDE_PATH})
 endif()
+
 
 target_link_libraries(par_moonolith_mpi ${MPI_LIBRARIES})
 target_link_libraries(par_moonolith_mpi par_moonolith_utils)

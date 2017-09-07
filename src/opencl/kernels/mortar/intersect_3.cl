@@ -1004,7 +1004,7 @@ bool fix_polygon_ordering(const SizeType n_points,
 	row_arg_max(n_points, 2, local_points, i_max);
 
 	if(i_min[0] == i_max[0] || i_min[1] == i_max[1]) {
-		printf("[%g, %g], [%g, %g]\n", i_min[0], i_max[0], i_min[1], i_max[1]);
+		printf("[%d, %d], [%d, %d]\n", i_min[0], i_max[0], i_min[1], i_max[1]);
 		matrix_print(n_points, 2, local_points);
 		REPORT_ERROR("fix_polygon_ordering: degenerate input\n");
 		return false;

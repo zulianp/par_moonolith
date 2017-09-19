@@ -4,6 +4,7 @@ project(par_moonolith)
 #To kill the policy warning  (maybe not a good idea yet)
 set(CMAKE_MACOSX_RPATH 1)
 option(ENABLE_SANITIZER "check for memory access problems" OFF)
+option(ENABLE_GLIBCXX_DEBUG "uses flags -D_GLIBCXX_DEBUG when compiling in debug mode" OFF)
 
 #################################################################################
 #################################################################################
@@ -11,9 +12,9 @@ option(ENABLE_SANITIZER "check for memory access problems" OFF)
 
 set(MOONOLITH_DEV_FLAGS "-Wall -Wextra -pedantic -Werror ")
 
-# add_definitions("-DReal=double")
-# add_definitions("-DInteger=long")
-# add_definitions("-DInteger=long")
+if(ENABLE_GLIBCXX_DEBUG)
+	set(MOONOLITH_SPECIAL_DEBUG_FLAGS "${MOONOLITH_SPECIAL_DEBUG_FLAGS} -D_GLIBCXX_DEBUG")
+endif()
 
 IF(WIN32)
 	SET(CMAKE_CXX_FLAGS_DEBUG   "${CMAKE_CXX_FLAGS_DEBUG}   -MP -DWIN32_LEAN_AND_MEAN -DNOMINMAX")
@@ -48,8 +49,6 @@ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.txt  ${CMAKE_BINARY_DIR}  @O
 add_custom_target(docs COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_BINARY_DIR}/Doxyfile.txt SOURCES ${CMAKE_BINARY_DIR}/Doxyfile.txt)
 
 
-
-
 find_package(MPI REQUIRED)
 
 set(CMAKE_CXX_COMPILER ${MPI_CXX_COMPILER})
@@ -72,7 +71,7 @@ include_directories(.)
 #################################################################################
 
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 ${MOONOLITH_DEV_FLAGS}")
-set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -D_GLIBCXX_DEBUG -g ")
+set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} ${MOONOLITH_SPECIAL_DEBUG_FLAGS}")
 
 configure_file(${MOONOLITH_ROOT_PATH}/par_moonolith_config.hpp.in ${CMAKE_BINARY_DIR}/par_moonolith_config.hpp)
 

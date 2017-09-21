@@ -3,7 +3,6 @@
 
 #include "par_moonolith_config.hpp"
 #include "moonolith_describable.hpp"
-// #include "moonolith_synched_describable.hpp"
 #include "moonolith_communicator.hpp"
 #include "moonolith_synched_describable.hpp"
 
@@ -16,7 +15,7 @@
 #define MOONOLITH_EVENT_BEGIN(event_name) moonolith::Profiler::instance().event_begin(event_name)
 #define MOONOLITH_EVENT_END(event_name) moonolith::Profiler::instance().event_end()
 #define MOONOLITH_PROFILING_END() moonolith::Profiler::instance().save("moonolith_prof_world_size_" + std::to_string(moonolith::Communicator().size()) + "_rank_" + std::to_string(moonolith::Communicator().rank()) + ".txt")
-#define MOONOLITH_PROFILING_END_WITH_PATH(path) moonolith::Profiler::instance().save(moonolith::Path(path) + ("/moonolith_prof_world_size_" + std::to_string(moonolith::Communicator().size()) + "_rank_" + std::to_string(moonolith::Communicator().rank()) + ".txt"))
+#define MOONOLITH_PROFILING_END_WITH_PATH(path) moonolith::Profiler::instance().save(std::string(path) + ("/moonolith_prof_world_size_" + std::to_string(moonolith::Communicator().size()) + "_rank_" + std::to_string(moonolith::Communicator().rank()) + ".txt"))
 #define MOONOLITH_PROFILING_DESCRIBE(comm, stream) moonolith::Profiler::instance().synch_describe(comm, stream)
 #else
 #define MOONOLITH_PROFILING_BEGIN()

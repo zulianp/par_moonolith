@@ -1,4 +1,3 @@
-#ifdef WITH_MPI 
 
 #include "moonolith_profiler.hpp"
 #include <mpi.h>
@@ -7,7 +6,7 @@ namespace moonolith {
 
 	void Profiler::event_begin(const std::string &event_name)
 	{
-		if(_event_active) {
+		if(event_active_) {
 			std::cerr << "[Warning] previous event not ended ending it automatically" << std::endl;
 			event_end();
 		} else {
@@ -49,7 +48,7 @@ namespace moonolith {
 		}
 
 		double total_time = 0;
-		SizeType total_occurrence = 0;
+		Integer total_occurrence = 0;
 		for(std::map<std::string, Event>::const_iterator it = events_.begin(); it != events_.end(); ++it) {
 			os << world.rank() << ", ";
 			os << it->first << ", " << it->second << "\n";
@@ -77,5 +76,3 @@ namespace moonolith {
 		return true;
 	}
 }
-
-#endif //WITH_MPI

@@ -24,12 +24,14 @@ list(APPEND LOCAL_SOURCES
 	moonolith_verbose_object.cpp
 	moonolith_check_stream.cpp
 	moonolith_serializable.cpp
+	moonolith_profiler.cpp
 	)
 
 
 add_library(par_moonolith_utils STATIC ${LOCAL_SOURCES})
 target_include_directories(par_moonolith_utils PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_include_directories(par_moonolith_utils PUBLIC ${CMAKE_BINARY_DIR})
+target_link_libraries(par_moonolith_utils par_moonolith_mpi)
 
 install(TARGETS par_moonolith_utils
 	RUNTIME DESTINATION bin 

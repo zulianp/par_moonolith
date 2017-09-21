@@ -5,6 +5,7 @@ project(par_moonolith)
 set(CMAKE_MACOSX_RPATH 1)
 option(ENABLE_SANITIZER "check for memory access problems" OFF)
 option(ENABLE_GLIBCXX_DEBUG "uses flags -D_GLIBCXX_DEBUG when compiling in debug mode" OFF)
+option(ENABLE_MOONOLITH_PROFILER "Allows to produce profiles of the runs" OFF)
 
 #################################################################################
 #################################################################################
@@ -34,6 +35,10 @@ if (ENABLE_SANITIZER AND "${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
 	if(${CMAKE_CXX_COMPILER_VERSION} VERSION_GREATER "8.1")
 		SET(CMAKE_CXX_FLAGS_DEBUG  "${CMAKE_CXX_FLAGS_DEBUG} -fsanitize=address -fno-omit-frame-pointer -fno-optimize-sibling-calls ")
 	endif()
+endif()
+
+if(ENABLE_MOONOLITH_PROFILER)
+	set(MOONOLITH_PROFILING_ENABLED TRUE)
 endif()
 
 #################################################################################

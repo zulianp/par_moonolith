@@ -10,6 +10,7 @@
 
 #include "moonolith_stream_utils.hpp"
 #include "moonolith_communicator.hpp"
+#include "moonolith_profiler.hpp"
 
 int main(int argc, char *argv[]) {
 	(void) argc;
@@ -18,6 +19,8 @@ int main(int argc, char *argv[]) {
 	using namespace moonolith;
 
 	MPI_Init(&argc, &argv);
+
+	MOONOLITH_PROFILING_BEGIN();
 
 	const std::string log_file_opt = "-log_file";
 	for(Integer i = 1; i < argc; ++i) {
@@ -30,5 +33,7 @@ int main(int argc, char *argv[]) {
 	run_tests();
 #endif	
 	
+
+	MOONOLITH_PROFILING_END();
 	return MPI_Finalize();
 }

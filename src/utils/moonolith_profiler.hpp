@@ -1,8 +1,9 @@
 #ifndef MOONOLITH_PROFILER_HPP
 #define MOONOLITH_PROFILER_HPP
 
+#include "par_moonolith_config.hpp"
 #include "moonolith_describable.hpp"
-#include "moonolith_synched_describable.hpp"
+// #include "moonolith_synched_describable.hpp"
 #include "moonolith_communicator.hpp"
 #include "moonolith_synched_describable.hpp"
 
@@ -14,8 +15,8 @@
 #define MOONOLITH_PROFILING_BEGIN()
 #define MOONOLITH_EVENT_BEGIN(event_name) moonolith::Profiler::instance().event_begin(event_name)
 #define MOONOLITH_EVENT_END(event_name) moonolith::Profiler::instance().event_end()
-#define MOONOLITH_PROFILING_END() moonolith::Profiler::instance().save("moonolith_prof_world_size_" + moonolith::ToString(moonolith::Communicator().size()) + "_rank_" + moonolith::ToString(moonolith::Communicator().rank()) + ".txt")
-#define MOONOLITH_PROFILING_END_WITH_PATH(path) moonolith::Profiler::instance().save(moonolith::Path(path) + ("/moonolith_prof_world_size_" + moonolith::ToString(moonolith::Communicator().size()) + "_rank_" + moonolith::ToString(moonolith::Communicator().rank()) + ".txt"))
+#define MOONOLITH_PROFILING_END() moonolith::Profiler::instance().save("moonolith_prof_world_size_" + std::to_string(moonolith::Communicator().size()) + "_rank_" + std::to_string(moonolith::Communicator().rank()) + ".txt")
+#define MOONOLITH_PROFILING_END_WITH_PATH(path) moonolith::Profiler::instance().save(moonolith::Path(path) + ("/moonolith_prof_world_size_" + std::to_string(moonolith::Communicator().size()) + "_rank_" + std::to_string(moonolith::Communicator().rank()) + ".txt"))
 #define MOONOLITH_PROFILING_DESCRIBE(comm, stream) moonolith::Profiler::instance().synch_describe(comm, stream)
 #else
 #define MOONOLITH_PROFILING_BEGIN()
@@ -60,7 +61,7 @@ namespace moonolith {
 				os << occurrence_ << ", " << total_time_;
 			}
 
-			void describeGlobal(std::ostream &os) const
+			void describe_global(std::ostream &os) const
 			{
 				os << occurrence_ << ", " << global_total_time_;
 			}
@@ -80,8 +81,10 @@ namespace moonolith {
 		}
 
 
+		inline ~Profiler() {}
+
 	private:
-		Profiler() 
+		inline Profiler() 
 		: event_active_(false), elapsed_(0)
 		{}
 

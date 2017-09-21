@@ -1,7 +1,7 @@
 #ifndef PAR_MOONOLITH_HPP
 #define PAR_MOONOLITH_HPP
 
-
+#include "par_moonolith_config.hpp"
 #include "moonolith_communicator.hpp"
 #include "moonolith_lookup_table.hpp"
 #include "moonolith_synch_lookup_table_builder.hpp"

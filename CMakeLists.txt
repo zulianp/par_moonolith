@@ -5,7 +5,7 @@ project(par_moonolith)
 set(CMAKE_MACOSX_RPATH 1)
 option(ENABLE_SANITIZER "check for memory access problems" OFF)
 option(ENABLE_GLIBCXX_DEBUG "uses flags -D_GLIBCXX_DEBUG when compiling in debug mode" OFF)
-option(ENABLE_MOONOLITH_PROFILER "Allows to produce profiles of the runs" OFF)
+option(ENABLE_MOONOLITH_PROFILER "Allows producing profiles of the runs" OFF)
 
 #################################################################################
 #################################################################################

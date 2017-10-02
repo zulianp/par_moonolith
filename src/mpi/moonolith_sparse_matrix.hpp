@@ -307,9 +307,9 @@ namespace moonolith {
 		{
 			for(auto it = expr.iter(); it; ++it) {
 				const EntryType value = *it;
-				if(value != 0) {
+				// if(value != 0) {
 					add(it.row() , it.col(), value);
-				}
+				// }
 			}
 
 			return *this;
@@ -323,9 +323,9 @@ namespace moonolith {
 				EntryType &val = at(it.row() , it.col());
 				EntryType temp = val;
 				aggr(temp, value);
-				if(temp != 0) {
+				// if(temp != 0) {
 					val = temp;
-				}
+				// }
 			}
 			return *this;
 		}
@@ -334,9 +334,9 @@ namespace moonolith {
 		{
 			for(auto it = expr.iter(); it; ++it) {
 				const EntryType value = *it;
-				if(value != 0) {
+				// if(value != 0) {
 					add(it.row() , it.col(), value);
-				}
+				// }
 			}
 			return *this;
 		}

@@ -128,7 +128,7 @@ namespace moonolith {
 	class AABBWithKDOPSpan<1, T> : public BoundingVolumeWithSpan<1, T, AABB<1, T>, AABB<1, T> > {};
 
 	template<typename T>
-	class AABBWithKDOPSpan<2, T> : public BoundingVolumeWithSpan<2, T, AABB<2, T>, KDOP<2, 2, T> > {};
+	class AABBWithKDOPSpan<2, T> : public BoundingVolumeWithSpan<2, T, AABB<2, T>, KDOP<2, 4, T> > {};
 
 	template<typename T>
 	class AABBWithKDOPSpan<3, T> : public BoundingVolumeWithSpan<3, T, AABB<3, T>, KDOP<3, 9, T> > {};

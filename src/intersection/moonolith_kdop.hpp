@@ -142,7 +142,7 @@ namespace moonolith {
 	struct kdop_projector_2_4
 	{
 		inline static void project(
-			const std::array<T, 4> &point, 
+			const std::array<T, 2> &point, 
 			std::array<T, 4> &projections) 
 		{
 			projections[0] = point[0];

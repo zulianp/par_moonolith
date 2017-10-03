@@ -139,6 +139,20 @@ namespace moonolith {
 	};
 
 	template<typename T>
+	struct kdop_projector_2_4
+	{
+		inline static void project(
+			const std::array<T, 4> &point, 
+			std::array<T, 4> &projections) 
+		{
+			projections[0] = point[0];
+			projections[1] = point[1];
+			projections[2] = point[0] + point[1];
+			projections[3] = -point[0] + point[1];
+		}
+	};
+
+	template<typename T>
 	struct kdop_projector_3_4
 	{
 		inline static void project(
@@ -205,6 +219,9 @@ namespace moonolith {
 	class KDOP<2, 2, T> : public KDOPBase<2, 2, T, kdop_projector_2_2<T> > {};
 
 	template<typename T>
+	class KDOP<2, 4, T> : public KDOPBase<2, 4, T, kdop_projector_2_4<T> > {};
+
+	template<typename T>
 	class KDOP<3, 4, T> : public KDOPBase<3, 4, T, kdop_projector_3_4<T> > {};
 
 	template<typename T>
@@ -214,6 +231,7 @@ namespace moonolith {
 	class KDOP<3, 13, T> : public KDOPBase<3, 13, T, kdop_projector_3_13<T> > {};
 
 	typedef moonolith::KDOP<2, 2, double>  KDOP2x2d;
+	typedef moonolith::KDOP<2, 4, double>  KDOP2x4d;
 	typedef moonolith::KDOP<3, 4, double>  KDOP3x4d;
 	typedef moonolith::KDOP<3, 9, double>  KDOP3x9d;
 	typedef moonolith::KDOP<3, 13, double> KDOP3x13d;

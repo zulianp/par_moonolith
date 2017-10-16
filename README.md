@@ -1,9 +1,9 @@
 # README #
 
-Library for parallel intersection detection and automatic load-balancing developed at ICS (Institute of Computational Science, Universit√† della Svizzera italiana).
+Library for parallel intersection detection and automatic load-balancing developed at ICS (Institute of Computational Science, Universit‡ della Svizzera italiana).
 
 # Developer
-Dr. Patric Zulian
+Dr. Patrick Zulian
 
 # Paper:
 http://epubs.siam.org/doi/abs/10.1137/15M1008361

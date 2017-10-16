@@ -587,16 +587,6 @@ namespace moonolith {
 			return res;
 		}
 
-		Integer local_n_entries() const
-		{
-			ConstIter it = iter();
-
-			if(!it) return 0;
-			Integer result = 0;
-			for(; it; ++it, ++result) {}
-			return result;
-		}
-
 		Integer local_max_entries_x_col() const
 		{
 			ConstIter it = iter();

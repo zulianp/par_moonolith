@@ -6,12 +6,15 @@ set(CMAKE_MACOSX_RPATH 1)
 option(ENABLE_SANITIZER "check for memory access problems" OFF)
 option(ENABLE_GLIBCXX_DEBUG "uses flags -D_GLIBCXX_DEBUG when compiling in debug mode" OFF)
 option(ENABLE_MOONOLITH_PROFILER "Allows producing profiles of the runs" OFF)
+option(ENABLE_DEV_MODE "Add additional flags for more strict compilation" OFF)
 
 #################################################################################
 #################################################################################
 #################################################################################
 
-set(MOONOLITH_DEV_FLAGS "-Wall -Wextra -pedantic -Werror ")
+if(ENABLE_DEV_MODE)
+	set(MOONOLITH_DEV_FLAGS "-Wall -Wextra -pedantic -Werror ")
+endif()
 
 if(ENABLE_GLIBCXX_DEBUG)
 	set(MOONOLITH_SPECIAL_DEBUG_FLAGS "${MOONOLITH_SPECIAL_DEBUG_FLAGS} -D_GLIBCXX_DEBUG")

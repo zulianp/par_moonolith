@@ -3,10 +3,12 @@
 
 #include "moonolith_describable.hpp"
 #include "moonolith_serializable.hpp"
+#include "moonolith_forward_declarations.hpp"
 
 #include <array>
 #include <vector>
 #include <cmath>
+#include <cassert>
 
 
 namespace moonolith {

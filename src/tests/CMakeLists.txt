@@ -3,12 +3,14 @@ set(LOCAL_TESTS
 		moonolith_test_trees.cpp
 		moonolith_test_mpi.cpp
 		moonolith_run_tests.cpp
+		moonolith_test_spatial_hashing.cpp
 	)
 
 set(LOCAL_TEST_HEADERS
 		moonolith_test_trees.hpp
 		moonolith_test_mpi.hpp
 		moonolith_run_tests.hpp
+		moonolith_test_spatial_hashing.hpp
 	)
 
 

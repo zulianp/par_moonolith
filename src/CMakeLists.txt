@@ -10,6 +10,7 @@ set(MOONOLITH_MODULES
 	intersection
 	tests
 	opencl
+	spatialhashing
 	)
 
 FOREACH(MODULE ${MOONOLITH_MODULES})

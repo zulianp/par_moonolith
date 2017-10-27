@@ -49,7 +49,7 @@
 
 // #ifndef MAX_QUAD_POINTS
 // #define MAX_QUAD_POINTS 64
-#define MAX_QUAD_POINTS 240 
+#define MAX_QUAD_POINTS 400 
 // #endif //MAX_QUAD_POINTS
 
 #ifndef MAX_N_DIMS

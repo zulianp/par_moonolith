@@ -88,13 +88,14 @@ bool make_fe_object_2(Mesh mesh, const SizeType element, const SizeType order, F
 			Scalar points[3*2];
 			mesh_points(mesh, element, points);
 
-			const SizeType n_quad_points = triangle_rules[order].size;
+			const SizeType quadrature_order = find_compatible_quad_rule_2(max_order_for_triangle_rules, triangle_rules, order);
+			const SizeType n_quad_points = triangle_rules[quadrature_order].size;
 
 			ASSERT(n_quad_points > 0, "quadrature rule is not valid");
 			ASSERT(n_quad_points <= MAX_QUAD_POINTS, "quadrature rule is larger than allocated space");
 
-			generic_copy(n_quad_points*2, triangle_rules[order].points, quad_points);
-			generic_copy(n_quad_points, triangle_rules[order].weights, quad_weights);
+			generic_copy(n_quad_points*2, triangle_rules[quadrature_order].points, quad_points);
+			generic_copy(n_quad_points, triangle_rules[quadrature_order].weights, quad_weights);
 
 			triangle_make_fe_object(points, n_quad_points, quad_points, fe);
 			

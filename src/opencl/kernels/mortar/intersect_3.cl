@@ -102,7 +102,7 @@ void p_mesh_print(const PMesh *mesh)
 		const SizeType begin = mesh->el_ptr[e];
 		const SizeType end 	 = mesh->el_ptr[e + 1];
 
-		DEBUG( if(mesh->is_new_element[e]) printf("#new\n") );
+		KERNEL_DEBUG( if(mesh->is_new_element[e]) printf("#new\n") );
 #ifdef USE_TRIANGULATED_OBJ_OUTPUT	
 		const SizeType n_triangles = (end - begin) - 2;	
 
@@ -764,7 +764,7 @@ short half_space_cut(const Scalar * normal,
 					ASSERT(INVALID_INDEX != map[in->el_index[k]], "INVALID_INDEX != map[in->el_index[k]]");
 					out->el_index[offset + i++] = map[in->el_index[k]];
 				}
-				DEBUG(out->is_new_element[out->n_elements] = in->is_new_element[e]);
+				KERNEL_DEBUG(out->is_new_element[out->n_elements] = in->is_new_element[e]);
 				generic_copy(n_dims, &in_surface_normals[e * n_dims], &out_surface_normals[out->n_elements * n_dims]);
 				out->el_ptr[++out->n_elements] = offset + e_n_nodes;
 				break;
@@ -851,7 +851,7 @@ short half_space_cut(const Scalar * normal,
 						ASSERT(INVALID_INDEX != mutated_face[i], "INVALID_INDEX != mutated_face[i]");
 						out->el_index[offset + i] = mutated_face[i];
 					}
-					DEBUG(out->is_new_element[out->n_elements] = in->is_new_element[e]);
+					KERNEL_DEBUG(out->is_new_element[out->n_elements] = in->is_new_element[e]);
 					generic_copy(n_dims, &in_surface_normals[e * n_dims], &out_surface_normals[out->n_elements * n_dims]);
 					out->el_ptr[++out->n_elements] = offset + n_nodes_in_mutated_face;
 
@@ -905,7 +905,7 @@ short half_space_cut(const Scalar * normal,
 		return NOT_INTERSECTED;
 	}
 
-	DEBUG(out->is_new_element[out->n_elements] = true);
+	KERNEL_DEBUG(out->is_new_element[out->n_elements] = true);
 
 	out->el_ptr[++out->n_elements] = out_el_offset + n_nodes_in_cut_face;
 
@@ -1160,7 +1160,7 @@ bool hs_cut_polyhedron(const SizeType n_half_spaces,
 		const SizeType offset_j = 3 * j;
 
 		//set debug values
-		PMESH_DEBUG(out_ptr);
+		PMESH_KERNEL_DEBUG(out_ptr);
 
 		switch(half_space_cut(&planes_normals[offset_j], planes_dist_from_origin[j], 
 			in_ptr, in_normals, 

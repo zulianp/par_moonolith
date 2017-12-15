@@ -23,7 +23,7 @@ typedef struct {
 	SizeType el_index [MAX_LOCAL_EL_INDEX];
 	Scalar points 	  [MAX_LOCAL_MESH_POINTS * MAX_N_DIMS];
 
-	DEBUG(bool is_new_element[MAX_LOCAL_ELEMENTS]);
+	KERNEL_DEBUG(bool is_new_element[MAX_LOCAL_ELEMENTS]);
 } PMesh;
 
 #ifdef DEBUG_KERNEL

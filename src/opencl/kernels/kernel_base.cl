@@ -95,13 +95,13 @@
 	#define ASSERT(expr, msg) { if(!(expr)) assertion_failure(__STRING(expr), __FILE__, __LINE__, __FUNCTION__); }
 #endif	
 	#define FEOBJECT_DEBUG(fe_ptr) init_invalid(fe_ptr)
-	#define DEBUG(x) x
+	#define KERNEL_DEBUG(x) x
 #else
-#define REPORT_OUT_OF_RANGE_ERROR(msg, value, lower, upper)
+	#define REPORT_OUT_OF_RANGE_ERROR(msg, value, lower, upper)
 	#define REPORT_ERROR(x)
 	#define ASSERT(x, msg) 
 	#define FEOBJECT_DEBUG(fe_ptr)
-	#define DEBUG(x)
+	#define KERNEL_DEBUG(x)
 #endif //DEBUG_KERNEL
 
 

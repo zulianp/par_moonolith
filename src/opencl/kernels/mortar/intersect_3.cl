@@ -1160,7 +1160,7 @@ bool hs_cut_polyhedron(const SizeType n_half_spaces,
 		const SizeType offset_j = 3 * j;
 
 		//set debug values
-		PMESH_KERNEL_DEBUG(out_ptr);
+		PMESH_DEBUG(out_ptr);
 
 		switch(half_space_cut(&planes_normals[offset_j], planes_dist_from_origin[j], 
 			in_ptr, in_normals, 

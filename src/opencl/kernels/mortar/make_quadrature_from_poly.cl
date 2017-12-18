@@ -46,7 +46,7 @@ SizeType make_quadrature_points_from_polygon_2(const SizeType n_points, const Sc
 	// 	const SizeType rule_index = find_compatible_quad_rule_2(max_order_for_quad_rules, quad_rules, order);
 	// 	const SizeType n_quad_points = quad_rules[rule_index].size;
 
-	// 	ASSERT(n_quad_points > 0, "make_quadrature_points_from_polygon: n_quad_points = triangle_rules[rule_index].size");
+	// 	KERNEL_ASSERT(n_quad_points > 0, "make_quadrature_points_from_polygon: n_quad_points = triangle_rules[rule_index].size");
 
 	// 	generic_copy(n_quad_points * 2, quad_rules[rule_index].points,  quad_points);
 	// 	generic_copy(n_quad_points,     quad_rules[rule_index].weights, composite_quad_weights);
@@ -59,14 +59,14 @@ SizeType make_quadrature_points_from_polygon_2(const SizeType n_points, const Sc
 	const SizeType rule_index = find_compatible_quad_rule_2(max_order_for_triangle_rules, triangle_rules, order);
 	const SizeType n_quad_points = triangle_rules[rule_index].size;
 
-	ASSERT(n_quad_points > 0, "make_quadrature_points_from_polygon: n_quad_points = triangle_rules[rule_index].size");
+	KERNEL_ASSERT(n_quad_points > 0, "make_quadrature_points_from_polygon: n_quad_points = triangle_rules[rule_index].size");
 
 	generic_copy(n_quad_points * 2, triangle_rules[rule_index].points,  quad_points);
 	generic_copy(n_quad_points,     triangle_rules[rule_index].weights, quad_weights);
 
 	const SizeType n_triangles = n_points - 2;
 	const SizeType total_n_quad_points = n_triangles * n_quad_points;
-	ASSERT(total_n_quad_points <= MAX_QUAD_POINTS, "make_quadrature_points_from_polygon: total_n_quad_points <= MAX_QUAD_POINTS");
+	KERNEL_ASSERT(total_n_quad_points <= MAX_QUAD_POINTS, "make_quadrature_points_from_polygon: total_n_quad_points <= MAX_QUAD_POINTS");
 
 	if(total_n_quad_points >= MAX_QUAD_POINTS) { printf("total_n_quad_points: %d\n", total_n_quad_points);}
 
@@ -82,7 +82,7 @@ SizeType make_quadrature_points_from_polygon_2(const SizeType n_points, const Sc
 		triangle_buffer[5] = polygon[tri_offset + 3];
 
 		const Scalar scale = polygon_area_2(3, triangle_buffer);
-		ASSERT(scale > 0, "make_quadrature_points_from_polygon: negative area");
+		KERNEL_ASSERT(scale > 0, "make_quadrature_points_from_polygon: negative area");
 
 		const SizeType offset = i * n_quad_points;
 		const SizeType offset_2 = offset * 2;
@@ -107,14 +107,14 @@ SizeType make_quadrature_points_from_polygon_3(const SizeType n_points, const Sc
 	const SizeType rule_index = find_compatible_quad_rule_2(max_order_for_triangle_rules, triangle_rules, order);
 	const SizeType n_quad_points = triangle_rules[rule_index].size;
 
-	ASSERT(n_quad_points > 0, "make_quadrature_points_from_polygon: n_quad_points = triangle_rules[rule_index].size");
+	KERNEL_ASSERT(n_quad_points > 0, "make_quadrature_points_from_polygon: n_quad_points = triangle_rules[rule_index].size");
 
 	generic_copy(n_quad_points * 2, triangle_rules[rule_index].points,  quad_points);
 	generic_copy(n_quad_points,     triangle_rules[rule_index].weights, quad_weights);
 
 	const SizeType n_triangles = n_points - 2;
 	const SizeType total_n_quad_points = n_triangles * n_quad_points;
-	ASSERT(total_n_quad_points <= MAX_QUAD_POINTS, "make_quadrature_points_from_polygon: total_n_quad_points <= MAX_QUAD_POINTS");
+	KERNEL_ASSERT(total_n_quad_points <= MAX_QUAD_POINTS, "make_quadrature_points_from_polygon: total_n_quad_points <= MAX_QUAD_POINTS");
 
 	if(total_n_quad_points >= MAX_QUAD_POINTS) { printf("total_n_quad_points: %d\n", total_n_quad_points);}
 
@@ -136,7 +136,7 @@ SizeType make_quadrature_points_from_polygon_3(const SizeType n_points, const Sc
 		triangle_buffer[8] = polygon[tri_offset + 5];
 
 		const Scalar scale = polygon_area_3(3, triangle_buffer);
-		ASSERT(scale > 0, "make_quadrature_points_from_polygon: negative area");
+		KERNEL_ASSERT(scale > 0, "make_quadrature_points_from_polygon: negative area");
 
 		const SizeType offset = i * n_quad_points;
 		const SizeType offset_3 = offset * 3;
@@ -157,9 +157,9 @@ SizeType make_quadrature_points_from_polyhedron(const PMesh polyhedron, const Sc
 	Scalar quad_weights[MAX_QUAD_POINTS];
 	Scalar barycenter  [3];
 	
-	ASSERT(polyhedron.n_elements >= 4, "make_quadrature_points_from_polyhedron: malformed polyhedron");
+	KERNEL_ASSERT(polyhedron.n_elements >= 4, "make_quadrature_points_from_polyhedron: malformed polyhedron");
 
-	ASSERT(order > 0, "order > 0");
+	KERNEL_ASSERT(order > 0, "order > 0");
 
 	if(polyhedron.n_elements == 4) {
 		return make_quadrature_from_tetrahedron(polyhedron.points, rescaling, order, composite_quad_points, composite_quad_weights);
@@ -168,7 +168,7 @@ SizeType make_quadrature_points_from_polyhedron(const PMesh polyhedron, const Sc
 	const SizeType rule_index = find_compatible_quad_rule_3(max_order_for_tetrahedron_rules, tetrahedron_rules, order);
 	const SizeType n_quad_points =  tetrahedron_rules[rule_index].size;
 
-	ASSERT(n_quad_points > 0, "make_quadrature_points_from_polyhedron: n_quad_points > 0");
+	KERNEL_ASSERT(n_quad_points > 0, "make_quadrature_points_from_polyhedron: n_quad_points > 0");
 
 	generic_copy(n_quad_points * 3, tetrahedron_rules[rule_index].points,  quad_points);
 	generic_copy(n_quad_points,     tetrahedron_rules[rule_index].weights, quad_weights);
@@ -189,12 +189,12 @@ SizeType make_quadrature_from_tetrahedron(const Scalar *points, const Scalar res
 	Scalar quad_points [MAX_QUAD_POINTS * 3];
 	Scalar quad_weights[MAX_QUAD_POINTS];
 
-	ASSERT(order > 0, "order > 0");
+	KERNEL_ASSERT(order > 0, "order > 0");
 
 	const SizeType rule_index 	 = find_compatible_quad_rule_3(max_order_for_tetrahedron_rules, tetrahedron_rules, order);
 	const SizeType n_quad_points = tetrahedron_rules[rule_index].size;
 
-	ASSERT(n_quad_points > 0, "make_quadrature_points_from_polyhedron: n_quad_points > 0");
+	KERNEL_ASSERT(n_quad_points > 0, "make_quadrature_points_from_polyhedron: n_quad_points > 0");
 
 	generic_copy(n_quad_points * 3, tetrahedron_rules[rule_index].points,  quad_points);
 	generic_copy(n_quad_points,     tetrahedron_rules[rule_index].weights, quad_weights);
@@ -219,7 +219,7 @@ SizeType make_quadrature_points_from_polyhedron_in_range_around_point(
 {
 	Scalar tetra_buffer[4 * 3];
 	
-	ASSERT(polyhedron.n_elements >= 4, "make_quadrature_points_from_polyhedron: malformed polyhedron");
+	KERNEL_ASSERT(polyhedron.n_elements >= 4, "make_quadrature_points_from_polyhedron: malformed polyhedron");
 
 	//store barycenter as first point of the tetrahedron
 	generic_copy(polyhedron.n_dims, barycenter, tetra_buffer);
@@ -231,11 +231,11 @@ SizeType make_quadrature_points_from_polyhedron_in_range_around_point(
 		n_tetra += (end - begin) - 2; //treat also non-triangular surface elements
 	}
 
-	ASSERT(n_tetra > 0, "make_quadrature_points_from_polyhedron: n_tetra > 0");
+	KERNEL_ASSERT(n_tetra > 0, "make_quadrature_points_from_polyhedron: n_tetra > 0");
 
 	const SizeType total_n_quad_points = n_tetra * n_quad_points;
-	ASSERT(total_n_quad_points <= MAX_QUAD_POINTS, "make_quadrature_points_from_polyhedron: total_n_quad_points <= MAX_QUAD_POINTS");
-	ASSERT(total_n_quad_points > 0, "make_quadrature_points_from_polyhedron: total_n_quad_points > 0");
+	KERNEL_ASSERT(total_n_quad_points <= MAX_QUAD_POINTS, "make_quadrature_points_from_polyhedron: total_n_quad_points <= MAX_QUAD_POINTS");
+	KERNEL_ASSERT(total_n_quad_points > 0, "make_quadrature_points_from_polyhedron: total_n_quad_points > 0");
 
 	if(total_n_quad_points > MAX_QUAD_POINTS) { 
 		printf("n_tetra: %d, total_n_quad_points: %d\n", n_tetra, total_n_quad_points);
@@ -267,7 +267,7 @@ SizeType make_quadrature_points_from_polyhedron_in_range_around_point(
 
 			const Scalar scale = fabs(m_tetrahedron_volume(tetra_buffer));
 
-			ASSERT(scale == scale, "nan volume");
+			KERNEL_ASSERT(scale == scale, "nan volume");
 
 			vec_scale(n_quad_points, scale, &composite_quad_weights[offset]);
 
@@ -275,8 +275,8 @@ SizeType make_quadrature_points_from_polyhedron_in_range_around_point(
 		}
 	}
 
-	ASSERT(total_n_quad_points == offset, "make_quadrature_points_from_polyhedron: total_n_quad_points == offset");
-	ASSERT(total_n_quad_points > 0, "make_quadrature_points_from_polyhedron: total_n_quad_points > 0");
+	KERNEL_ASSERT(total_n_quad_points == offset, "make_quadrature_points_from_polyhedron: total_n_quad_points == offset");
+	KERNEL_ASSERT(total_n_quad_points > 0, "make_quadrature_points_from_polyhedron: total_n_quad_points > 0");
 
 	vec_scale(total_n_quad_points, rescaling, composite_quad_weights);
 	return total_n_quad_points;
@@ -298,14 +298,14 @@ SizeType make_quadrature_points_from_polyline_2(
 	const SizeType rule_index    = find_compatible_quad_rule_1(max_order_for_line_rules, line_rules, order);
 	const SizeType n_quad_points = line_rules[rule_index].size;
 
-	ASSERT(n_quad_points > 0, "make_quadrature_points_from_polyline_2: n_quad_points = line_rules[rule_index].size");
+	KERNEL_ASSERT(n_quad_points > 0, "make_quadrature_points_from_polyline_2: n_quad_points = line_rules[rule_index].size");
 
 	generic_copy(n_quad_points, line_rules[rule_index].points,  quad_points);
 	generic_copy(n_quad_points, line_rules[rule_index].weights, quad_weights);
 
 	const SizeType n_lines = n_points - 1;
 	const SizeType total_n_quad_points = n_lines * n_quad_points;
-	ASSERT(total_n_quad_points <= MAX_QUAD_POINTS, "make_quadrature_points_from_polyline_2: total_n_quad_points <= MAX_QUAD_POINTS");
+	KERNEL_ASSERT(total_n_quad_points <= MAX_QUAD_POINTS, "make_quadrature_points_from_polyline_2: total_n_quad_points <= MAX_QUAD_POINTS");
 
 	if(total_n_quad_points >= MAX_QUAD_POINTS) { printf("total_n_quad_points: %d\n", total_n_quad_points);}
 
@@ -322,7 +322,7 @@ SizeType make_quadrature_points_from_polyline_2(
 		line_buffer[3] = poly_line[line_offset + 1];
 		
 		const Scalar scale = distance_n(2, line_buffer, &line_buffer[2]);
-		ASSERT(scale > 0, "make_quadrature_points_from_polygon: negative area");
+		KERNEL_ASSERT(scale > 0, "make_quadrature_points_from_polygon: negative area");
 
 		const SizeType offset = i * n_quad_points;
 		const SizeType offset_2 = offset * 2;

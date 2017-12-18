@@ -157,7 +157,7 @@ SizeType collapse_quasi_equal_points(const SizeType current_n_points, Scalar *po
 
 	for(SizeType i = 1; i < current_n_points; ++i) {
 		if(keep[i] && must_shift) {
-			ASSERT(range_to_fill_begin > 0, "range_to_fill_begin > 0");
+			KERNEL_ASSERT(range_to_fill_begin > 0, "range_to_fill_begin > 0");
 			
 			const SizeType to = range_to_fill_begin * 2;
 			const SizeType from = i * 2;

@@ -24,7 +24,7 @@ void block_global_to_local(const SizeType i, const SizeType n_codims, const FEOb
 	const SizeType begin = el_ptr[i];
 	const SizeType end   = el_ptr[i+1];
 	
-	ASSERT(fe->n_shape_functions == (end - begin), "block_global_to_local: indexing does not match the fe->n_shape_functions");
+	KERNEL_ASSERT(fe->n_shape_functions == (end - begin), "block_global_to_local: indexing does not match the fe->n_shape_functions");
 
 	SizeType index = 0;
 	for(SizeType i = begin; i < end; ++i) {

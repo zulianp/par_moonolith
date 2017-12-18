@@ -29,7 +29,7 @@ __kernel void assemble_with_values(
 )
 {
 
-	ASSERT(n_dims == n_codims || n_codims == 1, "n_codims is supported only for n_codims = n_dims, or n_codims = 1");
+	KERNEL_ASSERT(n_dims == n_codims || n_codims == 1, "n_codims is supported only for n_codims = n_dims, or n_codims = 1");
 
 	Scalar local_matrix[MAX_SHAPE_FUNCS * MAX_SHAPE_FUNCS * MAX_CODIM * MAX_CODIM];
 	const SizeType n_dims2 = n_dims * n_dims;
@@ -88,7 +88,7 @@ __kernel void assemble_block_mass_matrix_with_values(
 							__global Scalar	  * element_matrices	//9) (sum((el_ptr[1+1]-el_ptr[i])^2)*n_block_entries=1)
 )
 {
-	ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");
+	KERNEL_ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");
 
 	Scalar local_matrix[MAX_SHAPE_FUNCS * MAX_SHAPE_FUNCS * MAX_CODIM * MAX_CODIM];
 	const SizeType n_dims2 = n_dims * n_dims;
@@ -136,7 +136,7 @@ __kernel void assemble_linear_elasticity_with_values(
 							const Scalar lambda					//11)
 )
 {
-	ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");
+	KERNEL_ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");
 
 	Scalar local_matrix[MAX_SHAPE_FUNCS * MAX_SHAPE_FUNCS * MAX_CODIM * MAX_CODIM];
 	const SizeType n_dims2 = n_dims * n_dims;
@@ -181,7 +181,7 @@ __kernel void assemble_mass_matrix_with_values(
 							__global Scalar	  * element_matrices	//9) (sum((el_ptr[1+1]-el_ptr[i])^2)*n_block_entries=1)
 )
 {
-	ASSERT(1 == n_codims, "n_codims is supported only for n_codims = 1");
+	KERNEL_ASSERT(1 == n_codims, "n_codims is supported only for n_codims = 1");
 
 	Scalar local_matrix[MAX_SHAPE_FUNCS * MAX_SHAPE_FUNCS];
 	
@@ -226,7 +226,7 @@ __kernel void assemble_laplacian_with_values(
 							__global Scalar	  * element_matrices	//9) (sum((el_ptr[1+1]-el_ptr[i])^2)*n_block_entries=1)
 )
 {
-	ASSERT(1 == n_codims, "n_codims is supported only for n_codims = 1");
+	KERNEL_ASSERT(1 == n_codims, "n_codims is supported only for n_codims = 1");
 
 	Scalar local_matrix[MAX_SHAPE_FUNCS * MAX_SHAPE_FUNCS];
 

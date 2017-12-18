@@ -141,7 +141,7 @@ void triangle_inverse_transform(const Scalar * points, const SizeType n_quad_poi
 	const Scalar detJ = det_2(affine_trafo_A);
 	inverse_2(affine_trafo_A, detJ, inv_affine_trafo_A);
 
-	ASSERT(detJ > 0, "triangle_inverse_transform: detJ > 0");
+	KERNEL_ASSERT(detJ > 0, "triangle_inverse_transform: detJ > 0");
 
 	for(SizeType i = 0; i < n_quad_points; ++i) {
 		const SizeType offset_2 = i * 2;
@@ -150,8 +150,8 @@ void triangle_inverse_transform(const Scalar * points, const SizeType n_quad_poi
 
 		mat_vec_mul(2, 2, inv_affine_trafo_A, temp, &quad_points[offset_2]);
 
-		ASSERT(quad_points[offset_2]     >= -DEFAULT_TOLLERANCE, "triangle_inverse_transform: quad_points[offset_2] > 0");
-		ASSERT(quad_points[offset_2 + 1] >= -DEFAULT_TOLLERANCE, "triangle_inverse_transform: quad_points[offset_2 + 1] > 0");
+		KERNEL_ASSERT(quad_points[offset_2]     >= -DEFAULT_TOLLERANCE, "triangle_inverse_transform: quad_points[offset_2] > 0");
+		KERNEL_ASSERT(quad_points[offset_2 + 1] >= -DEFAULT_TOLLERANCE, "triangle_inverse_transform: quad_points[offset_2 + 1] > 0");
 	}
 }
 

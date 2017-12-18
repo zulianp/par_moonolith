@@ -365,7 +365,7 @@ __kernel void assemble_compressible_neohookean_with_values(			//input
 							const __global Scalar * displacement 	//15)
 )
 {
-	ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");
+	KERNEL_ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");
 
 	Scalar local_hessian[MAX_SHAPE_FUNCS * MAX_SHAPE_FUNCS * MAX_CODIM * MAX_CODIM];
 	Scalar local_gradient[MAX_SHAPE_FUNCS * MAX_CODIM];
@@ -429,7 +429,7 @@ __kernel void assemble_compressible_neohookean_gradient_with_values(
 							const __global Scalar * displacement 	//14)
 )
 {
-	ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");
+	KERNEL_ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");
 
 	Scalar local_gradient[MAX_SHAPE_FUNCS * MAX_CODIM];
 	Scalar local_displacement[MAX_SHAPE_FUNCS * MAX_CODIM];
@@ -489,7 +489,7 @@ __kernel void assemble_compressible_neohookean_energy_with_values(
 							__local Scalar * local_work				//15)
 )
 {
-	ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");
+	KERNEL_ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");
 
 	Scalar local_displacement[MAX_SHAPE_FUNCS * MAX_CODIM];
 
@@ -541,7 +541,7 @@ __kernel void assemble_compressible_neohookean_von_mises_stress_with_values(
 							const __global Scalar * displacement 	//14)
 )
 {
-	ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");
+	KERNEL_ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");
 
 	Scalar local_stress_and_weights[MAX_SHAPE_FUNCS*2];
 	Scalar local_displacement[MAX_SHAPE_FUNCS * MAX_CODIM];

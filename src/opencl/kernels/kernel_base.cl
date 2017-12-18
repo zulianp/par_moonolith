@@ -90,16 +90,16 @@
 	#define REPORT_OUT_OF_RANGE_ERROR(msg, value, lower, upper) printf("[Error] %s %d not in range (%d, %d)\n", msg, value, lower, upper)
 	#define REPORT_ERROR(x) printf("[Error] %s", x)
 #ifndef CLIPP_HOST_CL	
-	#define ASSERT(x, msg) if(!(x)) printf("[Error] %s\n", (msg)) 
+	#define KERNEL_ASSERT(x, msg) if(!(x)) printf("[Error] %s\n", (msg)) 
 #else
-	#define ASSERT(expr, msg) { if(!(expr)) assertion_failure(__STRING(expr), __FILE__, __LINE__, __FUNCTION__); }
+	#define KERNEL_ASSERT(expr, msg) { if(!(expr)) assertion_failure(__STRING(expr), __FILE__, __LINE__, __FUNCTION__); }
 #endif	
 	#define FEOBJECT_DEBUG(fe_ptr) init_invalid(fe_ptr)
 	#define KERNEL_DEBUG(x) x
 #else
 	#define REPORT_OUT_OF_RANGE_ERROR(msg, value, lower, upper)
 	#define REPORT_ERROR(x)
-	#define ASSERT(x, msg) 
+	#define KERNEL_ASSERT(x, msg) 
 	#define FEOBJECT_DEBUG(fe_ptr)
 	#define KERNEL_DEBUG(x)
 #endif //DEBUG_KERNEL

@@ -20,7 +20,7 @@ void intersect_ray_with_plane(const SizeType n_dims, const SizeType n_rays, cons
 					plane_normal, plane_distance, 
 					&distance[i] , DEFAULT_TOLLERANCE)) 
 				{
-					ASSERT(false, "intersect_ray_with_plane: should not ever happen");
+					KERNEL_ASSERT(false, "intersect_ray_with_plane: should not ever happen");
 				}
 
 				break;
@@ -32,14 +32,14 @@ void intersect_ray_with_plane(const SizeType n_dims, const SizeType n_rays, cons
 					plane_normal, plane_distance, 
 					&distance[i] , DEFAULT_TOLLERANCE)) 
 				{
-					ASSERT(false, "intersect_ray_with_plane: should not ever happen");
+					KERNEL_ASSERT(false, "intersect_ray_with_plane: should not ever happen");
 				}
 				break;
 			}
 
 			default: 
 			{
-				ASSERT(false, "intersect_ray_with_plane: n_dims not supported");
+				KERNEL_ASSERT(false, "intersect_ray_with_plane: n_dims not supported");
 				break;
 			}
 		}
@@ -98,7 +98,7 @@ void remove_last_dim(const SizeType n_dims, const SizeType n_points, const Scala
 
 void polygon_make_ccw_2(const SizeType n_points, Scalar *polygon)
 {
-	ASSERT(n_points >= 3, "polygon_make_ccw_2: must be at least a triangle");
+	KERNEL_ASSERT(n_points >= 3, "polygon_make_ccw_2: must be at least a triangle");
 
 	const Scalar area = polygon_area_2(3, polygon);
 	if(area >= 0) {
@@ -628,7 +628,7 @@ __kernel void mortar_surface_self_contact(
 
 					default:
 					{
-						ASSERT(false, "element type not supported yet");
+						KERNEL_ASSERT(false, "element type not supported yet");
 						break;
 					}
 				} //slave_type
@@ -648,7 +648,7 @@ __kernel void mortar_surface_self_contact(
 
 					default:
 					{
-						ASSERT(false, "element type not supported yet");
+						KERNEL_ASSERT(false, "element type not supported yet");
 						break;
 					}
 				} //slave_type
@@ -658,7 +658,7 @@ __kernel void mortar_surface_self_contact(
 
 			default: 
 			{
-				ASSERT(false, "element type not supported yet");
+				KERNEL_ASSERT(false, "element type not supported yet");
 				break;
 			}
 		} //master_type

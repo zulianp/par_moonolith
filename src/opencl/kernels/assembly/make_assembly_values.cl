@@ -60,8 +60,8 @@ __kernel void make_assembly_values(
 		const SizeType n_shape_fun_offset   = quad_meta[i_meta + 1];
 		const SizeType n_quad_points_offset = quad_meta[i_meta + 2];
 
-		ASSERT(n_shape_fun_offset   < mesh.n_nodes * LARGE_INTEGER,    "n_shape_fun_offset is not bounded");
-		ASSERT(n_quad_points_offset < mesh.n_elements * LARGE_INTEGER, "n_quad_points_offset is not bounded");
+		KERNEL_ASSERT(n_shape_fun_offset   < mesh.n_nodes * LARGE_INTEGER,    "n_shape_fun_offset is not bounded");
+		KERNEL_ASSERT(n_quad_points_offset < mesh.n_elements * LARGE_INTEGER, "n_quad_points_offset is not bounded");
 
 		
 		make_fe_object(mesh, i, order, &fe);

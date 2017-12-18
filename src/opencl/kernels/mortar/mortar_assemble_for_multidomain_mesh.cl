@@ -58,11 +58,11 @@ __kernel void intersection_volume(
 				const SizeType n_points_2 = mesh_n_points(mesh, element2);
 				mesh_points(mesh, element2, points2);
 
-				ASSERT( polygon_area_2(n_points_1, points1) > 0, "element1: does not have positive area");
-				ASSERT( polygon_area_2(n_points_2, points2) > 0, "element2: does not have positive area");
+				KERNEL_ASSERT( polygon_area_2(n_points_1, points1) > 0, "element1: does not have positive area");
+				KERNEL_ASSERT( polygon_area_2(n_points_2, points2) > 0, "element2: does not have positive area");
 
 				if(intersect_convex_polygons(n_points_1, points1, n_points_2, points2, &n_intersection_points, intersection, DEFAULT_TOLLERANCE)) {
-					ASSERT( polygon_area_2(n_intersection_points, intersection) > 0, "intersection area should be positive");
+					KERNEL_ASSERT( polygon_area_2(n_intersection_points, intersection) > 0, "intersection area should be positive");
 					volume += polygon_area_2(n_intersection_points, intersection);
 				} else {
 					// printf("<%d, %d>\n", element1, element2);
@@ -78,12 +78,12 @@ __kernel void intersection_volume(
 			{
 				PMesh poly1, poly2, intersection;
 				if(!make_polyhedron_from_element(mesh, element1, &poly1)) {
-					ASSERT(false, "assemble_coupling_operator returned false");
+					KERNEL_ASSERT(false, "assemble_coupling_operator returned false");
 					break;
 				}
 
 				if(!make_polyhedron_from_element(mesh, element2, &poly2)) {
-					ASSERT(false, "assemble_coupling_operator returned false");
+					KERNEL_ASSERT(false, "assemble_coupling_operator returned false");
 					break;
 				}
 
@@ -103,7 +103,7 @@ __kernel void intersection_volume(
 
 			default:
 			{
-				ASSERT(false, "n_dims not supported");
+				KERNEL_ASSERT(false, "n_dims not supported");
 				break;
 			}
 		}

@@ -14,7 +14,7 @@ void compute_surface_normals(PMesh surf_mesh, Scalar *normals)
 		const SizeType begin = surf_mesh.el_ptr[i];
 		const SizeType offset_3 = i * surf_mesh.n_dims;
 
-		ASSERT((surf_mesh.el_ptr[i+1] - begin) >= 3, "compute_normals: (end - begin) >= 3");
+		KERNEL_ASSERT((surf_mesh.el_ptr[i+1] - begin) >= 3, "compute_normals: (end - begin) >= 3");
 
 		const SizeType v_o = surf_mesh.el_index[begin] 	   * surf_mesh.n_dims;
 		const SizeType v_u = surf_mesh.el_index[begin + 1] * surf_mesh.n_dims;;

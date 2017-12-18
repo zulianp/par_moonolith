@@ -22,7 +22,7 @@ bool ref_tetrahedron_contains_all_points(const SizeType n_quad_points, const Sca
 
 void tetrahedron_make_fe_object(const Scalar *points, const SizeType n_quad_points, const Scalar * quad_points, FEObject *object)
 {
-	ASSERT(ref_tetrahedron_contains_all_points(n_quad_points, quad_points), "tetrahedron_make_fe_object: quad_points are not inside the ref element");
+	KERNEL_ASSERT(ref_tetrahedron_contains_all_points(n_quad_points, quad_points), "tetrahedron_make_fe_object: quad_points are not inside the ref element");
 
 	object->n_dims = 3;
 	object->n_quad_points = n_quad_points;
@@ -83,7 +83,7 @@ void tetrahedron_inverse_transform(const Scalar * points, const SizeType n_quad_
 	const Scalar detJ = det_3(affine_trafo_A);
 	inverse_3(affine_trafo_A, detJ, inv_affine_trafo_A);
 
-	ASSERT(detJ > 0, "tetrahedron_inverse_transform: detJ > 0");
+	KERNEL_ASSERT(detJ > 0, "tetrahedron_inverse_transform: detJ > 0");
 
 	for(SizeType i = 0; i < n_quad_points; ++i) {
 		const SizeType offset_3 = i * 3;
@@ -95,10 +95,10 @@ void tetrahedron_inverse_transform(const Scalar * points, const SizeType n_quad_
 
 		// matrix_print(1, 3, &quad_points[offset_3]);
 
-		// ASSERT(quad_points[offset_3]     >= -DEFAULT_TOLLERANCE, "tetrahedron_inverse_transform: quad_points[offset_3] > 0");
-		// ASSERT(quad_points[offset_3 + 1] >= -DEFAULT_TOLLERANCE, "tetrahedron_inverse_transform: quad_points[offset_3 + 1] > 0");
-		// ASSERT(quad_points[offset_3 + 2] >= -DEFAULT_TOLLERANCE, "tetrahedron_inverse_transform: quad_points[offset_3 + 2] > 0");
-		// ASSERT(quad_points[offset_3] + quad_points[offset_3 + 1] + quad_points[offset_3 + 2] <= 1 + DEFAULT_TOLLERANCE, "tetrahedron_inverse_transform: quad_points[offset_3] + quad_points[offset_3 + 1] + quad_points[offset_3 + 2] <= 1");
+		// KERNEL_ASSERT(quad_points[offset_3]     >= -DEFAULT_TOLLERANCE, "tetrahedron_inverse_transform: quad_points[offset_3] > 0");
+		// KERNEL_ASSERT(quad_points[offset_3 + 1] >= -DEFAULT_TOLLERANCE, "tetrahedron_inverse_transform: quad_points[offset_3 + 1] > 0");
+		// KERNEL_ASSERT(quad_points[offset_3 + 2] >= -DEFAULT_TOLLERANCE, "tetrahedron_inverse_transform: quad_points[offset_3 + 2] > 0");
+		// KERNEL_ASSERT(quad_points[offset_3] + quad_points[offset_3 + 1] + quad_points[offset_3 + 2] <= 1 + DEFAULT_TOLLERANCE, "tetrahedron_inverse_transform: quad_points[offset_3] + quad_points[offset_3 + 1] + quad_points[offset_3 + 2] <= 1");
 	}
 }
 
@@ -302,7 +302,7 @@ void trafo_from_tet_side_to_ref_triangle(
 		// } else if(has_node_2 && has_node_3) {
 		n[0] = -1;
 	} else {
-		ASSERT(has_node_1 || has_node_2 || has_node_3, "invalid local_index");
+		KERNEL_ASSERT(has_node_1 || has_node_2 || has_node_3, "invalid local_index");
 	}
 	
 	b[0] = tri[0];

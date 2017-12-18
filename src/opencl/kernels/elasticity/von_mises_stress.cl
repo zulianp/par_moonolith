@@ -10,7 +10,7 @@ Scalar von_mises_stress(const SizeType n_dims, const Scalar * stress)
 	switch(n_dims) {
 		case 2: { return von_mises_stress_2(stress); }
 		case 3: { return von_mises_stress_3(stress); }
-		default : { ASSERT(false, "von_mises_stress: not supported for dim."); return 0.0; }
+		default : { KERNEL_ASSERT(false, "von_mises_stress: not supported for dim."); return 0.0; }
 	}
 	return 0.0;
 }
@@ -22,7 +22,7 @@ Scalar von_mises_stress_2(const Scalar *stress)
 	3.0  *  stress[1] * stress[1];
 
 	result = sqrt( fabs(result) );
-	ASSERT(result == result, "von_mises_stress_2: result is nan");
+	KERNEL_ASSERT(result == result, "von_mises_stress_2: result is nan");
 	return result;
 }
 
@@ -37,7 +37,7 @@ Scalar von_mises_stress_3(const Scalar *stress)
 
 	result = sqrt( fabs(result) );
 
-	ASSERT(result == result, "von_mises_stress_3: result is nan");
+	KERNEL_ASSERT(result == result, "von_mises_stress_3: result is nan");
 	return result;
 }
 

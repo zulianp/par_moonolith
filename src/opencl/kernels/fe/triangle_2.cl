@@ -33,7 +33,7 @@ void triangle_2_make_fe_object(const SizeType n_points, const Scalar *points, co
 		triangle_transform(points, n_quad_points, quad_points, object->point);
 		triangle_jacobian(points, n_quad_points, quad_points, object->jacobian);
 	} else {
-		ASSERT(n_points == 6, "triangle_2_make_fe_object: 6 points needed for quadratic triangle");
+		KERNEL_ASSERT(n_points == 6, "triangle_2_make_fe_object: 6 points needed for quadratic triangle");
 		iso_parametric_transform_2(object, points, object->point);
 		iso_parametric_jacobian_2(object, points, object->jacobian);
 	}

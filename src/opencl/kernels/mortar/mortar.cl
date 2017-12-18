@@ -69,8 +69,8 @@ __kernel void assemble_coupling_operator_with_master_and_slave_meshes(
 		const SizeType element_master = pairs[i2];
 		const SizeType element_slave  = pairs[i2+1];
 
-		ASSERT(element_slave  < mesh_slave.n_elements,  "element_slave  < mesh_slave.n_elements");
-		ASSERT(element_master < mesh_master.n_elements, "element_master < mesh_master.n_elements");
+		KERNEL_ASSERT(element_slave  < mesh_slave.n_elements,  "element_slave  < mesh_slave.n_elements");
+		KERNEL_ASSERT(element_master < mesh_master.n_elements, "element_master < mesh_master.n_elements");
 
 		const SizeType order_master = element_order_master[element_master];
 		const SizeType order_slave  = element_order_slave [element_slave];

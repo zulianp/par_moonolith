@@ -91,7 +91,7 @@ SizeType intersect_and_mortar_assemble(const Mesh mesh_master, const SizeType el
 
 		default:
 		{
-			ASSERT(false, "n_dims not supported");
+			KERNEL_ASSERT(false, "n_dims not supported");
 			return 0;
 		}
 	}
@@ -110,12 +110,12 @@ SizeType intersect_and_mortar_assemble_2(const Mesh mesh_master, const SizeType 
  	const SizeType n_points_slave = mesh_n_points(mesh_slave, element_slave);
  	mesh_points(mesh_slave, element_slave, w->el_points_slave);
 
- 	ASSERT( polygon_area_2(n_points_master, w->el_points_master) > 0, "element_master: does not have positive area");
- 	ASSERT( polygon_area_2(n_points_slave,  w->el_points_slave)  > 0, "element_slave: does not have positive area");
+ 	KERNEL_ASSERT( polygon_area_2(n_points_master, w->el_points_master) > 0, "element_master: does not have positive area");
+ 	KERNEL_ASSERT( polygon_area_2(n_points_slave,  w->el_points_slave)  > 0, "element_slave: does not have positive area");
 
  	if(intersect_convex_polygons(n_points_master, w->el_points_master, n_points_slave, w->el_points_slave, &n_intersection_points, w->polygon_intersection, DEFAULT_TOLLERANCE)) {
 
- 		ASSERT( polygon_area_2(n_intersection_points, w->polygon_intersection) > 0, "w->intersection area should be positive");
+ 		KERNEL_ASSERT( polygon_area_2(n_intersection_points, w->polygon_intersection) > 0, "w->intersection area should be positive");
 
  		const SizeType quad_order = mortar_quad_order(order_slave, order_master); 
 
@@ -140,12 +140,12 @@ SizeType intersect_and_mortar_assemble_3(const Mesh mesh_master, const SizeType 
 									 	 MortarWorkspace *w)
 {
 	if(!make_polyhedron_from_element(mesh_master, element_master, &w->poly_master)) {
-		ASSERT(false, "assemble_coupling_operator returned false");
+		KERNEL_ASSERT(false, "assemble_coupling_operator returned false");
 		return 0;
 	}
 
 	if(!make_polyhedron_from_element(mesh_slave, element_slave, &w->poly_slave)) {
-		ASSERT(false, "assemble_coupling_operator returned false");
+		KERNEL_ASSERT(false, "assemble_coupling_operator returned false");
 		return 0;
 	}
 
@@ -157,7 +157,7 @@ SizeType intersect_and_mortar_assemble_3(const Mesh mesh_master, const SizeType 
 	const SizeType ref_n_quad_points   = tetrahedron_rules[rule_index].size;
 	const SizeType total_n_quad_points = n_sub_elements * ref_n_quad_points;
 
-	ASSERT(ref_n_quad_points > 0, "make_quadrature_points_from_w->intersection: n_quad_points > 0");
+	KERNEL_ASSERT(ref_n_quad_points > 0, "make_quadrature_points_from_w->intersection: n_quad_points > 0");
 
 	const Scalar inv_volume_slave = 1.0/p_mesh_volume_3(w->poly_slave);
 
@@ -175,7 +175,7 @@ SizeType intersect_and_mortar_assemble_3(const Mesh mesh_master, const SizeType 
 
 		const SizeType n_entries = w->fe_slave.n_shape_functions * w->fe_master.n_shape_functions * n_codims_slave * n_codims_master;
 		
-		ASSERT(!has_nan_entries(n_entries, w->local_matrix), "nan for pair");
+		KERNEL_ASSERT(!has_nan_entries(n_entries, w->local_matrix), "nan for pair");
 		return n_entries;
 
 	} else {
@@ -191,7 +191,7 @@ SizeType intersect_and_mortar_assemble_3(const Mesh mesh_master, const SizeType 
 		SizeType n_entries = 0;
 		for(SizeType begin_k = 0; begin_k < w->intersection.n_elements;) {							
 			const SizeType end_k = min(begin_k + max_n_sub_inc, w->intersection.n_elements);
-			ASSERT(end_k > begin_k, "end_k > begin_k");
+			KERNEL_ASSERT(end_k > begin_k, "end_k > begin_k");
 
 			const SizeType n_quad_points = make_quadrature_points_from_polyhedron_in_range_around_point(
 				w->intersection, 
@@ -220,7 +220,7 @@ SizeType intersect_and_mortar_assemble_3(const Mesh mesh_master, const SizeType 
 			begin_k = end_k;
 		}
 
-		ASSERT(!has_nan_entries(n_entries, w->local_matrix), "nan for pair");
+		KERNEL_ASSERT(!has_nan_entries(n_entries, w->local_matrix), "nan for pair");
 		return n_entries;
 	}
 

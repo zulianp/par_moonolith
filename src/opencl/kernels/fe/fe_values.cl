@@ -82,7 +82,7 @@ bool make_grad_dxd_at_quad_index(const SizeType quad_index, const FEObject *fe, 
 		case 2: {  make_grad_2x2_at_quad_index(quad_index, fe, result); return true; }
 		case 3: {  make_grad_3x3_at_quad_index(quad_index, fe, result); return true; }
 		default: { 
-			ASSERT(false, "make_grad_dxd_at_quad_index: not defined for requested dimension");
+			KERNEL_ASSERT(false, "make_grad_dxd_at_quad_index: not defined for requested dimension");
 			return false; 
 		}
 	}
@@ -158,7 +158,7 @@ bool make_grad_dxd(FEObject *fe, Matrixdxd *result)
 		case 2: {  make_grad_2x2(fe, result); return true; }
 		case 3: {  make_grad_3x3(fe, result); return true; }
 		default: { 
-			ASSERT(false, "make_grad_dxd: not defined for requested dimension");
+			KERNEL_ASSERT(false, "make_grad_dxd: not defined for requested dimension");
 			return false; 
 		}
 	}

@@ -34,13 +34,13 @@ SizeType mesh_n_points(const Mesh mesh, const SizeType element)
 }
 
 void mesh_points(const Mesh mesh, const SizeType element, Scalar * points) {
-	ASSERT(element < mesh.n_elements, "mesh_points: element is not less than mesh.n_elements");
+	KERNEL_ASSERT(element < mesh.n_elements, "mesh_points: element is not less than mesh.n_elements");
 
 	const SizeType begin = mesh.el_ptr[element];
 	const SizeType end   = mesh.el_ptr[element+1]; 
 	
-	ASSERT(begin >= 0, "mesh_points: begin is less than 0");
-	ASSERT(end < mesh.n_elements * LARGE_INTEGER, "mesh_points: end is not bounded");
+	KERNEL_ASSERT(begin >= 0, "mesh_points: begin is less than 0");
+	KERNEL_ASSERT(end < mesh.n_elements * LARGE_INTEGER, "mesh_points: end is not bounded");
 
 	SizeType index = 0;
 	for(SizeType i = begin; i < end; ++i) {
@@ -58,15 +58,15 @@ void mesh_points(const Mesh mesh, const SizeType element, Scalar * points) {
 
 bool make_fe_object(Mesh mesh, const SizeType element, const SizeType order, FEObject * fe)
 {
-	ASSERT(element < mesh.n_elements, "make_fe_object: trying to access out of bound object");
-	ASSERT(order >= 0 && order < LARGE_INTEGER, "make_fe_object: order of quadrature not bounded");
+	KERNEL_ASSERT(element < mesh.n_elements, "make_fe_object: trying to access out of bound object");
+	KERNEL_ASSERT(order >= 0 && order < LARGE_INTEGER, "make_fe_object: order of quadrature not bounded");
 
 
 	switch(mesh.n_dims) {
 		case 2: { return make_fe_object_2(mesh, element, order, fe); }
 		case 3: { return make_fe_object_3(mesh, element, order, fe); }
 		default: { 
-			ASSERT(false, "make_fe_object: not defined for requested dimension");
+			KERNEL_ASSERT(false, "make_fe_object: not defined for requested dimension");
 			return false; 
 		}
 	}
@@ -91,8 +91,8 @@ bool make_fe_object_2(Mesh mesh, const SizeType element, const SizeType order, F
 			const SizeType quadrature_order = find_compatible_quad_rule_2(max_order_for_triangle_rules, triangle_rules, order);
 			const SizeType n_quad_points = triangle_rules[quadrature_order].size;
 
-			ASSERT(n_quad_points > 0, "quadrature rule is not valid");
-			ASSERT(n_quad_points <= MAX_QUAD_POINTS, "quadrature rule is larger than allocated space");
+			KERNEL_ASSERT(n_quad_points > 0, "quadrature rule is not valid");
+			KERNEL_ASSERT(n_quad_points <= MAX_QUAD_POINTS, "quadrature rule is larger than allocated space");
 
 			generic_copy(n_quad_points*2, triangle_rules[quadrature_order].points, quad_points);
 			generic_copy(n_quad_points, triangle_rules[quadrature_order].weights, quad_weights);
@@ -114,8 +114,8 @@ bool make_fe_object_2(Mesh mesh, const SizeType element, const SizeType order, F
 			const SizeType quadrature_order = find_compatible_quad_rule_2(max_order_for_quad_rules, quad_rules, order);
 			const SizeType n_quad_points = quad_rules[quadrature_order].size;
 
-			ASSERT(n_quad_points > 0, "quadrature rule is not valid");
-			ASSERT(n_quad_points <= MAX_QUAD_POINTS, "quadrature rule is larger than allocated space");
+			KERNEL_ASSERT(n_quad_points > 0, "quadrature rule is not valid");
+			KERNEL_ASSERT(n_quad_points <= MAX_QUAD_POINTS, "quadrature rule is larger than allocated space");
 
 			generic_copy(n_quad_points*2, quad_rules[quadrature_order].points,  quad_points);
 			generic_copy(n_quad_points,   quad_rules[quadrature_order].weights, quad_weights);
@@ -137,8 +137,8 @@ bool make_fe_object_2(Mesh mesh, const SizeType element, const SizeType order, F
 			const SizeType quadrature_order = find_compatible_quad_rule_2(max_order_for_triangle_rules, triangle_rules, order);
 			const SizeType n_quad_points = triangle_rules[quadrature_order].size;
 
-			ASSERT(n_quad_points > 0, "quadrature rule is not valid");
-			ASSERT(n_quad_points <= MAX_QUAD_POINTS, "quadrature rule is larger than allocated space");
+			KERNEL_ASSERT(n_quad_points > 0, "quadrature rule is not valid");
+			KERNEL_ASSERT(n_quad_points <= MAX_QUAD_POINTS, "quadrature rule is larger than allocated space");
 
 			generic_copy(n_quad_points * 2, triangle_rules[quadrature_order].points, quad_points);
 			generic_copy(n_quad_points, triangle_rules[quadrature_order].weights, quad_weights);
@@ -182,8 +182,8 @@ bool make_fe_object_3(Mesh mesh, const SizeType element, const SizeType order, F
 
 			const SizeType n_quad_points = tetrahedron_rules[order].size;
 
-			ASSERT(n_quad_points > 0, "quadrature rule is not valid");
-			ASSERT(n_quad_points <= MAX_QUAD_POINTS, "quadrature rule is larger than allocated space");
+			KERNEL_ASSERT(n_quad_points > 0, "quadrature rule is not valid");
+			KERNEL_ASSERT(n_quad_points <= MAX_QUAD_POINTS, "quadrature rule is larger than allocated space");
 
 			generic_copy(n_quad_points*3, tetrahedron_rules[order].points, quad_points);
 			generic_copy(n_quad_points,   tetrahedron_rules[order].weights, quad_weights);
@@ -202,8 +202,8 @@ bool make_fe_object_3(Mesh mesh, const SizeType element, const SizeType order, F
 
 			const SizeType n_quad_points = hex_rules[order].size;
 
-			ASSERT(n_quad_points > 0, "quadrature rule is not valid");
-			ASSERT(n_quad_points <= MAX_QUAD_POINTS, "quadrature rule is larger than allocated space");
+			KERNEL_ASSERT(n_quad_points > 0, "quadrature rule is not valid");
+			KERNEL_ASSERT(n_quad_points <= MAX_QUAD_POINTS, "quadrature rule is larger than allocated space");
 
 			generic_copy(n_quad_points*3, hex_rules[order].points, quad_points);
 			generic_copy(n_quad_points,   hex_rules[order].weights, quad_weights);
@@ -267,7 +267,7 @@ bool make_fe_object_from_global_quad(const Mesh mesh, const SizeType element, co
 	switch(mesh.n_dims) {
 		case 2: return make_fe_object_from_global_quad_2(mesh, element, n_quad_points, quad_points, quad_weights, fe);
 		case 3: return make_fe_object_from_global_quad_3(mesh, element, n_quad_points, quad_points, quad_weights, fe);
-		default: { ASSERT(false, "dims not supported"); return false; }
+		default: { KERNEL_ASSERT(false, "dims not supported"); return false; }
 	}
 }
 
@@ -309,7 +309,7 @@ bool make_fe_object_from_global_quad_2(const Mesh mesh, const SizeType element, 
 
 		default:
 		{
-			ASSERT(false, "no match for type");
+			KERNEL_ASSERT(false, "no match for type");
 			break;
 		}
 	}
@@ -364,7 +364,7 @@ bool make_fe_object_from_global_quad_3(const Mesh mesh, const SizeType element, 
 
 		default:
 		{
-			ASSERT(false, "no match for type");
+			KERNEL_ASSERT(false, "no match for type");
 			break;
 		}
 	}
@@ -401,7 +401,7 @@ bool inverse_transform_3(const Mesh mesh, const SizeType element, const SizeType
 
 		default:
 		{
-			ASSERT(false, "no match for type");
+			KERNEL_ASSERT(false, "no match for type");
 			return false;
 			break;
 		}
@@ -422,7 +422,7 @@ bool transform_2(const Mesh mesh, const SizeType element, const SizeType n_quad_
 		
 		default:
 		{
-			ASSERT(false, "no match for type");
+			KERNEL_ASSERT(false, "no match for type");
 			return false;
 			break;
 		}
@@ -443,7 +443,7 @@ bool inverse_transform_2(const Mesh mesh, const SizeType element, const SizeType
 		
 		default:
 		{
-			ASSERT(false, "no match for type");
+			KERNEL_ASSERT(false, "no match for type");
 			return false;
 			break;
 		}
@@ -471,7 +471,7 @@ bool transform_3(const Mesh mesh, const SizeType element, const SizeType n_quad_
 
 		default:
 		{
-			ASSERT(false, "no match for type");
+			KERNEL_ASSERT(false, "no match for type");
 			return false;
 			break;
 		}

@@ -59,7 +59,7 @@ Scalar p_mesh_volume_3(const PMesh surf_mesh)
 
 		const SizeType n_triangles = end - begin - 2;
 
-		ASSERT((end - begin) >= 3, "compute_normals: (end - begin) >= 3");
+		KERNEL_ASSERT((end - begin) >= 3, "compute_normals: (end - begin) >= 3");
 
 		const SizeType v1 = surf_mesh.el_index[begin] * 3;
 		p1 = vec_3(surf_mesh.points[v1], surf_mesh.points[v1 + 1], surf_mesh.points[v1 + 2]);
@@ -293,7 +293,7 @@ void p_mesh_crs_print(const PMesh *mesh)
 
 	void compute_normals(const PMesh surf_mesh, Scalar *normals)
 	{
-		ASSERT(surf_mesh.n_dims == 3, "compute_normals: surf_mesh.n_dims == 3");
+		KERNEL_ASSERT(surf_mesh.n_dims == 3, "compute_normals: surf_mesh.n_dims == 3");
 
 
 	Scalar bary_temp[3]; //TO REMOVE
@@ -308,7 +308,7 @@ void p_mesh_crs_print(const PMesh *mesh)
 		const SizeType begin = surf_mesh.el_ptr[i];
 		const SizeType offset_3 = i * surf_mesh.n_dims;
 
-		ASSERT((surf_mesh.el_ptr[i+1] - begin) >= 3, "compute_normals: (end - begin) >= 3");
+		KERNEL_ASSERT((surf_mesh.el_ptr[i+1] - begin) >= 3, "compute_normals: (end - begin) >= 3");
 
 		const SizeType v_o = surf_mesh.el_index[begin] 	   * surf_mesh.n_dims;
 		const SizeType v_u = surf_mesh.el_index[begin + 1] * surf_mesh.n_dims;;
@@ -328,8 +328,8 @@ void p_mesh_crs_print(const PMesh *mesh)
 			n = -n;
 		}
 
-		ASSERT(fabs(length(n) - 1.0) < DEFAULT_TOLLERANCE, "compute_normals: normal is not normalized");
-		ASSERT( dot(n, u + o - bary) > 0, "compute_normals: wrong ordering of faces"); //TO REMOVE
+		KERNEL_ASSERT(fabs(length(n) - 1.0) < DEFAULT_TOLLERANCE, "compute_normals: normal is not normalized");
+		KERNEL_ASSERT( dot(n, u + o - bary) > 0, "compute_normals: wrong ordering of faces"); //TO REMOVE
 
 		generic_copy(3, n, &normals[offset_3]);
 	}
@@ -337,7 +337,7 @@ void p_mesh_crs_print(const PMesh *mesh)
 
 void compute_normals_and_fix_ordering(PMesh *surf_mesh, Scalar *normals)
 {
-	ASSERT(surf_mesh->n_dims == 3, "compute_normals_and_fix_ordering: surf_mesh->n_dims == 3");
+	KERNEL_ASSERT(surf_mesh->n_dims == 3, "compute_normals_and_fix_ordering: surf_mesh->n_dims == 3");
 
 
 	Scalar bary_temp[3]; //TO REMOVE
@@ -352,7 +352,7 @@ void compute_normals_and_fix_ordering(PMesh *surf_mesh, Scalar *normals)
 		const SizeType begin = surf_mesh->el_ptr[i];
 		const SizeType offset_3 = i * surf_mesh->n_dims;
 
-		ASSERT((surf_mesh->el_ptr[i+1] - begin) >= 3, "compute_normals: (end - begin) >= 3");
+		KERNEL_ASSERT((surf_mesh->el_ptr[i+1] - begin) >= 3, "compute_normals: (end - begin) >= 3");
 
 		const SizeType v_o = surf_mesh->el_index[begin] 	* surf_mesh->n_dims;
 		const SizeType v_u = surf_mesh->el_index[begin + 1] * surf_mesh->n_dims;;
@@ -385,8 +385,8 @@ void compute_normals_and_fix_ordering(PMesh *surf_mesh, Scalar *normals)
 			
 		}
 
-		ASSERT(fabs(length(n) - 1.0) < DEFAULT_TOLLERANCE, "compute_normals: normal is not normalized");
-		ASSERT( dot(n, u + o - bary) > 0, "compute_normals: wrong ordering of faces"); //TO REMOVE
+		KERNEL_ASSERT(fabs(length(n) - 1.0) < DEFAULT_TOLLERANCE, "compute_normals: normal is not normalized");
+		KERNEL_ASSERT( dot(n, u + o - bary) > 0, "compute_normals: wrong ordering of faces"); //TO REMOVE
 
 		generic_copy(3, n, &normals[offset_3]);
 	}
@@ -398,7 +398,7 @@ bool make_polyhedron_from_element(const Mesh mesh, const SizeType element, PMesh
 	const SizeType end   = mesh.el_ptr[element + 1];
 	const SizeType n_nodes = end - begin;
 
-	ASSERT(mesh.n_dims == 3, "make_polyhedron_from_element: mesh.n_dims == 3");
+	KERNEL_ASSERT(mesh.n_dims == 3, "make_polyhedron_from_element: mesh.n_dims == 3");
 
 	switch(n_nodes) {
 		//TETRAHEDRON
@@ -416,7 +416,7 @@ bool make_polyhedron_from_element(const Mesh mesh, const SizeType element, PMesh
 		//UNSUPPORTED
 		default:
 		{
-			ASSERT(false, "make_polyhedron_from_element: element type not supported");
+			KERNEL_ASSERT(false, "make_polyhedron_from_element: element type not supported");
 			return false;
 		}
 	}
@@ -426,13 +426,13 @@ bool make_polyhedron_from_element(const Mesh mesh, const SizeType element, PMesh
 
 SizeType make_h_polyhedron_from_polyhedron(const PMesh polyhedron, Scalar *plane_normals, Scalar *plane_dists_from_origin)
 {
-	ASSERT(polyhedron.n_dims == 3, "make_h_polyhedron_from_polyhedron: n_dims must be 3");
+	KERNEL_ASSERT(polyhedron.n_dims == 3, "make_h_polyhedron_from_polyhedron: n_dims must be 3");
 
 	Vector3 n, p;
 	compute_normals(polyhedron, plane_normals);
 	for(SizeType i = 0; i < polyhedron.n_elements; ++i) {
 		const SizeType begin = polyhedron.el_ptr[i];
-		ASSERT(polyhedron.el_ptr[i + 1] - begin >= 3, "make_h_polyhedron_from_polyhedron: received malformed polyhedron");
+		KERNEL_ASSERT(polyhedron.el_ptr[i + 1] - begin >= 3, "make_h_polyhedron_from_polyhedron: received malformed polyhedron");
 		
 		const SizeType i_offset = i * polyhedron.n_dims;
 		const SizeType p_offset = polyhedron.el_index[begin] * polyhedron.n_dims;
@@ -503,13 +503,13 @@ SizeType edge_index(const SizeType n_vertices, const SizeType v1, const SizeType
 void bind_edge_to_id(const SizeType n_vertices, const SizeType v1, const SizeType v2, const SizeType id, SizeType * edge_map)
 {
 	const SizeType index = edge_index(n_vertices, v1, v2);
-	ASSERT(index < MAX_LOCAL_MESH_POINTS * MAX_LOCAL_MESH_POINTS, "bind_edge_to_id: not enough space for edge");
+	KERNEL_ASSERT(index < MAX_LOCAL_MESH_POINTS * MAX_LOCAL_MESH_POINTS, "bind_edge_to_id: not enough space for edge");
 	edge_map[index] = id;
 }
 
 SizeType get_edge_id(const SizeType n_vertices, const SizeType v1, const SizeType v2, SizeType * edge_map)
 {
-	ASSERT(edge_index(n_vertices, v1, v2) < MAX_LOCAL_MESH_POINTS * MAX_LOCAL_MESH_POINTS, "get_edge_id: index out of bound");
+	KERNEL_ASSERT(edge_index(n_vertices, v1, v2) < MAX_LOCAL_MESH_POINTS * MAX_LOCAL_MESH_POINTS, "get_edge_id: index out of bound");
 	return edge_map[edge_index(n_vertices, v1, v2)];
 }
 
@@ -612,8 +612,8 @@ short half_space_cut(const Scalar * normal,
 	//FIXME see if it is inefficient to create this storage
 	SizeType edge_map	[MAX_LOCAL_MESH_POINTS * (MAX_LOCAL_MESH_POINTS + 1)/2];
 
-	ASSERT(in->n_dims == 3, "half_space_cut: n_dims should be equal to 3");
-	ASSERT(!has_nan_entries(in->n_elements * in->n_dims, in_surface_normals), "half_space_cut: normals have nan entries");
+	KERNEL_ASSERT(in->n_dims == 3, "half_space_cut: n_dims should be equal to 3");
+	KERNEL_ASSERT(!has_nan_entries(in->n_elements * in->n_dims, in_surface_normals), "half_space_cut: normals have nan entries");
 
 	const SizeType n_dims = in->n_dims;
 
@@ -761,7 +761,7 @@ short half_space_cut(const Scalar * normal,
 				const SizeType offset = out->el_ptr[out->n_elements];
 				SizeType i = 0;
 				for(SizeType k = e_begin; k != e_end; ++k) {
-					ASSERT(INVALID_INDEX != map[in->el_index[k]], "INVALID_INDEX != map[in->el_index[k]]");
+					KERNEL_ASSERT(INVALID_INDEX != map[in->el_index[k]], "INVALID_INDEX != map[in->el_index[k]]");
 					out->el_index[offset + i++] = map[in->el_index[k]];
 				}
 				KERNEL_DEBUG(out->is_new_element[out->n_elements] = in->is_new_element[e]);
@@ -775,7 +775,7 @@ short half_space_cut(const Scalar * normal,
 				SizeType n_nodes_in_mutated_face = 0;
 				const SizeType first = in->el_index[e_begin];
 				if(node_query[first] != OUTSIDE) {
-					ASSERT(map[first] != INVALID_INDEX, "half_space_cut: inconsistent state, INVALID_INDEX instead of node index");
+					KERNEL_ASSERT(map[first] != INVALID_INDEX, "half_space_cut: inconsistent state, INVALID_INDEX instead of node index");
 					mutated_face[n_nodes_in_mutated_face++] = map[first];
 				}
 
@@ -827,8 +827,8 @@ short half_space_cut(const Scalar * normal,
 								tol
 								);
 							
-							ASSERT(ok, "half_space_cut: should never enter here"); (void) ok;
-							ASSERT(plane_contains_point(3, normal, d, &out->points[new_node * n_dims], tol), "intersect_ray_with_plane_using_ray_o_dist_3 returned wrong result");
+							KERNEL_ASSERT(ok, "half_space_cut: should never enter here"); (void) ok;
+							KERNEL_ASSERT(plane_contains_point(3, normal, d, &out->points[new_node * n_dims], tol), "intersect_ray_with_plane_using_ray_o_dist_3 returned wrong result");
 							
 
 							cut_face[n_nodes_in_cut_face++] = new_node;
@@ -839,7 +839,7 @@ short half_space_cut(const Scalar * normal,
 					} 
 					
 					if(node_query[vkp1] != OUTSIDE && !is_first) {
-						ASSERT(map[vkp1] != INVALID_INDEX, "half_space_cut: inconsistent state, INVALID_INDEX instead of node index");
+						KERNEL_ASSERT(map[vkp1] != INVALID_INDEX, "half_space_cut: inconsistent state, INVALID_INDEX instead of node index");
 						mutated_face[n_nodes_in_mutated_face++] = map[vkp1];
 					}
 				}
@@ -848,7 +848,7 @@ short half_space_cut(const Scalar * normal,
 					const SizeType offset = out->el_ptr[out->n_elements];
 
 					for(SizeType i = 0; i < n_nodes_in_mutated_face; ++i) {
-						ASSERT(INVALID_INDEX != mutated_face[i], "INVALID_INDEX != mutated_face[i]");
+						KERNEL_ASSERT(INVALID_INDEX != mutated_face[i], "INVALID_INDEX != mutated_face[i]");
 						out->el_index[offset + i] = mutated_face[i];
 					}
 					KERNEL_DEBUG(out->is_new_element[out->n_elements] = in->is_new_element[e]);
@@ -1074,7 +1074,7 @@ bool fix_polygon_ordering(const SizeType n_points,
 
 	// for(SizeType i = 0; i < n_points; ++i) {
 	// 	const SizeType k = local_index[i];
-	// 	ASSERT(k >= 0, "k >= 0");
+	// 	KERNEL_ASSERT(k >= 0, "k >= 0");
 		
 	// 	printf("%g, %g\n", local_points[k * 2], local_points[k*2 + 1]);
 		// printf("%d -> %g, %g, %g\n", k, points[k * 3], points[k*3 + 1], points[k*3 + 2]);
@@ -1192,7 +1192,7 @@ bool hs_cut_polyhedron(const SizeType n_half_spaces,
 				// printf("%d NOT_INTERSECTED\n", j); 
 				return false; 
 			}
-			default: { ASSERT(false, "hs_cut_polyhedron: should not happen"); break; }
+			default: { KERNEL_ASSERT(false, "hs_cut_polyhedron: should not happen"); break; }
 		}
 	}
 
@@ -1244,14 +1244,14 @@ __kernel void intersect_mesh_with_half_spaces_and_compute_volume(
 	Scalar p_planes_normals 		[MAX_N_HALF_SPACES * 3];
 	Scalar p_planes_dist_from_origin[MAX_N_HALF_SPACES];
 
-	ASSERT(n_half_spaces < MAX_N_HALF_SPACES, "n_half_spaces < MAX_N_HALF_SPACES");
+	KERNEL_ASSERT(n_half_spaces < MAX_N_HALF_SPACES, "n_half_spaces < MAX_N_HALF_SPACES");
 	generic_copy(n_half_spaces,   planes_normals, p_planes_normals);
 	generic_copy(n_half_spaces * 3, planes_dist_from_origin, p_planes_dist_from_origin);
 
 	Scalar result = 0;
 	for(SizeType i = get_global_id(0); i < n_elements; i+= get_global_size(0)) {
 		if(make_polyhedron_from_element(mesh, i, &polyhedron)) {
-			ASSERT(false, "intersect_mesh_with_half_spaces_and_compute_volume: failure" );
+			KERNEL_ASSERT(false, "intersect_mesh_with_half_spaces_and_compute_volume: failure" );
 			continue;
 		}
 

@@ -473,9 +473,9 @@ void householder_reflection_3(const Scalar *vec, Scalar *result_matrix)
 	result_matrix[7] = result_matrix[5];
 	result_matrix[8] = - 2.0 * vec[2] * vec[2] + 1.0;
 
-	ASSERT(result_matrix[3] + 2.0 * vec[1] * vec[0] < DEFAULT_TOLLERANCE, "householder_reflection_3");
-	ASSERT(result_matrix[6] + 2.0 * vec[2] * vec[0] < DEFAULT_TOLLERANCE, "householder_reflection_3");
-	ASSERT(result_matrix[7] + 2.0 * vec[2] * vec[1] < DEFAULT_TOLLERANCE, "householder_reflection_3");
+	KERNEL_ASSERT(result_matrix[3] + 2.0 * vec[1] * vec[0] < DEFAULT_TOLLERANCE, "householder_reflection_3");
+	KERNEL_ASSERT(result_matrix[6] + 2.0 * vec[2] * vec[0] < DEFAULT_TOLLERANCE, "householder_reflection_3");
+	KERNEL_ASSERT(result_matrix[7] + 2.0 * vec[2] * vec[1] < DEFAULT_TOLLERANCE, "householder_reflection_3");
 }
 
 

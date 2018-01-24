@@ -9,21 +9,21 @@
 #include "fe_interfaces_3.cl"
 #include "mesh_interface.cl"
 
-__constant static const int ELEMENT_TYPE_VERTEX = 1;
-__constant static const int ELEMENT_TYPE_POLY_VERTEX = 2;
-__constant static const int ELEMENT_TYPE_LINE = 3;
-__constant static const int ELEMENT_TYPE_POLY_LINE = 4;
-__constant static const int ELEMENT_TYPE_TRIANGLE = 5;
-__constant static const int ELEMENT_TYPE_TRIANGLE_ORDER_2 = 105;
-__constant static const int ELEMENT_TYPE_TRIANLE_STRIP = 6;
-__constant static const int ELEMENT_TYPE_POLYGON = 7;
-__constant static const int ELEMENT_TYPE_PIXEL = 8;
-__constant static const int ELEMENT_TYPE_QUAD = 9;
-__constant static const int ELEMENT_TYPE_TETRA = 10;
-__constant static const int ELEMENT_TYPE_VOXEL = 11;
-__constant static const int ELEMENT_TYPE_HEXAHEDRON = 12;
-__constant static const int ELEMENT_TYPE_WEDGE = 13;
-__constant static const int ELEMENT_TYPE_PYRAMID = 14;
+constant__ static const int ELEMENT_TYPE_VERTEX = 1;
+constant__ static const int ELEMENT_TYPE_POLY_VERTEX = 2;
+constant__ static const int ELEMENT_TYPE_LINE = 3;
+constant__ static const int ELEMENT_TYPE_POLY_LINE = 4;
+constant__ static const int ELEMENT_TYPE_TRIANGLE = 5;
+constant__ static const int ELEMENT_TYPE_TRIANGLE_ORDER_2 = 105;
+constant__ static const int ELEMENT_TYPE_TRIANLE_STRIP = 6;
+constant__ static const int ELEMENT_TYPE_POLYGON = 7;
+constant__ static const int ELEMENT_TYPE_PIXEL = 8;
+constant__ static const int ELEMENT_TYPE_QUAD = 9;
+constant__ static const int ELEMENT_TYPE_TETRA = 10;
+constant__ static const int ELEMENT_TYPE_VOXEL = 11;
+constant__ static const int ELEMENT_TYPE_HEXAHEDRON = 12;
+constant__ static const int ELEMENT_TYPE_WEDGE = 13;
+constant__ static const int ELEMENT_TYPE_PYRAMID = 14;
 
 
 SizeType mesh_n_points(const Mesh mesh, const SizeType element)

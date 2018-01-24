@@ -74,8 +74,8 @@ SizeType symmetric_matrix_n_entries(const SizeType n_rows);
 
 void axpy(const SizeType n_entries, const Scalar alpha, const Scalar *x, Scalar *y);
 void matrix_print(const SizeType rows, const SizeType cols, const Scalar *matrix);
-void g_matrix_print(const SizeType rows, const SizeType cols, __global const Scalar *matrix);
-void g_int_matrix_print(const SizeType rows, const SizeType cols, __global const SizeType *matrix);
+void g_matrix_print(const SizeType rows, const SizeType cols, global__ const Scalar *matrix);
+void g_int_matrix_print(const SizeType rows, const SizeType cols, global__ const SizeType *matrix);
 
 void mat_symmetrize(const SizeType rows_and_col, Scalar *matrix);
 void outer_product(const SizeType size_left, const SizeType size_right, const Scalar *left, const Scalar *right, Scalar * result);
@@ -85,7 +85,7 @@ void block_matrix_print(const SizeType n_block_rows,
 	const SizeType block_rows, 
 	const SizeType block_columns, const Scalar *matrix);
 
-void reduce_add_private_values(const SizeType n_private_values, const Scalar * private_values, __local Scalar *local_work, __global Scalar *result);
+void reduce_add_private_values(const SizeType n_private_values, const Scalar * private_values, local__ Scalar *local_work, global__ Scalar *result);
 void vec_repeat(const SizeType n_times_to_repeat, const SizeType n_elements_to_repeat, const Scalar *in, Scalar *out);
 
 #endif //CLIPP_HOST_CL

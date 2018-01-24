@@ -6,41 +6,41 @@
 #include "make_quadrature_from_poly_interface.cl"
 #include "intersect_and_mortar_assemble.cl"
 
-__kernel void assemble_coupling_operator_with_master_and_slave_meshes(		
+kernel__ void assemble_coupling_operator_with_master_and_slave_meshes(		
 							//input
 							//A) basic data
 							const SizeType n_dims,							//0)
 							const SizeType n_codims,						//1)
 
 							const SizeType n_elements_master,				//2)
-							const __global SizeType * element_order_master, //3) (n_elements)
+							const global__ SizeType * element_order_master, //3) (n_elements)
 
 							//B) Mesh
-							__global SizeType * el_ptr_master, 				//4) //n_elements+1
-						    __global SizeType * el_index_master, 			//5)
-						    __global SizeType * el_type_master,				//6)
+							global__ SizeType * el_ptr_master, 				//4) //n_elements+1
+						    global__ SizeType * el_index_master, 			//5)
+						    global__ SizeType * el_type_master,				//6)
 
 						    //C) point data
 						    SizeType n_nodes_master,						//7)
-						    __global Scalar	* points_master,				//8) N_DIMS x n_nodes
+						    global__ Scalar	* points_master,				//8) N_DIMS x n_nodes
 
 							const SizeType n_elements_slave,				//9)
-							const __global SizeType * element_order_slave, 		//10) (n_elements)
+							const global__ SizeType * element_order_slave, 		//10) (n_elements)
 
 							//B) Mesh
-							__global SizeType * el_ptr_slave, 				//11) //n_elements+1
-						    __global SizeType * el_index_slave, 			//12)
-						    __global SizeType * el_type_slave,				//13)
+							global__ SizeType * el_ptr_slave, 				//11) //n_elements+1
+						    global__ SizeType * el_index_slave, 			//12)
+						    global__ SizeType * el_type_slave,				//13)
 
 						    //C) point data
 						    SizeType n_nodes_slave,							//14)
-						    __global Scalar	* points_slave,					//15) N_DIMS x n_nodes
+						    global__ Scalar	* points_slave,					//15) N_DIMS x n_nodes
 
 							const SizeType n_pairs,							//16)
-							const __global SizeType * pairs,				//17) //n_pairs*2 [layout: (master, slave)]
-							const __global SizeType * element_matrix_offsets,
-							__global Scalar * element_matrices,				//18) //for each n_pairs k add (n_shape_functions_slave_k *  n_shape_functions_master_k) * n_codims ^ 2
-							__global SizeType * pairs_intersect				//19) //n_pairs
+							const global__ SizeType * pairs,				//17) //n_pairs*2 [layout: (master, slave)]
+							const global__ SizeType * element_matrix_offsets,
+							global__ Scalar * element_matrices,				//18) //for each n_pairs k add (n_shape_functions_slave_k *  n_shape_functions_master_k) * n_codims ^ 2
+							global__ SizeType * pairs_intersect				//19) //n_pairs
 )
 {
 	Mesh mesh_master, mesh_slave;

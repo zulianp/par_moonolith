@@ -4,7 +4,7 @@
 #include "kernel_base.cl"
 #include "algebra_interfaces.cl"
 
-void reduce_add_private_values(const SizeType n_private_values, const Scalar * private_values, __local Scalar *local_work, __global Scalar *result)
+void reduce_add_private_values(const SizeType n_private_values, const Scalar * private_values, local__ Scalar *local_work, global__ Scalar *result)
 {
 	Scalar private_value = 0;
 	for(SizeType i = 0; i < n_private_values; ++i) {
@@ -30,7 +30,7 @@ void reduce_add_private_values(const SizeType n_private_values, const Scalar * p
 	if(l == 0) result[get_group_id(0)] = local_work[0];
 }
 
-__kernel void reduce_add(const SizeType n_values, const __global Scalar *values,  __global Scalar * result, __local Scalar *local_work)
+kernel__ void reduce_add(const SizeType n_values, const global__ Scalar *values,  global__ Scalar * result, local__ Scalar *local_work)
 {
 	Scalar private_value = 0;
 	for(SizeType i = get_local_id(0); i < n_values; i+= get_global_size(0)) {

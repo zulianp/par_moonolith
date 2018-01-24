@@ -9,11 +9,11 @@ typedef struct {
 	SizeType n_nodes;
 	SizeType n_dims;
 
-	__global SizeType * el_ptr;
-	__global SizeType * el_index;
-	__global SizeType * el_type;
-	__global SizeType * meta;
-	__global Scalar   * points;
+	global__ SizeType * el_ptr;
+	global__ SizeType * el_index;
+	global__ SizeType * el_type;
+	global__ SizeType * meta;
+	global__ Scalar   * points;
 } Mesh;
 
 

@@ -14,9 +14,9 @@ SizeType block_get_j(const SizeType block_j, const SizeType trial_n_dims, const 
 
 
 void block_global_to_local(const SizeType i, const SizeType n_codims, const FEObject * fe, 
-						   const __global SizeType * el_ptr, 
-						   const __global SizeType * el_index, 
-						   const __global Scalar * displacement, 
+						   const global__ SizeType * el_ptr, 
+						   const global__ SizeType * el_index, 
+						   const global__ Scalar * displacement, 
 						   Scalar * local_displacement);
 
 void mass_matrix_assemble_local(FEObject *trial, FEObject *test, Scalar * matrix);

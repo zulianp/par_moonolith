@@ -7,7 +7,7 @@
 #define ZERO_TAIL_33 ,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
 #define HALF_TAIL_33 ,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5
 
-SizeType find_compatible_quad_rule_1(const SizeType max_order, __constant Quadrature_1 *rules, const SizeType order)
+SizeType find_compatible_quad_rule_1(const SizeType max_order, constant__ Quadrature_1 *rules, const SizeType order)
 {
 	for(SizeType i = order; i <= (max_order); ++i) {
 		if(rules[i].size > 0) {
@@ -18,7 +18,7 @@ SizeType find_compatible_quad_rule_1(const SizeType max_order, __constant Quadra
 	return order;
 }
 
-SizeType find_compatible_quad_rule_2(const SizeType max_order, __constant Quadrature_2 *rules, const SizeType order)
+SizeType find_compatible_quad_rule_2(const SizeType max_order, constant__ Quadrature_2 *rules, const SizeType order)
 {
 	for(SizeType i = order; i <= (max_order); ++i) {
 		if(rules[i].size > 0) {
@@ -29,7 +29,7 @@ SizeType find_compatible_quad_rule_2(const SizeType max_order, __constant Quadra
 	return order;
 }
 
-SizeType find_compatible_quad_rule_3(const SizeType max_order, __constant Quadrature_3 *rules, const SizeType order)
+SizeType find_compatible_quad_rule_3(const SizeType max_order, constant__ Quadrature_3 *rules, const SizeType order)
 {
 	for(SizeType i = order; i <= (max_order); ++i) {
 		if(rules[i].size > 0) {
@@ -40,7 +40,7 @@ SizeType find_compatible_quad_rule_3(const SizeType max_order, __constant Quadra
 	return order;
 }
 
-__constant Quadrature_1 line_rules[max_order_for_line_rules + 1] = {
+constant__ Quadrature_1 line_rules[max_order_for_line_rules + 1] = {
 	//order 0
 	{
 		{}, {}, -1
@@ -67,7 +67,7 @@ __constant Quadrature_1 line_rules[max_order_for_line_rules + 1] = {
 	}
 };
 
-__constant Quadrature_2 triangle_rules[max_order_for_triangle_rules+1] = {
+constant__ Quadrature_2 triangle_rules[max_order_for_triangle_rules+1] = {
 	//order 0
 	{ 
 		{  0.3333333333333333, 0.3333333333333333  },
@@ -139,7 +139,7 @@ __constant Quadrature_2 triangle_rules[max_order_for_triangle_rules+1] = {
 
 
 
-__constant Quadrature_3 tetrahedron_rules[max_order_for_tetrahedron_rules+1] = {
+constant__ Quadrature_3 tetrahedron_rules[max_order_for_tetrahedron_rules+1] = {
 	//order 0
 	{ 
 		{ 0.25, 0.25, 0.25 },
@@ -340,7 +340,7 @@ __constant Quadrature_3 tetrahedron_rules[max_order_for_tetrahedron_rules+1] = {
 
 
 
-__constant Quadrature_2 quad_rules[max_order_for_quad_rules + 1] = 
+constant__ Quadrature_2 quad_rules[max_order_for_quad_rules + 1] = 
 {
 	//order 0
 	{ 
@@ -396,7 +396,7 @@ __constant Quadrature_2 quad_rules[max_order_for_quad_rules + 1] =
 
 
 
-__constant Quadrature_3 hex_rules[max_order_for_hex_rules + 1] = {
+constant__ Quadrature_3 hex_rules[max_order_for_hex_rules + 1] = {
 	//order 0
 	{
 		{ 

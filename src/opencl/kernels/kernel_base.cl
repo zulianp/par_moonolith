@@ -3,6 +3,16 @@
 
 #ifndef CLIPP_HOST_CL
 
+//Needed for when the kernels are used in host mode without opencl compiler
+#ifndef kernel__
+#define kernel__   __kernel
+#define global__   __global
+#define local__    __local
+#define constant__ __constant
+#else
+#error "should not happen"
+#endif
+
 #define static_assert(x, msg) switch(0) { case 0: case x:; }
 
 #ifdef USE_SINGLE_PRECISION

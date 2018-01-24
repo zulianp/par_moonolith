@@ -543,40 +543,40 @@ bool mortar_surface_triangle_triangle(
 //option 2: assemble with respect to the volume elements
 //Compute Jacobian of volumetric element (orientation has to be taken care of depending on side number -> J = A * B * C)
 //Assemble gap, coupling matrix, and mass matrix
-__kernel void mortar_surface_self_contact(
+kernel__ void mortar_surface_self_contact(
 	//input
 	//A) basic data
 	const SizeType n_dims,			
 	const SizeType n_codims,		
 	const SizeType n_elements,		
-	const __global SizeType * quad_meta,
+	const global__ SizeType * quad_meta,
 
 	//B) Mesh
-	__global SizeType * el_ptr, 
-	__global SizeType * el_index,
-	__global SizeType * el_type,
+	global__ SizeType * el_ptr, 
+	global__ SizeType * el_index,
+	global__ SizeType * el_type,
 
 	//C) point data
 	const SizeType n_nodes,
-	__global Scalar * points,
+	global__ Scalar * points,
 
 	//D) surf data
 	const SizeType n_surf_elements,
-	const __global SizeType * surf_el_ptr,
-	const __global SizeType * surf_el_index,
-	const __global SizeType * side_to_element,
+	const global__ SizeType * surf_el_ptr,
+	const global__ SizeType * surf_el_index,
+	const global__ SizeType * side_to_element,
 
 	//E) contact data [IN]
 	const SizeType n_pairs,					
-	const __global SizeType * pairs,
+	const global__ SizeType * pairs,
 
 	//F) contact data [OUT]	
-	__global SizeType * element_matrix_offsets,
-	__global SizeType * element_scalar_offsets,
-	__global Scalar * element_matrices,		
-	__global Scalar * weighted_normals,		
-	__global Scalar * weighted_gap,			
-	__global SizeType * pairs_intersect		
+	global__ SizeType * element_matrix_offsets,
+	global__ SizeType * element_scalar_offsets,
+	global__ Scalar * element_matrices,		
+	global__ Scalar * weighted_normals,		
+	global__ Scalar * weighted_gap,			
+	global__ SizeType * pairs_intersect		
 	)
 {
 	Mesh mesh;

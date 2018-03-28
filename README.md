@@ -14,7 +14,7 @@ For commercial purposes please contact the developer (patrick.zulian@usi.ch).
 
 # Installation
 
-It requires mpi (openmpi or mpich) installaed on your system. 
+It requires mpi (openmpi or mpich) installed on your system. 
 
 After downloading par_moonolith:
 

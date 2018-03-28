@@ -17,9 +17,10 @@ For commercial purposes please contact the developer (patrick.zulian@usi.ch).
 It requires mpi (openmpi or mpich) installaed on your system. 
 
 After downloading par_moonolith:
-	- cd par_moonolith
-	- mkdir build
-	- cd build
-	- cmake .. -DCMAKE_INSTALL_PREFIX=<your installation directory>
-	- make
-	- make install
+
+- cd par_moonolith
+- mkdir build
+- cd build
+- cmake .. -DCMAKE_INSTALL_PREFIX=<your installation directory>
+- make
+- make install

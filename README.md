@@ -24,3 +24,10 @@ After downloading par_moonolith:
 - cmake .. -DCMAKE_INSTALL_PREFIX=<your installation directory>
 - make
 - make install
+
+
+
+For running the examples/tests:
+
+- make pm_test
+- mpiexec -np <number of processes> ./pm_test 

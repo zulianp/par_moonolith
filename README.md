@@ -21,13 +21,14 @@ After downloading par_moonolith:
 - cd par_moonolith
 - mkdir build
 - cd build
-- cmake .. -DCMAKE_INSTALL_PREFIX=<your installation directory>
+- cmake .. -DCMAKE_INSTALL_PREFIX=<your installation directory> -DCMAKE_BUILD_TYPE=Release
 - make
 - make install
 
 
 
-For running the examples/tests:
+For running the examples/tests (change the build type to -DCMAKE_BUILD_TYPE=Debug):
 
 - make pm_test
 - mpiexec -np <number of processes> ./pm_test 
+

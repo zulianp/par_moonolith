@@ -12,6 +12,15 @@ option(ENABLE_DEV_MODE "Add additional flags for more strict compilation" OFF)
 #################################################################################
 #################################################################################
 
+if(UNIX AND NOT APPLE)
+       set(LINUX TRUE)
+endif()
+
+if(LINUX)
+	set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+endif()
+
+
 if(ENABLE_DEV_MODE)
 	set(MOONOLITH_DEV_FLAGS "-Wall -Wextra -pedantic -Werror ")
 endif()

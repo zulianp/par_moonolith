@@ -24,7 +24,17 @@ typedef struct {
 	Scalar points 	  [MAX_LOCAL_MESH_POINTS * MAX_N_DIMS];
 
 	KERNEL_DEBUG(bool is_new_element[MAX_LOCAL_ELEMENTS]);
+
+	int type;
 } PMesh;
+
+#define P_MESH_TYPE_UNSTRUCTURED 0
+#define P_MESH_TYPE_AABB 1
+#define P_MESH_TYPE_TET 2
+#define P_MESH_TYPE_HEX 3
+#define P_MESH_TYPE_SURF 4
+#define P_MESH_TYPE_TRIANGLE 5
+#define P_MESH_TYPE_QUAD 6
 
 #ifdef DEBUG_KERNEL
 #define PMESH_DEBUG(pmesh) 												\

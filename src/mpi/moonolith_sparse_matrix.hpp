@@ -458,8 +458,12 @@ namespace moonolith {
 		{
 			std::vector<EntryType> ret(local_rows(), 0);
 
-			for(ConstMapIter it = data_.begin(); it != data_.end(); ++it) {
-				ret[it->first.first] += it->second;
+			if(data().empty()) return ret;
+
+			auto offset = data().begin()->first.first;
+
+			for(ConstMapIter it = data().begin(); it != data().end(); ++it) {
+				ret[it->first.first - offset] += it->second;
 			}
 
 			return ret;

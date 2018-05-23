@@ -96,7 +96,7 @@
 #define LARGE_INTEGER 1000
 
 //Set DEBUG_KERNEL for debugging
-; #define DEBUG_KERNEL
+//#define DEBUG_KERNEL
 #ifdef DEBUG_KERNEL
 	#define REPORT_OUT_OF_RANGE_ERROR(msg, value, lower, upper) printf("[Error] %s %d not in range (%d, %d)\n", msg, value, lower, upper)
 	#define REPORT_ERROR(x) printf("[Error] %s", x)

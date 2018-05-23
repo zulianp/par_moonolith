@@ -96,26 +96,27 @@
 #define LARGE_INTEGER 1000
 
 //Set DEBUG_KERNEL for debugging
-#define DEBUG_KERNEL
+; #define DEBUG_KERNEL
 #ifdef DEBUG_KERNEL
 	#define REPORT_OUT_OF_RANGE_ERROR(msg, value, lower, upper) printf("[Error] %s %d not in range (%d, %d)\n", msg, value, lower, upper)
 	#define REPORT_ERROR(x) printf("[Error] %s", x)
-#ifndef CLIPP_HOST_CL	
-	#define KERNEL_ASSERT(x, msg) if(!(x)) printf("[Error] %s\n", (msg)) 
-#else
-	#define KERNEL_ASSERT(expr, msg) { if(!(expr)) assertion_failure(__STRING(expr), __FILE__, __LINE__, __FUNCTION__); }
-#endif	
+	
+	#ifndef CLIPP_HOST_CL	
+		#define KERNEL_ASSERT(x, msg) if(!(x)) printf("[Error] %s\n", (msg)) 
+	#else //CLIPP_HOST_CL	
+		#define KERNEL_ASSERT(expr, msg) { if(!(expr)) assertion_failure(__STRING(expr), __FILE__, __LINE__, __FUNCTION__); }
+	#endif //CLIPP_HOST_CL	
+
 	#define FEOBJECT_DEBUG(fe_ptr) init_invalid(fe_ptr)
 	#define KERNEL_DEBUG(x) x
-#else
+	
+#else //DEBUG_KERNEL
 	#define REPORT_OUT_OF_RANGE_ERROR(msg, value, lower, upper)
 	#define REPORT_ERROR(x)
 	#define KERNEL_ASSERT(x, msg) 
 	#define FEOBJECT_DEBUG(fe_ptr)
 	#define KERNEL_DEBUG(x)
 #endif //DEBUG_KERNEL
-
-
 
 #endif //KERNEL_BASE_CL
 

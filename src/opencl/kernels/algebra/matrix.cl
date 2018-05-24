@@ -364,7 +364,7 @@ void matrix_print(const SizeType rows, const SizeType cols, const Scalar *matrix
 	printf("]\n");
 }
 
-void g_matrix_print(const SizeType rows, const SizeType cols, global__ const Scalar *matrix) {
+void g_matrix_print(const SizeType rows, const SizeType cols, m_global__ const Scalar *matrix) {
 	printf("[\n"); //]
 	for(SizeType i = 0; i < rows; ++i) {
 		for(SizeType j = 0; j < cols; ++j) {
@@ -378,7 +378,7 @@ void g_matrix_print(const SizeType rows, const SizeType cols, global__ const Sca
 }
 
 
-void g_int_matrix_print(const SizeType rows, const SizeType cols, global__ const SizeType *matrix) {
+void g_int_matrix_print(const SizeType rows, const SizeType cols, m_global__ const SizeType *matrix) {
 
 	printf("[\n"); //]
 	for(SizeType i = 0; i < rows; ++i) {

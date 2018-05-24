@@ -6,7 +6,7 @@
 #include "quad_meta.cl"
 #include "quadrature.cl"
 
-kernel__ void make_assembly_values(
+m_kernel__ void make_assembly_values(
 							//input
 
 							//A) basic data
@@ -14,25 +14,25 @@ kernel__ void make_assembly_values(
 							SizeType n_elements,					//1)
 
 							//B) Mesh
-							global__ SizeType * el_ptr, 			//2) //n_elements+1
-						    global__ SizeType * el_index, 			//3)
-						    global__ SizeType * el_type,			//4)
+							m_global__ SizeType * el_ptr, 			//2) //n_elements+1
+						    m_global__ SizeType * el_index, 			//3)
+						    m_global__ SizeType * el_type,			//4)
 
 						    //C) point data
 						    SizeType n_nodes,						//5)
-						    global__ Scalar	* points,				//6) N_DIMS x n_nodes
+						    m_global__ Scalar	* points,				//6) N_DIMS x n_nodes
 
 						    //D) quadrature meta-data
-						    global__ SizeType * quad_meta, 			//7) (n_elements) x 3 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
+						    m_global__ SizeType * quad_meta, 			//7) (n_elements) x 3 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
 
 						    //E) output geomtry
-							global__ Scalar   * jacobians,			//8)
-							global__ Scalar   * global_points,      //9)
-							global__ Scalar   * dxs,				//10)
+							m_global__ Scalar   * jacobians,			//8)
+							m_global__ Scalar   * global_points,      //9)
+							m_global__ Scalar   * dxs,				//10)
 
 							//F) output basis functions
-						    global__ Scalar   *	functions,			//11) 
-						    global__ Scalar   * gradients			//12)
+						    m_global__ Scalar   *	functions,			//11) 
+						    m_global__ Scalar   * gradients			//12)
 )
 {
 	Mesh mesh;

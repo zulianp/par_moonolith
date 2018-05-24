@@ -19,12 +19,12 @@ void symmetrize(const SizeType n_dims, const SizeType n_matrices, Matrixdxd *mat
 
 void make_fe_object_from_global_values(	const SizeType i, 
 	const SizeType n_dims, 
-	const global__ SizeType * quad_meta,
-	const global__ Scalar   * global_points,     
-	const global__ Scalar   * jacobians,		
-	const global__ Scalar   * dxs,				
-	const global__ Scalar   * functions,			
-	const global__ Scalar   * gradients,		
+	const m_global__ SizeType * quad_meta,
+	const m_global__ Scalar   * global_points,     
+	const m_global__ Scalar   * jacobians,		
+	const m_global__ Scalar   * dxs,				
+	const m_global__ Scalar   * functions,			
+	const m_global__ Scalar   * gradients,		
 	FEObject * fe	
 	);
 

@@ -8,25 +8,25 @@
 #include "assembly/quadrature.cl"
 #include "intersect_and_mortar_assemble.cl"
 
-kernel__ void intersection_volume(		
+m_kernel__ void intersection_volume(		
 							//input
 							//A) basic data
 							SizeType n_dims,						//0)
 							SizeType n_elements,					//1)
 
 							//B) Mesh
-							global__ SizeType * el_ptr, 			//2) //n_elements+1
-						    global__ SizeType * el_index, 			//3)
-						    global__ SizeType * el_type,			//4)
+							m_global__ SizeType * el_ptr, 			//2) //n_elements+1
+						    m_global__ SizeType * el_index, 			//3)
+						    m_global__ SizeType * el_type,			//4)
 
 						    //C) point data
 						    SizeType n_nodes,						//5)
-						    global__ Scalar	* points,				//6) N_DIMS x n_nodes
+						    m_global__ Scalar	* points,				//6) N_DIMS x n_nodes
 							const SizeType n_pairs,					//7)
-							global__ SizeType * pairs,				//8) //n_pairs*2
-							global__ Scalar * volumes				//9) //global_size(0)
+							m_global__ SizeType * pairs,				//8) //n_pairs*2
+							m_global__ Scalar * volumes				//9) //global_size(0)
 						    //D) quadrature meta-data
-						    // global__ SizeType * quad_meta, 			//7) (n_elements) x 3 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
+						    // m_global__ SizeType * quad_meta, 			//7) (n_elements) x 3 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
 )
 {
 	Mesh mesh;
@@ -112,26 +112,26 @@ kernel__ void intersection_volume(
 	volumes[get_global_id(0)] = volume;
 }
 
-kernel__ void assemble_coupling_operator(		
+m_kernel__ void assemble_coupling_operator(		
 							//input
 							//A) basic data
 							const SizeType n_dims,					//0)
 							const SizeType n_codims,				//1)
 							const SizeType n_elements,				//2)
-							const global__ SizeType * quad_meta, 	//3) (n_elements) x 3 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
+							const m_global__ SizeType * quad_meta, 	//3) (n_elements) x 3 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
 
 							//B) Mesh
-							global__ SizeType * el_ptr, 			//4) //n_elements+1
-						    global__ SizeType * el_index, 			//5)
-						    global__ SizeType * el_type,			//6)
+							m_global__ SizeType * el_ptr, 			//4) //n_elements+1
+						    m_global__ SizeType * el_index, 			//5)
+						    m_global__ SizeType * el_type,			//6)
 
 						    //C) point data
 						    SizeType n_nodes,						//7)
-						    global__ Scalar	* points,				//8) N_DIMS x n_nodes
+						    m_global__ Scalar	* points,				//8) N_DIMS x n_nodes
 							const SizeType n_pairs,					//9)
-							const global__ SizeType * pairs,		//10) //n_pairs*2 [layout: (master, slave)]
-							global__ Scalar * element_matrices,		//11) //for each n_pairs k add (n_shape_functions_slave_k *  n_shape_functions_master_k) * n_codims ^ 2
-							global__ SizeType * pairs_intersect		//12) //n_pairs
+							const m_global__ SizeType * pairs,		//10) //n_pairs*2 [layout: (master, slave)]
+							m_global__ Scalar * element_matrices,		//11) //for each n_pairs k add (n_shape_functions_slave_k *  n_shape_functions_master_k) * n_codims ^ 2
+							m_global__ SizeType * pairs_intersect		//12) //n_pairs
 )
 {
 	Mesh mesh;

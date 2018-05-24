@@ -30,11 +30,11 @@ bool make_fe_object_from_values(
 	const SizeType n_dims,
 	const SizeType n_shape_functions,
 	const SizeType n_quad_points,
-	const global__ Scalar   * functions,		
-	const global__ Scalar   * gradients,			
-	const global__ Scalar   * jacobians,			
-	const global__ Scalar   * global_points,     
-	const global__ Scalar   * dxs,	
+	const m_global__ Scalar   * functions,		
+	const m_global__ Scalar   * gradients,			
+	const m_global__ Scalar   * jacobians,			
+	const m_global__ Scalar   * global_points,     
+	const m_global__ Scalar   * dxs,	
 	FEObject * fe);
 
 

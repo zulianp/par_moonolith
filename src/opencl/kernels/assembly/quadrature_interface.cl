@@ -30,15 +30,15 @@ typedef struct {
 
 #ifndef CLIPP_HOST_CL
 
-SizeType get_order(const SizeType element, const global__ SizeType *quad_meta);
-SizeType get_n_shape_fun_offset(const SizeType element, const global__ SizeType *quad_meta);
-SizeType get_n_quad_points_offset(const SizeType element, const global__ SizeType *quad_meta);
-SizeType get_element_matrix_offset(const SizeType element, const global__ SizeType *quad_meta);
-SizeType get_element_vector_offset(const SizeType element, const global__ SizeType *quad_meta);
+SizeType get_order(const SizeType element, const m_global__ SizeType *quad_meta);
+SizeType get_n_shape_fun_offset(const SizeType element, const m_global__ SizeType *quad_meta);
+SizeType get_n_quad_points_offset(const SizeType element, const m_global__ SizeType *quad_meta);
+SizeType get_element_matrix_offset(const SizeType element, const m_global__ SizeType *quad_meta);
+SizeType get_element_vector_offset(const SizeType element, const m_global__ SizeType *quad_meta);
 
-SizeType find_compatible_quad_rule_1(const SizeType max_order, constant__ Quadrature_1 *rules, const SizeType order);
-SizeType find_compatible_quad_rule_2(const SizeType max_order, constant__ Quadrature_2 *rules, const SizeType order);
-SizeType find_compatible_quad_rule_3(const SizeType max_order, constant__ Quadrature_3 *rules, const SizeType order);
+SizeType find_compatible_quad_rule_1(const SizeType max_order, m_constant__ Quadrature_1 *rules, const SizeType order);
+SizeType find_compatible_quad_rule_2(const SizeType max_order, m_constant__ Quadrature_2 *rules, const SizeType order);
+SizeType find_compatible_quad_rule_3(const SizeType max_order, m_constant__ Quadrature_3 *rules, const SizeType order);
 
 #endif //CLIPP_HOST_CL
 #endif //QUADRATURE_INTERFACE_CL

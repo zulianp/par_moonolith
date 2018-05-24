@@ -334,35 +334,35 @@ void neohookean_von_mises_stress_local(const NeohookeanMaterial *material,
 	}
 }
 
-kernel__ void assemble_compressible_neohookean_with_values(			//input
+m_kernel__ void assemble_compressible_neohookean_with_values(			//input
 							//A) basic data
 							const SizeType n_dims,					//0)
 							const SizeType n_codims,				//1)
 							const SizeType n_elements,				//2)
 
 						    //B) quadrature meta-data
-						    global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
+						    m_global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
 
 							//C) Geometry
-							global__ Scalar   * global_points,      //4)
-							global__ Scalar   * jacobians,			//5)
-							global__ Scalar   * dxs,				//6)
+							m_global__ Scalar   * global_points,      //4)
+							m_global__ Scalar   * jacobians,			//5)
+							m_global__ Scalar   * dxs,				//6)
 
 							//D) Basis functions
-						    global__ Scalar   *	functions,			//7) 
-						    global__ Scalar   * gradients,			//8)
+						    m_global__ Scalar   *	functions,			//7) 
+						    m_global__ Scalar   * gradients,			//8)
 
     						//E) output
-							global__ Scalar	  * hessian,			//9) (sum((el_ptr[1+1]-el_ptr[i])^2)*n_block_entries=1)
-							global__ Scalar   * gradient,			//10)
+							m_global__ Scalar	  * hessian,			//9) (sum((el_ptr[1+1]-el_ptr[i])^2)*n_block_entries=1)
+							m_global__ Scalar   * gradient,			//10)
 							//F) Model paramters (EXTRAS)				
 							const Scalar mu,						//11)
 							const Scalar lambda,					//12)
 
 							//G) Extra data
-							const global__ SizeType * el_ptr, 		//13) //n_elements+1
-						    const global__ SizeType * el_index, 	//14)
-							const global__ Scalar * displacement 	//15)
+							const m_global__ SizeType * el_ptr, 		//13) //n_elements+1
+						    const m_global__ SizeType * el_index, 	//14)
+							const m_global__ Scalar * displacement 	//15)
 )
 {
 	KERNEL_ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");
@@ -398,7 +398,7 @@ kernel__ void assemble_compressible_neohookean_with_values(			//input
 	}
 }
 
-kernel__ void assemble_compressible_neohookean_gradient_with_values(
+m_kernel__ void assemble_compressible_neohookean_gradient_with_values(
 							//input
 							//A) basic data
 							const SizeType n_dims,					//0)
@@ -406,27 +406,27 @@ kernel__ void assemble_compressible_neohookean_gradient_with_values(
 							const SizeType n_elements,				//2)
 
 						    //B) quadrature meta-data
-						    global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
+						    m_global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
 
 							//C) Geometry
-							global__ Scalar   * global_points,      //4)
-							global__ Scalar   * jacobians,			//5)
-							global__ Scalar   * dxs,				//6)
+							m_global__ Scalar   * global_points,      //4)
+							m_global__ Scalar   * jacobians,			//5)
+							m_global__ Scalar   * dxs,				//6)
 
 							//D) Basis functions
-						    global__ Scalar   *	functions,			//7) 
-						    global__ Scalar   * gradients,			//8)
+						    m_global__ Scalar   *	functions,			//7) 
+						    m_global__ Scalar   * gradients,			//8)
 
     						//E) output
-							global__ Scalar   * gradient,			//9)
+							m_global__ Scalar   * gradient,			//9)
 							//F) Model paramters (EXTRAS)				
 							const Scalar mu,						//10)
 							const Scalar lambda,					//11)
 
 							//G) Extra data
-							const global__ SizeType * el_ptr, 		//12) //n_elements+1
-						    const global__ SizeType * el_index, 	//13)
-							const global__ Scalar * displacement 	//14)
+							const m_global__ SizeType * el_ptr, 		//12) //n_elements+1
+						    const m_global__ SizeType * el_index, 	//13)
+							const m_global__ Scalar * displacement 	//14)
 )
 {
 	KERNEL_ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");
@@ -457,7 +457,7 @@ kernel__ void assemble_compressible_neohookean_gradient_with_values(
 	}
 }
 
-kernel__ void assemble_compressible_neohookean_energy_with_values(
+m_kernel__ void assemble_compressible_neohookean_energy_with_values(
 							//input
 							//A) basic data
 							const SizeType n_dims,					//0)
@@ -465,28 +465,28 @@ kernel__ void assemble_compressible_neohookean_energy_with_values(
 							const SizeType n_elements,				//2)
 
 						    //B) quadrature meta-data
-						    global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
+						    m_global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
 
 							//C) Geometry
-							global__ Scalar   * global_points,      //4)
-							global__ Scalar   * jacobians,			//5)
-							global__ Scalar   * dxs,				//6)
+							m_global__ Scalar   * global_points,      //4)
+							m_global__ Scalar   * jacobians,			//5)
+							m_global__ Scalar   * dxs,				//6)
 
 							//D) Basis functions
-						    global__ Scalar   *	functions,			//7) 
-						    global__ Scalar   * gradients,			//8)
+						    m_global__ Scalar   *	functions,			//7) 
+						    m_global__ Scalar   * gradients,			//8)
 
     						//E) output
-							global__ Scalar   * energy,				//9) min(n_elements, n_work_groups)
+							m_global__ Scalar   * energy,				//9) min(n_elements, n_work_groups)
 							//F) Model paramters (EXTRAS)				
 							const Scalar mu,						//10)
 							const Scalar lambda,					//11)
 
 							//G) Extra data
-							const global__ SizeType * el_ptr, 		//12) //n_elements+1
-						    const global__ SizeType * el_index, 	//13)
-							const global__ Scalar * displacement, 	//14)
-							local__ Scalar * local_work				//15)
+							const m_global__ SizeType * el_ptr, 		//12) //n_elements+1
+						    const m_global__ SizeType * el_index, 	//13)
+							const m_global__ Scalar * displacement, 	//14)
+							m_local__ Scalar * local_work				//15)
 )
 {
 	KERNEL_ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");
@@ -510,7 +510,7 @@ kernel__ void assemble_compressible_neohookean_energy_with_values(
 
 
 
-kernel__ void assemble_compressible_neohookean_von_mises_stress_with_values(
+m_kernel__ void assemble_compressible_neohookean_von_mises_stress_with_values(
 							//input
 							//A) basic data
 							const SizeType n_dims,					//0)
@@ -518,27 +518,27 @@ kernel__ void assemble_compressible_neohookean_von_mises_stress_with_values(
 							const SizeType n_elements,				//2)
 
 						    //B) quadrature meta-data
-						    global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
+						    m_global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
 
 							//C) Geometry
-							global__ Scalar   * global_points,      //4)
-							global__ Scalar   * jacobians,			//5)
-							global__ Scalar   * dxs,				//6)
+							m_global__ Scalar   * global_points,      //4)
+							m_global__ Scalar   * jacobians,			//5)
+							m_global__ Scalar   * dxs,				//6)
 
 							//D) Basis functions
-						    global__ Scalar   *	functions,			//7) 
-						    global__ Scalar   * gradients,			//8)
+						    m_global__ Scalar   *	functions,			//7) 
+						    m_global__ Scalar   * gradients,			//8)
 
     						//E) output
-							global__ Scalar   * stress,				//9)
+							m_global__ Scalar   * stress,				//9)
 							//F) Model paramters (EXTRAS)				
 							const Scalar mu,						//10)
 							const Scalar lambda,					//11)
 
 							//G) Extra data
-							const global__ SizeType * el_ptr, 		//12) //n_elements+1
-						    const global__ SizeType * el_index, 	//13)
-							const global__ Scalar * displacement 	//14)
+							const m_global__ SizeType * el_ptr, 		//12) //n_elements+1
+						    const m_global__ SizeType * el_index, 	//13)
+							const m_global__ Scalar * displacement 	//14)
 )
 {
 	KERNEL_ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");

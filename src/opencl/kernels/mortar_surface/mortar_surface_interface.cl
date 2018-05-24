@@ -7,13 +7,13 @@
 typedef struct {
 	SizeType n_elements;
 	///CRS type format for accessing sides
-	const global__ SizeType * el_ptr;  
+	const m_global__ SizeType * el_ptr;  
 
 	///Index of nodes in the parent_mesh
-	const global__ SizeType * el_index;
+	const m_global__ SizeType * el_index;
 
 	///Index of the parent element in the parent_mesh
-	const global__ SizeType * parent_element;
+	const m_global__ SizeType * parent_element;
 
 	///Parent mesh
 	Mesh * parent_mesh;

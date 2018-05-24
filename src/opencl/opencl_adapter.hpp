@@ -7,11 +7,11 @@
 #include <string>
 #include <algorithm> 
 
-#ifndef kernel__
-#define kernel__
-#define global__
-#define local__
-#define constant__
+#ifndef m_kernel__
+#define m_kernel__
+#define m_global__
+#define m_local__
+#define m_constant__
 #endif
 
 #define CLIPP_HOST_CL

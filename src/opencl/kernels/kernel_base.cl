@@ -4,11 +4,11 @@
 #ifndef CLIPP_HOST_CL
 
 //Needed for when the kernels are used in host mode without opencl compiler
-#ifndef kernel__
-#define kernel__   __kernel
-#define global__   __global
-#define local__    __local
-#define constant__ __constant
+#ifndef m_kernel__
+#define m_kernel__   __kernel
+#define m_global__   __global
+#define m_local__    __local
+#define m_constant__ __constant
 #else
 #error "should not happen"
 #endif

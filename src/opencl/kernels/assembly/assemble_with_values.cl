@@ -5,7 +5,7 @@
 #include "fe/fe_interfaces.cl"
 
 //use it for code genereation
-kernel__ void assemble_with_values(
+m_kernel__ void assemble_with_values(
 							//input
 							//A) basic data
 							const SizeType n_dims,						//0)
@@ -13,19 +13,19 @@ kernel__ void assemble_with_values(
 							const SizeType n_elements,					//2)
 
 						    //B) quadrature meta-data
-						    global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
+						    m_global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
 							
 							//C) Geometry
-							global__ Scalar   * global_points,      //4)
-							global__ Scalar   * jacobians,			//5)
-							global__ Scalar   * dxs,				//6)
+							m_global__ Scalar   * global_points,      //4)
+							m_global__ Scalar   * jacobians,			//5)
+							m_global__ Scalar   * dxs,				//6)
 							
 							//D) Basis functions
-						    global__ Scalar   *	functions,			//7) 
-						    global__ Scalar   * gradients,			//8)
+						    m_global__ Scalar   *	functions,			//7) 
+						    m_global__ Scalar   * gradients,			//8)
 							
     						//E) output
-							global__ Scalar	  * element_matrices	//9) (sum((el_ptr[1+1]-el_ptr[i])^2)*n_block_entries=1)
+							m_global__ Scalar	  * element_matrices	//9) (sum((el_ptr[1+1]-el_ptr[i])^2)*n_block_entries=1)
 )
 {
 
@@ -65,7 +65,7 @@ kernel__ void assemble_with_values(
 	}
 }
 
-kernel__ void assemble_block_mass_matrix_with_values(
+m_kernel__ void assemble_block_mass_matrix_with_values(
 							//input
 							//A) basic data
 							const SizeType n_dims,						//0)
@@ -73,19 +73,19 @@ kernel__ void assemble_block_mass_matrix_with_values(
 							const SizeType n_elements,					//2)
 
 						    //B) quadrature meta-data
-						    global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
+						    m_global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
 							
 							//C) Geometry
-							global__ Scalar   * global_points,      //4)
-							global__ Scalar   * jacobians,			//5)
-							global__ Scalar   * dxs,				//6)
+							m_global__ Scalar   * global_points,      //4)
+							m_global__ Scalar   * jacobians,			//5)
+							m_global__ Scalar   * dxs,				//6)
 							
 							//D) Basis functions
-						    global__ Scalar   *	functions,			//7) 
-						    global__ Scalar   * gradients,			//8)
+						    m_global__ Scalar   *	functions,			//7) 
+						    m_global__ Scalar   * gradients,			//8)
 							
     						//E) output
-							global__ Scalar	  * element_matrices	//9) (sum((el_ptr[1+1]-el_ptr[i])^2)*n_block_entries=1)
+							m_global__ Scalar	  * element_matrices	//9) (sum((el_ptr[1+1]-el_ptr[i])^2)*n_block_entries=1)
 )
 {
 	KERNEL_ASSERT(n_dims == n_codims, "n_codims is supported only for n_codims = n_dims");
@@ -109,7 +109,7 @@ kernel__ void assemble_block_mass_matrix_with_values(
 	}
 }
 
-kernel__ void assemble_linear_elasticity_with_values(
+m_kernel__ void assemble_linear_elasticity_with_values(
 							//input
 							//A) basic data
 							const SizeType n_dims,						//0)
@@ -117,19 +117,19 @@ kernel__ void assemble_linear_elasticity_with_values(
 							const SizeType n_elements,					//2)
 
 						    //B) quadrature meta-data
-						    global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
+						    m_global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
 							
 							//C) Geometry
-							global__ Scalar   * global_points,      //4)
-							global__ Scalar   * jacobians,			//5)
-							global__ Scalar   * dxs,				//6)
+							m_global__ Scalar   * global_points,      //4)
+							m_global__ Scalar   * jacobians,			//5)
+							m_global__ Scalar   * dxs,				//6)
 							
 							//D) Basis functions
-						    global__ Scalar   *	functions,			//7) 
-						    global__ Scalar   * gradients,			//8)
+						    m_global__ Scalar   *	functions,			//7) 
+						    m_global__ Scalar   * gradients,			//8)
 							
     						//E) output
-							global__ Scalar	  * element_matrices,	//9) (sum((el_ptr[1+1]-el_ptr[i])^2)*n_block_entries=1)
+							m_global__ Scalar	  * element_matrices,	//9) (sum((el_ptr[1+1]-el_ptr[i])^2)*n_block_entries=1)
 							
 							//F) Model paramters (EXTRAS)				
 							const Scalar mu,						//10)
@@ -158,7 +158,7 @@ kernel__ void assemble_linear_elasticity_with_values(
 	}
 }
 
-kernel__ void assemble_mass_matrix_with_values(
+m_kernel__ void assemble_mass_matrix_with_values(
 							//input
 							//A) basic data
 							const SizeType n_dims,						//0)
@@ -166,19 +166,19 @@ kernel__ void assemble_mass_matrix_with_values(
 							const SizeType n_elements,					//2)
 
 						    //B) quadrature meta-data
-						    global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
+						    m_global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
 							
 							//C) Geometry
-							global__ Scalar   * global_points,      //4)
-							global__ Scalar   * jacobians,			//5)
-							global__ Scalar   * dxs,				//6)
+							m_global__ Scalar   * global_points,      //4)
+							m_global__ Scalar   * jacobians,			//5)
+							m_global__ Scalar   * dxs,				//6)
 							
 							//D) Basis functions
-						    global__ Scalar   *	functions,			//7) 
-						    global__ Scalar   * gradients,			//8)
+						    m_global__ Scalar   *	functions,			//7) 
+						    m_global__ Scalar   * gradients,			//8)
 							
     						//E) output
-							global__ Scalar	  * element_matrices	//9) (sum((el_ptr[1+1]-el_ptr[i])^2)*n_block_entries=1)
+							m_global__ Scalar	  * element_matrices	//9) (sum((el_ptr[1+1]-el_ptr[i])^2)*n_block_entries=1)
 )
 {
 	KERNEL_ASSERT(1 == n_codims, "n_codims is supported only for n_codims = 1");
@@ -203,7 +203,7 @@ kernel__ void assemble_mass_matrix_with_values(
 	}
 }
 
-kernel__ void assemble_laplacian_with_values(
+m_kernel__ void assemble_laplacian_with_values(
 							//input
 							//A) basic data
 							const SizeType n_dims,						//0)
@@ -211,19 +211,19 @@ kernel__ void assemble_laplacian_with_values(
 							const SizeType n_elements,					//2)
 
 						    //B) quadrature meta-data
-						    global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
+						    m_global__ SizeType * quad_meta, 			//3)  (n_elements) x 4 [order, n_shape_fun_offset, n_quad_points_offset, element_matrix_offset]
 							
 							//C) Geometry
-							global__ Scalar   * global_points,      //4)
-							global__ Scalar   * jacobians,			//5)
-							global__ Scalar   * dxs,				//6)
+							m_global__ Scalar   * global_points,      //4)
+							m_global__ Scalar   * jacobians,			//5)
+							m_global__ Scalar   * dxs,				//6)
 							
 							//D) Basis functions
-						    global__ Scalar   *	functions,			//7) 
-						    global__ Scalar   * gradients,			//8)
+						    m_global__ Scalar   *	functions,			//7) 
+						    m_global__ Scalar   * gradients,			//8)
 							
     						//E) output
-							global__ Scalar	  * element_matrices	//9) (sum((el_ptr[1+1]-el_ptr[i])^2)*n_block_entries=1)
+							m_global__ Scalar	  * element_matrices	//9) (sum((el_ptr[1+1]-el_ptr[i])^2)*n_block_entries=1)
 )
 {
 	KERNEL_ASSERT(1 == n_codims, "n_codims is supported only for n_codims = 1");

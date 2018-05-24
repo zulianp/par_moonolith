@@ -1204,27 +1204,27 @@ bool hs_cut_polyhedron(const SizeType n_half_spaces,
 	return polyhedron->n_elements >= 4;
 }
 
-kernel__ void intersect_mesh_with_half_spaces_and_compute_volume(
+m_kernel__ void intersect_mesh_with_half_spaces_and_compute_volume(
 		//input
 		//A) basic data
 		const SizeType n_dims,								//0)
 		const SizeType n_elements,							//1)
 
 		//B) Mesh
-		global__ SizeType * el_ptr, 						//2) //n_elements+1
-	    global__ SizeType * el_index, 						//3)
-	    global__ SizeType * el_type,						//4)
+		m_global__ SizeType * el_ptr, 						//2) //n_elements+1
+	    m_global__ SizeType * el_index, 						//3)
+	    m_global__ SizeType * el_type,						//4)
 
 	    //C) point data	
 	    SizeType n_nodes,									//5)
-	    global__ Scalar	* points,							//6) N_DIMS x n_nodes
+	    m_global__ Scalar	* points,							//6) N_DIMS x n_nodes
 		//D) half-space data
 		const SizeType n_half_spaces,						//7)
-		const global__ Scalar *planes_normals,				//8)
-		const global__ Scalar *planes_dist_from_origin,		//9)
+		const m_global__ Scalar *planes_normals,				//8)
+		const m_global__ Scalar *planes_dist_from_origin,		//9)
 		//E) result
-		global__ Scalar *volumes,							//10)
-		global__ SizeType *intersected						//11)
+		m_global__ Scalar *volumes,							//10)
+		m_global__ SizeType *intersected						//11)
 )
 {
 

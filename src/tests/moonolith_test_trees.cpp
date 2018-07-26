@@ -49,15 +49,15 @@ namespace moonolith {
 
 		std::shared_ptr<LookUpTable> table = std::make_shared<LookUpTable>();
 		bool ok = builder.build_for(world, *tree,  table);
-		
+
 		assert( table->check_consistency(world) );
 
 		if(!ok) {
 			if(world.is_alone()) {
-				std::cerr << "[Warning] Test needs more than one process" << std::endl; 
+				std::cerr << "[Warning] Test needs more than one process" << std::endl;
 				return;
-			} 
-			std::cerr << "[Error] Something wrong happened" << std::endl; 
+			}
+			std::cerr << "[Error] Something wrong happened" << std::endl;
 			return;
 		}
 
@@ -109,7 +109,7 @@ namespace moonolith {
 		bool ok = builder.build_for(world, *tree, table);
 
 		assert(ok);
-		assert( table->check_consistency(world) ); 
+		assert( table->check_consistency(world) );
 		table->compute_statistics(world);
 		table->describe_stats(logger() );
 
@@ -161,11 +161,11 @@ namespace moonolith {
 
 		Integer n_isect = 0;
 		Integer n_false_positives = 0;
-		search_and_compute(world, tree, predicate, 
-			[](const Integer owner_rank, 
-			   const Integer sender_rank, 
-			   const bool is_forwarding, 
-			   DataContainer &remote_data_for_rank, 
+		search_and_compute(world, tree, predicate,
+			[](const Integer owner_rank,
+			   const Integer sender_rank,
+			   const bool is_forwarding,
+			   DataContainer &remote_data_for_rank,
 			   InputStream &is) {
 
 				(void) owner_rank;
@@ -177,18 +177,18 @@ namespace moonolith {
 
 			   	const Integer offset = remote_data_for_rank.size();
 			   	remote_data_for_rank.resize(offset + n);
-			   	
+
 			   	for(Integer i = 0; i < n; ++i) {
 			   		auto &d = remote_data_for_rank[offset + i];
 					is >> d;
 
-					//for simplifying the writing i change the handle 
-					//by adding the offset such that the handle is unique 
+					//for simplifying the writing i change the handle
+					//by adding the offset such that the handle is unique
 					//and aligned with the data position in the container
 					d.set_handle(offset + i);
 			   	}
 			},
-			[](const Integer owner_rank, 
+			[](const Integer owner_rank,
 			   const Integer recv_rank,
 			   const std::vector<Integer>::const_iterator &begin,
 			   const std::vector<Integer>::const_iterator &end,
@@ -203,7 +203,7 @@ namespace moonolith {
 				for(auto it = begin; it != end; ++it) {
 					os << data_container[*it];
 				}
-			},	
+			},
 			[&n_isect, &n_false_positives](const DataT &left, const DataT &right) {
 				if(left.bound().intersects(right.bound())) {
 					++n_isect;

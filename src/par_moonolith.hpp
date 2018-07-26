@@ -1,6 +1,100 @@
 #ifndef PAR_MOONOLITH_HPP
 #define PAR_MOONOLITH_HPP
 
+
+/*! @file par_moonolith.hpp
+ *  Include this file and only this file for using par_moonolith.
+*/
+
+/*! @mainpage
+* \tableofcontents
+*
+*
+* @section intro A quick introduction to Moonolith
+*
+* ParMoonolith is a library that allows for parallel intersection and proximity detection, and automatic load-balancing.
+* The library is designed to allow deep integration with discretization codes such as MFEM and libMesh.
+*
+* @section api API
+* The main entry point for moonolith is the
+* moonolith::search_and_compute()
+*
+* Here is an example usage of such function using example trees defined in mooonolith_test_trees.hpp.
+*
+* @code
+*        typedef typename TreeT::DataType DataT;
+*        typedef typename TreeT::DataContainer DataContainer;
+*
+*        Communicator world;
+*        world.barrier();
+*
+*        std::shared_ptr<TreeT> tree = build_test_tree<TreeT, DIM>(50);
+*        std::shared_ptr<Predicate> predicate = std::make_shared<Predicate>();
+*
+*        SearchSettings ss;
+*        ss.verbosity_level = 2;
+*
+*        Integer n_isect = 0;
+*        Integer n_false_positives = 0;
+*        search_and_compute(world, tree, predicate,
+*          [](const Integer owner_rank,
+*             const Integer sender_rank,
+*             const bool is_forwarding,
+*             DataContainer &remote_data_for_rank,
+*             InputStream &is) {
+*
+*              (void) owner_rank;
+*              (void) sender_rank;
+*              (void) is_forwarding;
+*
+*              Integer n;
+*              is >> n;
+*
+*              const Integer offset = remote_data_for_rank.size();
+*              remote_data_for_rank.resize(offset + n);
+*
+*              for(Integer i = 0; i < n; ++i) {
+*                  auto &d = remote_data_for_rank[offset + i];
+*                  is >> d;
+*
+*                  //for simplifying the writing i change the handle
+*                  //by adding the offset such that the handle is unique
+*                  //and aligned with the data position in the container
+*                  d.set_handle(offset + i);
+*              }
+*          },
+*          [](const Integer owner_rank,
+*             const Integer recv_rank,
+*             const std::vector<Integer>::const_iterator &begin,
+*             const std::vector<Integer>::const_iterator &end,
+*             const DataContainer &data_container,
+*             OutputStream &os) {
+*
+*              (void) owner_rank;
+*              (void) recv_rank;
+*
+*              const Integer n = std::distance(begin, end);
+*              os << n;
+*              for(auto it = begin; it != end; ++it) {
+*                  os << data_container[*   it];
+*              }
+*          },
+*          [&n_isect, &n_false_positives](const DataT &left, const DataT &right) {
+*              if(left.bound().intersects(right.bound())) {
+*                  ++n_isect;
+*                  return true;
+*              } else {
+*                  ++n_false_positives;
+*                  return false;
+*              }
+*          },
+*          ss
+*          );
+*
+*        logger() << world << " n_isect: " << n_isect << ", n_false_positives: " << n_false_positives << std::endl;
+* @endcode
+*/
+
 #include "par_moonolith_config.hpp"
 #include "moonolith_communicator.hpp"
 #include "moonolith_lookup_table.hpp"
@@ -15,6 +109,11 @@
 
 #include <memory>
 #include <assert.h>
+
+
+    /**     @defgroup   api API
+     */
+
 
 
 namespace moonolith {
@@ -44,7 +143,7 @@ namespace moonolith {
 
     template<class NTreeT>
     std::shared_ptr<LookUpTable> make_lookup_table(
-        Communicator &comm, 
+        Communicator &comm,
         const std::shared_ptr<NTreeT> &tree,
         const SearchSettings &settings = SearchSettings()
         ) {
@@ -299,17 +398,33 @@ namespace moonolith {
         }
     }
 
+    /**
+     * @ingroup     api
+     * @brief The search and compute function allows looking for intersecting elements
+     *  with automatically load-balancing the computation performed by the fun parameter.
+     * @param tree the (quad/)octree data-structure used for performing the search.
+     *  see the file moonolith_test_trees.hpp for example tree types.
+     * @param  predicate allows to match and discriminate between tagged objects
+     * (for instance when we need to distinguish between disjoint sets of objects)
+     * @param read a user implemented function that reads from an InputStream object (used for communication).
+     * See example usage of search_and_compute in moonolith_test_trees.cpp.
+     * @param write a user implemented function that writes to an OutputStream object (used for communication)
+     * See example usage of search_and_compute in moonolith_test_trees.cpp.
+     * @param fun a user implemented function that given two data adapters performs an operation on them
+     * (such as computing actual intersections, assembling interpolation operators, etc...)
+     * @param settings the user can provide options for verbosity, search strategies, enabling statiscs.
+     */
     template<class NTreeT, class Read, class Write, class Fun>
     void search_and_compute(
-        Communicator &comm, 
+        Communicator &comm,
         const std::shared_ptr<NTreeT> &tree,
         const std::shared_ptr<Predicate> &predicate,
-        Read read, 
-        Write write, 
+        Read read,
+        Write write,
         Fun fun,
         const SearchSettings &settings
         ) {
-        
+
         const bool enable_stats = settings.enable_stats >= 1;
         const bool verbosity_level_1 = settings.verbosity_level >= 1;
 

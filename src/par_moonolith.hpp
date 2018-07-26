@@ -402,6 +402,7 @@ namespace moonolith {
      * @ingroup     api
      * @brief The search and compute function allows looking for intersecting elements
      *  with automatically load-balancing the computation performed by the fun parameter.
+     * @param comm the mpi communicator.
      * @param tree the (quad/)octree data-structure used for performing the search.
      *  see the file moonolith_test_trees.hpp for example tree types.
      * @param  predicate allows to match and discriminate between tagged objects

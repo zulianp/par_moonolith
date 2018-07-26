@@ -11,7 +11,7 @@ http://epubs.siam.org/doi/abs/10.1137/15M1008361
 
 # License
 Free for accademic purposes with the condition that any derived work cites the related paper http://epubs.siam.org/doi/abs/10.1137/15M1008361.
-For commercial purposes please contact the developer (patrick.zulian@usi.ch).
+Not free for commmercial use. For commercial purposes please contact the developer (patrick.zulian@usi.ch).
 
 # Installation
 

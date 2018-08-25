@@ -6,6 +6,7 @@
 #include "moonolith_navigator_option.hpp"
 #include "moonolith_data_handle.hpp"
 
+#include <algorithm>
 #include <vector>
 #include <assert.h>
 

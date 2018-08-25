@@ -67,22 +67,22 @@ bool mortar_surface_triangle_triangle(
 	Scalar *local_gap
 	);
 
-void polygon_make_ccw_2(const SizeType n_points, Scalar *polygon);
+static void polygon_make_ccw_2(const SizeType n_points, Scalar *polygon);
 void surface_mesh_points(const SurfaceMesh mesh, const SizeType element, Scalar *points);
 SizeType surface_mesh_n_points(const SurfaceMesh mesh, const SizeType element);
 
 void local_index_of_side(const SurfaceMesh surf, const SizeType element, SizeType * local_index);
 void compute_normals_at_points(const FEObject fe, const Scalar *reference_normal, Scalar *normals);
-void remove_last_dim(const SizeType n_dims, const SizeType n_points, const Scalar *in, Scalar *out);
+static void remove_last_dim(const SizeType n_dims, const SizeType n_points, const Scalar *in, Scalar *out);
 
 //returns the number of points of the projection polygon or polyline. Slave poly is the reference poly
-SizeType project_surface_poly_onto_ref_poly(const SizeType n_dims, 
+static SizeType project_surface_poly_onto_ref_poly(const SizeType n_dims,
 							  const SizeType n_points_master, const Scalar * poly_master,
 							  const SizeType n_points_slave,  const Scalar * poly_slave,
 							  Scalar * projection_master, Scalar * projection_slave);
 
-void intersect_ray_with_plane(const SizeType n_dims, const SizeType n_rays, const Scalar *origin, const Scalar *dir, const Scalar *plane_normal,  const Scalar plane_distance, Scalar *distance);
-void line_make_affine_transform_2(const Scalar *line, Scalar *A, Scalar *b);
+static void intersect_ray_with_plane(const SizeType n_dims, const SizeType n_rays, const Scalar *origin, const Scalar *dir, const Scalar *plane_normal,  const Scalar plane_distance, Scalar *distance);
+static void line_make_affine_transform_2(const Scalar *line, Scalar *A, Scalar *b);
 void line_normal(const Scalar *line, Scalar *normal);
 #endif //CLIPP_HOST_CL
 

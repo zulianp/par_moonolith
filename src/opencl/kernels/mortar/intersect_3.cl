@@ -17,12 +17,12 @@
 #define TO_BE_INTERSECTED -2
 #define OK 0
 
-Scalar tetrahedron_volume(const Vector3 p1, const Vector3 p2, const Vector3 p3, const Vector3 p4)
+static Scalar tetrahedron_volume(const Vector3 p1, const Vector3 p2, const Vector3 p3, const Vector3 p4)
 {
 	return dot(p4 - p1, cross(p2-p1, p3-p1)) / 6.0;
 }
 
-Scalar m_tetrahedron_volume(const Scalar *tet)
+static Scalar m_tetrahedron_volume(const Scalar *tet)
 {
 	return tetrahedron_volume(
 		vec_3(tet[0], tet[1],  tet[2]),
@@ -32,7 +32,7 @@ Scalar m_tetrahedron_volume(const Scalar *tet)
 		);
 }
 
-Scalar p_mesh_volume_3(const PMesh surf_mesh)
+static Scalar p_mesh_volume_3(const PMesh surf_mesh)
 {
 	if(surf_mesh.n_nodes == 4) {
 		const Vector3 p1 = vec_3(surf_mesh.points[0], surf_mesh.points[1],  surf_mesh.points[2]);
@@ -78,7 +78,7 @@ Scalar p_mesh_volume_3(const PMesh surf_mesh)
 	return result;
 }
 
-void p_mesh_print(const PMesh *mesh)
+static void p_mesh_print(const PMesh *mesh)
 {
 	printf("----------------------------------------------------\n");
 
@@ -200,7 +200,7 @@ void p_mesh_crs_print(const PMesh *mesh)
 		printf("----------------------------------------------------\n");
 	}
 
-	void p_mesh_copy(const PMesh *in, PMesh *out)
+	static void p_mesh_copy(const PMesh *in, PMesh *out)
 	{
 		out->n_elements = in->n_elements;
 		out->n_nodes 	= in->n_nodes;
@@ -291,7 +291,7 @@ void p_mesh_crs_print(const PMesh *mesh)
 		result->el_index[23]  = 7;
 	}
 
-	void compute_normals(const PMesh surf_mesh, Scalar *normals)
+	static void compute_normals(const PMesh surf_mesh, Scalar *normals)
 	{
 		KERNEL_ASSERT(surf_mesh.n_dims == 3, "compute_normals: surf_mesh.n_dims == 3");
 
@@ -335,7 +335,7 @@ void p_mesh_crs_print(const PMesh *mesh)
 	}
 }
 
-void compute_normals_and_fix_ordering(PMesh *surf_mesh, Scalar *normals)
+static void compute_normals_and_fix_ordering(PMesh *surf_mesh, Scalar *normals)
 {
 	KERNEL_ASSERT(surf_mesh->n_dims == 3, "compute_normals_and_fix_ordering: surf_mesh->n_dims == 3");
 
@@ -424,7 +424,7 @@ bool make_polyhedron_from_element(const Mesh mesh, const SizeType element, PMesh
 	return true;
 }
 
-SizeType make_h_polyhedron_from_polyhedron(const PMesh polyhedron, Scalar *plane_normals, Scalar *plane_dists_from_origin)
+static SizeType make_h_polyhedron_from_polyhedron(const PMesh polyhedron, Scalar *plane_normals, Scalar *plane_dists_from_origin)
 {
 	KERNEL_ASSERT(polyhedron.n_dims == 3, "make_h_polyhedron_from_polyhedron: n_dims must be 3");
 
@@ -462,7 +462,7 @@ SizeType make_h_polyhedron_from_element(const Mesh mesh, const SizeType element,
 	return make_h_polyhedron_from_polyhedron(temp_poly, plane_normals, plane_dists_from_origin);
 }
 
-bool intersect_convex_polyhedra(PMesh poly_1, const PMesh poly_2, PMesh *result)
+static bool intersect_convex_polyhedra(PMesh poly_1, const PMesh poly_2, PMesh *result)
 {
 	Scalar normals_result 	   [MAX_LOCAL_ELEMENTS * 3];
 	Scalar normals_half_spaces [MAX_LOCAL_ELEMENTS * 3];
@@ -484,7 +484,7 @@ bool intersect_convex_polyhedra(PMesh poly_1, const PMesh poly_2, PMesh *result)
 
 #define mesh_for_each_node(mesh_ptr, code_on_node) { for(SizeType node = 0; node < (mesh_ptr)->n_nodes; ++node) { code_on_node;} }
 
-Scalar point_plane_distance(const SizeType n_dims, const Scalar *normal, const Scalar d, const Scalar * point)
+static Scalar point_plane_distance(const SizeType n_dims, const Scalar *normal, const Scalar d, const Scalar * point)
 {	
 	return dot_n(n_dims, normal, point) - d;
 }
@@ -523,7 +523,7 @@ SizeType make_edge_id(const SizeType n_vertices, const SizeType v1, const SizeTy
 	}
 }
 
-bool intersect_ray_with_plane_2(const Scalar *ray_origin, const Scalar *ray_dir, const Scalar *plane_normal, const Scalar plane_dist_from_origin, Scalar *delta, const Scalar tol)
+static bool intersect_ray_with_plane_2(const Scalar *ray_origin, const Scalar *ray_dir, const Scalar *plane_normal, const Scalar plane_dist_from_origin, Scalar *delta, const Scalar tol)
 {
 	const Scalar cos_angle = -dot_n(2, plane_normal, ray_dir);
 
@@ -564,7 +564,7 @@ bool intersect_ray_with_plane_point_3(const Scalar *ray_origin, const Scalar *ra
 	return true;
 }
 
-bool intersect_ray_with_plane_3(const Scalar *ray_origin, const Scalar *ray_dir, const Scalar *plane_normal, const Scalar plane_dist_from_origin, Scalar *delta, const Scalar tol)
+static bool intersect_ray_with_plane_3(const Scalar *ray_origin, const Scalar *ray_dir, const Scalar *plane_normal, const Scalar plane_dist_from_origin, Scalar *delta, const Scalar tol)
 {
 	const Scalar cos_angle = -dot_3(ray_dir, plane_normal);
 
@@ -579,7 +579,7 @@ bool intersect_ray_with_plane_3(const Scalar *ray_origin, const Scalar *ray_dir,
 	return true;
 }
 
-bool intersect_ray_with_plane_using_ray_o_dist_3(const Scalar *ray_origin, const Scalar *ray_dir, const Scalar *plane_normal, const Scalar distance, Scalar *intersection, const Scalar tol)
+static bool intersect_ray_with_plane_using_ray_o_dist_3(const Scalar *ray_origin, const Scalar *ray_dir, const Scalar *plane_normal, const Scalar distance, Scalar *intersection, const Scalar tol)
 {
 	const Scalar cos_angle = -(dot_3(ray_dir, plane_normal));
 
@@ -595,7 +595,7 @@ bool intersect_ray_with_plane_using_ray_o_dist_3(const Scalar *ray_origin, const
 }
 
 //The mesh elements are the faces of the polyhedron
-short half_space_cut(const Scalar * normal, 
+static short half_space_cut(const Scalar * normal,
 	const Scalar d, 
 	const PMesh *in, 
 	const Scalar *in_surface_normals,
@@ -914,7 +914,7 @@ short half_space_cut(const Scalar * normal,
 
 
 //FIXME
-bool fix_polygon_ordering(const SizeType n_points, 
+static bool fix_polygon_ordering(const SizeType n_points,
 	const Scalar * normal, 
 	const Scalar * points, 
 	SizeType *index)
@@ -1117,7 +1117,7 @@ bool fix_polygon_ordering(const SizeType n_points,
 }
 
 //insertion sort
-void sort_scalar_and_index_array(const SizeType n_elements, Scalar *values, SizeType * indices)
+static void sort_scalar_and_index_array(const SizeType n_elements, Scalar *values, SizeType * indices)
 {
 	for(SizeType i = 1; i < n_elements; ++i) {
 		const Scalar   value = values[i];
@@ -1139,7 +1139,7 @@ void sort_scalar_and_index_array(const SizeType n_elements, Scalar *values, Size
 }
 
 
-bool hs_cut_polyhedron(const SizeType n_half_spaces, 
+static bool hs_cut_polyhedron(const SizeType n_half_spaces,
 	const Scalar *planes_normals,
 	const Scalar *planes_dist_from_origin,
 	PMesh *polyhedron, Scalar *normals)

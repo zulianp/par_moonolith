@@ -10,7 +10,7 @@
 #define ON_EDGE 2
 #define OUTSIDE 0
 
-SizeType append_point(const SizeType current_n_points, const Vector2 point, Scalar *output)
+static SizeType append_point(const SizeType current_n_points, const Vector2 point, Scalar *output)
 {
 	const SizeType n_output_elements = current_n_points*2;
 	output[n_output_elements]   = point[0];
@@ -28,7 +28,7 @@ SizeType append_point(const SizeType current_n_points, const Vector2 point, Scal
 #define print_isect_query(x)
 #endif
 
-bool intersect_convex_polygons(const SizeType n_vertices_1, const Scalar *polygon_1, const SizeType n_vertices_2, const Scalar *polygon_2, SizeType *n_vertices_result, Scalar *result, const Scalar tol)
+static bool intersect_convex_polygons(const SizeType n_vertices_1, const Scalar *polygon_1, const SizeType n_vertices_2, const Scalar *polygon_2, SizeType *n_vertices_result, Scalar *result, const Scalar tol)
 {
 	short is_inside    [MAX_N_ISECT_POINTS];
 	Scalar input_buffer[MAX_N_ISECT_POINTS * 2];
@@ -120,7 +120,7 @@ bool intersect_convex_polygons(const SizeType n_vertices_1, const Scalar *polygo
 }
 
 
-SizeType collapse_quasi_equal_points(const SizeType current_n_points, Scalar *points, Scalar tol)
+static SizeType collapse_quasi_equal_points(const SizeType current_n_points, Scalar *points, Scalar tol)
 {
 	bool keep[MAX_N_ISECT_POINTS];
 	keep[0] = true;
@@ -180,7 +180,7 @@ SizeType collapse_quasi_equal_points(const SizeType current_n_points, Scalar *po
 	return result_n_points;
 }
 
-Vector2 intersect_lines(const Vector2 line_1a, const Vector2 line_1b, const Vector2 line_2a, const Vector2 line_2b)
+static Vector2 intersect_lines(const Vector2 line_1a, const Vector2 line_1b, const Vector2 line_2a, const Vector2 line_2b)
 {
 	const Vector2 u = line_1b - line_1a;
 	const Vector2 v = line_2b - line_2a;
@@ -190,7 +190,7 @@ Vector2 intersect_lines(const Vector2 line_1a, const Vector2 line_1b, const Vect
 	return line_1a + (lambda * u);
 }
 
-short inside_half_plane(const Vector2 e1, const Vector2 e2, const Vector2 point, const Scalar tol)
+static short inside_half_plane(const Vector2 e1, const Vector2 e2, const Vector2 point, const Scalar tol)
 {
 	const Vector2 u = e1 - e2;
 	const Vector2 v = point - e2;

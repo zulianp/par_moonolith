@@ -57,42 +57,42 @@ typedef struct {
 #ifndef CLIPP_HOST_CL
 
 //sutherland hodgman polygon clipping algorithm. polygon_1 is the clipping polygon
-bool intersect_convex_polygons(const SizeType n_vertices_1, const Scalar *polygon_1, 
+static bool intersect_convex_polygons(const SizeType n_vertices_1, const Scalar *polygon_1,
 							  const SizeType n_vertices_2, const Scalar *polygon_2, 
 							  SizeType *n_vertices_result, Scalar *result, const Scalar tol);
 
-short inside_half_plane(const Vector2 e1, const Vector2 e2, const Vector2 p, const Scalar tol);
-SizeType append_point(const SizeType current_n_points, const Vector2 point, Scalar *output);
-Vector2 intersect_lines(const Vector2 line_1a, const Vector2 line_1b, const Vector2 line_2a, const Vector2 line_2b);
-SizeType collapse_quasi_equal_points(const SizeType current_n_points, Scalar *points, Scalar tol);
+static short inside_half_plane(const Vector2 e1, const Vector2 e2, const Vector2 p, const Scalar tol);
+static SizeType append_point(const SizeType current_n_points, const Vector2 point, Scalar *output);
+static Vector2 intersect_lines(const Vector2 line_1a, const Vector2 line_1b, const Vector2 line_2a, const Vector2 line_2b);
+static SizeType collapse_quasi_equal_points(const SizeType current_n_points, Scalar *points, Scalar tol);
 
-void p_mesh_print(const PMesh *mesh);
+static void p_mesh_print(const PMesh *mesh);
 void p_mesh_crs_print(const PMesh *mesh);
-void p_mesh_copy(const PMesh *in, PMesh *out);
+static void p_mesh_copy(const PMesh *in, PMesh *out);
 bool make_polyhedron_from_element(const Mesh mesh, const SizeType element, PMesh *result);
 void make_faceted_tetrahedron_from_element(const Mesh mesh, const SizeType element, PMesh *result);
 void make_faceted_hexahedron_from_element(const Mesh mesh, const SizeType element, PMesh *result);
-void compute_normals(const PMesh mesh, Scalar *normals);
-void compute_normals_and_fix_ordering(PMesh *surf_mesh, Scalar *normals);
+static void compute_normals(const PMesh mesh, Scalar *normals);
+static void compute_normals_and_fix_ordering(PMesh *surf_mesh, Scalar *normals);
 Scalar p_mesh_volume_3(const PMesh surf_mesh);
 Scalar tetrahedron_volume(const Vector3 p1, const Vector3 p2, const Vector3 p3, const Vector3 p4);
-Scalar m_tetrahedron_volume(const Scalar *tet);
+static Scalar m_tetrahedron_volume(const Scalar *tet);
 
 SizeType make_h_polyhedron_from_element(const Mesh mesh, const SizeType element, Scalar *plane_normals, Scalar *plane_dists_from_origin);
-SizeType make_h_polyhedron_from_polyhedron(const PMesh polyhedron, Scalar *plane_normals, Scalar *plane_dists_from_origin);
+static SizeType make_h_polyhedron_from_polyhedron(const PMesh polyhedron, Scalar *plane_normals, Scalar *plane_dists_from_origin);
 
-bool hs_cut_polyhedron(const SizeType n_half_spaces, 
+static bool hs_cut_polyhedron(const SizeType n_half_spaces,
 	const Scalar *planes_normal,
 	const Scalar *planes_dist_from_origin,
 	PMesh *polyhedron, Scalar *normals);
 
-bool intersect_convex_polyhedra(const PMesh poly1, const PMesh poly_2, PMesh *result);
+static bool intersect_convex_polyhedra(const PMesh poly1, const PMesh poly_2, PMesh *result);
 
 
-Scalar point_plane_distance(const SizeType n_dims, const Scalar *normal, const Scalar d, const Scalar * point);
+static Scalar point_plane_distance(const SizeType n_dims, const Scalar *normal, const Scalar d, const Scalar * point);
 bool plane_contains_point(const SizeType n_dims, const Scalar *normal, const Scalar d, const Scalar * point, const Scalar tol);
 
-short half_space_cut(const Scalar * normal, 
+static short half_space_cut(const Scalar * normal,
 	const Scalar d, 
 	const PMesh *in, 
 	const Scalar *in_surface_normals,
@@ -106,12 +106,12 @@ SizeType make_edge_id(const SizeType n_vertices, const SizeType v1, const SizeTy
 void bind_edge_to_id(const SizeType n_vertices, const SizeType v1, const SizeType v2, const SizeType id, SizeType * edge_map);
 
 
-bool intersect_ray_with_plane_2(const Scalar *ray_origin, const Scalar *ray_dir, const Scalar *plane_normal, const Scalar plane_dist_from_origin, Scalar *delta, const Scalar tol);
-bool intersect_ray_with_plane_3(const Scalar *ray_origin, const Scalar *ray_dir, const Scalar *plane_normal, const Scalar plane_dist_from_origin, Scalar *delta, const Scalar tol);
+static bool intersect_ray_with_plane_2(const Scalar *ray_origin, const Scalar *ray_dir, const Scalar *plane_normal, const Scalar plane_dist_from_origin, Scalar *delta, const Scalar tol);
+static bool intersect_ray_with_plane_3(const Scalar *ray_origin, const Scalar *ray_dir, const Scalar *plane_normal, const Scalar plane_dist_from_origin, Scalar *delta, const Scalar tol);
 bool intersect_ray_with_plane_point_3(const Scalar *ray_origin, const Scalar *ray_dir, const Scalar *plane_normal, const Scalar plane_dist_from_origin, Scalar *intersection, const Scalar tol);
-bool intersect_ray_with_plane_using_ray_o_dist_3(const Scalar *ray_origin, const Scalar *ray_dir, const Scalar *plane_normal, const Scalar distance, Scalar *intersection, const Scalar tol);
-bool fix_polygon_ordering(const SizeType n_points, const Scalar *normal, const Scalar * points, SizeType *index);
-void sort_scalar_and_index_array(const SizeType n_elements, Scalar *values, SizeType * indices);
+static bool intersect_ray_with_plane_using_ray_o_dist_3(const Scalar *ray_origin, const Scalar *ray_dir, const Scalar *plane_normal, const Scalar distance, Scalar *intersection, const Scalar tol);
+static bool fix_polygon_ordering(const SizeType n_points, const Scalar *normal, const Scalar * points, SizeType *index);
+static void sort_scalar_and_index_array(const SizeType n_elements, Scalar *values, SizeType * indices);
 bool intersect_ray_with_line_2(const Scalar *ray_origin, const Scalar *ray_dir, const Scalar *line, Scalar *delta);
 #endif //CLIPP_HOST_CL
 

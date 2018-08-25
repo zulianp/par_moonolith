@@ -14,8 +14,8 @@
 
 void iso_parametric_transform_3(const FEObject *fe, const Scalar * points, Scalar * global_quad_points);
 void iso_parametric_jacobian_3(const FEObject *fe, const Scalar * points, Scalar * jacobians);
-void make_inverse_affine_transform_3(const Scalar *A, const Scalar *b, Scalar *Ainv, Scalar *binv);
-void apply_affine_transform_3(const Scalar *A, const Scalar *b, const SizeType n_points, const Scalar *in, Scalar *out);
+static void make_inverse_affine_transform_3(const Scalar *A, const Scalar *b, Scalar *Ainv, Scalar *binv);
+static void apply_affine_transform_3(const Scalar *A, const Scalar *b, const SizeType n_points, const Scalar *in, Scalar *out);
 ////////////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////// tetrahedron /////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////
@@ -26,7 +26,7 @@ void tetrahedron_linear_fun_0(const SizeType n_quad_points, const Scalar * quad_
 void tetrahedron_linear_fun_1(const SizeType n_quad_points, const Scalar * quad_points, Scalar * funs);
 void tetrahedron_linear_fun_2(const SizeType n_quad_points, const Scalar * quad_points, Scalar * funs);
 void tetrahedron_linear_fun_3(const SizeType n_quad_points, const Scalar * quad_points, Scalar * funs);
-void tetrahedron_transform(const Scalar * points, const SizeType n_quad_points, const Scalar * quad_points, Scalar * global_quad_points);
+static void tetrahedron_transform(const Scalar * points, const SizeType n_quad_points, const Scalar * quad_points, Scalar * global_quad_points);
 void tetrahedron_inverse_transform(const Scalar * points, const SizeType n_quad_points, const Scalar * global_quad_points, Scalar * quad_points);
 void tetrahedron_make_fe_object(const Scalar *points, const SizeType n_quad_points, const Scalar * quad_points, FEObject *object);
 

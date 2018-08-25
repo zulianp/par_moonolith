@@ -3,11 +3,11 @@
 #include "mortar/intersect_interface.cl"
 
 #ifndef CLIPP_HOST_CL
-bool intersect_convex_polyhedron_with_polygon(const PMesh polyhedron, const SizeType n_vertices, const Scalar *polygon, PMesh *result);
-void compute_surface_normals(PMesh surf_mesh, Scalar *normals);
+static bool intersect_convex_polyhedron_with_polygon(const PMesh polyhedron, const SizeType n_vertices, const Scalar *polygon, PMesh *result);
+static void compute_surface_normals(PMesh surf_mesh, Scalar *normals);
 #endif
 
-void compute_surface_normals(PMesh surf_mesh, Scalar *normals)
+static void compute_surface_normals(PMesh surf_mesh, Scalar *normals)
 {
 	Vector3 o, u, v, n;
 	for(SizeType i = 0; i < surf_mesh.n_elements; ++i) {
@@ -33,7 +33,7 @@ void compute_surface_normals(PMesh surf_mesh, Scalar *normals)
 	}
 }
 
-bool intersect_convex_polyhedron_with_polygon(const PMesh polyhedron, const SizeType n_vertices, const Scalar *polygon, PMesh *result)
+static bool intersect_convex_polyhedron_with_polygon(const PMesh polyhedron, const SizeType n_vertices, const Scalar *polygon, PMesh *result)
 {
 	Scalar normals_result 	   [MAX_LOCAL_ELEMENTS * 3];
 	Scalar normals_half_spaces [MAX_LOCAL_ELEMENTS * 3];

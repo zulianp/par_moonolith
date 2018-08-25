@@ -8,7 +8,7 @@
 #include "mortar/intersect_and_mortar_assemble.cl"
 #include "mortar_surface_interface.cl"
 
-void intersect_ray_with_plane(const SizeType n_dims, const SizeType n_rays, const Scalar *origin, const Scalar *dir, const Scalar *plane_normal,  const Scalar plane_distance, Scalar *distance)
+static void intersect_ray_with_plane(const SizeType n_dims, const SizeType n_rays, const Scalar *origin, const Scalar *dir, const Scalar *plane_normal,  const Scalar plane_distance, Scalar *distance)
 {
 	for(SizeType i = 0; i < n_rays; ++i) {
 		const SizeType i_d = i * n_dims;
@@ -83,7 +83,7 @@ void compute_normals_at_points(const FEObject fe, const Scalar *reference_normal
 	}
 }
 
-void remove_last_dim(const SizeType n_dims, const SizeType n_points, const Scalar *in, Scalar *out)
+static void remove_last_dim(const SizeType n_dims, const SizeType n_points, const Scalar *in, Scalar *out)
 {
 	const SizeType n_dims_m1 = n_dims - 1;
 	for(SizeType i = 0; i < n_points; ++i) {
@@ -96,7 +96,7 @@ void remove_last_dim(const SizeType n_dims, const SizeType n_points, const Scala
 	}
 }
 
-void polygon_make_ccw_2(const SizeType n_points, Scalar *polygon)
+static void polygon_make_ccw_2(const SizeType n_points, Scalar *polygon)
 {
 	KERNEL_ASSERT(n_points >= 3, "polygon_make_ccw_2: must be at least a triangle");
 
@@ -120,7 +120,7 @@ void polygon_make_ccw_2(const SizeType n_points, Scalar *polygon)
  // @param projection_master is element of return x 3
  // @param projection_slave  is element of return x 3
  // @return the number of intersection points
-SizeType project_surface_poly_onto_ref_poly(const SizeType n_dims, 
+static SizeType project_surface_poly_onto_ref_poly(const SizeType n_dims,
 	const SizeType n_points_master, const Scalar * poly_master,
 	const SizeType n_points_slave,  const Scalar * poly_slave,
 	Scalar * projection_master, Scalar * projection_slave)
@@ -210,7 +210,7 @@ void line_normal(const Scalar *line, Scalar *normal) {
 	normal[1] /= l;
 }
 
-void line_make_affine_transform_2(const Scalar *line, Scalar *A, Scalar *b)
+static void line_make_affine_transform_2(const Scalar *line, Scalar *A, Scalar *b)
 {
 	b[0] = line[0];
 	b[1] = line[1];

@@ -4,7 +4,7 @@
 #include "kernel_base.cl"
 #include "volume_interface.cl"
 
-Vector2 barycenter_2(const SizeType n_vertices, const Scalar *poly)
+static Vector2 barycenter_2(const SizeType n_vertices, const Scalar *poly)
 {
 	Vector2 result = vec_2(0, 0);
 	for(SizeType i = 0; i < n_vertices; ++i) {
@@ -17,7 +17,7 @@ Vector2 barycenter_2(const SizeType n_vertices, const Scalar *poly)
 	return result * (one/n_vertices);
 }
 
-Vector3 barycenter_3(const SizeType n_vertices, const Scalar *poly)
+static Vector3 barycenter_3(const SizeType n_vertices, const Scalar *poly)
 {
 	Vector3 result = vec_3(0, 0, 0);
 	for(SizeType i = 0; i < n_vertices; ++i) {
@@ -32,7 +32,7 @@ Vector3 barycenter_3(const SizeType n_vertices, const Scalar *poly)
 }
 
 
-Scalar trapezoid_area_2(const Vector2 p1, const Vector2 p2, const Vector2 p3)
+static Scalar trapezoid_area_2(const Vector2 p1, const Vector2 p2, const Vector2 p3)
 {
 	const Vector2 d12 = p2 - p1;
 	const Vector2 d13 = p3 - p1;
@@ -40,14 +40,14 @@ Scalar trapezoid_area_2(const Vector2 p1, const Vector2 p2, const Vector2 p3)
 }
 
 //unsigned area
-Scalar trapezoid_area_3(const Vector3 p1, const Vector3 p2, const Vector3 p3)
+static Scalar trapezoid_area_3(const Vector3 p1, const Vector3 p2, const Vector3 p3)
 {
 	const Vector3 u = p2 - p1;
 	const Vector3 v = p3 - p1;
 	return length(cross(u, v));
 }
 
-Scalar polygon_area_2(const SizeType n_vertices, const Scalar *poly)
+static Scalar polygon_area_2(const SizeType n_vertices, const Scalar *poly)
 {
 	if(n_vertices == 3) {
 		const Vector2 p1 = vec_2(poly[0], poly[1]);
@@ -79,7 +79,7 @@ Scalar polygon_area_2(const SizeType n_vertices, const Scalar *poly)
 	return 0.5*result;
 }
 
-Scalar polygon_area_3(const SizeType n_vertices, const Scalar *poly)
+static Scalar polygon_area_3(const SizeType n_vertices, const Scalar *poly)
 {
 	if(n_vertices == 3) {
 		const Vector3 p1 = vec_3(poly[0], poly[1], poly[2]);

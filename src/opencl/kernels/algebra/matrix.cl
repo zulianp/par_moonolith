@@ -57,14 +57,14 @@ bool has_nan_entries(const SizeType n_entries, const Scalar *entries)
 	return false;
 }
 
-Scalar min_n(const SizeType n, const Scalar *values)
+static Scalar min_n(const SizeType n, const Scalar *values)
 {
 	Scalar result;
 	vector_reduce_aux(n, values, result, min);
 	return result;
 }
 
-Scalar max_n(const SizeType n, const Scalar *values)
+static Scalar max_n(const SizeType n, const Scalar *values)
 {
 	Scalar result;
 	vector_reduce_aux(n, values, result, max);
@@ -76,12 +76,12 @@ Scalar dot_2(const Scalar *left, const Scalar *right)
 	return left[0]*right[0] + left[1]*right[1];
 }
 
-Scalar dot_3(const Scalar *left, const Scalar *right)
+static Scalar dot_3(const Scalar *left, const Scalar *right)
 {
 	return left[0]*right[0] + left[1]*right[1] + left[2]*right[2];
 }
 
-Scalar dot_n(const SizeType n, const Scalar *left, const Scalar *right)
+static Scalar dot_n(const SizeType n, const Scalar *left, const Scalar *right)
 {
 	Scalar result = 0;
 	for(SizeType i = 0; i < n; ++i) {
@@ -137,7 +137,7 @@ Scalar det_n(const SizeType n_dims, const Scalar *mat)
 
 
 
-Scalar det_3(const Scalar *mat) 
+static Scalar det_3(const Scalar *mat)
 {
 	return mat[0] * mat[4] * mat[8] + 
 	mat[1] * mat[5] * mat[6] + 
@@ -148,7 +148,7 @@ Scalar det_3(const Scalar *mat)
 }
 
 //layout [a_00, a_01, a_10, a_11]
-Scalar det_2(const Scalar *mat)
+static Scalar det_2(const Scalar *mat)
 {
 	return mat[0] * mat[3] - mat[2] * mat[1];
 }
@@ -162,14 +162,14 @@ void inverse_n(const SizeType n_dims, const Scalar *in, const Scalar det, Scalar
 	}
 }
 
-void inverse_2(const Scalar *in, const Scalar det, Scalar *out) {
+static void inverse_2(const Scalar *in, const Scalar det, Scalar *out) {
 	out[0] =  in[3]/det;
 	out[1] = -in[1]/det;
 	out[2] = -in[2]/det;
 	out[3] =  in[0]/det;
 }
 
-void inverse_3(const Scalar *in, const Scalar det, Scalar *out) {
+static void inverse_3(const Scalar *in, const Scalar det, Scalar *out) {
 	out[0] = (in[4]*in[8] - in[5]*in[7])/det;
 	out[1] = (in[2]*in[7] - in[1]*in[8])/det;
 	out[2] = (in[1]*in[5] - in[2]*in[4])/det;
@@ -181,7 +181,7 @@ void inverse_3(const Scalar *in, const Scalar det, Scalar *out) {
 	out[8] = (in[0]*in[4] - in[1]*in[3])/det;
 }
 
-Scalar norm_n(const SizeType n_dims, const Scalar *vector)
+static Scalar norm_n(const SizeType n_dims, const Scalar *vector)
 {
 	Scalar result = vector[0] * vector[0];
 	for(SizeType i = 1; i < n_dims; ++i) {
@@ -201,7 +201,7 @@ Scalar distance_n(const SizeType n_dims, const Scalar *left, const Scalar *right
 	return sqrt(result);
 }
 
-void mat_vec_mul(const SizeType rows, const SizeType cols, const Scalar *matrix, const Scalar *vector, Scalar *result)
+static void mat_vec_mul(const SizeType rows, const SizeType cols, const Scalar *matrix, const Scalar *vector, Scalar *result)
 {	
 	for(SizeType i = 0; i < rows; ++i) {
 		const SizeType offset = i * cols;
@@ -213,14 +213,14 @@ void mat_vec_mul(const SizeType rows, const SizeType cols, const Scalar *matrix,
 	}
 }
 
-void vec_scale(const SizeType n_entries, const Scalar scale_factor, Scalar *vector)
+static void vec_scale(const SizeType n_entries, const Scalar scale_factor, Scalar *vector)
 {
 	for(SizeType i = 0; i < n_entries; ++i) {
 		vector[i] *= scale_factor;
 	}
 }
 
-void vec_minus(const SizeType n_entries, const Scalar *left, const Scalar *right, Scalar *result)
+static void vec_minus(const SizeType n_entries, const Scalar *left, const Scalar *right, Scalar *result)
 {	
 	for(SizeType i = 0; i < n_entries; ++i) {
 		result[i] = left[i] - right[i];
@@ -302,7 +302,7 @@ void transpose(const SizeType rows_and_cols, const Scalar *mat, Scalar *result)
 	}
 }
 
-void axpy(const SizeType n_entries, const Scalar alpha, const Scalar *x, Scalar *y)
+static void axpy(const SizeType n_entries, const Scalar alpha, const Scalar *x, Scalar *y)
 {
 	for(SizeType i = 0; i < n_entries; ++i) {
 		y[i] += alpha*x[i];
@@ -351,7 +351,7 @@ void outer_product(const SizeType size_left, const SizeType size_right, const Sc
 }	
 
 
-void matrix_print(const SizeType rows, const SizeType cols, const Scalar *matrix) {
+static void matrix_print(const SizeType rows, const SizeType cols, const Scalar *matrix) {
 	printf("[\n"); //]
 	for(SizeType i = 0; i < rows; ++i) {
 		for(SizeType j = 0; j < cols; ++j) {
@@ -429,12 +429,12 @@ void matrixdxd_print(const SizeType n_dims, const SizeType n_matrices, Matrixdxd
 	}
 }
 
-SizeType symmetric_matrix_n_entries(const SizeType n_rows)
+static SizeType symmetric_matrix_n_entries(const SizeType n_rows)
 {
 	return ( n_rows * (n_rows + 1) )/2;
 }
 
-SizeType symmetric_matrix_index(const SizeType i, const SizeType j)
+static SizeType symmetric_matrix_index(const SizeType i, const SizeType j)
 {
 	if(j > i) {
 		return ( j * (j + 1) )/2 + i;
@@ -443,7 +443,7 @@ SizeType symmetric_matrix_index(const SizeType i, const SizeType j)
 	}
 }
 
-void householder_reflection_2(const Scalar *vec, Scalar *result_matrix)
+static void householder_reflection_2(const Scalar *vec, Scalar *result_matrix)
 {
 	//row 0
 	result_matrix[0] = - 2.0 * vec[0] * vec[0] + 1.0;
@@ -456,7 +456,7 @@ void householder_reflection_2(const Scalar *vec, Scalar *result_matrix)
 }
 
 
-void householder_reflection_3(const Scalar *vec, Scalar *result_matrix)
+static void householder_reflection_3(const Scalar *vec, Scalar *result_matrix)
 {
 	//row 0
 	result_matrix[0] = - 2.0 * vec[0] * vec[0] + 1.0;
@@ -541,7 +541,7 @@ void col_arg_max(const SizeType n_rows, const SizeType n_cols, const Scalar *mat
 
 
 //////////////////
-void row_average(const SizeType n_rows, const SizeType n_cols, const Scalar *matrix, Scalar *result)
+static void row_average(const SizeType n_rows, const SizeType n_cols, const Scalar *matrix, Scalar *result)
 {
 	for(SizeType j = 0; j < n_cols; ++j) {
 		result[j] = matrix[j];
@@ -560,7 +560,7 @@ void row_average(const SizeType n_rows, const SizeType n_cols, const Scalar *mat
 	}
 }
 
-void row_subtract(const SizeType n_rows, const SizeType n_cols, const Scalar *row_vector, Scalar *matrix)
+static void row_subtract(const SizeType n_rows, const SizeType n_cols, const Scalar *row_vector, Scalar *matrix)
 {
 	for(SizeType i = 0; i < n_rows; ++i) {
 		const SizeType offset_i = i * n_cols;
@@ -571,7 +571,7 @@ void row_subtract(const SizeType n_rows, const SizeType n_cols, const Scalar *ro
 	}
 }
 
-void row_arg_min(const SizeType n_rows, const SizeType n_cols, const Scalar *matrix, SizeType *i_min)
+static void row_arg_min(const SizeType n_rows, const SizeType n_cols, const Scalar *matrix, SizeType *i_min)
 {
 	for(SizeType j = 0; j < n_cols; ++j) {
 		i_min[j] = 0;
@@ -591,7 +591,7 @@ void row_arg_min(const SizeType n_rows, const SizeType n_cols, const Scalar *mat
 	}
 }
 
-void row_arg_max(const SizeType n_rows, const SizeType n_cols, const Scalar *matrix, SizeType *i_max)
+static void row_arg_max(const SizeType n_rows, const SizeType n_cols, const Scalar *matrix, SizeType *i_max)
 {
 	for(SizeType j = 0; j < n_cols; ++j) {
 		i_max[j] = 0;

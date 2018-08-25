@@ -22,6 +22,7 @@ namespace moonolith {
 		global_size[2] = 1;
 	}
 
+
 	void OpenCLAdapter::set_global_size(const int i, const int size)
 	{
 		global_size[i] = size;

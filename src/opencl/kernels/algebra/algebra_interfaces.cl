@@ -24,29 +24,29 @@ bool has_nan_entries(const SizeType n_entries, const Scalar *entries);
 void solve_2x2(const Scalar*mat, const Scalar *rhs, Scalar *result);
 void solve_3x3(const Scalar*mat, const Scalar *rhs, Scalar *result);
 
-Scalar det_3(const Scalar *mat);
-Scalar det_2(const Scalar *mat);
+static Scalar det_3(const Scalar *mat);
+static Scalar det_2(const Scalar *mat);
 Scalar det_n(const SizeType n_dims, const Scalar *mat);
-void inverse_2(const Scalar *in, const Scalar det, Scalar *out);
-void inverse_3(const Scalar *in, const Scalar det, Scalar *out);
+static void inverse_2(const Scalar *in, const Scalar det, Scalar *out);
+static void inverse_3(const Scalar *in, const Scalar det, Scalar *out);
 void inverse_n(const SizeType n_dims, const Scalar *in, const Scalar det, Scalar *out);
 Scalar trace(const SizeType rows, const SizeType cols, const Scalar *matrix);
 void set(const SizeType n_entries, const Scalar value, Scalar *values);
 Scalar dot_2(const Scalar *left, const Scalar *right);
-Scalar dot_3(const Scalar *left, const Scalar *right);
-Scalar min_n(const SizeType n, const Scalar *values);
-Scalar max_n(const SizeType n, const Scalar *values);
+static Scalar dot_3(const Scalar *left, const Scalar *right);
+static Scalar min_n(const SizeType n, const Scalar *values);
+static Scalar max_n(const SizeType n, const Scalar *values);
 Scalar add_n(const SizeType n_entries, const Scalar *entries);
 Scalar matrix_dot_n_t(const SizeType n_rows, const Scalar *left, const Scalar *right);
 void matrix_copy_upper_to_lower(const SizeType n_rows_and_columns, Scalar * matrix);
 void block_matrix_copy_upper_to_lower(const SizeType n_rows_and_columns,  const SizeType block_rows_and_columns, Scalar * matrix);
-Scalar dot_n(const SizeType n, const Scalar *left, const Scalar *right);
-void vec_scale(const SizeType n_entries, const Scalar scale_factor, Scalar *vector);
-void vec_minus(const SizeType n_entries, const Scalar *left, const Scalar *right, Scalar *result);
-Scalar norm_n(const SizeType n_dims, const Scalar *vector);
+static Scalar dot_n(const SizeType n, const Scalar *left, const Scalar *right);
+static void vec_scale(const SizeType n_entries, const Scalar scale_factor, Scalar *vector);
+static void vec_minus(const SizeType n_entries, const Scalar *left, const Scalar *right, Scalar *result);
+static Scalar norm_n(const SizeType n_dims, const Scalar *vector);
 Scalar distance_n(const SizeType n_dims, const Scalar *left, const Scalar *right);
-void householder_reflection_3(const Scalar *vec, Scalar *result_matrix);
-void householder_reflection_2(const Scalar *vec, Scalar *result_matrix);
+static void householder_reflection_3(const Scalar *vec, Scalar *result_matrix);
+static void householder_reflection_2(const Scalar *vec, Scalar *result_matrix);
 
 void mat_plus_mat_transposed(const SizeType rows_and_cols, const Scalar scale_left, const Scalar *left, const Scalar scale_right, const Scalar *right, Scalar *result);
 void mat_symmetrized(const SizeType rows_and_col, const Scalar *matrix, Scalar *result);
@@ -57,23 +57,23 @@ void set_block_to_identity(const SizeType block_i, 	const SizeType block_j,
 						   const Scalar diag_scaling, Scalar * matrix);
 
 void mat_mat_mul(const SizeType left_rows, const SizeType left_columns, const SizeType right_columns,  const Scalar *left, const Scalar *right, Scalar *result);
-void mat_vec_mul(const SizeType left_rows, const SizeType left_columns, const Scalar *left, const Scalar *right, Scalar *result);
+static void mat_vec_mul(const SizeType left_rows, const SizeType left_columns, const Scalar *left, const Scalar *right, Scalar *result);
 void col_average(const SizeType n_rows, const SizeType n_cols, const Scalar *matrix, Scalar *result);
 void col_subtract(const SizeType n_rows, const SizeType n_cols, const Scalar *col_vector, Scalar *matrix);
 void col_arg_min(const SizeType n_rows, const SizeType n_cols, const Scalar *matrix, SizeType *i_max);
 void col_arg_max(const SizeType n_rows, const SizeType n_cols, const Scalar *matrix, SizeType *i_max);
 
-void row_average(const SizeType n_rows, const SizeType n_cols, const Scalar *matrix, Scalar *result);
-void row_subtract(const SizeType n_rows, const SizeType n_cols, const Scalar *row_vector, Scalar *matrix);
-void row_arg_min(const SizeType n_rows, const SizeType n_cols, const Scalar *matrix, SizeType *i_min);
-void row_arg_max(const SizeType n_rows, const SizeType n_cols, const Scalar *matrix, SizeType *i_max);
+static void row_average(const SizeType n_rows, const SizeType n_cols, const Scalar *matrix, Scalar *result);
+static void row_subtract(const SizeType n_rows, const SizeType n_cols, const Scalar *row_vector, Scalar *matrix);
+static void row_arg_min(const SizeType n_rows, const SizeType n_cols, const Scalar *matrix, SizeType *i_min);
+static void row_arg_max(const SizeType n_rows, const SizeType n_cols, const Scalar *matrix, SizeType *i_max);
 
 void mat_times_self_transposed(const SizeType rows_and_cols, const Scalar *mat, Scalar * result);
-SizeType symmetric_matrix_index(const SizeType i, const SizeType j);
-SizeType symmetric_matrix_n_entries(const SizeType n_rows);
+static SizeType symmetric_matrix_index(const SizeType i, const SizeType j);
+static SizeType symmetric_matrix_n_entries(const SizeType n_rows);
 
-void axpy(const SizeType n_entries, const Scalar alpha, const Scalar *x, Scalar *y);
-void matrix_print(const SizeType rows, const SizeType cols, const Scalar *matrix);
+static void axpy(const SizeType n_entries, const Scalar alpha, const Scalar *x, Scalar *y);
+static void matrix_print(const SizeType rows, const SizeType cols, const Scalar *matrix);
 void g_matrix_print(const SizeType rows, const SizeType cols, m_global__ const Scalar *matrix);
 void g_int_matrix_print(const SizeType rows, const SizeType cols, m_global__ const SizeType *matrix);
 

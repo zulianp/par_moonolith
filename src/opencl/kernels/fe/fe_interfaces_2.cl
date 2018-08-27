@@ -14,8 +14,8 @@
 
 void iso_parametric_transform_2(const FEObject *fe, const Scalar * points, Scalar * global_quad_points);
 void iso_parametric_jacobian_2(const FEObject *fe, const Scalar * points, Scalar * jacobians);
-void make_inverse_affine_transform_2(const Scalar *A, const Scalar *b, Scalar *Ainv, Scalar *binv);
-void apply_affine_transform_2(const Scalar *A, const Scalar *b, const SizeType n_points, const Scalar *in, Scalar *out);
+static void make_inverse_affine_transform_2(const Scalar *A, const Scalar *b, Scalar *Ainv, Scalar *binv);
+static void apply_affine_transform_2(const Scalar *A, const Scalar *b, const SizeType n_points, const Scalar *in, Scalar *out);
 ////////////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////// triangle /////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////
@@ -91,7 +91,7 @@ void quad_bilinear_grad_2(const SizeType n_quad_points, const Scalar * quad_poin
 void quad_bilinear_grad_3(const SizeType n_quad_points, const Scalar * quad_points, Scalar * grads);
 
 void triangle_transform_3(const Scalar * points, const SizeType n_quad_points, const Scalar * quad_points, Scalar * global_quad_points);
-void triangle_make_affine_transform_3(const Scalar * points, Scalar *A, Scalar *b);
+static void triangle_make_affine_transform_3(const Scalar * points, Scalar *A, Scalar *b);
 void triangle_inverse_transform_3(const Scalar * points, const SizeType n_quad_points, const Scalar * global_quad_points, Scalar * quad_points, const bool preserve_z);
 void triangle_normal(const Scalar *points, Scalar *normal);
 

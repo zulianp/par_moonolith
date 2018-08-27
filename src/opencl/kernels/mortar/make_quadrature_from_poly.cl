@@ -4,7 +4,7 @@
 #include "make_quadrature_from_poly_interface.cl"
 
 
-SizeType n_volume_elements(const PMesh polyhedron) 
+static SizeType n_volume_elements(const PMesh polyhedron)
 {	
 	if(polyhedron.n_elements == 4) return 1;
 
@@ -18,7 +18,7 @@ SizeType n_volume_elements(const PMesh polyhedron)
 	return result;
 }
 
-SizeType max_n_elements_from_facets(const PMesh polyhedron)
+static SizeType max_n_elements_from_facets(const PMesh polyhedron)
 {
 	if(polyhedron.n_elements == 4) return 1;
 
@@ -205,7 +205,7 @@ SizeType make_quadrature_from_tetrahedron(const Scalar *points, const Scalar res
 	return n_quad_points;
 }
 
-SizeType make_quadrature_points_from_polyhedron_in_range_around_point(
+static SizeType make_quadrature_points_from_polyhedron_in_range_around_point(
 	const PMesh polyhedron, 
 	const SizeType elements_begin,
 	const SizeType elements_end,

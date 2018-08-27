@@ -44,7 +44,7 @@ void tetrahedron_make_fe_object(const Scalar *points, const SizeType n_quad_poin
 	tetrahedron_linear_grad_3(n_quad_points, quad_points, object->grad[3]);
 }
 
-void tetrahedron_transform(const Scalar * points, const SizeType n_quad_points, const Scalar * quad_points, Scalar * global_quad_points)
+static void tetrahedron_transform(const Scalar * points, const SizeType n_quad_points, const Scalar * quad_points, Scalar * global_quad_points)
 {
 	const Vector3 p1 = vec_3(points[0], points[1], points[2]);
 	const Vector3 p2 = vec_3(points[3], points[4], points[5]);

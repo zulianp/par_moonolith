@@ -62,7 +62,7 @@ void iso_parametric_jacobian_2(const FEObject *fe, const Scalar * points, Scalar
 	}
 }
 
-void make_inverse_affine_transform_2(const Scalar *A, const Scalar *b, Scalar *Ainv, Scalar *binv)
+static void make_inverse_affine_transform_2(const Scalar *A, const Scalar *b, Scalar *Ainv, Scalar *binv)
 {
 	const Scalar det_A = det_2(A);
 	inverse_2(A, det_A, Ainv);
@@ -70,7 +70,7 @@ void make_inverse_affine_transform_2(const Scalar *A, const Scalar *b, Scalar *A
 	vec_scale(2, -1, binv);
 }
 
-void apply_affine_transform_2(const Scalar *A, const Scalar *b, const SizeType n_points, const Scalar *in, Scalar *out)
+static void apply_affine_transform_2(const Scalar *A, const Scalar *b, const SizeType n_points, const Scalar *in, Scalar *out)
 {
 	for(SizeType i = 0; i < n_points; ++i) {
 		const SizeType i2 = i * 2;
@@ -120,7 +120,7 @@ void iso_parametric_jacobian_3(const FEObject *fe, const Scalar * points, Scalar
 	}
 }
 
-void make_inverse_affine_transform_3(const Scalar *A, const Scalar *b, Scalar *Ainv, Scalar *binv)
+static void make_inverse_affine_transform_3(const Scalar *A, const Scalar *b, Scalar *Ainv, Scalar *binv)
 {
 	const Scalar det_A = det_3(A);
 	inverse_3(A, det_A, Ainv);
@@ -128,7 +128,7 @@ void make_inverse_affine_transform_3(const Scalar *A, const Scalar *b, Scalar *A
 	vec_scale(3, -1, binv);
 }
 
-void apply_affine_transform_3(const Scalar *A, const Scalar *b, const SizeType n_points, const Scalar *in, Scalar *out)
+static void apply_affine_transform_3(const Scalar *A, const Scalar *b, const SizeType n_points, const Scalar *in, Scalar *out)
 {
 	for(SizeType i = 0; i < n_points; ++i) {
 		const SizeType i3 = i * 3;

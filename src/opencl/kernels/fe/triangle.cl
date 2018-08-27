@@ -72,7 +72,7 @@ void triangle_transform_3(const Scalar * points, const SizeType n_quad_points, c
 	}
 }
 
-void triangle_make_affine_transform_3(const Scalar * points, Scalar *A, Scalar *b)
+static void triangle_make_affine_transform_3(const Scalar * points, Scalar *A, Scalar *b)
 {
 	const Vector3 p1 = vec_3(points[0], points[1], points[2]);
 	const Vector3 p2 = vec_3(points[3], points[4], points[5]);

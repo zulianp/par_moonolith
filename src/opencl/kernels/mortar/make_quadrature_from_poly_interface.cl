@@ -5,8 +5,8 @@
 
 #ifndef CLIPP_HOST_CL
 
-SizeType n_volume_elements(const PMesh polyhedron);
-SizeType max_n_elements_from_facets(const PMesh polyhedron);
+static SizeType n_volume_elements(const PMesh polyhedron);
+static SizeType max_n_elements_from_facets(const PMesh polyhedron);
 
 SizeType make_quadrature_points_from_polygon_2(const SizeType n_points, const Scalar * polygon, const Scalar rescaling, 
 	const SizeType order, Scalar *composite_quad_points, Scalar *composite_quad_weights);
@@ -23,7 +23,7 @@ SizeType make_quadrature_from_tetrahedron(const Scalar *points, const Scalar res
 										Scalar * composite_quad_points, 
 										Scalar * composite_quad_weights);
 
-SizeType make_quadrature_points_from_polyhedron_in_range_around_point(
+static SizeType make_quadrature_points_from_polyhedron_in_range_around_point(
 	const PMesh polyhedron, 
 	const SizeType begin,
 	const SizeType end,

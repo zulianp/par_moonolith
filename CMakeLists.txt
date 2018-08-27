@@ -20,6 +20,7 @@ if(LINUX)
 	set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 endif()
 
+set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 if(ENABLE_DEV_MODE)
 	set(MOONOLITH_DEV_FLAGS "-Wall -Wextra -pedantic -Werror ")
@@ -66,7 +67,7 @@ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.txt  ${CMAKE_BINARY_DIR}  @O
 add_custom_target(docs COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_BINARY_DIR}/Doxyfile.txt SOURCES ${CMAKE_BINARY_DIR}/Doxyfile.txt)
 
 
-find_package(MPI REQUIRED)
+find_package(MPIExtended REQUIRED)
 
 set(CMAKE_CXX_COMPILER ${MPI_CXX_COMPILER})
 set(CMAKE_CXX_COMPILER_DEBUG ${MPI_CXX_COMPILER})

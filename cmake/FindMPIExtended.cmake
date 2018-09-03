@@ -1,23 +1,32 @@
 #First with try with clang compile
-FIND_LIBRARY(MPI_CLANG_LIBRARY
+FIND_LIBRARY(MPI_CLANG_LIBRARY  
 	NAMES mpi_cxx
 		  mpicxx-mpich-clang
-	PATHS /opt/local/lib/openmpi-mp/
+	PATHS 
+		  ${MPI_DIR}/lib
+		  $ENV{MPI_DIR}/lib
+		  ${MPI_LIB_DIR}
+		  $ENV{MPI_LIB_DIR}
+		  /opt/local/lib/openmpi-mp/
 		  /opt/local/lib/mpich-mp/
 		  /opt/local/lib/mpich-clang/
 		  /opt/local/lib
-
 	DOC "The MPI_CLANG_LIBRARY library to link against"
-)
+) 
 
 
 IF(MPI_CLANG_LIBRARY)
 	SET(MPI_CXX_LIBRARIES ${MPI_CLANG_LIBRARY})
 
 	GET_FILENAME_COMPONENT(MPI_LIB_DIR ${MPI_CLANG_LIBRARY} PATH)
-
+	
 	FIND_PATH(MPI_CLANG_HEADERS mpi.h
-		HINTS ${MPI_LIB_DIR}/../../include
+		HINTS ${MPI_DIR}/include
+			  ${MPI_INCLUDE_DIR}
+			  $ENV{MPI_DIR}/include
+			  $ENV{MPI_INCLUDE_DIR}
+			  ${MPI_CLANG_LIBRARY}/../include
+			  ${MPI_LIB_DIR}/../../include
 			  ${MPI_LIB_DIR}/../include
 				 /opt/local/include/openmpi-mp/
 				 ${MPI_LIB_DIR}/../../include/openmpi-mp/
@@ -25,11 +34,12 @@ IF(MPI_CLANG_LIBRARY)
 				 ${MPI_LIB_DIR}/../include/mpich-clang
 				 /opt/local/include/mpich-clang
 		DOC "The MPI_CLANG_HEADERS path"
-	)
+	)	
 
 	IF(MPI_CLANG_HEADERS)
-		find_file(MPI_CXX_COMPILER
-			NAMES mpicxx-openmpi-mp
+		find_file(MPI_CXX_COMPILER 
+			NAMES mpic++
+			      mpicxx-openmpi-mp 
 				  mpicxx-mpich-clang
 			HINTS ${MPI_CLANG_HEADERS}/../bin
 			 	  ${MPI_CLANG_HEADERS}/../../bin
@@ -40,8 +50,9 @@ IF(MPI_CLANG_LIBRARY)
 
 		)
 
-		find_file(MPI_C_COMPILER
-			NAMES mpicc-openmpi-mp
+		find_file(MPI_C_COMPILER 
+			NAMES mpicc
+			      mpicc-openmpi-mp
 				  mpicc-mpich-clang
 			HINTS ${MPI_CLANG_HEADERS}/../bin
 			 	  ${MPI_CLANG_HEADERS}/../../bin

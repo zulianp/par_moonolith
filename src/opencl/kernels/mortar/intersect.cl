@@ -120,20 +120,82 @@ static bool intersect_convex_polygons(const SizeType n_vertices_1, const Scalar 
 }
 
 
+// static SizeType collapse_quasi_equal_points(const SizeType current_n_points, Scalar *points, Scalar tol)
+// {
+// 	bool keep[MAX_N_ISECT_POINTS];
+// 	keep[0] = true;
+
+// 	SizeType result_n_points = current_n_points;
+// 	for(SizeType i = 1; i < result_n_points; ++i) {
+// 		const SizeType ix = i * 2;
+// 		const SizeType iy = ix + 1;
+
+// 		const SizeType im1x = ix   - 2;
+// 		const SizeType im1y = im1x + 1;
+
+// 		if( distance( vec_2(points[ix], points[iy]), vec_2(points[im1x], points[im1y]) ) <= tol ) {
+// 			result_n_points--;
+// 			keep[i] = false;
+// 		} else {
+// 			keep[i] = true;
+// 		}
+// 	}
+
+// 	const SizeType last = (current_n_points-1) * 2;
+
+// 	if( distance( vec_2(points[0], points[1]), 
+// 				  vec_2(points[last], points[last+1]) ) <= tol ) {
+// 		result_n_points--;
+// 		keep[current_n_points-1] = false;
+
+// 	} else {
+// 		keep[current_n_points-1] = true;
+// 	}
+
+// 	SizeType range_to_fill_begin = -1;
+// 	bool must_shift = false;
+
+// 	for(SizeType i = 1; i < current_n_points; ++i) {
+// 		if(keep[i] && must_shift) {
+// 			KERNEL_ASSERT(range_to_fill_begin > 0, "range_to_fill_begin > 0");
+			
+// 			const SizeType to = range_to_fill_begin * 2;
+// 			const SizeType from = i * 2;
+// 			generic_copy(2, &points[from], &points[to]);
+			
+// 			keep[i] = false;
+			
+// 			if(keep[++range_to_fill_begin]) {
+// 				range_to_fill_begin = -1;
+// 				must_shift = false;
+// 			}
+// 		} 
+
+// 		if(!keep[i] && !must_shift) {
+// 			must_shift = true;
+// 			range_to_fill_begin = i;
+// 		}
+// 	}
+
+// 	return result_n_points;
+// }
+
 static SizeType collapse_quasi_equal_points(const SizeType current_n_points, Scalar *points, Scalar tol)
 {
 	bool keep[MAX_N_ISECT_POINTS];
 	keep[0] = true;
 
 	SizeType result_n_points = current_n_points;
-	for(SizeType i = 1; i < result_n_points; ++i) {
+	for(SizeType i = 1; i < current_n_points; ++i) {
 		const SizeType ix = i * 2;
 		const SizeType iy = ix + 1;
 
 		const SizeType im1x = ix   - 2;
 		const SizeType im1y = im1x + 1;
 
-		if( distance( vec_2(points[ix], points[iy]), vec_2(points[im1x], points[im1y]) ) <= tol ) {
+		if( distance( vec_2(points[ix],   points[iy]),
+				      vec_2(points[im1x], points[im1y]) ) <= tol ) {
+
 			result_n_points--;
 			keep[i] = false;
 		} else {
@@ -141,15 +203,19 @@ static SizeType collapse_quasi_equal_points(const SizeType current_n_points, Sca
 		}
 	}
 
-	const SizeType last = (current_n_points-1) * 2;
+	const SizeType last = (current_n_points - 1) * 2;
 
-	if( distance( vec_2(points[0], points[1]), 
-				  vec_2(points[last], points[last+1]) ) <= tol ) {
-		result_n_points--;
-		keep[current_n_points-1] = false;
+	if(keep[current_n_points - 1]) {
 
-	} else {
-		keep[current_n_points-1] = true;
+		if( distance( vec_2(points[0], points[1]), 
+					  vec_2(points[last], points[last+1]) ) <= tol ) {
+			result_n_points--;
+			keep[current_n_points-1] = false;
+
+		} else {
+			keep[current_n_points-1] = true;
+		}
+
 	}
 
 	SizeType range_to_fill_begin = -1;
@@ -179,6 +245,7 @@ static SizeType collapse_quasi_equal_points(const SizeType current_n_points, Sca
 
 	return result_n_points;
 }
+
 
 static Vector2 intersect_lines(const Vector2 line_1a, const Vector2 line_1b, const Vector2 line_2a, const Vector2 line_2b)
 {

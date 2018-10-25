@@ -82,6 +82,7 @@ add_definitions(${MOONOLITH_DEFS})
 include_directories(${MOONOLITH_INCLUDES})
 include_directories(${CMAKE_BINARY_DIR})
 include_directories(.)
+include_directories(${CMAKE_SOURCE_DIR}/src/opencl/kernels)
 
 
 #################################################################################

@@ -39,7 +39,7 @@ void identity_3(Scalar * matrix)
 	matrix[8] = 1;
 }
 
-Scalar add_n(const SizeType n_entries, const Scalar *entries)
+static Scalar add_n(const SizeType n_entries, const Scalar *entries)
 {
 	Scalar result = 0;
 	vector_reduce_aux(n_entries, entries, result, generic_add);
@@ -47,7 +47,7 @@ Scalar add_n(const SizeType n_entries, const Scalar *entries)
 }
 
 
-bool has_nan_entries(const SizeType n_entries, const Scalar *entries)
+static bool has_nan_entries(const SizeType n_entries, const Scalar *entries)
 {
 	for(SizeType i = 0; i < n_entries; ++i) {
 		if(entries[i] == entries[i]) { continue; }

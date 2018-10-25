@@ -1,9 +1,11 @@
 
+
 set(LOCAL_TESTS 
 		moonolith_test_trees.cpp
 		moonolith_test_mpi.cpp
 		moonolith_run_tests.cpp
 		moonolith_test_spatial_hashing.cpp
+		moonolith_test_intersection.cpp
 	)
 
 set(LOCAL_TEST_HEADERS
@@ -11,6 +13,7 @@ set(LOCAL_TEST_HEADERS
 		moonolith_test_mpi.hpp
 		moonolith_run_tests.hpp
 		moonolith_test_spatial_hashing.hpp
+		moonolith_test_intersection.hpp
 	)
 
 

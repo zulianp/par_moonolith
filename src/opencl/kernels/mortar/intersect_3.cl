@@ -489,18 +489,18 @@ static Scalar point_plane_distance(const SizeType n_dims, const Scalar *normal, 
 	return dot_n(n_dims, normal, point) - d;
 }
 
-bool plane_contains_point(const SizeType n_dims, const Scalar *normal, const Scalar d, const Scalar * point, const Scalar tol)
+static bool plane_contains_point(const SizeType n_dims, const Scalar *normal, const Scalar d, const Scalar * point, const Scalar tol)
 {
 	// printf("%g\n", fabs(point_plane_distance(n_dims, normal, d, point)) );
 	return fabs(point_plane_distance(n_dims, normal, d, point)) < tol;
 }
 
-SizeType edge_index(const SizeType n_vertices, const SizeType v1, const SizeType v2)
+static SizeType edge_index(const SizeType n_vertices, const SizeType v1, const SizeType v2)
 {
 	return (v1 < v2)? (v1 * n_vertices + v2) : (v2 * n_vertices + v1);		
 }
 
-void bind_edge_to_id(const SizeType n_vertices, const SizeType v1, const SizeType v2, const SizeType id, SizeType * edge_map)
+static void bind_edge_to_id(const SizeType n_vertices, const SizeType v1, const SizeType v2, const SizeType id, SizeType * edge_map)
 {
 	const SizeType index = edge_index(n_vertices, v1, v2);
 	KERNEL_ASSERT(index < MAX_LOCAL_MESH_POINTS * MAX_LOCAL_MESH_POINTS, "bind_edge_to_id: not enough space for edge");
@@ -758,7 +758,12 @@ static short half_space_cut(const Scalar * normal,
 		switch(element_query[e]) {
 			case OK:
 			{
+				KERNEL_ASSERT(out->n_elements < MAX_LOCAL_ELEMENTS, "n_elements is not valid");
+
 				const SizeType offset = out->el_ptr[out->n_elements];
+
+				KERNEL_ASSERT(offset < MAX_LOCAL_ELEMENTS, "offset is not valid");
+
 				SizeType i = 0;
 				for(SizeType k = e_begin; k != e_end; ++k) {
 					KERNEL_ASSERT(INVALID_INDEX != map[in->el_index[k]], "INVALID_INDEX != map[in->el_index[k]]");
@@ -887,6 +892,8 @@ static short half_space_cut(const Scalar * normal,
 	for(SizeType i = 0; i < n_nodes_in_cut_face; ++i) {
 		out->el_index[out_el_offset+i] = cut_face[i];
 	}
+
+	KERNEL_ASSERT(out->n_elements < MAX_LOCAL_ELEMENTS, "n_elements is not valid");
 
 	generic_copy(n_dims, normal, &out_surface_normals[out->n_elements * n_dims]);
 
@@ -1146,7 +1153,7 @@ static bool hs_cut_polyhedron(const SizeType n_half_spaces,
 {
 	//storage
 	PMesh  isect_polyhedron;
-	Scalar isect_normals[MAX_LOCAL_ELEMENTS];
+	Scalar isect_normals[MAX_LOCAL_ELEMENTS * MAX_N_DIMS];
 
 	//handles
 	PMesh *in_ptr  		= polyhedron;

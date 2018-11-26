@@ -33,3 +33,32 @@ For running the examples/tests (change the build type to -DCMAKE_BUILD_TYPE=Debu
 - make pm_test
 - mpiexec -np <number of processes> ./pm_test 
 
+# Citing ParMOONoLith
+
+Citing the paper
+
+```bibtex
+@article{zulian:2016,
+	author = {Krause, R. and Zulian, P.},
+	title = {A Parallel Approach to the Variational Transfer of Discrete Fields between Arbitrarily Distributed Unstructured Finite Element Meshes},
+	journal = {SIAM Journal on Scientific Computing},
+	volume = {38},
+	number = {3},
+	pages = {C307-C333},
+	year = {2016},
+	doi = {10.1137/15M1008361},
+	url = {https://doi.org/10.1137/15M1008361}
+}
+```
+
+Citing this repository
+```bibtex
+@misc{moonolithgit,
+	author = {Patrick Zulian},
+	title = {{P}ar{MOON}o{L}ith: parallel intersection detection and automatic load-balancing library. {G}it repository},
+	url = {https://bitbucket.org/zulianp/par\_moonolith},
+	howpublished = {https://bitbucket.org/zulianp/par\_moonolith},
+	year = {2016}
+}
+```
+

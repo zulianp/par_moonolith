@@ -1,0 +1,111 @@
+#ifndef MOONOLITH_POLYGON_HPP
+#define MOONOLITH_POLYGON_HPP
+
+#include "opencl_adapter.hpp"
+#include <vector>
+
+namespace moonolith {
+
+	static const short INSIDE  = 1;
+	static const short ON_EDGE = 2;
+	static const short OUTSIDE = 0;
+
+	template<typename T>
+	T trapezoid_area(const Vector<T, 2> &p1, const Vector<T, 2> &p2, const Vector<T, 2> &p3);
+	
+	template<typename T>
+	T trapezoid_area(const Vector<T, 3> &p1, const Vector<T, 3> &p2, const Vector<T, 3> &p3);
+
+	template<typename T>
+	static Vector<T, 2> intersect_lines(const Vector<T, 2> line_1a, const Vector<T, 2> line_1b, const Vector<T, 2> line_2a, const Vector<T, 2> line_2b)
+	{
+		const auto u = line_1b - line_1a;
+		const auto v = line_2b - line_2a;
+		const auto w = line_2b - line_1a;
+
+		const auto lambda = -(-w[0]*v[1] + w[1]*v[0])/(u[0]*v[1] - u[1]*v[0]);
+		return line_1a + (lambda * u);
+	}
+
+	template<typename T>
+	static short inside_half_plane(const Vector<T, 2> e1, const Vector<T, 2> e2, const Vector<T, 2> point, const T tol)
+	{
+		const auto u = e1 - e2;
+		const auto v = point - e2;
+
+		const auto dist = (u.x * v.y) - (v.x * u.y);
+
+		if(dist < -tol) {
+			return INSIDE;
+		}
+
+		if(dist > tol) {
+			return OUTSIDE;
+		}
+
+		return ON_EDGE;
+	}
+
+	template<typename T, int Dim>
+	class Polygon {
+	public:
+		using Point = moonolith::Vector<T, Dim>;
+
+		Polygon(const bool convex = true)
+		: convex(convex)
+		{}
+
+		inline std::size_t size() const
+		{
+			return points.size();
+		}
+
+		inline void resize(const std::size_t n)
+		{
+			points.resize(n);
+		}
+
+		inline Point &operator[](const std::size_t &i)
+		{
+			assert(i < size());
+			return points[i];
+		}
+
+		inline const Point &operator[](const std::size_t &i) const
+		{
+			assert(i < size());
+			return points[i];
+		}
+
+		inline bool empty() const
+		{
+			return points.empty();
+		}
+
+		T area() const;
+		Point barycenter() const;
+
+
+		std::vector<Point> points;
+		bool convex;
+	};
+
+	template<typename T, int Dim>
+	class IntersectConvexPolygon {
+	public:
+		using Polygon = moonolith::Polygon<T, Dim>;
+		using Point   = typename Polygon::Point;
+
+		bool apply(const Polygon &poly1, const Polygon &poly2, Polygon &result, const T &tol = 1e-8);
+		void collapse_quasi_equal_points(Polygon &poly, const T tol = 1e-8);
+
+	private:
+
+		//buffers
+		std::vector<short> is_inside;
+		std::vector<bool> keep;
+		Polygon input_buffer;
+	};
+}
+
+#endif //MOONOLITH_POLYGON_HPP

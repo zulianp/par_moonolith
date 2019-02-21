@@ -11,6 +11,7 @@ set(MOONOLITH_MODULES
 	tests
 	opencl
 	spatialhashing
+	mesh
 	)
 
 FOREACH(MODULE ${MOONOLITH_MODULES})

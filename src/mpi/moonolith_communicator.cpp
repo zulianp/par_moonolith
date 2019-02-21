@@ -10,12 +10,12 @@ namespace moonolith {
 	{
 		return MPI_DOUBLE;
 	}
-	
+
 	MPI_Datatype mpi_data_type_long()
 	{
 		return MPI_LONG;
 	}
-	
+
 	MPI_Datatype mpi_data_type_float()
 	{
 		return MPI_FLOAT;
@@ -25,7 +25,7 @@ namespace moonolith {
 	{
 		return MPI_INT;
 	}
-	
+
 	MPI_Datatype mpi_data_type_char()
 	{
 		return MPI_CHAR;
@@ -209,13 +209,14 @@ namespace moonolith {
 		for(Integer i = 0; i < size(); ++i) {
 			if(i == rank())
 				continue;
-				// logger() << (*this) << " sent packet with size: " << send_buffer.size()  << " bytes to " << i << std::endl;
+
+			// logger() << (*this) << " sent packet with size: " << send_buffer.size()  << " bytes to " << i << std::endl;
 			i_send(send_buffer.pointer(), send_buffer.size(), i, tag);
 		}
 
 		recv_buffer.resize(size(), ByteInputBuffer());
 		const Integer n_incoming = size()-1;
-		
+
 		for (Integer index = 0; index < n_incoming; ++index) {
 			Integer remote_rank, size;
 			while ( !this->i_probe_any<byte>(&remote_rank, &size) ) {}
@@ -226,9 +227,9 @@ namespace moonolith {
 
 			// logger() << (*this) << " recv packet with size: " << size  << " from " << remote_rank << std::endl;
 			i_recv(is.pointer(), size, remote_rank, tag);
-		}        
+		}
 
-		if(blocking)	
+		if(blocking)
 			wait_all();
 		return true;
 	}
@@ -245,7 +246,7 @@ namespace moonolith {
 
 	void Communicator::all_gather(void * send_buffer, void * recv_buffer, const int size, MPI_Datatype type) const
 	{
-		MOONOLITH_MPI_CATCH_ERROR(MPI_Allgather(send_buffer, size, type, recv_buffer, size, type, mpi_comm_));		
+		MOONOLITH_MPI_CATCH_ERROR(MPI_Allgather(send_buffer, size, type, recv_buffer, size, type, mpi_comm_));
 	}
 
 	void Communicator::broadcast(void * buffer, const int size, const int root, MPI_Datatype type) const
@@ -376,17 +377,17 @@ namespace moonolith {
 	}
 
 	Communicator::Activity::Activity()
-	: rank(MPI_PROC_NULL), 
-	index(-1), 
-	size(-1), 
-	tag(-1), 
+	: rank(MPI_PROC_NULL),
+	index(-1),
+	size(-1),
+	tag(-1),
 	type(NONE)
 	{}
 
 	void Communicator::Activity::clear()
 	{
-		rank = MPI_PROC_NULL; 
-		index = -1; 
+		rank = MPI_PROC_NULL;
+		index = -1;
 		size = -1;
 		tag = -1;
 		type = NONE;

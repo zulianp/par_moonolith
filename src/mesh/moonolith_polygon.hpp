@@ -3,6 +3,7 @@
 
 #include "opencl_adapter.hpp"
 #include <vector>
+#include <memory>
 
 namespace moonolith {
 
@@ -47,7 +48,7 @@ namespace moonolith {
 	}
 
 	template<typename T, int Dim>
-	class Polygon {
+	class Polygon final {
 	public:
 		using Point = moonolith::Vector<T, Dim>;
 
@@ -91,13 +92,28 @@ namespace moonolith {
 	};
 
 	template<typename T, int Dim>
-	class IntersectConvexPolygon {
+	class IntersectPolygons final {
+	public:
+		using Polygon = moonolith::Polygon<T, Dim>;
+		using Point   = typename Polygon::Point;
+
+		bool apply(const Polygon &poly1, const Polygon &poly2, std::vector<Polygon> &result, const T &tol = 1e-8);
+
+		IntersectPolygons();
+		~IntersectPolygons();
+	private:
+		class Impl;
+		std::unique_ptr<Impl> impl_;
+	};
+
+	template<typename T, int Dim>
+	class IntersectConvexPolygons final {
 	public:
 		using Polygon = moonolith::Polygon<T, Dim>;
 		using Point   = typename Polygon::Point;
 
 		bool apply(const Polygon &poly1, const Polygon &poly2, Polygon &result, const T &tol = 1e-8);
-		void collapse_quasi_equal_points(Polygon &poly, const T tol = 1e-8);
+		void remove_duplicate_points(Polygon &poly, const T tol = 1e-8);
 
 	private:
 

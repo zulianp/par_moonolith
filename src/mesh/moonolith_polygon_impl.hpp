@@ -2,6 +2,8 @@
 #define MOONOLITH_POLYGON_IMPL_HPP
 
 #include "moonolith_polygon.hpp"
+#include "moonolith_make_unique.hpp"
+#include "clipper/clipper.hpp"
 
 namespace moonolith {
 
@@ -11,7 +13,6 @@ namespace moonolith {
 		const auto d12 = p2 - p1;
 		const auto d13 = p3 - p1;
 		return (d12.x * d13.y - d13.x * d12.y);
-
 	}
 	
 	template<typename T>
@@ -62,7 +63,7 @@ namespace moonolith {
 	}
 
 	template<typename T, int Dim>
-	void IntersectConvexPolygon<T, Dim>::collapse_quasi_equal_points(Polygon &polygon, const T tol)
+	void IntersectConvexPolygons<T, Dim>::remove_duplicate_points(Polygon &polygon, const T tol)
 	{
 		auto current_n_points = polygon.size();
 		keep.resize(current_n_points);
@@ -125,7 +126,7 @@ namespace moonolith {
 	}
 
 	template<typename T, int Dim>
-	bool IntersectConvexPolygon<T, Dim>::apply(const Polygon &poly1, const Polygon &poly2, Polygon &result, const T &tol)
+	bool IntersectConvexPolygons<T, Dim>::apply(const Polygon &poly1, const Polygon &poly2, Polygon &result, const T &tol)
 	{
 		std::size_t n_vertices_1    = poly1.size();
 		std::size_t n_input_points  = poly2.size();
@@ -145,8 +146,8 @@ namespace moonolith {
 				n_output_points = 0;
 			}
 
-			const auto &e1 = poly1.points[i];
-			const auto &e2 = poly1.points[ip1];
+			const auto &e1 = poly1[i];
+			const auto &e2 = poly1[ip1];
 
 			//lazy expand
 			if(is_inside.size() < n_input_points) {
@@ -198,7 +199,7 @@ namespace moonolith {
 				return false;
 			}
 
-			collapse_quasi_equal_points(*output, tol);
+			remove_duplicate_points(*output, tol);
 
 			if(output->size() < 3) {
 				return false;
@@ -211,6 +212,132 @@ namespace moonolith {
 
 		return result.size() >= 3;
 	}
+
+	template<typename T, int Dim>
+	class IntersectPolygons<T, Dim>::Impl {
+	public:
+		using Paths   = ClipperLib::Paths;
+		using Clipper = ClipperLib::Clipper;
+
+		using Polygon = moonolith::Polygon<T, Dim>;
+		using Point   = typename Polygon::Point;
+
+		Paths subj, clip, solution;
+		Clipper c;
+
+		inline bool apply(const Polygon &poly1, const Polygon &poly2, std::vector<Polygon> &result, const T &tol)
+		{
+			using namespace ClipperLib;
+
+			auto n_vertices_1 = poly1.size();
+			auto n_vertices_2 = poly2.size();
+
+			T min_x = poly1[0].x;
+			T min_y = poly1[0].y;
+			T max_x = poly1[0].x;
+			T max_y = poly1[0].y;
+
+			for(int i = 1; i < n_vertices_1; ++i) {
+			    min_x = std::min(min_x, poly1[i].x);
+			    max_x = std::max(max_x, poly1[i].x);
+
+			    min_y = std::min(min_y, poly1[i].y);
+			    max_y = std::max(max_y, poly1[i].y);
+			}
+
+			for(int i = 1; i < n_vertices_2; ++i) {
+			    min_x = std::min(min_x, poly2.points[i].x);
+			    max_x = std::max(max_x, poly2.points[i].x);
+
+			    min_y = std::min(min_y, poly2.points[i].y);
+			    max_y = std::max(max_y, poly2.points[i].y);
+			}
+
+			const T denom = std::max(max_x - min_x, max_y - min_y);
+			const T cut_off = std::min(1e16, 1e16/denom); //1e18 is the max represented value
+
+			subj.resize(1), clip.resize(1);
+			subj[0].reserve(n_vertices_1);
+			clip[0].reserve(n_vertices_2);
+
+			for(int i = 0; i < n_vertices_1; ++i) {
+			    subj[0].push_back(
+			        IntPoint(
+			         (poly1[i].x - min_x) * cut_off,
+			         (poly1[i].y - min_y) * cut_off)
+			        );
+			}
+
+			for(int i = 0; i < n_vertices_2; ++i) {
+			    clip[0].push_back(
+			        IntPoint(
+			         (poly2.points[i].x - min_x) * cut_off,
+			         (poly2.points[i].y - min_y) * cut_off)
+			        );
+			}
+
+			//perform intersection ...
+			c.AddPaths(subj, ptSubject, true);
+			c.AddPaths(clip, ptClip, true);
+			c.Execute(ctIntersection, solution, pftNonZero, pftNonZero);
+
+			if(solution.empty() || solution[0].size() < 3) return false;
+
+			assert(solution.size() == 1);
+
+			auto n_islands = solution.size();
+			result.resize(n_islands);
+
+			std::size_t n_actual_intersection = 0;
+
+			for(std::size_t k = 0; k < n_islands; ++k) {
+			    auto n_nodes = solution[k].size();
+			    if(n_nodes < 3) {
+			        continue;
+			    }
+
+			    result[n_actual_intersection].points.resize(n_nodes);
+			    
+			    for(std::size_t i = 0; i < n_nodes; ++i) {
+			        result[n_actual_intersection].points[i].x = solution[k][i].X/cut_off + min_x;
+			        result[n_actual_intersection].points[i].y = solution[k][i].Y/cut_off + min_y;
+			    }
+
+			    ++n_actual_intersection;
+			}
+
+			//clean-up
+			subj.clear();
+			clip.clear();
+			solution.clear();
+			c.Clear();
+
+			if(n_actual_intersection == 0) {
+			    result.clear();
+			    return false;
+			}
+
+			result.resize(n_actual_intersection);
+			return true;
+		}
+
+	};
+
+	template<typename T, int Dim>
+	IntersectPolygons<T, Dim>::IntersectPolygons()
+	: impl_(moonolith::make_unique<Impl>())
+	{ }
+
+	template<typename T, int Dim>
+	IntersectPolygons<T, Dim>::~IntersectPolygons()
+	{ }
+
+	template<typename T, int Dim>
+	bool IntersectPolygons<T, Dim>::apply(const Polygon &poly1, const Polygon &poly2, std::vector<Polygon> &result, const T &tol)
+	{
+		return impl_->apply(poly1, poly2, result, tol);
+	}
+
 }
 
 #endif //MOONOLITH_POLYGON_IMPL_HPP

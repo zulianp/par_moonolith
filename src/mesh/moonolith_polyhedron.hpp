@@ -9,9 +9,13 @@
 namespace moonolith {
 
 	template<typename T>
+	T tetrahedron_volume(const Vector<T, 3> p1, const Vector<T, 3> p2, const Vector<T, 3> p3, const Vector<T, 3> p4);
+
+	template<typename T, int Dim>
 	class PMesh {
 	public:
-		using Point = moonolith::Vector<T, 3>;
+		using Vector = moonolith::Vector<T, Dim>;
+		using Point  = moonolith::Vector<T, Dim>;
 
 		//types
 		const static int UNSTRUCTURED = 0;
@@ -25,12 +29,164 @@ namespace moonolith {
 		std::vector<Integer> el_ptr;
 		std::vector<Integer> el_index;
 		std::vector<Point> points;
-
 		short type;
+
+		inline void clear()
+		{
+			el_ptr.resize(1);
+			el_ptr[0] = 0;
+			el_index.clear();
+			points.clear();
+			type = UNSTRUCTURED;
+		}
+
+		inline std::size_t n_points() const
+		{
+			return points.size();
+		}
+
+		inline std::size_t n_elements() const
+		{
+			return el_ptr.size() - 1;
+		}
+
+		inline Point barycenter() const
+		{
+			Point ret;
+
+			for(const auto &p : points) {
+				ret += p;
+			}
+
+			ret /= points.size();
+			return ret;
+		}
+
+		void normals(std::vector<Vector> &normals) const
+		{
+			auto bary = barycenter();		//FIXME TO REMOVE?
+
+			auto n_elements = this->n_elements();
+
+			normals.resize(n_elements);
+
+			Vector u, v;
+			for(std::size_t i = 0; i < n_elements; ++i) {
+				const std::size_t begin = el_ptr[i];
+
+				assert((el_ptr[i+1] - begin) >= Dim);//, "compute_normals: (end - begin) >= 3");
+
+				const auto v_o = el_index[begin];
+				const auto v_u = el_index[begin + 1];
+				const auto v_v = el_index[begin + 2];
+
+				const auto &o = points[v_o];
+				u = points[v_u];
+				v = points[v_v];
+
+				u -= o;
+				v -= o;
+
+				auto &n = normals[i];
+				n = cross(u, v);
+				n = normalize(n);
+
+				if(dot(n, u + o - bary) < 0) {
+					n = -n;
+				}
+
+				assert(fabs(length(n) - 1.0) < 1e-6);
+				assert( dot(n, u + o - bary) > 0);
+			}
+		}	
+
+		void fix_ordering_and_get_normals(std::vector<Vector> &normals)
+		{
+			auto bary = barycenter();		//FIXME TO REMOVE?
+
+			auto n_elements = this->n_elements();
+
+			normals.resize(n_elements);
+
+			Vector u, v;
+			for(std::size_t i = 0; i < n_elements; ++i) {
+				const std::size_t begin = el_ptr[i];
+
+				assert((el_ptr[i+1] - begin) >= Dim);//, "compute_normals: (end - begin) >= 3");
+
+				const auto v_o = el_index[begin];
+				const auto v_u = el_index[begin + 1];
+				const auto v_v = el_index[begin + 2];
+
+				const auto &o = points[v_o];
+				u = points[v_u];
+				v = points[v_v];
+
+				u -= o;
+				v -= o;
+
+				auto &n = normals[i];
+				n = cross(u, v);
+				n = normalize(n);
+
+				if(dot(n, u + o - bary) < 0) {
+					n = -n;
+
+					if( (el_ptr[i + 1] - begin) == 4) {
+						// generic_swap(SizeType, el_index[begin + 0], el_index[begin + 3]);
+						// generic_swap(SizeType, el_index[begin + 1], el_index[begin + 2]);
+					} else {
+						std::swap(el_index[begin + 1], el_index[begin + 2]);
+					}
+				}
+
+				assert(fabs(length(n) - 1.0) < 1e-6);
+				assert( dot(n, u + o - bary) > 0);
+			}
+		}
 	};
 
 	template<typename T>
-	using Polyhedron = PMesh<T>;
+	using Polyhedron = PMesh<T, 3>;
+
+	template<typename T>
+	T polyhedron_volume(const Polyhedron<T> &polyhedron)
+	{
+		auto n_nodes = polyhedron.n_points();
+
+		if(n_nodes == 4) {
+			const auto &p = polyhedron.points;
+			return fabs(tetrahedron_volume(p[0], p[1], p[2], p[3]));
+		}
+
+		auto b = polyhedron.barycenter();
+		auto n_elements = polyhedron.n_elements();
+
+		T result = 0.;
+		for(auto i = 0; i < polyhedron.n_elements; ++i) {
+			const auto begin = polyhedron.el_ptr[i];
+			const auto end   = polyhedron.el_ptr[i + 1];
+
+			const auto n_triangles = end - begin - 2;
+
+			assert((end - begin) >= 3);
+
+			const auto v1 = polyhedron.el_index[begin];
+			const auto &p1 = polyhedron.points[v1];
+
+			for(auto k = 1; k <= n_triangles; ++k) {
+				const auto v2 = polyhedron.el_index[begin + k];
+				const auto v3 = polyhedron.el_index[begin + k + 1];
+
+				const auto &p2 = polyhedron.points[v2];
+				const auto &p3 = polyhedron.points[v3];
+				
+				result += fabs(tetrahedron_volume(b, p1, p2, p3));
+			}
+		}
+
+		return result;
+	}
 }
 
 #endif //MOONOLITH_POLYHEDRON_HPP

@@ -8,6 +8,7 @@ list(APPEND LOCAL_HEADERS
 list(APPEND LOCAL_SOURCES 
 	moonolith_mesh.cpp
 	moonolith_polygon.cpp
+	moonolith_h_polytope.cpp
 	)
 
 

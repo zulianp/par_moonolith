@@ -1,0 +1,68 @@
+#ifndef MOONOLITH_GEO_ALGEBRA_HPP
+#define MOONOLITH_GEO_ALGEBRA_HPP
+
+#include "par_moonolith_config.hpp"
+#include "opencl_adapter.hpp"
+
+namespace moonolith {
+
+	template<typename T, int Dim>
+	void arg_min(const std::vector<Vector<T, Dim>> &points, Integer i_min[Dim])
+	{
+		const int n_points = points.size();
+
+		for(int j = 0; j < Dim; ++j) {
+			i_min[j] = 0;
+		}
+
+		for(int i = 0; i < n_points; ++i) {
+			for(int j = 0; j < Dim; ++j) {
+				const auto min_value = points[i_min[j]][j];
+
+				if(min_value > points[i][j]) {
+					i_min[j]  = i;
+				}
+			}
+		}
+	}
+
+	template<typename T, int Dim>
+	void arg_max(const std::vector<Vector<T, Dim>> &points, Integer i_max[Dim])
+	{
+		const int n_points = points.size();
+
+		for(int j = 0; j < Dim; ++j) {
+			i_max[j] = 0;
+		}
+
+		for(int i = 0; i < n_points; ++i) {
+			const int offset_i = i * Dim;
+
+			for(int j = 0; j < Dim; ++j) {
+				const auto max_value = points[i_max[j]][j];
+
+				if(max_value < points[i][j]) {
+					i_max[j] = i;
+				}
+			}
+		}
+	}
+
+
+	static Integer symmetric_matrix_n_entries(const Integer n_rows)
+	{
+		return ( n_rows * (n_rows + 1) )/2;
+	}
+
+	static Integer symmetric_matrix_index(const Integer i, const Integer j)
+	{
+		if(j > i) {
+			return ( j * (j + 1) )/2 + i;
+		} else {
+			return ( i * (i + 1) )/2 + j;
+		}
+	}
+
+}
+
+#endif //MOONOLITH_GEO_ALGEBRA_HPP

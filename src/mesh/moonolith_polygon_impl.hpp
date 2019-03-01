@@ -5,6 +5,8 @@
 #include "moonolith_make_unique.hpp"
 #include "clipper/clipper.hpp"
 
+#include <iostream>
+
 namespace moonolith {
 
 	template<typename T>
@@ -35,6 +37,152 @@ namespace moonolith {
 		b /= points.size();
 		return b;
 	}
+
+	template<typename T, class IndexT>
+	bool sorted(
+		const std::vector<Vector<T, 3>> &points,
+		const Vector<T, 3> &normal,
+		IndexT *index,
+		const std::size_t n_points)
+	{
+		static const int SubDim = 2;
+
+		using Vector3 = moonolith::Vector<T, 3>;
+		using Vector2 = moonolith::Vector<T, 2>;
+
+
+		std::vector<Vector2> local_point(n_points);
+		std::vector<T> 	     local_value(n_points);
+
+		if(n_points == 3) {
+				//trivial case
+			const auto &p0 = points[index[0]];
+			const auto &p1 = points[index[1]];
+			const auto &p2 = points[index[2]];
+
+			if( dot( cross(p1-p0, p2-p0), normal) <= 0) {
+				std::swap(index[1], index[2]);
+			}
+
+			return true;
+		}
+
+			//default is xy-plane
+		Integer coord_1 = 0;
+		Integer coord_2 = 1;
+
+		bool transformed = false;
+
+		if(fabs(normal[1]) > 0.9999) {
+				//xz-plane
+			coord_2 = 2;
+
+		} else if(fabs(normal[0]) > 0.9999) {
+				//yz-plane
+			coord_1 = 1;
+			coord_2 = 2;
+
+		} else if(!(fabs(normal[2]) > 0.9999)) {
+				//also not xy-plane
+			transformed = true;
+		}
+
+		if(transformed) {
+			//The bug is inside this branch
+			// printf("householder_reflection_3: ROTATING POLY\n");
+			//Rotation to the xy-plane is necessary 
+			std::vector<T> H;
+			Vector3 v{ normal[0], normal[1], normal[2] + 1.0 };
+			const auto norm_v = length(v);
+			v /= norm_v;
+
+			householder_reflection(v, H);
+
+			for(std::size_t  i = 0; i < n_points; ++i) {
+				mat_vec_mul(H, points[i], local_point[i]);	
+			}
+
+		} else {
+			for(std::size_t i = 0; i < n_points; ++i) {
+				local_point[i].x = points[i].x;
+				local_point[i].y = points[i].y;
+			}
+		}
+
+		Vector2 avg;
+		std::for_each(local_point.begin(), local_point.end(), [&avg](const Vector2 &v) {
+			avg += v;
+		});
+
+		avg /= n_points;
+
+		std::for_each(local_point.begin(), local_point.end(), [&avg](Vector2 &v) {
+			v -= avg;
+		});
+
+			//Project local points onto reference circle norm_2(p) = 1
+		for(std::size_t i = 0; i < n_points; ++i) {
+			auto norm_p = length(local_point[i]);
+			local_point[i] /= norm_p;
+		}
+
+		Integer i_min[SubDim], i_max[SubDim];
+		arg_min(local_point, i_min);
+		arg_max(local_point, i_max);
+
+		if(i_min[0] == i_max[0] || i_min[1] == i_max[1]) {
+			printf("[%d, %d], [%d, %d]\n", i_min[0], i_max[0], i_min[1], i_max[1]);
+			std::cout << ("fix_polygon_ordering: degenerate input\n");
+			return false;
+		}
+
+		const auto &left_bound  = local_point[i_min[0]];
+		const auto &right_bound = local_point[i_max[0]];
+
+		auto proj_vec = (right_bound - left_bound);
+		proj_vec /= length(proj_vec);
+
+		const auto perp_proj_vec = vec_2(-proj_vec.y, proj_vec.x);
+
+		avg[0] = left_bound.x;
+		avg[1] = left_bound.y;
+
+		// row_subtract(n_points, 2, avg, local_point);
+
+			//[-1, 0.0 + x ...., 3.0, 4.0 + x .......]
+		for(Integer i = 0; i < n_points; ++i) {
+			if(i == i_min[0]) { 
+					local_value[i] = -1.0; //put it far left
+					continue; 
+				}  
+
+				if(i == i_max[0]) {
+					local_value[i] = 3.0; //put it in the middle
+					continue; 
+				}
+
+				const auto &dir = local_point[i];
+				const auto proj_location = dot(proj_vec, dir);
+				const auto dist = dot(dir, perp_proj_vec);
+
+				if(dist > 0) {
+					//It is in the upper hemisphere
+					local_value[i] = 50.0 - proj_location; //put it far right but the other way around
+				} else if(dist < 0) {
+					//It is in the lower hemisphere
+					local_value[i] = proj_location;
+
+				} else {
+					std::cerr << ("fix_polygon_ordering: special case of collinear object not handled") << std::endl;
+				}
+			}
+
+			std::sort(std::begin(index), std::end(index), [&local_value](const Integer i1, const Integer i2) -> bool {
+				return local_value[i1] < local_value[i2];
+			});
+
+			return true;
+		}
 
 	template<typename T, int Dim>
 	T Polygon<T, Dim>::area() const

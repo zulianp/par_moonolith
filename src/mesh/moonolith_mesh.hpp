@@ -16,7 +16,7 @@ namespace moonolith {
 		virtual void write(
 			const std::vector<Integer>::const_iterator &begin,
 		    const std::vector<Integer>::const_iterator &end,
-		    OutputStream &stream);
+		    OutputStream &stream) = 0;
 
 
 	};

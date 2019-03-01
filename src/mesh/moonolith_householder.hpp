@@ -1,0 +1,65 @@
+#ifndef MOONOLITH_HOUSEHOLDER_HPP
+#define MOONOLITH_HOUSEHOLDER_HPP
+
+#include "par_moonolith_config.hpp"
+#include "opencl_adapter.hpp"
+
+#include <vector>
+#include <cassert>
+
+namespace moonolith {
+
+	template<typename T, int Dim>
+	void householder_reflection(const Vector<T, Dim> &vec, std::vector<T> &result_matrix)
+	{
+		if(Dim == 2) {
+			result_matrix.resize(2*2);
+
+			//row 0
+			result_matrix[0] = - 2.0 * vec[0] * vec[0] + 1.0;
+			result_matrix[1] = - 2.0 * vec[0] * vec[1];
+
+
+			//row 1
+			result_matrix[2] = result_matrix[1];
+			result_matrix[3] = - 2.0 * vec[1] * vec[1] + 1.0;
+		} else {
+			result_matrix.resize(3*3);
+
+			//row 0
+			result_matrix[0] = - 2.0 * vec[0] * vec[0] + 1.0;
+			result_matrix[1] = - 2.0 * vec[0] * vec[1];
+			result_matrix[2] = - 2.0 * vec[0] * vec[2];
+
+			//row 1
+			result_matrix[3] = result_matrix[1];
+			result_matrix[4] = - 2.0 * vec[1] * vec[1] + 1.0;
+			result_matrix[5] = - 2.0 * vec[1] * vec[2];
+			
+			//row 2
+			result_matrix[6] = result_matrix[2];
+			result_matrix[7] = result_matrix[5];
+			result_matrix[8] = - 2.0 * vec[2] * vec[2] + 1.0;
+
+			assert(result_matrix[3] + 2.0 * vec[1] * vec[0] < static_cast<T>(1e-6));
+			assert(result_matrix[6] + 2.0 * vec[2] * vec[0] < static_cast<T>(1e-6));
+			assert(result_matrix[7] + 2.0 * vec[2] * vec[1] < static_cast<T>(1e-6));
+
+		}
+	}
+
+	template<typename T, int DimIn, int DimOut>
+	static void mat_vec_mul(const std::vector<T> &matrix, const Vector<T, DimIn> &vector, Vector<T, DimOut> &result)
+	{	
+		for(int i = 0; i < DimOut; ++i) {
+			const auto offset = i * DimIn;
+			result[i] = matrix[offset] * vector[0];
+
+			for(int j = 1; j < DimIn; ++j) {
+				result[i] += matrix[offset+j] * vector[j];
+			}
+		}
+	}
+}
+
+#endif //MOONOLITH_HOUSEHOLDER_HPP

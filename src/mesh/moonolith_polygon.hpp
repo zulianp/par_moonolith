@@ -1,7 +1,9 @@
 #ifndef MOONOLITH_POLYGON_HPP
 #define MOONOLITH_POLYGON_HPP
 
+#include "par_moonolith_config.hpp"
 #include "opencl_adapter.hpp"
+
 #include <vector>
 #include <memory>
 
@@ -50,7 +52,8 @@ namespace moonolith {
 	template<typename T, int Dim>
 	class Polygon final {
 	public:
-		using Point = moonolith::Vector<T, Dim>;
+		using Vector = moonolith::Vector<T, Dim>;
+		using Point  = moonolith::Vector<T, Dim>;
 
 		Polygon(const bool convex = true)
 		: convex(convex)
@@ -85,11 +88,25 @@ namespace moonolith {
 
 		T area() const;
 		Point barycenter() const;
-
+		
+		void clear()
+		{
+			points.clear();
+			convex = true;
+		}
 
 		std::vector<Point> points;
 		bool convex;
 	};
+
+
+	template<typename T, class IndexT>
+	bool sorted(
+		const std::vector<Vector<T, 3>> &points,
+		const Vector<T, 3> &normal,
+		IndexT *index,
+		const std::size_t n_points
+	);
 
 	template<typename T, int Dim>
 	class IntersectPolygons final {

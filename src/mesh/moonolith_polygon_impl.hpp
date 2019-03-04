@@ -72,24 +72,10 @@ namespace moonolith {
 			const std::size_t n_points
 		)
 	{
-
-
-	// template<typename T, class IndexT>
-	// bool sorted(
-	// 	const Storage<Vector<T, 3>> &points,
-	// 	const Vector<T, 3> &normal,
-	// 	IndexT *index,
-	// 	const std::size_t n_points)
-	// {
 		static const int SubDim = 2;
 
 		using Vector3 = moonolith::Vector<T, 3>;
 		using Vector2 = moonolith::Vector<T, 2>;
-
-
-		// Storage<Vector2> local_point(n_points);
-		// Storage<T> 	     local_value(n_points);
-
 
 		local_point.resize(n_points);
 		local_value.resize(n_points);
@@ -131,8 +117,11 @@ namespace moonolith {
 			//The bug is inside this branch
 			// printf("householder_reflection_3: ROTATING POLY\n");
 			//Rotation to the xy-plane is necessary 
-			Storage<T> H;
-			Vector3 v(normal[0], normal[1], normal[2] + 1.0);
+			
+			v[0] = normal[0];
+			v[1] = normal[1];
+			v[2] = normal[2] + 1.0;
+
 			const auto norm_v = length(v);
 			v /= norm_v;
 
@@ -151,14 +140,16 @@ namespace moonolith {
 			}
 		}
 
-		Vector2 avg(0., 0.);
-		std::for_each(std::begin(local_point), std::end(local_point), [&avg](const Vector2 &v) {
+		avg[0] = 0.;
+		avg[1] = 0.;
+
+		std::for_each(std::begin(local_point), std::end(local_point), [this](const Vector2 &v) {
 			avg += v;
 		});
 
 		avg /= n_points;
 
-		std::for_each(std::begin(local_point), std::end(local_point), [&avg](Vector2 &v) {
+		std::for_each(std::begin(local_point), std::end(local_point), [this](Vector2 &v) {
 			v -= avg;
 		});
 
@@ -168,7 +159,7 @@ namespace moonolith {
 			local_point[i] /= norm_p;
 		}
 
-		Integer i_min[SubDim], i_max[SubDim];
+		
 		arg_min(local_point, i_min);
 		arg_max(local_point, i_max);
 
@@ -185,12 +176,13 @@ namespace moonolith {
 		auto proj_vec = (right_bound - left_bound);
 		proj_vec /= length(proj_vec);
 
-		const auto perp_proj_vec = Vector2(-proj_vec.y, proj_vec.x);
+		perp_proj_vec.x = -proj_vec.y;
+		perp_proj_vec.y = proj_vec.x;
 
 		avg[0] = left_bound.x;
 		avg[1] = left_bound.y;
 
-		std::for_each(std::begin(local_point), std::end(local_point), [&avg](Vector2 &v) {
+		std::for_each(std::begin(local_point), std::end(local_point), [this](Vector2 &v) {
 			v -= avg;
 		});
 

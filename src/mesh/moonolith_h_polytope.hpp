@@ -19,12 +19,16 @@ namespace moonolith {
 		using HalfSpace = moonolith::HalfSpace<T, Dim>;
 		Storage<HalfSpace> half_spaces;
 
-		void make(const Polyhedron<T> &in) {
+		void make(const Polyhedron<T> &in)
+		{
+			Storage<Vector> normals;
+			make(in, normals);
+		}
+
+		void make(const Polyhedron<T> &in, Storage<Vector> &normals) {
 			auto n_sides = in.n_elements();
 
 			half_spaces.resize(n_sides);
-
-			Storage<Vector> normals;
 			in.normals(normals);
 
 			for(std::size_t i = 0; i < n_sides; ++i) {
@@ -222,7 +226,7 @@ namespace moonolith {
 
 		inline bool apply(const Polyhedron &p1, const Polyhedron &p2, Polyhedron &out, const T tol = 1e-10)
 		{
-			h_poly.make(p2);
+			h_poly.make(p2, normal_buff);
 			out = p1;
 			return isect_cp_with_cp.apply(h_poly, out);
 		}
@@ -231,6 +235,7 @@ namespace moonolith {
 
 		ISectCPWithHP isect_cp_with_cp;
 		HPolyhedron h_poly;
+		Storage<Vector> normal_buff;
 	};
 
 	template<typename T>

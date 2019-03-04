@@ -124,8 +124,12 @@ namespace moonolith {
 
 		Storage<Vector2> local_point;
 		Storage<T> 	     local_value;
+		Storage<T> H;
+		Integer i_min[2], i_max[2];
+		Vector2 avg;
+		Vector3 v;
+		Vector2 perp_proj_vec;
 	};
-
 
 	template<typename T, int Dim>
 	class IntersectPolygons final {

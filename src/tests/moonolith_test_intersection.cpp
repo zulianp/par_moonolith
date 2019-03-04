@@ -30,6 +30,7 @@ namespace test_ {
 
 
 static const int repeat_test = 1000000;
+// static const int repeat_test = 100000;
 
 namespace moonolith {
 
@@ -355,7 +356,7 @@ namespace moonolith {
 		make_polyhedron_1(p1.el_ptr, p1.el_index, p1.points);
 		make_polyhedron_2(p2.el_ptr, p2.el_index, p2.points);
 
-		IntersectConvexPolyhedra<double> icp;
+		IntersectConvexPolyhedra<double> icp; //this has an optimized memory allocation strategy 
 		for(int i = 0; i < repeat_test; ++i) {
 			// bool ok = moonolith::intersect_convex_polyhedra(p1, p2, result); //This is slower than
 			bool ok = icp.apply(p1, p2, result); //this
@@ -393,5 +394,7 @@ namespace moonolith {
 			// oop_intersect_cubes_test();
 			// oop_intersect_convex_polyhedra_with_halfspace_test();
 		oop_intersect_convex_polyhedra_test();
+
+		exit(0);
 	}
 }

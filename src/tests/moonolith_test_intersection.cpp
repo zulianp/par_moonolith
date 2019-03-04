@@ -37,49 +37,49 @@ namespace moonolith {
 		using Point = moonolith::Vector<T, 3>;
 
 		el_ptr.resize(7);
-	    el_ptr[0] = 0;
-	    el_ptr[1] = 4;
-	    el_ptr[2] = 8;
-	    el_ptr[3] = 12;
-	    el_ptr[4] = 16;
-	    el_ptr[5] = 20;
-	    el_ptr[6] = 24;
+		el_ptr[0] = 0;
+		el_ptr[1] = 4;
+		el_ptr[2] = 8;
+		el_ptr[3] = 12;
+		el_ptr[4] = 16;
+		el_ptr[5] = 20;
+		el_ptr[6] = 24;
 
-	    el_index.resize(24);
-	    el_index[0] = 0; 	
-	    el_index[1] = 1; 	
-	    el_index[2] = 5; 	
-	    el_index[3] = 4; 	
-	    el_index[4] = 1; 	
-	    el_index[5] = 2; 	
-	    el_index[6] = 6; 	
-	    el_index[7] = 5; 	
-	    el_index[8] = 3; 	
-	    el_index[9] = 7; 	
-	    el_index[10] = 6; 	
-	    el_index[11] = 2; 	
-	    el_index[12] = 0; 	
-	    el_index[13] = 4; 	
-	    el_index[14] = 7; 	
-	    el_index[15] = 3; 	
-	    el_index[16] = 2; 	
-	    el_index[17] = 1; 	
-	    el_index[18] = 0; 	
-	    el_index[19] = 3; 	
-	    el_index[20] = 6; 	
-	    el_index[21] = 7; 	
-	    el_index[22] = 4; 	
-	    el_index[23] = 5;
+		el_index.resize(24);
+		el_index[0] = 0; 	
+		el_index[1] = 1; 	
+		el_index[2] = 5; 	
+		el_index[3] = 4; 	
+		el_index[4] = 1; 	
+		el_index[5] = 2; 	
+		el_index[6] = 6; 	
+		el_index[7] = 5; 	
+		el_index[8] = 3; 	
+		el_index[9] = 7; 	
+		el_index[10] = 6; 	
+		el_index[11] = 2; 	
+		el_index[12] = 0; 	
+		el_index[13] = 4; 	
+		el_index[14] = 7; 	
+		el_index[15] = 3; 	
+		el_index[16] = 2; 	
+		el_index[17] = 1; 	
+		el_index[18] = 0; 	
+		el_index[19] = 3; 	
+		el_index[20] = 6; 	
+		el_index[21] = 7; 	
+		el_index[22] = 4; 	
+		el_index[23] = 5;
 
 		points.resize(8);
-	    points[0] = { -0.30000000000000004, -0.30000000000000004, 0.30000000000000004 };
-	    points[1] = { -0.19999999999999996, -0.30000000000000004, 0.30000000000000004 };
-	    points[2] = { -0.19999999999999996, -0.19999999999999996, 0.30000000000000004 };
-	    points[3] = { -0.30000000000000004, -0.19999999999999996, 0.30000000000000004 };
-	    points[4] = { -0.30000000000000004, -0.30000000000000004, 0.39999999999999991 };
-	    points[5] = { -0.19999999999999996, -0.30000000000000004, 0.39999999999999991 };
-	    points[6] = { -0.19999999999999996, -0.19999999999999996, 0.39999999999999991 };
-	    points[7] = { -0.30000000000000004, -0.19999999999999996, 0.39999999999999991 };
+		points[0] = { -0.30000000000000004, -0.30000000000000004, 0.30000000000000004 };
+		points[1] = { -0.19999999999999996, -0.30000000000000004, 0.30000000000000004 };
+		points[2] = { -0.19999999999999996, -0.19999999999999996, 0.30000000000000004 };
+		points[3] = { -0.30000000000000004, -0.19999999999999996, 0.30000000000000004 };
+		points[4] = { -0.30000000000000004, -0.30000000000000004, 0.39999999999999991 };
+		points[5] = { -0.19999999999999996, -0.30000000000000004, 0.39999999999999991 };
+		points[6] = { -0.19999999999999996, -0.19999999999999996, 0.39999999999999991 };
+		points[7] = { -0.30000000000000004, -0.19999999999999996, 0.39999999999999991 };
 	}
 
 	template<typename Int, typename T>
@@ -88,39 +88,40 @@ namespace moonolith {
 		using Point = moonolith::Vector<T, 3>;
 
 		el_ptr.resize(7);
-	    el_ptr[0] = 0;
-	    el_ptr[1] = 4;
-	    el_ptr[2] = 8;
-	    el_ptr[3] = 12;
-	    el_ptr[4] = 16;
-	    el_ptr[5] = 20;
-	    el_ptr[6] = 24;
 
-	    el_index.resize(24);
-	    el_index[0] = 0; 	
-	    el_index[1] = 1; 	
-	    el_index[2] = 5; 	
-	    el_index[3] = 4; 	
-	    el_index[4] = 1; 	
-	    el_index[5] = 2; 	
-	    el_index[6] = 6; 	
-	    el_index[7] = 5; 	
-	    el_index[8] = 3; 	
-	    el_index[9] = 7; 	
-	    el_index[10] = 6; 	
-	    el_index[11] = 2; 	
-	    el_index[12] = 0; 	
-	    el_index[13] = 4; 	
-	    el_index[14] = 7; 	
-	    el_index[15] = 3; 	
-	    el_index[16] = 2; 	
-	    el_index[17] = 1; 	
-	    el_index[18] = 0; 	
-	    el_index[19] = 3; 	
-	    el_index[20] = 6; 	
-	    el_index[21] = 7; 	
-	    el_index[22] = 4; 	
-	    el_index[23] = 5;
+		el_ptr[0] = 0;
+		el_ptr[1] = 4;
+		el_ptr[2] = 8;
+		el_ptr[3] = 12;
+		el_ptr[4] = 16;
+		el_ptr[5] = 20;
+		el_ptr[6] = 24;
+
+		el_index.resize(24);
+		el_index[0] = 0;
+		el_index[1] = 1;
+		el_index[2] = 5;
+		el_index[3] = 4;
+		el_index[4] = 1;
+		el_index[5] = 2;
+		el_index[6] = 6;
+		el_index[7] = 5;
+		el_index[8] = 3;
+		el_index[9] = 7;
+		el_index[10] = 6;
+		el_index[11] = 2;
+		el_index[12] = 0;
+		el_index[13] = 4;
+		el_index[14] = 7;
+		el_index[15] = 3;
+		el_index[16] = 2;
+		el_index[17] = 1;
+		el_index[18] = 0;
+		el_index[19] = 3;
+		el_index[20] = 6;
+		el_index[21] = 7;
+		el_index[22] = 4;
+		el_index[23] = 5;
 
 		points.resize(8);
 		points[0] = { -0.22651513583561636, -0.22651513583561636, 0.29887968534141401 };
@@ -128,7 +129,7 @@ namespace moonolith {
 		points[2] = { -0.15241447521870757, -0.15241447521870757, 0.30309283932630399 };
 		points[3] = { -0.22651513583561636, -0.15241447521870757, 0.300986262333859   };
 		points[4] = { -0.26504358749434054, -0.26504358749434054, 0.35174008807660145 };
-	    points[5] = { -0.17834708691207959, -0.26504358749434054, 0.35421713095038032 };
+		points[5] = { -0.17834708691207959, -0.26504358749434054, 0.35421713095038032 };
 		points[6] = { -0.17834708691207959, -0.17834708691207959, 0.35669417382415919 };
 		points[7] = { -0.26504358749434054, -0.17834708691207959, 0.35421713095038032 };
 	}
@@ -308,12 +309,65 @@ namespace moonolith {
 		assert(ok);
 	}
 
+
+	void oop_intersect_convex_polyhedra_with_halfspace_test()
+	{
+
+		moonolith::Polyhedron<double> p1, p2, result;
+		moonolith::HPolytope<double, 3> h_poly;
+
+		make_polyhedron_1(p1.el_ptr, p1.el_index, p1.points);
+		make_polyhedron_2(p2.el_ptr, p2.el_index, p2.points);
+
+		h_poly.make(p2);
+		// h_poly.describe(std::cout);
+
+
+		moonolith::Polyhedron<double> in = p1;
+
+		for(std::size_t i = 0;
+		 i < h_poly.half_spaces.size();
+			// i < 2;
+		  ++i) {
+			auto ret = intersect_convex_polyhedra_with_halfspace(in, h_poly.half_spaces[i], result);
+			assert(ret > 0);
+
+			std::cout << ret << std::endl;
+
+			if(ret == IntersectPolyhedronWithHalfSpace<double>::INTERSECTED) {
+				in = result;
+				result.write_obj(std::cout);
+			}
+		}
+
+		// result.describe(std::cout);
+		// result.write_obj(std::cout);
+	}
+
 	void oop_intersect_convex_polyhedra_test()
 	{
+		using Vector3 = moonolith::Vector<double, 3>;
+		
 		moonolith::Polyhedron<double> p1, p2, result;
 
 		make_polyhedron_1(p1.el_ptr, p1.el_index, p1.points);
 		make_polyhedron_2(p2.el_ptr, p2.el_index, p2.points);
+
+		std::vector<Vector3> n1;
+		p1.fix_ordering_and_get_normals(n1);
+
+		std::vector<Vector3> n2;
+		p2.fix_ordering_and_get_normals(n2);
+
+
+		moonolith::HPolytope<double, 3> h_poly;
+		h_poly.make(p2);
+		h_poly.describe(std::cout);
+		std::cout << " ---------------------------- " << std::endl;
+
+		h_poly.make(p1);
+		h_poly.describe(std::cout);
+
 
 		bool ok = moonolith::intersect_convex_polyhedra(p1, p2, result);
 
@@ -322,6 +376,7 @@ namespace moonolith {
 		p1.write_obj(os_p1);
 		p2.write_obj(os_p2);
 		result.write_obj(os_res);
+		result.write_obj(std::cout);
 
 		os_p1.close();
 		os_p2.close();
@@ -332,7 +387,10 @@ namespace moonolith {
 
 	void run_test_intersection()
 	{
-		intersect_convex_polyhedra_test();
-		oop_intersect_convex_polyhedra_test();
+		oop_intersect_convex_polyhedra_with_halfspace_test();
+
+		exit(0);
+		// intersect_convex_polyhedra_test();
+		// oop_intersect_convex_polyhedra_test();
 	}
 }

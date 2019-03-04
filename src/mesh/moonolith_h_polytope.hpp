@@ -38,6 +38,13 @@ namespace moonolith {
 				half_spaces[i].d = dot(n, p);
 			}
 		}
+
+		void describe(std::ostream &os) const {
+
+			for(const auto &h : half_spaces) {
+				h.describe(os);
+			}
+		}
 	};
 
 	template<typename T>
@@ -213,7 +220,7 @@ namespace moonolith {
 		inline bool apply(const Polyhedron &p1, const Polyhedron &p2, Polyhedron &out, const T tol = 1e-10)
 		{
 			h_poly.make(p2);
-			out = p2;
+			out = p1;
 			return isect_cp_with_cp.apply(h_poly, out);
 		}
 

@@ -40,6 +40,28 @@ namespace moonolith {
 		return b;
 	}
 
+	template<typename T>
+	static void sort_scalar_and_index_array(const Integer n_elements, T *values, Integer * indices)
+	{
+		for(Integer i = 1; i < n_elements; ++i) {
+			const T   value = values[i];
+			const Integer index = indices[i];
+
+			Integer j = i - 1;
+
+			while(j >= 0 && values[j] > value) {
+				const Integer jp1 = j + 1;
+				values [jp1] = values[j];
+				indices[jp1] = indices[j];
+				--j;
+			}
+			
+			const Integer jp1 = j + 1;
+			values [jp1] = value;
+			indices[jp1] = index;
+		}
+	}
+
 	template<typename T, class IndexT>
 	bool sorted(
 		const std::vector<Vector<T, 3>> &points,
@@ -94,7 +116,7 @@ namespace moonolith {
 			// printf("householder_reflection_3: ROTATING POLY\n");
 			//Rotation to the xy-plane is necessary 
 			std::vector<T> H;
-			Vector3 v{ normal[0], normal[1], normal[2] + 1.0 };
+			Vector3 v(normal[0], normal[1], normal[2] + 1.0);
 			const auto norm_v = length(v);
 			v /= norm_v;
 
@@ -106,19 +128,20 @@ namespace moonolith {
 
 		} else {
 			for(std::size_t i = 0; i < n_points; ++i) {
-				local_point[i].x = points[i].x;
-				local_point[i].y = points[i].y;
+				const auto idx = index[i];
+				local_point[i].x = points[idx][coord_1];
+				local_point[i].y = points[idx][coord_2];
 			}
 		}
 
-		Vector2 avg;
-		std::for_each(local_point.begin(), local_point.end(), [&avg](const Vector2 &v) {
+		Vector2 avg(0., 0.);
+		std::for_each(std::begin(local_point), std::end(local_point), [&avg](const Vector2 &v) {
 			avg += v;
 		});
 
 		avg /= n_points;
 
-		std::for_each(local_point.begin(), local_point.end(), [&avg](Vector2 &v) {
+		std::for_each(std::begin(local_point), std::end(local_point), [&avg](Vector2 &v) {
 			v -= avg;
 		});
 
@@ -135,6 +158,7 @@ namespace moonolith {
 		if(i_min[0] == i_max[0] || i_min[1] == i_max[1]) {
 			std::cerr << i_min[0] << ", " << i_max[0] << ", " << i_min[1] << ", " << i_max[1] << std::endl;;
 			std::cerr << ("fix_polygon_ordering: degenerate input\n");
+			assert(false);
 			return false;
 		}
 
@@ -149,42 +173,41 @@ namespace moonolith {
 		avg[0] = left_bound.x;
 		avg[1] = left_bound.y;
 
-		// row_subtract(n_points, 2, avg, local_point);
+		std::for_each(std::begin(local_point), std::end(local_point), [&avg](Vector2 &v) {
+			v -= avg;
+		});
 
 			//[-1, 0.0 + x ...., 3.0, 4.0 + x .......]
 		for(Integer i = 0; i < n_points; ++i) {
 			if(i == i_min[0]) { 
-					local_value[i] = -1.0; //put it far left
-					continue; 
-				}  
+				local_value[i] = -1.0; //put it far left
+				continue; 
+			}  
 
-				if(i == i_max[0]) {
-					local_value[i] = 3.0; //put it in the middle
-					continue; 
-				}
-
-				const auto &dir = local_point[i];
-				const auto proj_location = dot(proj_vec, dir);
-				const auto dist = dot(dir, perp_proj_vec);
-
-				if(dist > 0) {
-					//It is in the upper hemisphere
-					local_value[i] = 50.0 - proj_location; //put it far right but the other way around
-				} else if(dist < 0) {
-					//It is in the lower hemisphere
-					local_value[i] = proj_location;
-
-				} else {
-					std::cerr << ("fix_polygon_ordering: special case of collinear object not handled") << std::endl;
-				}
+			if(i == i_max[0]) {
+				local_value[i] = 3.0; //put it in the middle
+				continue; 
 			}
 
-			std::sort(index, index + n_points, [&local_value](const Integer i1, const Integer i2) -> bool {
-				return local_value[i1] < local_value[i2];
-			});
+			const auto &dir = local_point[i];
+			const auto proj_location = dot(proj_vec, dir);
+			const auto dist = dot(dir, perp_proj_vec);
 
-			return true;
+			if(dist > 0) {
+				//It is in the upper hemisphere
+				local_value[i] = 50.0 - proj_location; //put it far right but the other way around
+			} else if(dist < 0) {
+				//It is in the lower hemisphere
+				local_value[i] = proj_location;
+
+			} else {
+				std::cerr << ("fix_polygon_ordering: special case of collinear object not handled") << std::endl;
+			}
 		}
+
+		sort_scalar_and_index_array(n_points, &local_value[0], index);
+		return true;
+	}
 
 	template<typename T, int Dim>
 	T Polygon<T, Dim>::area() const

@@ -114,7 +114,7 @@ namespace moonolith {
 		using Polygon = moonolith::Polygon<T, Dim>;
 		using Point   = typename Polygon::Point;
 
-		bool apply(const Polygon &poly1, const Polygon &poly2, std::vector<Polygon> &result, const T &tol = 1e-8);
+		bool apply(const Polygon &poly1, const Polygon &poly2, std::vector<Polygon> &result, const T &tol = 1e-10);
 
 		IntersectPolygons();
 		~IntersectPolygons();
@@ -129,8 +129,8 @@ namespace moonolith {
 		using Polygon = moonolith::Polygon<T, Dim>;
 		using Point   = typename Polygon::Point;
 
-		bool apply(const Polygon &poly1, const Polygon &poly2, Polygon &result, const T &tol = 1e-8);
-		void remove_duplicate_points(Polygon &poly, const T tol = 1e-8);
+		bool apply(const Polygon &poly1, const Polygon &poly2, Polygon &result, const T &tol = 1e-10);
+		void remove_duplicate_points(Polygon &poly, const T tol = 1e-10);
 
 	private:
 

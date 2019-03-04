@@ -63,6 +63,48 @@ namespace moonolith {
 			return ret;
 		}
 
+		bool valid()
+		{
+			auto n = el_ptr.size();
+			for(std::size_t i = 1; i < n; ++i) {
+				bool ok = el_ptr[i] > el_ptr[i-1];
+				assert(ok);
+				if(!ok) {
+					return false;
+				}
+			}
+
+			std::vector<Vector> ns;
+			normals(ns);
+
+			for(const auto &n : ns) {
+				auto n_norm = length(n);
+				bool ok = std::abs(n_norm - 1.) < 1e-6;
+				assert(ok);
+				if(!ok) {
+					return false;
+				}
+
+			}
+
+			return true;
+		}
+
+		void describe(std::ostream &os) const
+		{
+			for(auto e : el_ptr) {
+				os << e << " ";
+			}
+
+			os << "\n";
+
+			for(auto i : el_index) {
+				os << i << " ";
+			}
+
+			os << "\n";
+		}
+
 		void write_obj(std::ostream &os) const
 		{
 			const Integer n_elems = n_elements();
@@ -79,7 +121,6 @@ namespace moonolith {
 
 				os << ("\n");
 			}
-
 
 			for(Integer e = 0; e < n_elems; ++e) {
 				const Integer begin = el_ptr[e];

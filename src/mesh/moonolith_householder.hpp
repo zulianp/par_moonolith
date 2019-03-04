@@ -56,7 +56,7 @@ namespace moonolith {
 			result[i] = matrix[offset] * vector[0];
 
 			for(int j = 1; j < DimIn; ++j) {
-				result[i] += matrix[offset+j] * vector[j];
+				result[i] += matrix[offset + j] * vector[j];
 			}
 		}
 	}

@@ -66,6 +66,15 @@ namespace moonolith {
 			return true;
 		}
 
+		void describe(std::ostream &os) const
+		{
+			for(int i = 0; i < Dim; ++i) {
+				os << n[i] << " ";
+			}
+
+			os << " | " << d << "\n";
+		}
+
 
 		Vector n;
 		T d;
@@ -160,7 +169,6 @@ namespace moonolith {
 	const static short TO_BE_INTERSECTED = -2;
 	const static short TO_BE_KEPT = 0;
 
-
 	template<typename T>
 	class IntersectPolyhedronWithHalfSpace {
 	public:
@@ -169,8 +177,8 @@ namespace moonolith {
 		using Vector = typename Polyhedron::Vector;
 		using Point  = typename Polyhedron::Point;
 
-		const static short INTERSECTED            = 1;
 		const static short NOT_INTERSECTED        = 0;
+		const static short INTERSECTED            = 1;
 		const static short CONTAINED_USE_ORIGINAL = 2;
 		const static short ERROR_IN_ALGORITHM     = -3;
 
@@ -199,6 +207,7 @@ namespace moonolith {
 		{
 			//clean-up
 			clear();
+			out.clear();
 
 			static const Integer n_dims = 3;
 			const auto in_n_points   = in.n_points();
@@ -213,6 +222,8 @@ namespace moonolith {
 				pp_distance.push_back(h.signed_dist(p));
 			});
 
+			assert(!pp_distance.empty());
+
 			const T min_dist = *std::min_element(std::begin(pp_distance), std::end(pp_distance));
 			const T max_dist = *std::max_element(std::begin(pp_distance), std::end(pp_distance));
 
@@ -224,8 +235,7 @@ namespace moonolith {
 				return CONTAINED_USE_ORIGINAL;
 			}
 
-			//Init out
-			out.clear();
+			
 
 			node_query.resize(in_n_points);
 
@@ -254,10 +264,17 @@ namespace moonolith {
 				map[node] = (node_query[node] == HalfSpace::OUTSIDE)? -1 : (out_n_nodes++);
 			}
 
+			for(Integer i = 0; i < in_n_points; ++i) {
+				if(map[i] >= 0) {
+					out.points.push_back(in.points[i]);
+				}
+			}
+
+
 			element_query.resize(in_n_elements);
 			std::fill(std::begin(element_query), std::end(element_query), TO_BE_KEPT);
 
-			out.points.resize(out_n_nodes); //Is it needed?
+			// out.points.resize(out_n_nodes); //Is it needed?
 
 			Integer n_elements_to_be_removed = 0;
 			for(Integer e = 0; e < in_n_elements; ++e) {
@@ -265,14 +282,18 @@ namespace moonolith {
 				const Integer e_end     = in.el_ptr[e+1];
 				const Integer e_n_nodes = e_end - e_begin;
 
-				const T element_plane_angle = dot(h.n, in_normals[e]);
+				const auto &n_e = in_normals[e];
+
+				const T element_plane_angle = dot(h.n, n_e);
 
 				if(std::abs(element_plane_angle-1.) < tol) {
 					//coplanar
 
-					const T plane_to_plane_dist = pp_distance[ in.el_index[e_begin] ]; 
+					const auto v0 = in.el_index[e_begin];
+					const T plane_to_plane_dist = pp_distance[v0]; 
 
 					if(plane_to_plane_dist <= tol) {
+						assert(false);
 						std::cerr << ("coplanar faces should have been handled already but ok...") << std::endl;
 						return CONTAINED_USE_ORIGINAL;
 					} else {
@@ -324,14 +345,18 @@ namespace moonolith {
 				const Integer e_end     = in.el_ptr[e+1];
 				const Integer e_n_nodes = e_end - e_begin;
 
+				
+
 				switch(element_query[e]) {
 					case TO_BE_KEPT:
 					{
+
+						// face is kept in its entirety, only offsetting node ids
 						const Integer offset = out.el_ptr.back();
 
 						for(Integer k = e_begin; k != e_end; ++k) {
-							assert(map[in.el_index[k]] >= 0);
-							out.el_index.push_back(map[in.el_index[k]]);
+							const auto idx = map[in.el_index[k]]; assert(idx >= 0);
+							out.el_index.push_back(idx);
 						}
 
 						out_normals.push_back(in_normals[e]);
@@ -341,7 +366,9 @@ namespace moonolith {
 
 					case TO_BE_INTERSECTED:
 					{
+						mutated_face.clear();
 						const Integer first = in.el_index[e_begin];
+						
 						if(node_query[first] != HalfSpace::OUTSIDE) {
 							assert(map[first] >= 0); // "half_space_cut: inconsistent state, INVALID_INDEX instead of node index");
 							mutated_face.push_back(map[first]);
@@ -349,7 +376,7 @@ namespace moonolith {
 
 						for(Integer k = e_begin; k != e_end; ++k) {
 							const Integer vk 	= in.el_index[k];
-							const bool is_first = k+1 == e_end;
+							const bool is_first = k + 1 == e_end;
 							const Integer vkp1 = is_first? in.el_index[e_begin] : in.el_index[k+1];
 
 							const T dk 	 = pp_distance[vk];
@@ -419,22 +446,18 @@ namespace moonolith {
 				}
 			}
 
-			for(Integer i = 0; i < in_n_points; ++i) {
-				if(map[i] >= 0) {
-					out.points.push_back(in.points[i]);
-				}
-			}
-
+		
 			const Integer out_el_offset = out.el_ptr.back();
 
 			auto n_nodes_in_cut_face = cut_face.size();
 			for(Integer i = 0; i < n_nodes_in_cut_face; ++i) {
-				out.el_index[out_el_offset+i] = cut_face[i];
+				out.el_index.push_back(cut_face[i]);
 			}
 
 			out_normals.push_back(h.n);
 
 			if(n_nodes_in_cut_face < 3 && n_nodes_in_cut_face >= 0) {
+				assert(false); //REMOVE ME
 				return INTERSECTED;
 			}
 
@@ -444,10 +467,12 @@ namespace moonolith {
 				&out.el_index[ out.el_ptr.back() ],	
 				n_nodes_in_cut_face
 			)) {
+				assert(false); //REMOVE ME
 				return NOT_INTERSECTED;
 			}
 
 			out.el_ptr.push_back(out_el_offset + n_nodes_in_cut_face);
+			assert( out.valid() );
 			return INTERSECTED;
 		}
 
@@ -460,6 +485,19 @@ namespace moonolith {
 		std::vector<Integer> mutated_face;
 		std::vector<Integer> edge_map;
 	};
+
+	template<typename T>
+	short intersect_convex_polyhedra_with_halfspace(
+			const Polyhedron<T> &in,
+			const HalfSpace<T, 3> &h,
+			Polyhedron<T> &out,
+			const T tol = 1e-10)
+	{
+
+		std::vector<Vector<T, 3>> in_normals, out_normals;
+		in.normals(in_normals);
+		return IntersectPolyhedronWithHalfSpace<T>().apply(h, in, in_normals, out, out_normals);
+	}
 
 }
 

@@ -123,7 +123,8 @@ namespace moonolith {
 			householder_reflection(v, H);
 
 			for(std::size_t  i = 0; i < n_points; ++i) {
-				mat_vec_mul(H, points[i], local_point[i]);	
+				const auto idx = index[i];
+				mat_vec_mul(H, points[idx], local_point[i]);	
 			}
 
 		} else {

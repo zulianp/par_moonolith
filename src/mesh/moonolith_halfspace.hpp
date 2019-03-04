@@ -210,7 +210,7 @@ namespace moonolith {
 			out.clear();
 
 			static const Integer n_dims = 3;
-			const auto in_n_points   = in.n_points();
+			const auto in_n_points   = in.n_nodes();
 			const auto in_n_elements = in.n_elements();
 
 			//////////////////////////////////////////NODES/////////////////////////////////////////////////
@@ -394,13 +394,16 @@ namespace moonolith {
 
 									Vector dir = normalize(in.points[vk] - in.points[vkp1]);
 
+
 									out.points.emplace_back();
+
+									Vector &isect = out.points.back();
 
 									const bool ok = h.intersect_plane(
 										in.points[vk],
 										dir, 
 										pp_distance[vk],
-										out.points.back(),
+										isect,
 										tol
 									);
 

@@ -41,7 +41,7 @@ namespace moonolith {
 			type = UNSTRUCTURED;
 		}
 
-		inline std::size_t n_points() const
+		inline std::size_t n_nodes() const
 		{
 			return points.size();
 		}
@@ -108,11 +108,11 @@ namespace moonolith {
 		void write_obj(std::ostream &os) const
 		{
 			const Integer n_elems = n_elements();
-			const Integer n_nodes = n_points();
+			const Integer nn = n_nodes();
 
-			os << "n_elements " << n_elems << " n_nodes " << n_nodes<< "\n";
+			os << "n_elements " << n_elems << " n_nodes " << nn<< "\n";
 
-			for(Integer i = 0; i < n_nodes; ++i) {
+			for(Integer i = 0; i < nn; ++i) {
 				const Integer offset = i * Dim;
 				os << ("v");
 				for(Integer d = 0; d < Dim; ++d) {
@@ -225,9 +225,70 @@ namespace moonolith {
 	using Polyhedron = PMesh<T, 3>;
 
 	template<typename T>
+	void make_cube(
+		const Vector<T, 3> &min,
+		const Vector<T, 3> &max,
+		Polyhedron<T> &poly)
+	{
+		poly.type = Polyhedron<T>::HEX;
+		poly.el_ptr.resize(6+1);
+		poly.el_index.resize(6*4);
+
+		poly.el_ptr[0] = 0;
+		poly.el_ptr[1] = 4;
+		poly.el_ptr[2] = 8;
+		poly.el_ptr[3] = 12;
+		poly.el_ptr[4] = 16;
+		poly.el_ptr[5] = 20;
+		poly.el_ptr[6] = 24;
+
+
+		poly.el_index[0] = 0;
+		poly.el_index[1] = 3;
+		poly.el_index[2] = 2;
+		poly.el_index[3] = 1;
+
+		poly.el_index[4] = 0;
+		poly.el_index[5] = 1;
+		poly.el_index[6] = 5;
+		poly.el_index[7] = 4;
+
+		poly.el_index[8] =  0;
+		poly.el_index[9] =  4;
+		poly.el_index[10] = 7;
+		poly.el_index[11] = 3;
+
+		poly.el_index[12] = 1;
+		poly.el_index[13] = 2;
+		poly.el_index[14] = 6;
+		poly.el_index[15] = 5;
+
+		poly.el_index[16] = 2;
+		poly.el_index[17] = 3;
+		poly.el_index[18] = 7;
+		poly.el_index[19] = 6;
+
+		poly.el_index[20] = 4;
+		poly.el_index[21] = 5;
+		poly.el_index[22] = 6;
+		poly.el_index[23] = 7;
+
+
+		poly.points.resize(8);
+		poly.points[0] = min;
+		poly.points[1] = { max.x, min.y, min.z };
+		poly.points[2] = { max.x, max.y, min.z };
+		poly.points[3] = { min.x, max.y, min.z };
+		poly.points[4] = { min.x, min.y, max.z };
+		poly.points[5] = { max.x, min.y, max.z };
+		poly.points[6] = max;
+		poly.points[7] = { min.x, max.y, max.z };
+	}
+
+	template<typename T>
 	T volume(const Polyhedron<T> &polyhedron)
 	{
-		auto n_nodes = polyhedron.n_points();
+		auto n_nodes = polyhedron.n_nodes();
 
 		if(n_nodes == 4) {
 			const auto &p = polyhedron.points;
@@ -238,7 +299,7 @@ namespace moonolith {
 		auto n_elements = polyhedron.n_elements();
 
 		T result = 0.;
-		for(auto i = 0; i < polyhedron.n_elements; ++i) {
+		for(auto i = 0; i < polyhedron.n_elements(); ++i) {
 			const auto begin = polyhedron.el_ptr[i];
 			const auto end   = polyhedron.el_ptr[i + 1];
 

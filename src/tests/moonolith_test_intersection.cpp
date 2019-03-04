@@ -304,15 +304,14 @@ namespace moonolith {
 		CPolyhedron isect;
 		bool ok = Intersector::intersect_convex_polyhedra(poly1, poly2, &isect);
 
-		Intersector::p_mesh_print(&isect);
-		std::cout << "-----------------------------\n";
+		// Intersector::p_mesh_print(&isect);
+		// std::cout << "-----------------------------\n";
 		assert(ok);
 	}
 
 
 	void oop_intersect_convex_polyhedra_with_halfspace_test()
 	{
-
 		moonolith::Polyhedron<double> p1, p2, result;
 		moonolith::HPolytope<double, 3> h_poly;
 
@@ -320,8 +319,6 @@ namespace moonolith {
 		make_polyhedron_2(p2.el_ptr, p2.el_index, p2.points);
 
 		h_poly.make(p2);
-		// h_poly.describe(std::cout);
-
 
 		moonolith::Polyhedron<double> in = p1;
 
@@ -336,61 +333,53 @@ namespace moonolith {
 
 			if(ret == IntersectPolyhedronWithHalfSpace<double>::INTERSECTED) {
 				in = result;
-				result.write_obj(std::cout);
 			}
 		}
 
-		// result.describe(std::cout);
-		// result.write_obj(std::cout);
+		assert(result.n_elements() == 7);
+		assert(result.n_nodes() == 10);
 	}
 
 	void oop_intersect_convex_polyhedra_test()
 	{
 		using Vector3 = moonolith::Vector<double, 3>;
-		
+
 		moonolith::Polyhedron<double> p1, p2, result;
 
 		make_polyhedron_1(p1.el_ptr, p1.el_index, p1.points);
 		make_polyhedron_2(p2.el_ptr, p2.el_index, p2.points);
 
-		std::vector<Vector3> n1;
-		p1.fix_ordering_and_get_normals(n1);
+		bool ok = moonolith::intersect_convex_polyhedra(p1, p2, result);
 
-		std::vector<Vector3> n2;
-		p2.fix_ordering_and_get_normals(n2);
+		assert(ok);
+		assert(result.n_elements() == 7);
+		assert(result.n_nodes() == 10);
+	}
 
-
-		moonolith::HPolytope<double, 3> h_poly;
-		h_poly.make(p2);
-		h_poly.describe(std::cout);
-		std::cout << " ---------------------------- " << std::endl;
-
-		h_poly.make(p1);
-		h_poly.describe(std::cout);
-
+	void oop_intersect_cubes_test()
+	{
+		using Vector3 = moonolith::Vector<double, 3>;
+		moonolith::Polyhedron<double> p1, p2, result;
+		
+		make_cube({0., 0., 0.},{ 1., 0.9, 1.}, p1);
+		make_cube({0.0, 0., 0.1},{ 0.9, 1., 1.}, p2);
 
 		bool ok = moonolith::intersect_convex_polyhedra(p1, p2, result);
 
-		std::ofstream os_p1("p1.obj"), os_p2("p2.obj"), os_res("result.obj");
-
-		p1.write_obj(os_p1);
-		p2.write_obj(os_p2);
-		result.write_obj(os_res);
-		result.write_obj(std::cout);
-
-		os_p1.close();
-		os_p2.close();
-		os_res.close();		
-
 		assert(ok);
+		assert(result.n_nodes() == 8);
+		assert(result.n_elements() == 6);
+
+		const auto vol = volume(result);
+		assert( std::abs(vol - 0.9*0.9*0.9) < 1e-6 );
 	}
 
 	void run_test_intersection()
 	{
-		oop_intersect_convex_polyhedra_with_halfspace_test();
+		intersect_convex_polyhedra_test();
 
-		exit(0);
-		// intersect_convex_polyhedra_test();
-		// oop_intersect_convex_polyhedra_test();
+		oop_intersect_cubes_test();
+		oop_intersect_convex_polyhedra_with_halfspace_test();
+		oop_intersect_convex_polyhedra_test();
 	}
 }

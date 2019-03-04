@@ -36,6 +36,8 @@ namespace moonolith {
 				const auto &p = in.points[v0];
 
 				half_spaces[i].d = dot(n, p);
+
+				assert(std::abs(length(n) -1.) < 1e-6);
 			}
 		}
 

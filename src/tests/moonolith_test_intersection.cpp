@@ -1,4 +1,6 @@
 #include "moonolith_test_intersection.hpp"
+#include "moonolith_h_polytope.hpp"
+#include "moonolith_halfspace.hpp"
 
 
 #include <cmath>
@@ -6,6 +8,7 @@
 
 #include <vector>
 #include <iostream>
+#include <fstream>
 
 #define USE_DOUBLE_PRECISION
 #define DEFAULT_TOLLERANCE 1e-12
@@ -22,17 +25,119 @@ namespace test_ {
 		#include "all_kernels.cl"
 	};
 
-	typedef test_::Intersector::PMesh Polyhedron;
+	typedef test_::Intersector::PMesh CPolyhedron;
 }
 
 
 namespace moonolith {
 
+	template<typename Int, typename T>
+	void make_polyhedron_1(std::vector<Int> &el_ptr, std::vector<Int> &el_index, std::vector<Vector<T, 3>> &points)
+	{
+		using Point = moonolith::Vector<T, 3>;
+
+		el_ptr.resize(7);
+	    el_ptr[0] = 0;
+	    el_ptr[1] = 4;
+	    el_ptr[2] = 8;
+	    el_ptr[3] = 12;
+	    el_ptr[4] = 16;
+	    el_ptr[5] = 20;
+	    el_ptr[6] = 24;
+
+	    el_index.resize(24);
+	    el_index[0] = 0; 	
+	    el_index[1] = 1; 	
+	    el_index[2] = 5; 	
+	    el_index[3] = 4; 	
+	    el_index[4] = 1; 	
+	    el_index[5] = 2; 	
+	    el_index[6] = 6; 	
+	    el_index[7] = 5; 	
+	    el_index[8] = 3; 	
+	    el_index[9] = 7; 	
+	    el_index[10] = 6; 	
+	    el_index[11] = 2; 	
+	    el_index[12] = 0; 	
+	    el_index[13] = 4; 	
+	    el_index[14] = 7; 	
+	    el_index[15] = 3; 	
+	    el_index[16] = 2; 	
+	    el_index[17] = 1; 	
+	    el_index[18] = 0; 	
+	    el_index[19] = 3; 	
+	    el_index[20] = 6; 	
+	    el_index[21] = 7; 	
+	    el_index[22] = 4; 	
+	    el_index[23] = 5;
+
+		points.resize(8);
+	    points[0] = { -0.30000000000000004, -0.30000000000000004, 0.30000000000000004 };
+	    points[1] = { -0.19999999999999996, -0.30000000000000004, 0.30000000000000004 };
+	    points[2] = { -0.19999999999999996, -0.19999999999999996, 0.30000000000000004 };
+	    points[3] = { -0.30000000000000004, -0.19999999999999996, 0.30000000000000004 };
+	    points[4] = { -0.30000000000000004, -0.30000000000000004, 0.39999999999999991 };
+	    points[5] = { -0.19999999999999996, -0.30000000000000004, 0.39999999999999991 };
+	    points[6] = { -0.19999999999999996, -0.19999999999999996, 0.39999999999999991 };
+	    points[7] = { -0.30000000000000004, -0.19999999999999996, 0.39999999999999991 };
+	}
+
+	template<typename Int, typename T>
+	void make_polyhedron_2(std::vector<Int> &el_ptr, std::vector<Int> &el_index, std::vector<Vector<T, 3>> &points)
+	{
+		using Point = moonolith::Vector<T, 3>;
+
+		el_ptr.resize(7);
+	    el_ptr[0] = 0;
+	    el_ptr[1] = 4;
+	    el_ptr[2] = 8;
+	    el_ptr[3] = 12;
+	    el_ptr[4] = 16;
+	    el_ptr[5] = 20;
+	    el_ptr[6] = 24;
+
+	    el_index.resize(24);
+	    el_index[0] = 0; 	
+	    el_index[1] = 1; 	
+	    el_index[2] = 5; 	
+	    el_index[3] = 4; 	
+	    el_index[4] = 1; 	
+	    el_index[5] = 2; 	
+	    el_index[6] = 6; 	
+	    el_index[7] = 5; 	
+	    el_index[8] = 3; 	
+	    el_index[9] = 7; 	
+	    el_index[10] = 6; 	
+	    el_index[11] = 2; 	
+	    el_index[12] = 0; 	
+	    el_index[13] = 4; 	
+	    el_index[14] = 7; 	
+	    el_index[15] = 3; 	
+	    el_index[16] = 2; 	
+	    el_index[17] = 1; 	
+	    el_index[18] = 0; 	
+	    el_index[19] = 3; 	
+	    el_index[20] = 6; 	
+	    el_index[21] = 7; 	
+	    el_index[22] = 4; 	
+	    el_index[23] = 5;
+
+		points.resize(8);
+		points[0] = { -0.22651513583561636, -0.22651513583561636, 0.29887968534141401 };
+		points[1] = { -0.15241447521870757, -0.22651513583561642, 0.300986262333859   };
+		points[2] = { -0.15241447521870757, -0.15241447521870757, 0.30309283932630399 };
+		points[3] = { -0.22651513583561636, -0.15241447521870757, 0.300986262333859   };
+		points[4] = { -0.26504358749434054, -0.26504358749434054, 0.35174008807660145 };
+	    points[5] = { -0.17834708691207959, -0.26504358749434054, 0.35421713095038032 };
+		points[6] = { -0.17834708691207959, -0.17834708691207959, 0.35669417382415919 };
+		points[7] = { -0.26504358749434054, -0.17834708691207959, 0.35421713095038032 };
+	}
+
 	void intersect_convex_polyhedra_test()
 	{
 		using namespace test_;
 
-		Polyhedron poly1, poly2;
+		CPolyhedron poly1, poly2;
 
 
 		poly1.n_elements = 6;
@@ -189,13 +294,13 @@ namespace moonolith {
 		std::copy(std::begin(points),   std::end(points),   std::begin(poly2.points));
 
 
-		std::cout << "-----------------------------\n";
-		Intersector::p_mesh_print(&poly1);
-		std::cout << "-----------------------------\n";
-		Intersector::p_mesh_print(&poly2);
-		std::cout << "-----------------------------\n";
+		// std::cout << "-----------------------------\n";
+		// Intersector::p_mesh_print(&poly1);
+		// std::cout << "-----------------------------\n";
+		// Intersector::p_mesh_print(&poly2);
+		// std::cout << "-----------------------------\n";
 
-		Polyhedron isect;
+		CPolyhedron isect;
 		bool ok = Intersector::intersect_convex_polyhedra(poly1, poly2, &isect);
 
 		Intersector::p_mesh_print(&isect);
@@ -203,8 +308,31 @@ namespace moonolith {
 		assert(ok);
 	}
 
+	void oop_intersect_convex_polyhedra_test()
+	{
+		moonolith::Polyhedron<double> p1, p2, result;
+
+		make_polyhedron_1(p1.el_ptr, p1.el_index, p1.points);
+		make_polyhedron_2(p2.el_ptr, p2.el_index, p2.points);
+
+		bool ok = moonolith::intersect_convex_polyhedra(p1, p2, result);
+
+		std::ofstream os_p1("p1.obj"), os_p2("p2.obj"), os_res("result.obj");
+
+		p1.write_obj(os_p1);
+		p2.write_obj(os_p2);
+		result.write_obj(os_res);
+
+		os_p1.close();
+		os_p2.close();
+		os_res.close();		
+
+		assert(ok);
+	}
+
 	void run_test_intersection()
 	{
 		intersect_convex_polyhedra_test();
+		oop_intersect_convex_polyhedra_test();
 	}
 }

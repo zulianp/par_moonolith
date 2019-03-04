@@ -195,7 +195,7 @@ namespace moonolith {
 		IsectPolyWithHSpace intersect_poly_with_halfspace;
 
 		//storage
-		Polyhedron  isect_polyhedron;
+		Polyhedron isect_polyhedron;
 		std::vector<Vector> isect_normals;
 		std::vector<Vector> poly_normals;
 	};
@@ -222,6 +222,11 @@ namespace moonolith {
 		ISectCPWithHP isect_cp_with_cp;
 		HPolyhedron h_poly;
 	};
+
+	template<typename T>
+	inline bool intersect_convex_polyhedra(const Polyhedron<T> &poly1, const Polyhedron<T> &poly2, Polyhedron<T> &result) {
+		return IntersectConvexPolyhedra<T>().apply(poly1, poly2, result);
+	}
 
 }
 

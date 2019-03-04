@@ -5,6 +5,7 @@
 #include "moonolith_line.hpp"
 #include "moonolith_plane.hpp"
 #include "moonolith_polyhedron.hpp"
+#include "moonolith_polygon.hpp"
 #include "moonolith_geo_algebra.hpp"
 
 #include <vector>
@@ -155,6 +156,11 @@ namespace moonolith {
 		IsectLinePlane isect_line_plane;
 	};
 
+	const static short TO_BE_REMOVED = -1;
+	const static short TO_BE_INTERSECTED = -2;
+	const static short TO_BE_KEPT = 0;
+
+
 	template<typename T>
 	class IntersectPolyhedronWithHalfSpace {
 	public:
@@ -169,10 +175,7 @@ namespace moonolith {
 		const static short ERROR_IN_ALGORITHM     = -3;
 
 	private:
-		const static short TO_BE_REMOVED = -1;
-		const static short TO_BE_INTERSECTED = -2;
-		const static short OK = 0;
-
+	
 	public:
 
 		void clear()
@@ -252,7 +255,7 @@ namespace moonolith {
 			}
 
 			element_query.resize(in_n_elements);
-			std::fill(std::begin(element_query), std::end(element_query), OK);
+			std::fill(std::begin(element_query), std::end(element_query), TO_BE_KEPT);
 
 			out.points.resize(out_n_nodes); //Is it needed?
 
@@ -294,7 +297,7 @@ namespace moonolith {
 				}
 
 				if(n_on_plane_nodes == e_n_nodes) {
-					element_query[e] = OK;
+					element_query[e] = TO_BE_KEPT;
 				} else if(n_outside_nodes == e_n_nodes) {
 					element_query[e] = TO_BE_REMOVED;
 				} else {
@@ -322,7 +325,7 @@ namespace moonolith {
 				const Integer e_n_nodes = e_end - e_begin;
 
 				switch(element_query[e]) {
-					case OK:
+					case TO_BE_KEPT:
 					{
 						const Integer offset = out.el_ptr.back();
 

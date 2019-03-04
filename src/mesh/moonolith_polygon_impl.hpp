@@ -3,6 +3,8 @@
 
 #include "moonolith_polygon.hpp"
 #include "moonolith_make_unique.hpp"
+#include "moonolith_householder.hpp"
+#include "moonolith_geo_algebra.hpp"
 #include "clipper/clipper.hpp"
 
 #include <iostream>
@@ -131,8 +133,8 @@ namespace moonolith {
 		arg_max(local_point, i_max);
 
 		if(i_min[0] == i_max[0] || i_min[1] == i_max[1]) {
-			printf("[%d, %d], [%d, %d]\n", i_min[0], i_max[0], i_min[1], i_max[1]);
-			std::cout << ("fix_polygon_ordering: degenerate input\n");
+			std::cerr << i_min[0] << ", " << i_max[0] << ", " << i_min[1] << ", " << i_max[1] << std::endl;;
+			std::cerr << ("fix_polygon_ordering: degenerate input\n");
 			return false;
 		}
 
@@ -142,7 +144,7 @@ namespace moonolith {
 		auto proj_vec = (right_bound - left_bound);
 		proj_vec /= length(proj_vec);
 
-		const auto perp_proj_vec = vec_2(-proj_vec.y, proj_vec.x);
+		const auto perp_proj_vec = Vector2(-proj_vec.y, proj_vec.x);
 
 		avg[0] = left_bound.x;
 		avg[1] = left_bound.y;
@@ -177,7 +179,7 @@ namespace moonolith {
 				}
 			}
 
-			std::sort(std::begin(index), std::end(index), [&local_value](const Integer i1, const Integer i2) -> bool {
+			std::sort(index, index + n_points, [&local_value](const Integer i1, const Integer i2) -> bool {
 				return local_value[i1] < local_value[i2];
 			});
 

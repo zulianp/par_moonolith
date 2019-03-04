@@ -1,15 +1,10 @@
 
+list(APPEND MESH_MODULES 
+	.
+)
 
-list(APPEND LOCAL_HEADERS 
-	moonolith_mesh.hpp
-	moonolith_polygon.hpp
-	)
 
-list(APPEND LOCAL_SOURCES 
-	moonolith_mesh.cpp
-	moonolith_polygon.cpp
-	moonolith_h_polytope.cpp
-	)
+find_project_files(CMAKE_CURRENT_SOURCE_DIR MESH_MODULES LOCAL_HEADERS LOCAL_SOURCES)
 
 
 add_library(par_moonolith_mesh STATIC ${LOCAL_SOURCES})

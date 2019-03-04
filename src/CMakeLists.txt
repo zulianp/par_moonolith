@@ -4,14 +4,14 @@
 #################################################################################
 
 set(MOONOLITH_MODULES 
-	utils
-	mpi
-	tree
-	intersection
 	tests
-	opencl
-	spatialhashing
 	mesh
+	spatialhashing
+	opencl
+	intersection
+	tree
+	mpi
+	utils
 	)
 
 FOREACH(MODULE ${MOONOLITH_MODULES})
@@ -23,6 +23,8 @@ set(UNIT_TESTS_HEADERS "${UNIT_TESTS_HEADERS}" PARENT_SCOPE)
 #################################################################################
 #################################################################################
 #################################################################################
+
+message(STATUS "${MOONOLITH_LIBRARIES}")
 
 add_library(par_moonolith STATIC ${MOONOLITH_ROOT_PATH}/par_moonolith.cpp)
 target_link_libraries(par_moonolith ${MOONOLITH_LIBRARIES})

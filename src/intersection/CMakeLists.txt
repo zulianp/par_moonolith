@@ -1,15 +1,10 @@
 
+list(APPEND INTERSECTION_MODULES 
+	.
+	clipper
+)
 
-list(APPEND LOCAL_HEADERS 
-	moonolith_aabb.hpp
-	moonolith_bounding_volume_with_span.hpp
-	moonolith_kdop.hpp
-	)
-
-list(APPEND LOCAL_SOURCES 
-	moonolith_aabb.cpp
-	moonolith_kdop.cpp
-	)
+find_project_files(CMAKE_CURRENT_SOURCE_DIR INTERSECTION_MODULES LOCAL_HEADERS LOCAL_SOURCES)
 
 
 add_library(par_moonolith_intersection STATIC ${LOCAL_SOURCES})

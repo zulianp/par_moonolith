@@ -5,6 +5,7 @@
 #include "opencl_adapter.hpp"
 
 #include <vector>
+#include <ostream>
 
 namespace moonolith {
 
@@ -60,6 +61,39 @@ namespace moonolith {
 
 			ret /= points.size();
 			return ret;
+		}
+
+		void write_obj(std::ostream &os) const
+		{
+			const Integer n_elems = n_elements();
+			const Integer n_nodes = n_points();
+
+			os << "n_elements " << n_elems << " n_nodes " << n_nodes<< "\n";
+
+			for(Integer i = 0; i < n_nodes; ++i) {
+				const Integer offset = i * Dim;
+				os << ("v");
+				for(Integer d = 0; d < Dim; ++d) {
+					os << " " << points[i][d];
+				}
+
+				os << ("\n");
+			}
+
+
+			for(Integer e = 0; e < n_elems; ++e) {
+				const Integer begin = el_ptr[e];
+				const Integer end 	= el_ptr[e + 1];
+
+				os << ("f");
+				for(Integer k = begin; k < end; ++k) {
+					os << " " << ( el_index[k] + 1);
+				}
+
+				os << "\n";
+			}
+
+			os << "\n";
 		}
 
 		void normals(std::vector<Vector> &normals) const
@@ -133,8 +167,8 @@ namespace moonolith {
 					n = -n;
 
 					if( (el_ptr[i + 1] - begin) == 4) {
-						// generic_swap(SizeType, el_index[begin + 0], el_index[begin + 3]);
-						// generic_swap(SizeType, el_index[begin + 1], el_index[begin + 2]);
+						// generic_swap(Integer, el_index[begin + 0], el_index[begin + 3]);
+						// generic_swap(Integer, el_index[begin + 1], el_index[begin + 2]);
 					} else {
 						std::swap(el_index[begin + 1], el_index[begin + 2]);
 					}
@@ -150,7 +184,7 @@ namespace moonolith {
 	using Polyhedron = PMesh<T, 3>;
 
 	template<typename T>
-	T polyhedron_volume(const Polyhedron<T> &polyhedron)
+	T volume(const Polyhedron<T> &polyhedron)
 	{
 		auto n_nodes = polyhedron.n_points();
 

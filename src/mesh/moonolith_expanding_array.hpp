@@ -1,0 +1,131 @@
+#ifndef MOONOLITH_EXPANDING_ARRAY_HPP
+#define MOONOLITH_EXPANDING_ARRAY_HPP
+
+#include <vector>
+
+namespace moonolith {
+
+	template<typename T>
+	class ExpandingArray {
+	public:
+
+		using Ref = typename std::vector<T>::reference;
+		using ConstRef = typename  std::vector<T>::const_reference;
+
+		ExpandingArray(const std::size_t n) : data_(n), size_(n) {}
+		ExpandingArray(std::initializer_list<T> in) : data_(in), size_(data_.size()) {}
+
+		ExpandingArray() : size_(0) {}
+
+		inline Ref operator[](const std::size_t i) {
+			assert(i < size_);
+			return data_[i];
+		}
+
+		inline ConstRef operator[](const std::size_t i) const {
+			assert(i < size_);
+			return data_[i];
+		}
+
+		inline void resize(const std::size_t n)
+		{
+			if(n > data_.size()) {
+				data_.resize(n);
+			}
+
+			size_ = n;
+		}
+
+		inline ExpandingArray &operator=(const ExpandingArray &other)
+		{
+			if(this == &other) return *this;
+
+			size_ = other.size_;
+			if(data_.size() < size_) {
+				data_.resize(size_);
+			}
+
+			std::copy(std::begin(other), std::end(other), std::begin(*this));
+			return *this;
+		}
+
+		inline void clear()
+		{
+			size_ = 0;
+		}
+
+		inline std::size_t size() const
+		{
+			return size_;
+		}
+
+		inline void push_back(const T &obj) 
+		{
+			auto n = size_ + 1;
+			if(data_.size() < n) {
+				data_.resize(n);
+			}
+
+			data_[size_] = obj;
+			size_ = n;
+		}
+
+		inline Ref back()
+		{
+			return data_[size_- 1];
+		}
+
+		inline ConstRef back() const
+		{
+			return data_[size_- 1];
+		}
+
+		inline auto begin() -> typename std::vector<T>::iterator {
+			return data_.begin();
+		}
+
+		inline auto begin() const -> typename std::vector<T>::const_iterator {
+			return data_.begin();
+		}
+
+		inline auto end() -> typename std::vector<T>::iterator  {
+			return data_.begin() + size_;
+		}
+
+		inline auto end() const -> typename std::vector<T>::const_iterator  {
+			return data_.begin() + size_;
+		}
+
+		// template<class... Args>
+		inline void emplace_back()
+		{
+			auto n = size_ + 1;
+			if(data_.size() < n) {
+				data_.resize(n);
+			}
+
+			size_ = n;
+		}
+
+		inline bool empty() const
+		{
+			return size_ == 0;
+		}
+
+		inline void reserve(const std::size_t n) {
+			if(data_.capacity() < n) {
+				data_.reserve(n);
+			}
+		}
+
+	private:
+		std::vector<T> data_;
+		std::size_t size_;
+	};
+
+	template<typename T>
+	using Storage = ExpandingArray<T>;
+	// using Storage = std::vector<T>;
+}
+
+#endif //MOONOLITH_EXPANDING_ARRAY_HPP

@@ -3,6 +3,7 @@
 
 #include "par_moonolith_config.hpp"
 #include "opencl_adapter.hpp"
+#include "moonolith_expanding_array.hpp"
 
 #include <vector>
 #include <memory>
@@ -95,18 +96,36 @@ namespace moonolith {
 			convex = true;
 		}
 
-		std::vector<Point> points;
+		Storage<Point> points;
 		bool convex;
 	};
 
 
 	template<typename T, class IndexT>
 	bool sorted(
-		const std::vector<Vector<T, 3>> &points,
+		const Storage<Vector<T, 3>> &points,
 		const Vector<T, 3> &normal,
 		IndexT *index,
 		const std::size_t n_points
 	);
+
+	template<typename T, class IndexT>
+	class SortPolygon {
+	public:
+		using Vector3 = moonolith::Vector<T, 3>;
+		using Vector2 = moonolith::Vector<T, 2>;
+
+		bool apply(
+			const Storage<Vector<T, 3>> &points,
+			const Vector<T, 3> &normal,
+			IndexT *index,
+			const std::size_t n_points
+		);
+
+		Storage<Vector2> local_point;
+		Storage<T> 	     local_value;
+	};
+
 
 	template<typename T, int Dim>
 	class IntersectPolygons final {
@@ -114,7 +133,7 @@ namespace moonolith {
 		using Polygon = moonolith::Polygon<T, Dim>;
 		using Point   = typename Polygon::Point;
 
-		bool apply(const Polygon &poly1, const Polygon &poly2, std::vector<Polygon> &result, const T &tol = 1e-10);
+		bool apply(const Polygon &poly1, const Polygon &poly2, Storage<Polygon> &result, const T &tol = 1e-10);
 
 		IntersectPolygons();
 		~IntersectPolygons();
@@ -135,8 +154,8 @@ namespace moonolith {
 	private:
 
 		//buffers
-		std::vector<short> is_inside;
-		std::vector<bool> keep;
+		Storage<short> is_inside;
+		Storage<bool> keep;
 		Polygon input_buffer;
 	};
 }

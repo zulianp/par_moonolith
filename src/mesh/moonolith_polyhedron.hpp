@@ -3,6 +3,7 @@
 
 #include "par_moonolith_config.hpp"
 #include "opencl_adapter.hpp"
+#include "moonolith_expanding_array.hpp"
 
 #include <vector>
 #include <ostream>
@@ -27,9 +28,9 @@ namespace moonolith {
 		const static int TRIANGLE = 5;
 		const static int QUAD = 6;
 
-		std::vector<Integer> el_ptr;
-		std::vector<Integer> el_index;
-		std::vector<Point> points;
+		Storage<Integer> el_ptr;
+		Storage<Integer> el_index;
+		Storage<Point> points;
 		short type;
 
 		inline void clear()
@@ -74,7 +75,7 @@ namespace moonolith {
 				}
 			}
 
-			std::vector<Vector> ns;
+			Storage<Vector> ns;
 			normals(ns);
 
 			for(const auto &n : ns) {
@@ -137,7 +138,7 @@ namespace moonolith {
 			os << "\n";
 		}
 
-		void normals(std::vector<Vector> &normals) const
+		void normals(Storage<Vector> &normals) const
 		{
 			auto bary = barycenter();		//FIXME TO REMOVE?
 
@@ -175,7 +176,7 @@ namespace moonolith {
 			}
 		}	
 
-		void fix_ordering_and_get_normals(std::vector<Vector> &normals)
+		void fix_ordering_and_get_normals(Storage<Vector> &normals)
 		{
 			auto bary = barycenter();		//FIXME TO REMOVE?
 

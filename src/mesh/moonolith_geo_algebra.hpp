@@ -3,11 +3,12 @@
 
 #include "par_moonolith_config.hpp"
 #include "opencl_adapter.hpp"
+#include "moonolith_expanding_array.hpp"
 
 namespace moonolith {
 
 	template<typename T, int Dim>
-	void arg_min(const std::vector<Vector<T, Dim>> &points, Integer i_min[Dim])
+	void arg_min(const Storage<Vector<T, Dim>> &points, Integer i_min[Dim])
 	{
 		const int n_points = points.size();
 
@@ -27,7 +28,7 @@ namespace moonolith {
 	}
 
 	template<typename T, int Dim>
-	void arg_max(const std::vector<Vector<T, Dim>> &points, Integer i_max[Dim])
+	void arg_max(const Storage<Vector<T, Dim>> &points, Integer i_max[Dim])
 	{
 		const int n_points = points.size();
 

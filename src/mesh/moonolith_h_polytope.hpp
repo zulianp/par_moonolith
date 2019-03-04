@@ -5,6 +5,7 @@
 #include "moonolith_polygon.hpp"
 #include "moonolith_polyhedron.hpp"
 #include "moonolith_line.hpp"
+#include "moonolith_expanding_array.hpp"
 
 #include <vector>
 #include <cassert>
@@ -16,14 +17,14 @@ namespace moonolith {
 	public:
 		using Vector = moonolith::Vector<T, Dim>;
 		using HalfSpace = moonolith::HalfSpace<T, Dim>;
-		std::vector<HalfSpace> half_spaces;
+		Storage<HalfSpace> half_spaces;
 
 		void make(const Polyhedron<T> &in) {
 			auto n_sides = in.n_elements();
 
 			half_spaces.resize(n_sides);
 
-			std::vector<Vector> normals;
+			Storage<Vector> normals;
 			in.normals(normals);
 
 			for(std::size_t i = 0; i < n_sides; ++i) {
@@ -205,8 +206,8 @@ namespace moonolith {
 
 		//storage
 		Polyhedron isect_polyhedron;
-		std::vector<Vector> isect_normals;
-		std::vector<Vector> poly_normals;
+		Storage<Vector> isect_normals;
+		Storage<Vector> poly_normals;
 	};
 
 

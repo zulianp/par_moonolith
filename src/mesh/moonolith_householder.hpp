@@ -3,6 +3,7 @@
 
 #include "par_moonolith_config.hpp"
 #include "opencl_adapter.hpp"
+#include "moonolith_expanding_array.hpp"
 
 #include <vector>
 #include <cassert>
@@ -10,7 +11,7 @@
 namespace moonolith {
 
 	template<typename T, int Dim>
-	void householder_reflection(const Vector<T, Dim> &vec, std::vector<T> &result_matrix)
+	void householder_reflection(const Vector<T, Dim> &vec, Storage<T> &result_matrix)
 	{
 		if(Dim == 2) {
 			result_matrix.resize(2*2);
@@ -49,7 +50,7 @@ namespace moonolith {
 	}
 
 	template<typename T, int DimIn, int DimOut>
-	static void mat_vec_mul(const std::vector<T> &matrix, const Vector<T, DimIn> &vector, Vector<T, DimOut> &result)
+	static void mat_vec_mul(const Storage<T> &matrix, const Vector<T, DimIn> &vector, Vector<T, DimOut> &result)
 	{	
 		for(int i = 0; i < DimOut; ++i) {
 			const auto offset = i * DimIn;

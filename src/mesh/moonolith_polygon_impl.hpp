@@ -62,21 +62,37 @@ namespace moonolith {
 		}
 	}
 
+
+
 	template<typename T, class IndexT>
-	bool sorted(
-		const std::vector<Vector<T, 3>> &points,
-		const Vector<T, 3> &normal,
-		IndexT *index,
-		const std::size_t n_points)
+	bool SortPolygon<T, IndexT>::apply(
+			const Storage<Vector<T, 3>> &points,
+			const Vector<T, 3> &normal,
+			IndexT *index,
+			const std::size_t n_points
+		)
 	{
+
+
+	// template<typename T, class IndexT>
+	// bool sorted(
+	// 	const Storage<Vector<T, 3>> &points,
+	// 	const Vector<T, 3> &normal,
+	// 	IndexT *index,
+	// 	const std::size_t n_points)
+	// {
 		static const int SubDim = 2;
 
 		using Vector3 = moonolith::Vector<T, 3>;
 		using Vector2 = moonolith::Vector<T, 2>;
 
 
-		std::vector<Vector2> local_point(n_points);
-		std::vector<T> 	     local_value(n_points);
+		// Storage<Vector2> local_point(n_points);
+		// Storage<T> 	     local_value(n_points);
+
+
+		local_point.resize(n_points);
+		local_value.resize(n_points);
 
 		if(n_points == 3) {
 				//trivial case
@@ -115,7 +131,7 @@ namespace moonolith {
 			//The bug is inside this branch
 			// printf("householder_reflection_3: ROTATING POLY\n");
 			//Rotation to the xy-plane is necessary 
-			std::vector<T> H;
+			Storage<T> H;
 			Vector3 v(normal[0], normal[1], normal[2] + 1.0);
 			const auto norm_v = length(v);
 			v /= norm_v;
@@ -299,6 +315,16 @@ namespace moonolith {
 		polygon.resize(result_n_points);
 	}
 
+	template<typename T, class IndexT>
+	bool sorted(
+		const Storage<Vector<T, 3>> &points,
+		const Vector<T, 3> &normal,
+		IndexT *index,
+		const std::size_t n_points)
+	{
+		return SortPolygon<T, IndexT>().apply(points, normal, index, n_points);
+	}
+
 	template<typename T, int Dim>
 	bool IntersectConvexPolygons<T, Dim>::apply(const Polygon &poly1, const Polygon &poly2, Polygon &result, const T &tol)
 	{
@@ -399,7 +425,7 @@ namespace moonolith {
 		Paths subj, clip, solution;
 		Clipper c;
 
-		inline bool apply(const Polygon &poly1, const Polygon &poly2, std::vector<Polygon> &result, const T &tol)
+		inline bool apply(const Polygon &poly1, const Polygon &poly2, Storage<Polygon> &result, const T &tol)
 		{
 			using namespace ClipperLib;
 
@@ -507,7 +533,7 @@ namespace moonolith {
 	{ }
 
 	template<typename T, int Dim>
-	bool IntersectPolygons<T, Dim>::apply(const Polygon &poly1, const Polygon &poly2, std::vector<Polygon> &result, const T &tol)
+	bool IntersectPolygons<T, Dim>::apply(const Polygon &poly1, const Polygon &poly2, Storage<Polygon> &result, const T &tol)
 	{
 		return impl_->apply(poly1, poly2, result, tol);
 	}

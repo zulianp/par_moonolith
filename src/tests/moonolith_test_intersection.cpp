@@ -29,10 +29,12 @@ namespace test_ {
 }
 
 
+static const int repeat_test = 1000000;
+
 namespace moonolith {
 
 	template<typename Int, typename T>
-	void make_polyhedron_1(std::vector<Int> &el_ptr, std::vector<Int> &el_index, std::vector<Vector<T, 3>> &points)
+	void make_polyhedron_1(Storage<Int> &el_ptr, Storage<Int> &el_index, Storage<Vector<T, 3>> &points)
 	{
 		using Point = moonolith::Vector<T, 3>;
 
@@ -83,7 +85,7 @@ namespace moonolith {
 	}
 
 	template<typename Int, typename T>
-	void make_polyhedron_2(std::vector<Int> &el_ptr, std::vector<Int> &el_index, std::vector<Vector<T, 3>> &points)
+	void make_polyhedron_2(Storage<Int> &el_ptr, Storage<Int> &el_index, Storage<Vector<T, 3>> &points)
 	{
 		using Point = moonolith::Vector<T, 3>;
 
@@ -145,7 +147,7 @@ namespace moonolith {
 		poly1.n_nodes = 8;
 		poly1.n_dims = 3;
 
-		std::vector<int> el_ptr =
+		Storage<int> el_ptr =
 		{
 		    0, 	//[0]
 		    4, 	//[1]
@@ -156,7 +158,7 @@ namespace moonolith {
 		    24 	//[6]
 		};
 
-		std::vector<int> el_index = 
+		Storage<int> el_index = 
 		{
 		    0, 	//[0]
 		    1, 	//[1]
@@ -184,7 +186,7 @@ namespace moonolith {
 		    5 	//[23]
 		};
 
-		std::vector<double>  points = 
+		Storage<double>  points = 
 		{
 		    -0.30000000000000004, 	//[0]
 		    -0.30000000000000004, 	//[1]
@@ -302,11 +304,15 @@ namespace moonolith {
 		// std::cout << "-----------------------------\n";
 
 		CPolyhedron isect;
-		bool ok = Intersector::intersect_convex_polyhedra(poly1, poly2, &isect);
+
+		for(int i = 0; i < repeat_test; ++i) {
+			bool ok = Intersector::intersect_convex_polyhedra(poly1, poly2, &isect);
+			assert(ok);
+		}
 
 		// Intersector::p_mesh_print(&isect);
 		// std::cout << "-----------------------------\n";
-		assert(ok);
+		
 	}
 
 
@@ -349,11 +355,15 @@ namespace moonolith {
 		make_polyhedron_1(p1.el_ptr, p1.el_index, p1.points);
 		make_polyhedron_2(p2.el_ptr, p2.el_index, p2.points);
 
-		bool ok = moonolith::intersect_convex_polyhedra(p1, p2, result);
-
-		assert(ok);
-		assert(result.n_elements() == 7);
-		assert(result.n_nodes() == 10);
+		IntersectConvexPolyhedra<double> icp;
+		for(int i = 0; i < repeat_test; ++i) {
+			// bool ok = moonolith::intersect_convex_polyhedra(p1, p2, result); //This is slower than
+			bool ok = icp.apply(p1, p2, result); //this
+			
+			assert(ok);
+			assert(result.n_elements() == 7);
+			assert(result.n_nodes() == 10);
+		}
 	}
 
 	void oop_intersect_cubes_test()
@@ -376,10 +386,12 @@ namespace moonolith {
 
 	void run_test_intersection()
 	{
-		intersect_convex_polyhedra_test();
 
-		oop_intersect_cubes_test();
-		oop_intersect_convex_polyhedra_with_halfspace_test();
+		std::cout << "HERE" << std::endl;
+		// intersect_convex_polyhedra_test();
+
+			// oop_intersect_cubes_test();
+			// oop_intersect_convex_polyhedra_with_halfspace_test();
 		oop_intersect_convex_polyhedra_test();
 	}
 }

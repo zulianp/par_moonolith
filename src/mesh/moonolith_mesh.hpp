@@ -3,6 +3,7 @@
 
 #include "par_moonolith_config.hpp"
 #include "moonolith_serializable.hpp"
+#include "moonolith_expanding_array.hpp"
 #include <vector>
 
 namespace moonolith {

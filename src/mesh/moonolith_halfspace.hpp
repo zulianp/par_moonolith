@@ -200,9 +200,9 @@ namespace moonolith {
 		short apply(
 			const HalfSpace &h,
 			const Polyhedron &in,
-			const std::vector<Vector> &in_normals,
+			const Storage<Vector> &in_normals,
 			Polyhedron &out,
-			std::vector<Vector> &out_normals,
+			Storage<Vector> &out_normals,
 			const T tol = 1e-10)
 		{
 			//clean-up
@@ -464,7 +464,8 @@ namespace moonolith {
 				return INTERSECTED;
 			}
 
-			if(!sorted(
+			// if(!sorted(
+			if(!sort_polygon.apply(
 				out.points,
 				h.n,
 				&out.el_index[ out.el_ptr.back() ],	
@@ -480,13 +481,15 @@ namespace moonolith {
 		}
 
 	private:
-		std::vector<T> pp_distance;
-		std::vector<short> node_query;
-		std::vector<short> element_query;
-		std::vector<Integer> map;
-		std::vector<Integer> cut_face;
-		std::vector<Integer> mutated_face;
-		std::vector<Integer> edge_map;
+		Storage<T> pp_distance;
+		Storage<short> node_query;
+		Storage<short> element_query;
+		Storage<Integer> map;
+		Storage<Integer> cut_face;
+		Storage<Integer> mutated_face;
+		Storage<Integer> edge_map;
+
+		SortPolygon<T, Integer> sort_polygon;
 	};
 
 	template<typename T>
@@ -497,7 +500,7 @@ namespace moonolith {
 			const T tol = 1e-10)
 	{
 
-		std::vector<Vector<T, 3>> in_normals, out_normals;
+		Storage<Vector<T, 3>> in_normals, out_normals;
 		in.normals(in_normals);
 		return IntersectPolyhedronWithHalfSpace<T>().apply(h, in, in_normals, out, out_normals);
 	}

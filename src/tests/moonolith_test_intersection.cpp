@@ -29,7 +29,7 @@ namespace test_ {
 }
 
 
-static const int repeat_test = 1000000;
+static const int repeat_test = 1;
 // static const int repeat_test = 100000;
 
 namespace moonolith {
@@ -388,13 +388,11 @@ namespace moonolith {
 	void run_test_intersection()
 	{
 
-		std::cout << "HERE" << std::endl;
-		// intersect_convex_polyhedra_test();
+		// std::cout << "HERE" << std::endl;
+		intersect_convex_polyhedra_test();
 
-			// oop_intersect_cubes_test();
-			// oop_intersect_convex_polyhedra_with_halfspace_test();
+		oop_intersect_cubes_test();
+		oop_intersect_convex_polyhedra_with_halfspace_test();
 		oop_intersect_convex_polyhedra_test();
-
-		exit(0);
 	}
 }

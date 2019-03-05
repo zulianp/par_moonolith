@@ -61,6 +61,41 @@ namespace moonolith {
 			}
 		}
 	}
+
+	template<typename T, int Dim>
+	class HouseholderTransformation {
+	public:
+
+		HouseholderTransformation() {}
+
+		HouseholderTransformation(const Vector<T, Dim> &n)
+		: trafo(Dim*Dim)
+		{
+			householder_reflection(n, trafo);
+		}
+
+		void init(const Vector<T, Dim> &n)
+		{
+			trafo.resize(Dim*Dim);
+			householder_reflection(n, trafo);
+		}
+
+		template<int DimIn, int DimOut>
+		inline void apply(const Vector<T, DimIn> &in, Vector<T, DimOut> &out) const
+		{
+			for(int i = 0; i < DimOut; ++i) {
+				const auto offset = i * Dim;
+				out[i] = trafo[offset] * in[0];
+
+				for(int j = 1; j < DimIn; ++j) {
+					out[i] += trafo[offset + j] * in[j];
+				}
+			}
+		}
+
+	private:
+		Storage<T> trafo;
+	};
 }
 
 #endif //MOONOLITH_HOUSEHOLDER_HPP

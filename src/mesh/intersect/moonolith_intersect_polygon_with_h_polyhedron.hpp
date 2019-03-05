@@ -10,7 +10,7 @@
 namespace moonolith {
 
 	template<typename T>
-	class IntersectPolygonWithPolyhedron {
+	class IntersectPolygonWithHPolyhedron {
 	public:
 
 		using Polygon3 = moonolith::Polygon<T, 3>;

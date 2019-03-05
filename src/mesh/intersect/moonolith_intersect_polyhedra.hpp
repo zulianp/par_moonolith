@@ -9,11 +9,7 @@
 #include "moonolith_intersect_halfspace.hpp"
 
 namespace moonolith {
-
-	const static short TO_BE_REMOVED = -1;
-	const static short TO_BE_INTERSECTED = -2;
-	const static short TO_BE_KEPT = 0;
-
+	
 	template<typename T>
 	class IntersectPolyhedronWithHalfSpace {
 	public:
@@ -48,23 +44,23 @@ namespace moonolith {
 		SortPolygon<T, Integer> sort_polygon;
 	};
 
-	template<typename T>
-	class IntersectPolygon3WithHPolyhedron {
-	public:
-		using Polygon3 = moonolith::Polygon<T, 3>;
-		using HPolyhedron = moonolith::HPolytope<T, 3>;
-		using Line3 = moonolith::Line<T, 3>;
+	// template<typename T>
+	// class IntersectPolygon3WithHPolyhedron {
+	// public:
+	// 	using Polygon3 = moonolith::Polygon<T, 3>;
+	// 	using HPolyhedron = moonolith::HPolytope<T, 3>;
+	// 	using Line3 = moonolith::Line<T, 3>;
 
-	private:
-		using ISectLineHS = moonolith::IntersectLineWithHalfSpace<T, 3>;
+	// private:
+	// 	using ISectLineHS = moonolith::IntersectLineWithHalfSpace<T, 3>;
 
-		bool apply(const Polygon3 &polygon, const HPolyhedron &h_poly, Polygon3 &result, const T &tol = 1e-10);
+	// 	bool apply(const Polygon3 &polygon, const HPolyhedron &h_poly, Polygon3 &result, const T &tol = 1e-10);
 	
-	private:
-		Line3 line, isect_line;
-		Polygon3 in;
-		ISectLineHS intersect_line_with_half_space;
-	};
+	// private:
+	// 	Line3 line, isect_line;
+	// 	Polygon3 in;
+	// 	ISectLineHS intersect_line_with_half_space;
+	// };
 
 	template<typename T>
 	class IntersectConvexPolyhedronWithHPolyhedron {

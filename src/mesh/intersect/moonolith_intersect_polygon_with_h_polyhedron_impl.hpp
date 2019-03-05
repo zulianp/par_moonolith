@@ -6,7 +6,7 @@
 namespace moonolith {
 
 	template<typename T>
-	short IntersectPolygonWithPolyhedron<T>::apply(const Polygon3 &polygon, const HPolyhedron &h_poly, Polygon3 &result, T tol)
+	short IntersectPolygonWithHPolyhedron<T>::apply(const Polygon3 &polygon, const HPolyhedron &h_poly, Polygon3 &result, T tol)
 	{			
 		const std::size_t n_half_spaces = h_poly.half_spaces.size();
 		in = polygon;

@@ -12,6 +12,7 @@ set(MOONOLITH_MODULES
 	tree
 	mpi
 	utils
+	core
 	)
 
 FOREACH(MODULE ${MOONOLITH_MODULES})

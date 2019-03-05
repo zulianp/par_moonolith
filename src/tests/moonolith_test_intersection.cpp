@@ -356,7 +356,7 @@ namespace moonolith {
 		make_polyhedron_1(p1.el_ptr, p1.el_index, p1.points);
 		make_polyhedron_2(p2.el_ptr, p2.el_index, p2.points);
 
-		IntersectConvexPolyhedra<double> icp; //this has an optimized memory allocation strategy 
+		IntersectConvexPolyhedra<double> icp; //this has an optimized memory re-allocation strategy 
 		for(int i = 0; i < repeat_test; ++i) {
 			// bool ok = moonolith::intersect_convex_polyhedra(p1, p2, result); //This is slower than
 			bool ok = icp.apply(p1, p2, result); //this

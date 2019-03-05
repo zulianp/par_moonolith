@@ -151,6 +151,4 @@ namespace moonolith {
 
 }
 
-
-
 #endif //MOONOLITH_INTERSECT_POLYHEDRA_HPP

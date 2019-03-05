@@ -7,6 +7,13 @@
 
 namespace moonolith {
 
+	template<typename T>
+	inline bool approxeq(const T &left, const T &right, const T &tol)
+	{
+		using std::abs;
+		return abs(left - right) < tol;
+	}
+
 	template<typename T, int Dim>
 	void arg_min(const Storage<Vector<T, Dim>> &points, Integer i_min[Dim])
 	{

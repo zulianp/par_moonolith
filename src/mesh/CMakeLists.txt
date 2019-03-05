@@ -4,9 +4,7 @@ list(APPEND MESH_MODULES
 	intersect
 )
 
-
 find_project_files(CMAKE_CURRENT_SOURCE_DIR MESH_MODULES LOCAL_HEADERS LOCAL_SOURCES)
-
 
 add_library(par_moonolith_mesh STATIC ${LOCAL_SOURCES})
 target_include_directories(par_moonolith_mesh PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

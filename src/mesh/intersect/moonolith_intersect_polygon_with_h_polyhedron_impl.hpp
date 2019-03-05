@@ -1,0 +1,87 @@
+#ifndef MOONOLITH_INTERSECT_POLYGON_WITH_H_POLYHEDRON_IMPL_HPP
+#define MOONOLITH_INTERSECT_POLYGON_WITH_H_POLYHEDRON_IMPL_HPP
+
+#include "moonolith_intersect_polygon_with_h_polyhedron.hpp"
+
+namespace moonolith {
+
+	template<typename T>
+	short IntersectPolygonWithPolyhedron<T>::apply(const Polygon3 &polygon, const HPolyhedron &h_poly, Polygon3 &result, T tol)
+	{			
+		const std::size_t n_half_spaces = h_poly.half_spaces.size();
+		in = polygon;
+
+		for(std::size_t k = 0; k < n_half_spaces; ++k) {
+			const std::size_t n_points = in.points.size();
+			result.clear();
+
+			for(std::size_t i = 0; i < n_points; ++i) {
+				const auto ip1 = (i + 1 == n_points) ? 0 : (i+1);
+
+				line.p0 = in.points[i];
+				line.p1 = in.points[ip1];
+
+				int n_intersected = 0;
+				bool line_outside_h_poly = false;
+				bool aligned_with_separating_plane = false;
+
+				bool orginal_vertex[2] = { true, true };
+
+				auto ret = isect_line_with_half_space.apply(line, h_poly.half_spaces[k], isect_line, tol);
+
+				switch(ret) {
+					case IntersectLineWithHalfSpace::NO_INTERSECTION: {
+					//outside half-space
+						line_outside_h_poly = true;
+						break;
+					}
+					case IntersectLineWithHalfSpace::SEGMENT_FROM_POINT_0: 
+					{
+						orginal_vertex[1] = false;
+						line = isect_line;
+						++n_intersected;
+						break;
+					}
+					case IntersectLineWithHalfSpace::SEGMENT_FROM_POINT_1:
+					{
+					//intersection with separating plane
+						orginal_vertex[0] = false;
+						line = isect_line;
+						++n_intersected;
+						break;
+					}
+
+					case IntersectLineWithHalfSpace::INSIDE: {
+					//completely inside
+					// line3 = isect_line; //they are the same
+						break;
+					}
+
+					case IntersectLineWithHalfSpace::ON_BOUNDARY: {
+						aligned_with_separating_plane = true;
+						break;
+					}
+				}
+
+
+				if(line_outside_h_poly) {
+				//the segment is to be skipped and not to be used
+					continue;
+				}
+
+				result.points.push_back(isect_line.p0);
+
+				if(n_intersected && !orginal_vertex[1]) {
+					result.points.push_back(isect_line.p1);
+				}
+			}
+
+			result.remove_duplicate_points(tol);
+			if(result.points.size() < 3) return 0;
+
+			in = result;
+		}
+		
+	}
+
+#endif //MOONOLITH_INTERSECT_POLYGON_WITH_H_POLYHEDRON_IMPL_HPP

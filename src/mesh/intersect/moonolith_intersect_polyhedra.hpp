@@ -6,33 +6,9 @@
 #include "moonolith_h_polytope.hpp"
 #include "moonolith_intersect_polygons.hpp"
 #include "moonolith_intersect_plane.hpp"
+#include "moonolith_intersect_halfspace.hpp"
 
 namespace moonolith {
-
-	template<typename T, int Dim>
-	class IntersectLineWithHalfSpace {
-	public:
-		using HalfSpace = moonolith::HalfSpace<T, Dim>;
-		using Line      = moonolith::Line<T, Dim>;
-		using Plane     = moonolith::Plane<T, Dim>;
-		using Vector    = typename HalfSpace::Vector;
-
-		static const short INSIDE          = 3;
-		static const short ON_BOUNDARY     = 4;
-		static const short NO_INTERSECTION = 0;
-		static const short SEGMENT_FROM_POINT_0 = 1;
-		static const short SEGMENT_FROM_POINT_1 = 2;
-
-	private:
-		using IsectLinePlane = moonolith::IntersectLineWithPlane<T, Dim>;
-
-	public:
-
-		bool apply(const Line &line, const HalfSpace &half_space, Line &result, const T &tol = 1e-10);
-
-	private:
-		IsectLinePlane isect_line_plane;
-	};
 
 	const static short TO_BE_REMOVED = -1;
 	const static short TO_BE_INTERSECTED = -2;

@@ -1,7 +1,7 @@
 #ifndef MOONOLITH_LINE_HPP
 #define MOONOLITH_LINE_HPP
 
-#include "opencl_adapter.hpp"
+#include "moonolith_vector.hpp"
 
 namespace moonolith {
 

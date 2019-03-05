@@ -1,6 +1,5 @@
 #include "moonolith_test_intersection.hpp"
-#include "moonolith_h_polytope.hpp"
-#include "moonolith_halfspace.hpp"
+#include "moonolith_intersect_polyhedra.hpp"
 
 
 #include <cmath>

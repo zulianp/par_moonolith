@@ -2,7 +2,7 @@
 #define MOONOLITH_HOUSEHOLDER_HPP
 
 #include "par_moonolith_config.hpp"
-#include "opencl_adapter.hpp"
+#include "moonolith_vector.hpp"
 #include "moonolith_expanding_array.hpp"
 
 #include <vector>

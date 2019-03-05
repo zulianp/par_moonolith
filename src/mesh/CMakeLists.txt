@@ -3,13 +3,18 @@ list(APPEND MESH_MODULES
 	.
 	intersect
 	project
+	quadrature
 )
 
 find_project_files(CMAKE_CURRENT_SOURCE_DIR MESH_MODULES LOCAL_HEADERS LOCAL_SOURCES)
 
 add_library(par_moonolith_mesh STATIC ${LOCAL_SOURCES})
 target_include_directories(par_moonolith_mesh PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_include_directories(par_moonolith_mesh PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/intersect ${CMAKE_CURRENT_SOURCE_DIR}/project)
+target_include_directories(par_moonolith_mesh PUBLIC 
+	${CMAKE_CURRENT_SOURCE_DIR}/intersect
+	${CMAKE_CURRENT_SOURCE_DIR}/project
+	${CMAKE_CURRENT_SOURCE_DIR}/quadrature
+)
 
 target_link_libraries(par_moonolith_mesh par_moonolith_utils par_moonolith_intersection moonolith_opencl)
 

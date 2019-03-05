@@ -12,8 +12,8 @@ namespace moonolith {
 		void apply(const Polygon<T, 2> &in_polygon, Storage<int> &result);
 
 	private:
-		using Point2 = moonolith::Vector<T, 2>;
-		using Polygon2 = moonolith::Polygon<T, 2>;
+		using Point2    = moonolith::Vector<T, 2>;
+		using Polygon2  = moonolith::Polygon<T, 2>;
 		using Triangle2 = Point2[3];
 
 		T signed_triangle_area(

@@ -371,7 +371,7 @@ namespace moonolith {
 		using Vector3 = moonolith::Vector<double, 3>;
 		moonolith::Polyhedron<double> p1, p2, result;
 		
-		make_cube({0., 0., 0.},{ 1., 0.9, 1.}, p1);
+		make_cube({0., 0., 0.},  { 1., 0.9, 1.}, p1);
 		make_cube({0.0, 0., 0.1},{ 0.9, 1., 1.}, p2);
 
 		bool ok = moonolith::intersect_convex_polyhedra(p1, p2, result);
@@ -386,8 +386,6 @@ namespace moonolith {
 
 	void run_test_intersection()
 	{
-
-		// std::cout << "HERE" << std::endl;
 		intersect_convex_polyhedra_test();
 
 		oop_intersect_cubes_test();

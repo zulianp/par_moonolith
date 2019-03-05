@@ -9,7 +9,6 @@ namespace moonolith {
 	const static short TO_BE_INTERSECTED = -2;
 	const static short TO_BE_KEPT = 0;
 
-
 	template<typename T>
 	void IntersectPolyhedronWithHalfSpace<T>::clear()
 	{
@@ -21,7 +20,6 @@ namespace moonolith {
 		mutated_face.clear();
 		edge_map.clear();
 	}
-
 
 	template<typename T>
 	short IntersectPolyhedronWithHalfSpace<T>:: apply(

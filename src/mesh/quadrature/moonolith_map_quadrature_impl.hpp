@@ -27,6 +27,8 @@ namespace moonolith {
 	public:
 		using Point = moonolith::Vector<T, 3>;
 
+		TetrahedronTransform() {}
+
 		TetrahedronTransform(const Point &p1, const Point &p2, const Point &p3, const Point &p4)
 		: o(p1), u1(p2 - p1), u2(p3 - p1), u3(p4 - p1)
 		{}

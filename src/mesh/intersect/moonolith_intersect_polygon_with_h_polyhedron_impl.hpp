@@ -76,12 +76,14 @@ namespace moonolith {
 				}
 			}
 
-			result.remove_duplicate_points(tol);
+			intersect_polygons.remove_duplicate_points(result, tol);
 			if(result.points.size() < 3) return 0;
 
 			in = result;
 		}
-		
+
+		return 1;
 	}
+}
 
 #endif //MOONOLITH_INTERSECT_POLYGON_WITH_H_POLYHEDRON_IMPL_HPP

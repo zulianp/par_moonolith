@@ -42,6 +42,11 @@ namespace moonolith {
 			type = UNSTRUCTURED;
 		}
 
+		inline bool empty() const
+		{
+			return points.empty();
+		}
+
 		inline std::size_t n_nodes() const
 		{
 			return points.size();

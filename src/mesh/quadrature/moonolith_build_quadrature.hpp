@@ -5,6 +5,8 @@
 #include "moonolith_map_quadrature.hpp"
 #include "moonolith_line.hpp"
 #include "moonolith_intersect_lines.hpp"
+#include "moonolith_intersect_polyhedra.hpp"
+#include "moonolith_intersect_polygon_with_h_polyhedron.hpp"
 
 
 //FIXME
@@ -66,6 +68,61 @@ namespace moonolith {
 	private:
 		Polygon2 isect;
 		IntersectConvexPolygons<T, 2> intersect_polygons;
+	};
+
+	template<typename T>
+	class BuildQuadrature< Polyhedron<T> >  {
+	public:
+		using Polyhedron  = moonolith::Polyhedron<T>;
+		using Quadrature3 = moonolith::Quadrature<T, 3>;
+
+		bool apply(
+			const Quadrature3 &ref,
+			const Polyhedron &poly1,
+			const Polyhedron &poly2,
+			Quadrature3 &out)
+		{
+			if(!intersect_polyhedra.apply(poly1, poly2, isect)) {
+				return false;
+			}
+
+			map(ref, 1., isect, out);
+			return true;
+		}
+
+	private:
+		Polyhedron isect;
+		IntersectConvexPolyhedra<T> intersect_polyhedra;
+	};
+
+	template<typename T>
+	class BuildQuadrature< Polygon<T, 3>, Polyhedron<T> >  {
+	public:
+		using Polyhedron  = moonolith::Polyhedron<T>;
+		using Quadrature2 = moonolith::Quadrature<T, 2>;
+		using Quadrature3 = moonolith::Quadrature<T, 3>;
+		using Polygon3    = moonolith::Polygon<T, 3>;
+		using HPolyhedron = moonolith::HPolytope<T, 3>;
+
+		bool apply(
+			const Quadrature2 &ref,
+			const Polygon3 &poly1,
+			const Polyhedron &poly2,
+			Quadrature3 &out)
+		{
+			hpoly.make(poly2);
+			if(!intersect.apply(poly1, hpoly, isect)) {
+				return false;
+			}
+
+			map(ref, 1., isect, out);
+			return true;
+		}
+
+	private:
+		Polygon3 isect;
+		HPolyhedron hpoly;
+		IntersectPolygonWithHPolyhedron<T> intersect;
 	};
 
 }

@@ -385,8 +385,7 @@ namespace moonolith {
 		assert( std::abs(vol - 0.9*0.9*0.9) < 1e-6 );
 	}
 
-
-	void test_quadrature()
+	void test_quadrature_2()
 	{
 		using Polygon2 = moonolith::Polygon<double, 2>;
 		BuildQuadrature<Polygon2> build_q;
@@ -397,6 +396,47 @@ namespace moonolith {
 		build_q.apply(in_q, p1, p2, out_q);
 	}
 
+	void test_quadrature_3()
+	{
+		using Polyhedron = moonolith::Polyhedron<double>;
+		BuildQuadrature<Polyhedron> build_q;
+
+		Quadrature3<double> in_q;
+		in_q.points.push_back({0.5, 0.5, 0.5});
+		in_q.weights.push_back(1.);
+
+		Quadrature3<double> out_q;
+		Polyhedron p1, p2;
+
+		make_cube({0., 0., 0.},  { 1., 0.9, 1.}, p1);
+		make_cube({0.0, 0., 0.1},{ 0.9, 1., 1.}, p2);
+
+		bool ok = build_q.apply(in_q, p1, p2, out_q);
+		assert(ok);
+	}
+
+	void test_quadrature_23()
+	{
+		using Polygon3 = moonolith::Polygon<double, 3>;
+		using Polyhedron = moonolith::Polyhedron<double>;
+		BuildQuadrature<Polygon3, Polyhedron> build_q;
+
+		Quadrature2<double> in_q;
+		in_q.points.push_back({0.5, 0.5});
+		in_q.weights.push_back(1.);
+
+		Quadrature3<double> out_q;
+
+		Polygon3 p1;
+		Polyhedron p2;
+
+		// make_cube({0., 0., 0.},  { 1., 0.9, 1.}, p1);
+		make_cube({0.0, 0., 0.1},{ 0.9, 1., 1.}, p2);
+
+		bool ok = build_q.apply(in_q, p1, p2, out_q);
+		assert(ok);
+	}
+
 	void run_test_intersection()
 	{
 		intersect_convex_polyhedra_test();
@@ -405,6 +445,7 @@ namespace moonolith {
 		oop_intersect_convex_polyhedra_with_halfspace_test();
 		oop_intersect_convex_polyhedra_test();
 
-		test_quadrature();
+		test_quadrature_2();
+		test_quadrature_3();
 	}
 }

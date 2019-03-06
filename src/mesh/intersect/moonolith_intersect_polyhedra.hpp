@@ -92,6 +92,8 @@ namespace moonolith {
 
 		inline bool apply(const Polyhedron &p1, const Polyhedron &p2, Polyhedron &out, const T tol = 1e-10)
 		{
+			assert(!p1.empty() && !p2.empty());
+			
 			h_poly.make(p2, normal_buff);
 			out = p1;
 			return isect_cp_with_cp.apply(h_poly, out);

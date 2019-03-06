@@ -6,6 +6,7 @@
 #include "moonolith_h_polytope.hpp"
 #include "moonolith_line.hpp"
 #include "moonolith_intersect_halfspace.hpp"
+#include "moonolith_intersect_polygons.hpp"
 
 namespace moonolith {
 
@@ -26,6 +27,7 @@ namespace moonolith {
 		Polygon3 in;
 
 		IntersectLineWithHalfSpace isect_line_with_half_space;
+		IntersectConvexPolygons<T, 3> intersect_polygons;
 	};
 
 

@@ -1,5 +1,6 @@
 #include "moonolith_test_intersection.hpp"
 #include "moonolith_intersect_polyhedra.hpp"
+#include "moonolith_build_quadrature.hpp"
 
 
 #include <cmath>
@@ -384,6 +385,18 @@ namespace moonolith {
 		assert( std::abs(vol - 0.9*0.9*0.9) < 1e-6 );
 	}
 
+
+	void test_quadrature()
+	{
+		using Polygon2 = moonolith::Polygon<double, 2>;
+		BuildQuadrature<Polygon2> build_q;
+
+		Quadrature2<double> in_q;
+		Quadrature2<double> out_q;
+		Polygon2 p1, p2;
+		build_q.apply(in_q, p1, p2, out_q);
+	}
+
 	void run_test_intersection()
 	{
 		intersect_convex_polyhedra_test();
@@ -391,5 +404,7 @@ namespace moonolith {
 		oop_intersect_cubes_test();
 		oop_intersect_convex_polyhedra_with_halfspace_test();
 		oop_intersect_convex_polyhedra_test();
+
+		test_quadrature();
 	}
 }

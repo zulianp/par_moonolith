@@ -9,6 +9,108 @@ namespace moonolith {
 	template<typename T, int D>
 	class Vector { };
 
+
+	template<typename T>
+	class Vector<T, 1> { 
+	public:
+		T x;
+
+		enum {
+			n_dims = 1
+		};
+
+		inline Vector(const T x = 0.0)
+		: x(x)
+		{}
+
+		inline T operator[](const int i) const
+		{
+			assert(i == 0);
+			return x;
+		}
+
+		inline T &operator[](const int i)
+		{
+			assert(i == 0);
+			return x;
+		}
+
+		inline friend T dot(const Vector &left, const Vector &right)
+		{
+			return left.x * right.x;
+		}
+
+		inline friend T length(const Vector &left)
+		{
+			return std::abs(left.x * left.x);
+		}
+
+		inline friend Vector operator+(const Vector &left, const Vector &right)
+		{
+			return Vector(left.x + right.x);
+		}
+
+		inline friend Vector operator-(const Vector &left, const Vector &right)
+		{
+			return Vector(left.x - right.x);
+		}
+
+		inline friend Vector operator*(const T &left, const Vector &right)
+		{
+			return Vector(left * right.x);
+		}
+
+		inline friend Vector operator*(const Vector &left, const T &right)
+		{
+			return Vector(left.x * right);
+		}
+
+		inline friend Vector operator/(const Vector &left, const T &right)
+		{
+			return Vector(left.x / right);
+		}
+
+		//in-place
+		inline Vector & operator+=(const Vector &other)
+		{
+			x += other.x;
+			return *this;
+		}
+
+		inline Vector & operator-=(const Vector &other)
+		{
+			x -= other.x;
+			return *this;
+		}
+
+		inline Vector & operator*=(const T &other)
+		{
+			x *= other;
+			return *this;
+		}
+
+		inline Vector & operator/=(const T &other)
+		{
+			x /= other;
+			return *this;
+		}
+
+		inline friend Vector operator-(const Vector &other)
+		{
+			return Vector(-other.x);
+		}
+
+		inline friend T distance(const Vector &left, const Vector &right)
+		{
+			return length(left - right);
+		}
+
+		inline friend Vector normalize(const Vector &v)
+		{
+			return v * (1.0/length(v));
+		}
+	};
+
 	template<typename T>
 	class Vector<T, 2> { 
 	public:

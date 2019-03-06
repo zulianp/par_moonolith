@@ -34,9 +34,15 @@ namespace moonolith {
             indices[jp1] = index;
         }
     }
-    
+
     template<typename T, int Dim>
     void IntersectConvexPolygons<T, Dim>::remove_duplicate_points(Polygon &polygon, const T tol)
+    {
+        remove_duplicate_points(polygon.points, tol);
+    }
+    
+    template<typename T, int Dim>
+    void IntersectConvexPolygons<T, Dim>::remove_duplicate_points(Storage<Point> &polygon, const T tol)
     {
         auto current_n_points = polygon.size();
         keep.resize(current_n_points);

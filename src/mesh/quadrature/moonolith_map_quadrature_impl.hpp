@@ -1,9 +1,88 @@
 #ifndef MOONOLITH_MAP_QUADRATURE_IMPL_HPP
 #define MOONOLITH_MAP_QUADRATURE_IMPL_HPP
 
-#include "moonolith_quadrature.hpp"
+#include "moonolith_map_quadrature.hpp"
 
 namespace moonolith {
+
+
+	template<typename T>
+	static Integer n_volume_elements(const Polyhedron<T> &polyhedron)
+	{	
+		Integer n_elements = polyhedron.n_elements();
+		if(n_elements == 4) return 1;
+
+		Integer result = 0;
+		for(Integer e = 0; e < n_elements; ++e) {
+			const Integer begin = polyhedron.el_ptr[e];
+			const Integer end 	 = polyhedron.el_ptr[e + 1];
+			result += (end - begin) - 2; 
+		}
+
+		return result;
+	}
+
+	template<typename T>
+	class TetrahedronTransform final {
+	public:
+		using Point = moonolith::Vector<T, 3>;
+
+		TetrahedronTransform(const Point &p1, const Point &p2, const Point &p3, const Point &p4)
+		: o(p1), u1(p2 - p1), u2(p3 - p1), u3(p4 - p1)
+		{}
+
+		inline void reinit(const Point &p2, const Point &p3, const Point &p4)
+		{
+			u1 = p2 - o;
+			u2 = p3 - o;
+			u3 = p4 - o;
+		}
+
+		inline void apply(const Point &in, Point &out) const {
+			out.x = o.x + u1.x * in.x + u2.x * in.y + u3.x * in.z;
+			out.y = o.y + u1.y * in.x + u2.y * in.y + u3.y * in.z;
+			out.z = o.z + u1.z * in.x + u2.z * in.y + u3.z * in.z;
+		}
+
+		inline T volume() const {
+			return dot(u3, cross(u1, u2)) / 6.0;
+		}
+
+		Point o;
+		Point u1;
+		Point u2;
+		Point u3;
+	};
+
+	template<typename T, int Dim>
+	class TriangleTransform final {
+	public:
+		using Point = moonolith::Vector<T, Dim>;
+
+		TriangleTransform() {}
+
+		TriangleTransform(const Point &p1, const Point &p2, const Point &p3)
+		: o(p1), u1(p2 - p1), u2(p3 - p1)
+		{}
+
+		inline void reinit(const Point &p2, const Point &p3)
+		{
+			u1 = p2 - o;
+			u2 = p3 - o;
+		}
+
+		inline void apply(const Vector<T, 2> &in, Point &out) const {
+			out = o + u1 * in.x + u2 * in.y;
+		}
+
+		inline T volume() const {
+			return 0.5 * (u1.x * u2.y - u2.x * u1.y);
+		}
+
+		Point o;
+		Point u1;
+		Point u2;
+	};
 
 	template<typename T>
 	void map(
@@ -13,162 +92,99 @@ namespace moonolith {
 		Quadrature3<T> &out
 	)
 	{
-		// using std::min;
+		using Point = typename Quadrature3<T>::Point;
 
-		// libMesh::QGauss ir(3, libMesh::Order(order));
-		// ir.init(libMesh::TET4);
+		const auto n_ref_points = ref.n_points();
+		const auto n_elements = poly.n_elements();
+		const auto n_sub_elements = n_volume_elements(poly);
+		const auto total_n_quad_points = n_sub_elements * n_ref_points;
 
-		// const double normalization_factor = weight * 6.;
+		out.resize(total_n_quad_points);
 
-		// const int n_sub_elements      = Intersector::n_volume_elements(polyhedron);
-		// const int total_n_quad_points = n_sub_elements * ir.n_points();
+		TetrahedronTransform<T> trafo;
+		trafo.o = poly.barycenter();
 
-		// std::vector<double> ref_quad_points (ir.n_points() * 3);
-		// std::vector<double> ref_quad_weights(ir.n_points());
+		Integer quad_index = 0;
+		for(Integer e = 0; e < n_elements; ++e) {
+			const Integer begin = poly.el_ptr[e];
+			const Integer end   = poly.el_ptr[e + 1];
+			const Integer v1    = poly.el_index[begin];
 
-		// for(int i = 0; i < ir.n_points(); ++i) {
-		// 	const int offset = i * 3;
+			//treat also non-triangular surface elements
+			const Integer n_local_tetra = (end - begin) - 2; 
 
-		// 	ref_quad_points[offset 	  ] = ir.qp(i)(0);
-		// 	ref_quad_points[offset + 1] = ir.qp(i)(1);
-		// 	ref_quad_points[offset + 2] = ir.qp(i)(2);
+			for(Integer k = 1; k <= n_local_tetra; ++k) {
+				const Integer node_offset = begin + k;
+				const Integer v2 = poly.el_index[node_offset];
+				const Integer v3 = poly.el_index[node_offset + 1];
+				trafo.reinit(poly.points[v1], poly.points[v2], poly.points[v3]);
 
-		// 	ref_quad_weights[i] 		= ir.w(i);
-		// }
+				const auto rescaling = scale * trafo.volume();
 
-		// c_ir.resize(total_n_quad_points);
-
-		// //global quadrature points
-		// double quad_points     [MAX_QUAD_POINTS * 3];
-		// double quad_weights    [MAX_QUAD_POINTS];
-
-		// double barycenter_p[3];
-
-		// Intersector::row_average( polyhedron.n_nodes, polyhedron.n_dims, polyhedron.points, barycenter_p);
-
-		// const uint max_n_sub_els = Intersector::max_n_elements_from_facets(polyhedron);
-		// const uint max_n_sub_inc = std::max(1u, MAX_QUAD_POINTS / (max_n_sub_els * ir.n_points()));
-
-		// int utopia_fe_quad_index = 0;
-
-		// if(n_sub_elements == 1) {
-
-		// 	Intersector::tetrahedron_transform(polyhedron.points, total_n_quad_points, &ref_quad_points[0], quad_points);
-		// 	const double w = fabs(Intersector::m_tetrahedron_volume(polyhedron.points) * normalization_factor);
-
-		// 	for(int i = 0; i < total_n_quad_points; ++i, ++utopia_fe_quad_index) {
-		// 		const int offset = i * 3;
-		// 		c_ir.get_points()[utopia_fe_quad_index](0) = quad_points[offset 	];
-		// 		c_ir.get_points()[utopia_fe_quad_index](1) = quad_points[offset + 1];
-		// 		c_ir.get_points()[utopia_fe_quad_index](2) = quad_points[offset + 2];
-
-		// 		c_ir.get_weights()[utopia_fe_quad_index] = ref_quad_weights[i] * w;
-		// 	}
-
-		// } else {
-
-		// 	for(int begin_k = 0; begin_k < polyhedron.n_elements;) {
-		// 		const int end_k = min(begin_k + max_n_sub_inc, static_cast<uint>(polyhedron.n_elements));
-		// 		assert(end_k > begin_k && "end_k > begin_k");
-
-		// 		const int n_quad_points =
-		// 		Intersector::make_quadrature_points_from_polyhedron_in_range_around_point(
-		// 																			 polyhedron,
-		// 																			 begin_k,
-		// 																			 end_k,
-		// 																			 normalization_factor,
-		// 																			 ir.n_points(),
-		// 																			 &ref_quad_points [0],
-		// 																			 &ref_quad_weights[0],
-		// 																			 barycenter_p,
-		// 																			 quad_points,
-		// 																			 quad_weights
-		// 																			 );
-
-		// 		for(int i = 0; i < n_quad_points; ++i, ++utopia_fe_quad_index) {
-		// 			const int offset = i * 3;
-		// 			c_ir.get_points()[utopia_fe_quad_index](0) = quad_points[offset    ];
-		// 			c_ir.get_points()[utopia_fe_quad_index](1) = quad_points[offset + 1];
-		// 			c_ir.get_points()[utopia_fe_quad_index](2) = quad_points[offset + 2];
-
-		// 			c_ir.get_weights()[utopia_fe_quad_index] = quad_weights[i];
-		// 		}
-
-		// 		begin_k = end_k;
-		// 	}
-		// }
-
+				for(Integer i = 0; i < n_ref_points; ++i) {
+					out.weights[quad_index] = rescaling * ref.weights[i]; 
+					trafo.apply(ref.points[i], out.points[quad_index++]);
+				}
+			}
+		}
 	}
 
-	template<int DimRef, int Dim, typename T>
+	template<int Dim, typename T>
 	void map(
-		const Quadrature<T, DimRef> &ref,
+		const Quadrature2<T> &ref,
 		const T &scale,
 		const Polygon<T, Dim> &poly,
 		Quadrature<T, Dim> &out
 	)
 	{
+		const auto n_ref_points  = ref.n_points();
+		const auto n_nodes 	     = poly.size();
+		const auto n_triangles   = n_nodes - 2;
+		const auto n_quad_points = n_triangles * n_ref_points;
 
-		// libMesh::QGauss ir(2, libMesh::Order(order));
-		// ir.init(libMesh::TRI3);
+		TriangleTransform<T, Dim> trafo;
+		trafo.o = poly[0];
 
-		// const double normalization_factor = weight * 2.;
+		out.resize(n_quad_points);
+		std::size_t quad_index = 0;
+		for(std::size_t i = 2; i < n_nodes; ++i) {
+			trafo.reinit(poly[i-1], poly[i]);
 
-		// const int n_triangles     = polygon.m() - 2;
-		// const int n_quad_points   = n_triangles * ir.n_points();
-
-		// assert(fabs(sum_of_weights(ir) - 0.5) < 1e-8);
-
-		// double triangle[3 * 2] = { polygon.get_values()[0], polygon.get_values()[1], 0., 0., 0., 0. };
-
-		// libMesh::DenseVector<libMesh::Real> o, u, v, p;
-		// get_row(0, polygon, o);
-
-		// c_ir.resize(n_quad_points);
-
-		// double sum_weights = 0.;
-
-		// int quad_index = 0;
-		// for(int i = 2; i < polygon.m(); ++i) {
-		// 	get_row(i - 1, polygon, u);
-		// 	get_row(i,     polygon, v);
-
-		// 	triangle[2] = u(0);
-		// 	triangle[3] = u(1);
-
-		// 	triangle[4] = v(0);
-		// 	triangle[5] = v(1);
-
-		// 	u -= o;
-		// 	v -= o;
-
-		// 	const double tri_area = Intersector::polygon_area_2(3, triangle);
-		// 	const double scale = std::abs(tri_area) * normalization_factor;
-
-		// 	assert(tri_area > 0.);
-		// 	assert(tri_area * normalization_factor <= 2.0001);
-
-		// 	for(int k = 0; k < ir.n_points(); ++k, ++quad_index) {
-		// 		auto &qp    = ir.get_points()[k];
-		// 		auto &c_qp 	= c_ir.get_points()[quad_index];
-
-		// 		p = o;
-		// 		add(p, qp(0), u, p);
-		// 		add(p, qp(1), v, p);
-
-		// 		c_qp(0) = p(0);
-		// 		c_qp(1) = p(1);
-		// 		c_qp(2) = 0.0;
-
-		// 		c_ir.get_weights()[quad_index] = ir.w(k) * scale;
-		// 		sum_weights += c_ir.get_weights()[quad_index];
-		// 	}
-		// }
-
-		// assert(sum_weights > 0.);
-		// assert(sum_weights <= 1.0001);
-		// assert(quad_index == n_quad_points);
+			const auto rescaling = trafo.volume() * scale;
+			for(std::size_t k = 0; k < n_ref_points; ++k, ++quad_index) {
+				trafo.apply(ref.points[k], out.points[quad_index]);
+				out.weights[quad_index] = ref.weights[k] * rescaling;
+			}
+		}
 	}
+
+	template<int Dim, typename T>
+	void map(
+		const Quadrature<T, 1> &ref,
+		const T &scale,
+		const Line<T, Dim> &line,
+		Quadrature<T, Dim> &out
+	)
+	{
+		auto n_points = ref.n_points();
+		out.resize(n_points);
+
+		const auto &o = line.p0;
+		auto v = line.p1;
+		v -= line.p0;
+
+		const auto rescaling = scale * length(v);
+
+		for(std::size_t k = 0; k < n_points; ++k) {
+			auto &pk = out.points[k];
+			pk = v;
+			pk *= ref.points[k];
+			pk += o;
+
+			out.weights[k] = ref.weights[k] * rescaling;
+		}
+	}
+
 }
 
 #endif //MOONOLITH_MAP_QUADRATURE_IMPL_HPP

@@ -5,6 +5,7 @@
 #include "moonolith_polyhedron.hpp"
 #include "moonolith_polygon.hpp"
 #include "moonolith_expanding_array.hpp"
+#include "moonolith_line.hpp"
 
 namespace moonolith {
 
@@ -12,6 +13,37 @@ namespace moonolith {
 	class Quadrature {
 	public:
 		using Point = moonolith::Vector<T, Dim>;
+
+		inline std::size_t n_points() const
+		{
+			return points.size();
+		}
+
+		inline void resize(const std::size_t &n)
+		{
+			points.resize(n);
+			weights.resize(n);
+		}
+
+		Storage<Point> points;
+		Storage<T>	   weights;
+	};
+
+	template<typename T>
+	class Quadrature<T, 1> {
+	public:
+		using Point = T;
+
+		inline std::size_t n_points() const
+		{
+			return points.size();
+		}
+
+		inline void resize(const std::size_t &n)
+		{
+			points.resize(n);
+			weights.resize(n);
+		}
 
 		Storage<Point> points;
 		Storage<T>	   weights;
@@ -34,11 +66,19 @@ namespace moonolith {
 		Quadrature3<T> &out
 	);
 
-	template<int DimRef, int Dim, typename T>
+	template<int Dim, typename T>
 	void map(
-		const Quadrature<T, DimRef> &ref,
+		const Quadrature2<T> &ref,
 		const T &scale,
 		const Polygon<T, Dim> &poly,
+		Quadrature<T, Dim> &out
+	);
+
+	template<int Dim, typename T>
+	void map(
+		const Quadrature<T, 1> &ref,
+		const T &scale,
+		const Line<T, Dim> &poly,
 		Quadrature<T, Dim> &out
 	);
 }

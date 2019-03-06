@@ -42,7 +42,6 @@ namespace moonolith {
 	template<typename T, int Dim>
 	T Polygon<T, Dim>::area() const
 	{
-
 		std::size_t n_vertices = this->size();
 		
 		if(n_vertices == 3) {

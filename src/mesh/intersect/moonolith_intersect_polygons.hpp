@@ -59,6 +59,7 @@ namespace moonolith {
 
 		bool apply(const Polygon &poly1, const Polygon &poly2, Polygon &result, const T &tol = 1e-10);
 		void remove_duplicate_points(Polygon &poly, const T tol = 1e-10);
+		void remove_duplicate_points(Storage<Point> &poly, const T tol = 1e-10);
 
 	private:
 

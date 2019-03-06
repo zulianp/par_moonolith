@@ -10,6 +10,11 @@ namespace moonolith {
 	public:
 		using Point = moonolith::Vector<T, Dim>;
 
+		inline T length() const 
+		{
+			return length(p1 - p0);
+		}
+
 		Point p0;
 		Point p1;
 	};

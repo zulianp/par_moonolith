@@ -116,9 +116,17 @@ namespace moonolith {
 				const T plane_to_plane_dist = pp_distance[v0]; 
 
 				if(plane_to_plane_dist <= tol) {
-					assert(false);
-					std::cerr << ("coplanar faces should have been handled already but ok...") << std::endl;
+					
+					if(std::abs(plane_to_plane_dist) < tol) {
+						std::cerr << ("coplanar faces should have been handled already but ok...") << std::endl;
+						assert(false);
+					}
+					
 					return CONTAINED_USE_ORIGINAL;
+
+					//coplanar but inside half space
+					// element_query[e] = TO_BE_KEPT;
+					// continue;
 				} else {
 					element_query[e] = TO_BE_REMOVED;
 					++n_elements_to_be_removed;

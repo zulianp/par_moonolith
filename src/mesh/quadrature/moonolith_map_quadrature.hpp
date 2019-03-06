@@ -19,6 +19,13 @@ namespace moonolith {
 			return points.size();
 		}
 
+		inline void rescale_weights(const T &scale)
+		{
+			for(auto &w : weights) {
+				w *= scale;
+			}
+		}
+
 		inline void resize(const std::size_t &n)
 		{
 			points.resize(n);

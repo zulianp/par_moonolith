@@ -408,11 +408,26 @@ namespace moonolith {
 		Quadrature3<double> out_q;
 		Polyhedron p1, p2;
 
-		make_cube({0., 0., 0.},  { 1., 0.9, 1.}, p1);
-		make_cube({0.0, 0., 0.1},{ 0.9, 1., 1.}, p2);
+		make_cube({0., 0., 0.},  { 1., 1., 1.},   p1);
+		make_cube({0., 0., 0.1}, { 0.9, 0.9, 1.}, p2);
 
-		bool ok = build_q.apply(in_q, p1, p2, out_q);
-		assert(ok);
+		bool ok = build_q.apply(in_q, p1, p2, out_q); assert(ok);
+
+		double vol = 0.;
+		for(auto w : out_q.weights) {
+			vol += w;
+		}
+
+		Polyhedron isect;
+		ok = moonolith::intersect_convex_polyhedra(p1, p2, isect); assert(ok);
+		const auto vol_isect = volume(isect);
+
+		{ std::ofstream file("p1.obj");    p1.write_obj(file);    file.close(); }
+		{ std::ofstream file("p2.obj");    p2.write_obj(file);    file.close(); }
+		{ std::ofstream file("isect.obj"); isect.write_obj(file); file.close(); }
+
+		assert(approxeq(vol_isect, 0.9*0.9*0.9, 1e-8));
+		assert(approxeq(vol, 0.9*0.9*0.9, 1e-8));
 	}
 
 	void test_quadrature_23()

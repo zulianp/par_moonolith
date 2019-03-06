@@ -294,18 +294,19 @@ namespace moonolith {
 	template<typename T>
 	T volume(const Polyhedron<T> &polyhedron)
 	{
+		using std::abs;
 		auto n_nodes = polyhedron.n_nodes();
 
 		if(n_nodes == 4) {
 			const auto &p = polyhedron.points;
-			return fabs(tetrahedron_volume(p[0], p[1], p[2], p[3]));
+			return abs(tetrahedron_volume(p[0], p[1], p[2], p[3]));
 		}
 
 		auto b = polyhedron.barycenter();
 		auto n_elements = polyhedron.n_elements();
 
 		T result = 0.;
-		for(auto i = 0; i < polyhedron.n_elements(); ++i) {
+		for(std::size_t i = 0; i < n_elements; ++i) {
 			const auto begin = polyhedron.el_ptr[i];
 			const auto end   = polyhedron.el_ptr[i + 1];
 
@@ -313,7 +314,7 @@ namespace moonolith {
 
 			assert((end - begin) >= 3);
 
-			const auto v1 = polyhedron.el_index[begin];
+			const auto v1  = polyhedron.el_index[begin];
 			const auto &p1 = polyhedron.points[v1];
 
 			for(auto k = 1; k <= n_triangles; ++k) {
@@ -323,7 +324,7 @@ namespace moonolith {
 				const auto &p2 = polyhedron.points[v2];
 				const auto &p3 = polyhedron.points[v3];
 				
-				result += fabs(tetrahedron_volume(b, p1, p2, p3));
+				result += abs(tetrahedron_volume(b, p1, p2, p3));
 			}
 		}
 

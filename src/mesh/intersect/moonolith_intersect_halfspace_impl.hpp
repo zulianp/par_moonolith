@@ -2,6 +2,7 @@
 #define MOONOLITH_INTERSECT_HALFSPACE_IMPL_HPP
 
 #include "moonolith_intersect_halfspace.hpp"
+#include "moonolith_intersect_plane_impl.hpp"
 
 namespace moonolith {
 

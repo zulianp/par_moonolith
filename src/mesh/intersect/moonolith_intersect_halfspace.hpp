@@ -17,11 +17,12 @@ namespace moonolith {
 		using Plane     = moonolith::Plane<T, Dim>;
 		using Vector    = typename HalfSpace::Vector;
 
-		static const short INSIDE          = 3;
-		static const short ON_BOUNDARY     = 4;
 		static const short NO_INTERSECTION = 0;
 		static const short SEGMENT_FROM_POINT_0 = 1;
 		static const short SEGMENT_FROM_POINT_1 = 2;
+		static const short INSIDE          = 3;
+		static const short ON_BOUNDARY     = 4;
+
 
 	private:
 		using IsectLinePlane = moonolith::IntersectLineWithPlane<T, Dim>;

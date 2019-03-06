@@ -2,6 +2,7 @@
 #define MOONOLITH_INTERSECT_POLYGON_WITH_H_POLYHEDRON_IMPL_HPP
 
 #include "moonolith_intersect_polygon_with_h_polyhedron.hpp"
+#include "moonolith_intersect_polygons_impl.hpp"
 
 namespace moonolith {
 
@@ -26,23 +27,23 @@ namespace moonolith {
 				bool aligned_with_separating_plane = false;
 
 				bool orginal_vertex[2] = { true, true };
-
-				auto ret = isect_line_with_half_space.apply(line, h_poly.half_spaces[k], isect_line, tol);
+				short ret = isect_line_with_half_space.apply(line, h_poly.half_spaces[k], isect_line, tol);
 
 				switch(ret) {
-					case IntersectLineWithHalfSpace::NO_INTERSECTION: {
+					case IsectLineWithHS::NO_INTERSECTION:
+					{
 					//outside half-space
 						line_outside_h_poly = true;
 						break;
 					}
-					case IntersectLineWithHalfSpace::SEGMENT_FROM_POINT_0: 
+					case IsectLineWithHS::SEGMENT_FROM_POINT_0: 
 					{
 						orginal_vertex[1] = false;
 						line = isect_line;
 						++n_intersected;
 						break;
 					}
-					case IntersectLineWithHalfSpace::SEGMENT_FROM_POINT_1:
+					case IsectLineWithHS::SEGMENT_FROM_POINT_1:
 					{
 					//intersection with separating plane
 						orginal_vertex[0] = false;
@@ -51,16 +52,20 @@ namespace moonolith {
 						break;
 					}
 
-					case IntersectLineWithHalfSpace::INSIDE: {
+					case IsectLineWithHS::INSIDE:
+					{
 					//completely inside
 					// line3 = isect_line; //they are the same
 						break;
 					}
 
-					case IntersectLineWithHalfSpace::ON_BOUNDARY: {
+					case IsectLineWithHS::ON_BOUNDARY:
+					{
 						aligned_with_separating_plane = true;
 						break;
 					}
+
+					default: { assert(false); break; }
 				}
 
 

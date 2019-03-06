@@ -18,7 +18,7 @@ namespace moonolith {
 		using Vector   = typename Polygon3::Vector;
 		using HPolyhedron = moonolith::HPolytope<T, 3>;
 		using Line3    = moonolith::Line<T, 3>;
-		using IntersectLineWithHalfSpace = moonolith::IntersectLineWithHalfSpace<T, 3>;
+		using IsectLineWithHS = moonolith::IntersectLineWithHalfSpace<T, 3>;
 
 		short apply(const Polygon3 &polygon, const HPolyhedron &h_poly, Polygon3 &result, T tol = 1e-10);
 
@@ -26,7 +26,7 @@ namespace moonolith {
 		Line3 line, isect_line;
 		Polygon3 in;
 
-		IntersectLineWithHalfSpace isect_line_with_half_space;
+		IsectLineWithHS isect_line_with_half_space;
 		IntersectConvexPolygons<T, 3> intersect_polygons;
 	};
 

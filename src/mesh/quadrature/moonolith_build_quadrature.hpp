@@ -8,7 +8,6 @@
 #include "moonolith_intersect_polyhedra.hpp"
 #include "moonolith_intersect_polygon_with_h_polyhedron.hpp"
 
-
 //FIXME
 #include "moonolith_map_quadrature_impl.hpp"
 
@@ -35,7 +34,6 @@ namespace moonolith {
 				return false;
 			}
 
-			// auto scale = to.length();
 			map(ref, 1., isect, out);
 			return true;
 		}
@@ -68,6 +66,32 @@ namespace moonolith {
 	private:
 		Polygon2 isect;
 		IntersectConvexPolygons<T, 2> intersect_polygons;
+	};
+
+	template<typename T>
+	class BuildQuadrature< Line<T, 2>, Polygon<T, 2> >  {
+	public:
+		using Line2 	  = moonolith::Line<T, 2>;
+		using Polygon2    = moonolith::Polygon<T, 2>;
+		using Quadrature2 = moonolith::Quadrature<T, 2>;
+
+		bool apply(
+			const Quadrature2 &ref,
+			const Line2 &line,
+			const Polygon2 &poly,
+			Quadrature2 &out)
+		{
+			if(!intersect.apply(line, poly, isect)) {
+				return false;
+			}
+
+			map(ref, 1., isect, out);
+			return true;
+		}
+
+	private:
+		Line2 isect;
+		IntersectPolylineWithConvexPolygon2<T> intersect;
 	};
 
 	template<typename T>

@@ -10,6 +10,7 @@
 #include "clipper/clipper.hpp"
 
 #include <iostream>
+#include <algorithm> 
 
 namespace moonolith {
     
@@ -138,19 +139,18 @@ namespace moonolith {
         Integer coord_2 = 1;
         
         bool transformed = false;
+
         
         if(fabs(normal[1]) > 0.9999) {
             //xz-plane
-            coord_2 = 2;
-            
+            coord_2 = 2;            
         } else if(fabs(normal[0]) > 0.9999) {
             //yz-plane
             coord_1 = 1;
-            coord_2 = 2;
-            
+            coord_2 = 2;            
         } else if(!(fabs(normal[2]) > 0.9999)) {
             //also not xy-plane
-            transformed = true;
+            transformed = true;   
         }
         
         if(transformed) {
@@ -213,7 +213,7 @@ namespace moonolith {
         const auto &left_bound  = local_point[i_min[0]];
         const auto &right_bound = local_point[i_max[0]];
         
-        auto proj_vec = (right_bound - left_bound);
+        proj_vec = (right_bound - left_bound);
         proj_vec /= length(proj_vec);
         
         perp_proj_vec.x = -proj_vec.y;
@@ -255,6 +255,16 @@ namespace moonolith {
         }
         
         sort_scalar_and_index_array(n_points, &local_value[0], index);
+
+        //make sure that the face is oriented according to the normal
+        u = points[index[1]] - points[index[0]];
+        v = points[index[2]] - points[index[0]];
+        w = cross(u, v);
+
+        if(dot(w, normal) < 0.) {
+            std::reverse(index, index + n_points);
+        }
+
         return true;
     }
     

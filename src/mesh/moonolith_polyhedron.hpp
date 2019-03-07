@@ -74,6 +74,7 @@ namespace moonolith {
 			auto n = el_ptr.size();
 			for(std::size_t i = 1; i < n; ++i) {
 				bool ok = el_ptr[i] > el_ptr[i-1];
+				assert( el_ptr[i] - el_ptr[i-1] >= 3 );
 				assert(ok);
 				if(!ok) {
 					return false;
@@ -91,6 +92,42 @@ namespace moonolith {
 					return false;
 				}
 
+			}
+
+			auto b = barycenter();
+			auto n_elements = this->n_elements();
+			for(std::size_t i = 0; i < n_elements; ++i) {
+				auto v1 = el_index[el_ptr[i]];
+				auto v2 = el_index[el_ptr[i] + 1];
+				auto v3 = el_index[el_ptr[i] + 2];
+
+				const auto &p1 = points[v1];
+				const auto &p2 = points[v2];
+				const auto &p3 = points[v3];
+
+				Vector n;
+				normal(p1, p2, p3, n);
+
+				auto dir = p1 - b;
+				auto cos_angle = dot(dir, n);
+
+				assert(cos_angle > 0);
+
+				if(cos_angle <= 0) {
+					return false;
+				}
+			}
+
+			auto n_nodes = this->n_nodes();
+			if(n_nodes == 4) {
+				assert(n_elements == 4);
+				if(n_elements != 4) {
+					return false;
+				}
+			}
+
+			if(n_nodes == 8) {
+				assert(n_elements > 5); //REMOVME
 			}
 
 			return true;
@@ -179,6 +216,12 @@ namespace moonolith {
 				assert(fabs(length(n) - 1.0) < 1e-6);
 				assert( dot(n, u + o - bary) > 0);
 			}
+		}
+
+		void normal(const Point &p1, const Point &p2, const Point &p3, Vector &n) const
+		{
+			n = cross(p2 - p1, p3 - p1);
+			n /= length(n);
 		}	
 
 		void fix_ordering_and_get_normals(Storage<Vector> &normals)

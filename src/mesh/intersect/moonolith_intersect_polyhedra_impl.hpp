@@ -76,9 +76,9 @@ namespace moonolith {
 			}
 		}
 
-			///////////////////////////////////////////////////////////////////////////////////////////////
-			/////////////////////////////////////////////ELEMENTS/////////////////////////////////////////
-			///////////////////////////////////////////////////////////////////////////////////////////////
+		///////////////////////////////////////////////////////////////////////////////////////////////
+		/////////////////////////////////////////////ELEMENTS/////////////////////////////////////////
+		///////////////////////////////////////////////////////////////////////////////////////////////
 
 		map.resize(in_n_points);
 
@@ -123,10 +123,6 @@ namespace moonolith {
 					}
 					
 					return CONTAINED_USE_ORIGINAL;
-
-					//coplanar but inside half space
-					// element_query[e] = TO_BE_KEPT;
-					// continue;
 				} else {
 					element_query[e] = TO_BE_REMOVED;
 					++n_elements_to_be_removed;
@@ -136,7 +132,6 @@ namespace moonolith {
 
 			Integer n_outside_nodes = 0;
 			Integer n_on_plane_nodes = 0;
-
 			for(Integer k = e_begin; k != e_end; ++k) {
 				const Integer node_k   = in.el_index[k];
 				const Integer node_kp1 = (k+1 == e_end)? in.el_index[e_begin] : in.el_index[k+1];
@@ -152,6 +147,7 @@ namespace moonolith {
 				element_query[e] = TO_BE_KEPT;
 			} else if(n_outside_nodes == e_n_nodes) {
 				element_query[e] = TO_BE_REMOVED;
+				++n_elements_to_be_removed;
 			} else {
 				element_query[e] = TO_BE_INTERSECTED;
 			}
@@ -254,6 +250,7 @@ namespace moonolith {
 						}
 
 						auto n_nodes_in_mutated_face = mutated_face.size();
+						
 						if(n_nodes_in_mutated_face >= 3) {
 							const Integer offset = out.el_ptr.back();
 
@@ -266,6 +263,7 @@ namespace moonolith {
 							out.el_ptr.push_back(offset + n_nodes_in_mutated_face);
 
 						} else {
+							assert(false);
 							std::cerr << ("half_space_cut: degenerate face") << std::endl;
 						}
 

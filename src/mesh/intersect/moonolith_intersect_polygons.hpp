@@ -32,8 +32,8 @@ namespace moonolith {
 		Storage<T> H;
 		Integer i_min[2], i_max[2];
 		Vector2 avg;
-		Vector3 v;
-		Vector2 perp_proj_vec;
+		Vector3 u, v, w;
+		Vector2 proj_vec, perp_proj_vec;
 	};
 
 	template<typename T, int Dim>

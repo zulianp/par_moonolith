@@ -7,6 +7,7 @@
 
 #include <vector>
 #include <ostream>
+#include <fstream>
 
 namespace moonolith {
 
@@ -146,6 +147,19 @@ namespace moonolith {
 			}
 
 			os << "\n";
+		}
+
+		bool save_obj(const std::string &path) const
+		{
+			std::ofstream os(path.c_str());
+			if(!os.good()) {
+				os.close();
+				return false;
+			}
+
+			write_obj(os);
+			os.close();
+			return true;
 		}
 
 		void write_obj(std::ostream &os) const

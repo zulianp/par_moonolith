@@ -97,39 +97,14 @@ namespace moonolith {
 		element_query.resize(in_n_elements);
 		std::fill(std::begin(element_query), std::end(element_query), TO_BE_KEPT);
 
-			// out.points.resize(out_n_nodes); //Is it needed?
-
+		bool must_intersect = false;
 		Integer n_elements_to_be_removed = 0;
 		for(Integer e = 0; e < in_n_elements; ++e) {
 			const Integer e_begin   = in.el_ptr[e];
 			const Integer e_end     = in.el_ptr[e+1];
 			const Integer e_n_nodes = e_end - e_begin;
 
-			const auto &n_e = in_normals[e];
-
-			const T element_plane_angle = dot(h.n, n_e);
-
-			if(std::abs(element_plane_angle-1.) < tol) {
-					//coplanar
-
-				const auto v0 = in.el_index[e_begin];
-				const T plane_to_plane_dist = pp_distance[v0]; 
-
-				if(plane_to_plane_dist <= tol) {
-					
-					if(std::abs(plane_to_plane_dist) < tol) {
-						std::cerr << ("coplanar faces should have been handled already but ok...") << std::endl;
-						assert(false);
-					}
-					
-					return CONTAINED_USE_ORIGINAL;
-				} else {
-					element_query[e] = TO_BE_REMOVED;
-					++n_elements_to_be_removed;
-					continue;
-				}
-			}
-
+			Integer n_inside_nodes = 0;
 			Integer n_outside_nodes = 0;
 			Integer n_on_plane_nodes = 0;
 			for(Integer k = e_begin; k != e_end; ++k) {
@@ -141,21 +116,33 @@ namespace moonolith {
 
 				n_outside_nodes  += nq_k == HalfSpace::OUTSIDE || ( nq_k == HalfSpace::ON_PLANE && nq_kp1 != HalfSpace::INSIDE );
 				n_on_plane_nodes += nq_k == HalfSpace::ON_PLANE;
+				n_inside_nodes   += nq_k == HalfSpace::INSIDE || nq_k == HalfSpace::ON_PLANE;
 			}
 
-			if(n_on_plane_nodes == e_n_nodes) {
+			if(n_inside_nodes == e_n_nodes) {
+				element_query[e] = TO_BE_KEPT;
+			} else if(n_on_plane_nodes == e_n_nodes) {
 				element_query[e] = TO_BE_KEPT;
 			} else if(n_outside_nodes == e_n_nodes) {
 				element_query[e] = TO_BE_REMOVED;
 				++n_elements_to_be_removed;
 			} else {
 				element_query[e] = TO_BE_INTERSECTED;
+				must_intersect = true;
 			}
 		}
 
-			///////////////////////////////////////////////////////////////////////////////////////////////
-			/////////////////////////////////////////////INTERSECTIONS/////////////////////////////////////////
-			///////////////////////////////////////////////////////////////////////////////////////////////
+		if(n_elements_to_be_removed == in_n_elements) {
+			return NOT_INTERSECTED;
+		}
+
+		if(!must_intersect) {
+			return CONTAINED_USE_ORIGINAL;
+		}
+
+		///////////////////////////////////////////////////////////////////////////////////////////////
+		/////////////////////////////////////////////INTERSECTIONS/////////////////////////////////////////
+		///////////////////////////////////////////////////////////////////////////////////////////////
 
 		for(Integer i = 0; i < in_n_points; ++i) {
 			if(node_query[i] == HalfSpace::ON_PLANE) {

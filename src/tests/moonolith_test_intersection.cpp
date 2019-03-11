@@ -425,9 +425,9 @@ namespace moonolith {
 		ok = moonolith::intersect_convex_polyhedra(p1, p2, isect); assert(ok);
 		const auto vol_isect = volume(isect);
 
-		{ std::ofstream file("p1.obj");    p1.write_obj(file);    file.close(); }
-		{ std::ofstream file("p2.obj");    p2.write_obj(file);    file.close(); }
-		{ std::ofstream file("isect.obj"); isect.write_obj(file); file.close(); }
+		p1.save_obj("p1.obj");
+		p2.save_obj("p2.obj");
+		isect.save_obj("isect.obj");
 
 		assert(isect.n_elements() == 6);
 		assert(approxeq(vol_isect, 0.9*0.9*0.9, 1e-8));
@@ -458,13 +458,13 @@ namespace moonolith {
 
 	void run_test_intersection()
 	{
-		// intersect_convex_polyhedra_test();
+		intersect_convex_polyhedra_test();
 
-		// oop_intersect_cubes_test();
-		// oop_intersect_convex_polyhedra_with_halfspace_test();
-		// oop_intersect_convex_polyhedra_test();
+		oop_intersect_cubes_test();
+		oop_intersect_convex_polyhedra_with_halfspace_test();
+		oop_intersect_convex_polyhedra_test();
 
-		// test_quadrature_2();
+		test_quadrature_2();
 		test_quadrature_3();
 	}
 }

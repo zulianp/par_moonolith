@@ -30,7 +30,7 @@ namespace test_ {
 
 
 static const int repeat_test = 1;
-// static const int repeat_test = 100000;
+// static const int repeat_test = 1000000;
 
 namespace moonolith {
 
@@ -458,13 +458,13 @@ namespace moonolith {
 
 	void run_test_intersection()
 	{
-		intersect_convex_polyhedra_test();
+		// intersect_convex_polyhedra_test();
 
-		oop_intersect_cubes_test();
-		oop_intersect_convex_polyhedra_with_halfspace_test();
+		// oop_intersect_cubes_test();
+		// oop_intersect_convex_polyhedra_with_halfspace_test();
 		oop_intersect_convex_polyhedra_test();
 
-		test_quadrature_2();
-		test_quadrature_3();
+		// test_quadrature_2();
+		// test_quadrature_3();
 	}
 }

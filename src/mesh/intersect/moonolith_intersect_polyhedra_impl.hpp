@@ -93,7 +93,6 @@ namespace moonolith {
 			}
 		}
 
-
 		element_query.resize(in_n_elements);
 		std::fill(std::begin(element_query), std::end(element_query), TO_BE_KEPT);
 
@@ -158,8 +157,6 @@ namespace moonolith {
 			const Integer e_begin   = in.el_ptr[e];
 			const Integer e_end     = in.el_ptr[e+1];
 			const Integer e_n_nodes = e_end - e_begin;
-
-
 
 			switch(element_query[e]) {
 				case TO_BE_KEPT:

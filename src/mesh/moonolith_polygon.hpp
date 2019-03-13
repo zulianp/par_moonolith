@@ -100,6 +100,23 @@ namespace moonolith {
 		bool convex;
 	};
 
+	template<typename T, int Dim>
+	void make_square(
+		const Vector<T, Dim> &p0,
+		const Vector<T, Dim> &p1,
+		const Vector<T, Dim> &p2,
+		const Vector<T, Dim> &p3,
+		Polygon<T, Dim> &poly,
+		const bool convex = true)
+	{
+		poly.resize(4);
+		poly[0] = p0;
+		poly[1] = p1;
+		poly[2] = p2;
+		poly[3] = p3;
+		poly.convex = convex;
+	}
+
 }
 
 #endif //MOONOLITH_POLYGON_HPP

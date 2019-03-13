@@ -16,6 +16,7 @@ namespace moonolith {
 	class HPolytope {
 	public:
 		using Vector = moonolith::Vector<T, Dim>;
+		using Point = Vector;
 		using HalfSpace = moonolith::HalfSpace<T, Dim>;
 		Storage<HalfSpace> half_spaces;
 
@@ -44,6 +45,38 @@ namespace moonolith {
 
 				assert(std::abs(length(n) -1.) < 1e-6);
 			}
+		}
+
+		void make(const Polygon<T, Dim> &in)
+		{
+			assert(Dim == 2);
+
+			Vector dir;
+
+			auto n_half_spaces = in.size();
+			half_spaces.resize(n_half_spaces);
+			for(std::size_t i = 0; i < n_half_spaces; ++i) {
+				auto ip1 = (i+1 == n_half_spaces)? 0 : i + 1;
+				auto &n = half_spaces[i].n;
+				auto &d = half_spaces[i].d;
+
+				dir = in[ip1] - in[i];
+				n.x = dir.y;
+				n.y = -dir.x;
+				n /= length(n);
+				d = dot(n, in[i]);
+			}
+		}
+
+		bool contains(const Point &p, const T tol = 1e-10) const
+		{
+			for(const auto &h : half_spaces) {
+				if(!h.inside(p, tol)) {
+					return false;
+				}
+			}
+
+			return true;
 		}
 
 		void describe(std::ostream &os) const {

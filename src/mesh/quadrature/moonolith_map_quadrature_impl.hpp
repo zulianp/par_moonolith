@@ -57,9 +57,12 @@ namespace moonolith {
 	};
 
 	template<typename T, int Dim>
-	class TriangleTransform final {
+	class TriangleTransform {};
+
+	template<typename T>
+	class TriangleTransform<T, 2> final {
 	public:
-		using Point = moonolith::Vector<T, Dim>;
+		using Point = moonolith::Vector<T, 2>;
 
 		TriangleTransform() {}
 
@@ -73,12 +76,42 @@ namespace moonolith {
 			u2 = p3 - o;
 		}
 
-		inline void apply(const Vector<T, 2> &in, Point &out) const {
+		inline void apply(const Point &in, Point &out) const {
 			out = o + u1 * in.x + u2 * in.y;
 		}
 
 		inline T volume() const {
 			return 0.5 * (u1.x * u2.y - u2.x * u1.y);
+		}
+
+		Point o;
+		Point u1;
+		Point u2;
+	};
+
+	template<typename T>
+	class TriangleTransform<T, 3> final {
+	public:
+		using Point = moonolith::Vector<T, 3>;
+
+		TriangleTransform() {}
+
+		TriangleTransform(const Point &p1, const Point &p2, const Point &p3)
+		: o(p1), u1(p2 - p1), u2(p3 - p1)
+		{}
+
+		inline void reinit(const Point &p2, const Point &p3)
+		{
+			u1 = p2 - o;
+			u2 = p3 - o;
+		}
+
+		inline void apply(const moonolith::Vector<T, 2> &in, Point &out) const {
+			out = o + u1 * in.x + u2 * in.y;
+		}
+
+		inline T volume() const {
+			return 0.5 * length(cross(u1, u2));
 		}
 
 		Point o;
@@ -153,6 +186,7 @@ namespace moonolith {
 			trafo.reinit(poly[i-1], poly[i]);
 
 			const auto rescaling = trafo.volume() * scale;
+			assert(rescaling > 0.);
 			for(std::size_t k = 0; k < n_ref_points; ++k, ++quad_index) {
 				trafo.apply(ref.points[k], out.points[quad_index]);
 				out.weights[quad_index] = ref.weights[k] * rescaling;

@@ -35,6 +35,11 @@ namespace moonolith {
 			return std::abs(signed_dist(p)) < tol;
 		}
 
+		inline bool inside(const Point &p, const T tol) const
+		{
+			return signed_dist(p) < tol;
+		}
+
 		inline bool intersect_plane(
 			const Point &ray_origin,
 			const Vector &ray_dir,

@@ -436,12 +436,12 @@ namespace moonolith {
 
 	void test_quadrature_23()
 	{
-		using Polygon3 = moonolith::Polygon<double, 3>;
+		using Polygon3   = moonolith::Polygon<double, 3>;
 		using Polyhedron = moonolith::Polyhedron<double>;
 		BuildQuadrature<Polygon3, Polyhedron> build_q;
 
 		Quadrature2<double> in_q;
-		in_q.points.push_back({0.5, 0.5});
+		in_q.points.push_back({0.1767, 0.1767});
 		in_q.weights.push_back(1.);
 
 		Quadrature3<double> out_q;
@@ -449,22 +449,91 @@ namespace moonolith {
 		Polygon3 p1;
 		Polyhedron p2;
 
-		// make_cube({0., 0., 0.},  { 1., 0.9, 1.}, p1);
-		make_cube({0.0, 0., 0.1},{ 0.9, 1., 1.}, p2);
+		make_square<double, 3>(
+			{0., 0., 0.},
+			{1., 0., 1.},
+			{1., 1., 1.},
+			{0., 1., 0.},
+			p1
+		);
+
+		make_cube({0.0, 0.0, 0.0},{ 1., 1., 1.}, p2);
 
 		bool ok = build_q.apply(in_q, p1, p2, out_q);
 		assert(ok);
+		assert(out_q.n_points() == 2);
+
+		auto a = p1.area();
+		auto b = out_q.weights[0] + out_q.weights[1];
+
+		assert(approxeq(a, b, 1e-8));
+
+		make_cube({0.0, 0.0, 0.0},{ 0.5, 0.5, 0.5}, p2);
+
+		ok = build_q.apply(in_q, p1, p2, out_q);
+		assert(ok);
+		assert(out_q.n_points() == 2);
+
+		//1/4 of the area
+		a = 0.25 * p1.area();
+		b = out_q.weights[0] + out_q.weights[1];
+
+		assert(approxeq(a, b, 1e-8));
+	}
+
+	void test_point_intersection_2()
+	{
+		using Polygon2   = moonolith::Polygon<double, 2>;
+		using HPolytope2 = moonolith::HPolytope<double, 2>;
+		using Point2     = moonolith::Vector<double, 2>;
+		
+		Polygon2 p1;
+		make_square<double, 2>(
+			{0., 0.},
+			{1., 0.},
+			{1., 1.},
+			{0., 1.},
+			p1
+		);
+
+
+		Point2 p2(0.5, 0.5);
+
+		HPolytope2 h;
+		h.make(p1);
+
+		assert(h.contains(p2));
+	}
+
+	void test_point_intersection_3()
+	{
+		using Polyhedron = moonolith::Polyhedron<double>;
+		using HPolytope3 = moonolith::HPolytope<double, 3>;
+		using Point3     = moonolith::Vector<double, 3>;
+		
+		Polyhedron p1;
+		make_cube({0.0, 0.0, 0.0},{ 1., 1., 1.}, p1);
+
+		Point3 p2(0.5, 0.5, 0.5);
+
+		HPolytope3 h;
+		h.make(p1);
+
+		assert(h.contains(p2));
 	}
 
 	void run_test_intersection()
 	{
-		// intersect_convex_polyhedra_test();
+		intersect_convex_polyhedra_test();
 
-		// oop_intersect_cubes_test();
-		// oop_intersect_convex_polyhedra_with_halfspace_test();
+		oop_intersect_cubes_test();
+		oop_intersect_convex_polyhedra_with_halfspace_test();
 		oop_intersect_convex_polyhedra_test();
 
-		// test_quadrature_2();
-		// test_quadrature_3();
+		test_quadrature_2();
+		test_quadrature_3();
+		test_quadrature_23();
+		test_point_intersection_2();
+		test_point_intersection_3();
 	}
 }

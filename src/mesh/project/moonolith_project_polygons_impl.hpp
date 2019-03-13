@@ -2,6 +2,8 @@
 #define MOONOLITH_PROJECT_POLYGONS_IMPL_HPP
 
 #include "moonolith_project_polygons.hpp"
+#include "moonolith_profiler.hpp"
+#include "moonolith_project_points.hpp"
 
 namespace moonolith {
 

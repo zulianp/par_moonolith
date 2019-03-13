@@ -7,40 +7,10 @@
 #include "moonolith_intersect_polygons.hpp"
 #include "moonolith_triangulate.hpp"
 
+
 namespace moonolith {
 
-	template<typename T, int Dim, int SubDim>
-	inline static void project_points(
-		const HouseholderTransformation<T, Dim> &trafo,
-		const Vector<T, Dim> &translation,
-		const Storage<Vector<T, Dim>> &in,
-		Storage<Vector<T, SubDim>> &out)
-	{
-		auto n_points = in.size();
-		out.resize(n_points);
-
-		Vector<T, Dim> temp;
-		for(std::size_t i = 0; i < n_points; ++i) {
-			temp = in[i] - translation;
-			trafo.apply(temp, out[i]);
-		}
-	}
-
-	template<typename T, int Dim, int SubDim>
-	inline static void unproject_points(
-		const HouseholderTransformation<T, Dim> &trafo,
-		const Vector<T, Dim> &translation,
-		const Storage<Vector<T, SubDim>> &in,
-		Storage<Vector<T, Dim>> &out)
-	{
-		auto n_points = in.size();
-		out.resize(n_points);
-
-		for(std::size_t i = 0; i < n_points; ++i) {
-			trafo.apply(in[i], out[i]);
-			out[i] += translation;
-		}
-	}
+	
 
 	template<typename T>
 	class Project3 {
@@ -64,6 +34,7 @@ namespace moonolith {
 			Storage<T>        &composite_q_weights
 		);
 
+	private:
 		void map_quadrature_rule(
 			const Storage<Vector2> &q_points,
 			const Storage<T> &q_weights,
@@ -74,7 +45,7 @@ namespace moonolith {
 			Storage<T>  &composite_q_weights
 		);
 
-	private:
+	// private:
 		HouseholderTransformation<T, 3> trafo;
 		Vector3 np1;
 		Vector2 u, v;

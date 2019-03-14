@@ -20,16 +20,18 @@ namespace moonolith {
 		using Vector3  = typename Polygon3::Vector;
 		using Plane3   = moonolith::Plane<T, 3>;
 
+		ProjectConvexPolygons(const T &accept_angle = -0.5)
+		: accept_angle(accept_angle)
+		{}
 
 		//onto general plane
 		bool project_intersect_and_map_quadrature(
 			const Polygon3 &poly1,
 			const Polygon3 &poly2,
-			const Plane3 &plane,
+			const Plane3   &plane,
 			//ref-quad-rule
 			const Quadrature2<T>  &ref_q,
-			const T weight,
-			Quadrature3<T>  &plane_q
+			Quadrature3<T>        &plane_q
 		);
 
 		//using polygon plane
@@ -43,7 +45,9 @@ namespace moonolith {
 		);
 
 	private:
+		T accept_angle;
 		AffineTransform<T, 3> trafo;
+		HouseholderTransformation<T, 3> householder_trafo;
 		Polygon2 isect, ref_poly_onto, ref_poly_projected;
 		Polygon3 isect_onto, isect_projected;
 		IntersectConvexPolygons<T, 2> isect_convex_poly;

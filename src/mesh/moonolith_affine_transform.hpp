@@ -35,6 +35,21 @@ namespace moonolith {
 			for(int i = 0; i < Dim; ++i) {
 				const auto offset = i * Dim;
 				for(int j = 0; j < Dim; ++j) {
+					out[j] += mat[offset + j] * in[i];
+				}
+			}
+		}
+
+		/// @brief out = A^-T in
+		void apply_inverse_to_direction(const Vector &in, Vector &out) const
+		{
+			for(int i = 0; i < Dim; ++i) {
+				out[i] = 0.;
+			}
+
+			for(int i = 0; i < Dim; ++i) {
+				const auto offset = i * Dim;
+				for(int j = 0; j < Dim; ++j) {
 					out[j] += mat_inv[offset + j] * in[i];
 				}
 			}

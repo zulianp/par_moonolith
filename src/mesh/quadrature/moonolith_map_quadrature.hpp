@@ -88,6 +88,15 @@ namespace moonolith {
 		const Line<T, Dim> &poly,
 		Quadrature<T, Dim> &out
 	);
+
+	template<int Dim, typename T>
+	void map(
+		const Quadrature2<T> &ref,
+		const T &scale,
+		const Storage<Vector<T, Dim>> &points,
+		const Storage<int> &tri,
+		Quadrature<T, Dim> &out
+	);
 }
 
 #endif //MOONOLITH_MAP_QUADRATURE_HPP

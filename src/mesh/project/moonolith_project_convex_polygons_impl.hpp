@@ -2,8 +2,70 @@
 #define MOONOLITH_PROJECT_CONVEX_POLYGONS_IMPL_HPP
 
 #include "moonolith_project_convex_polygons.hpp"
+#include "moonolith_project_points.hpp"
+#include <cassert>
 
 namespace moonolith {
+
+	template<typename T>
+	bool ProjectConvexPolygons<T>::project_intersect_and_map_quadrature(
+		const Polygon3 &poly1,
+		const Polygon3 &poly2,
+		const Plane3 &plane,
+		//ref-quad-rule
+		const Quadrature2<T>  &ref_q,
+		Quadrature3<T>        &plane_q
+	)
+	{
+		u = poly1[1] - poly1[0];
+		v = poly1[2] - poly1[0];
+		projected_normal = normalize(cross(u, v));
+		
+		u = poly2[1] - poly2[0];
+		v = poly2[2] - poly2[0];
+		onto_normal = normalize(cross(u, v));
+		
+		auto angle1 = dot(projected_normal, plane.n);
+		auto angle2 = dot(onto_normal, plane.n);
+		
+		if(angle1 >= accept_angle || angle2 >= accept_angle) { return false; }
+
+		v = plane.n;
+		v.z += 1.;
+		auto len = length(v);
+		v /= len;
+
+		householder_trafo.init(v);
+
+		project_points(
+				householder_trafo,
+				plane.p,
+				poly1.points,
+				ref_poly_projected.points
+		);
+
+		project_points(
+				householder_trafo,
+				plane.p,
+				poly2.points,
+				ref_poly_onto.points
+		);
+
+		//intersect
+		if(!isect_convex_poly.apply(ref_poly_projected, ref_poly_onto, isect)) {
+			return false;
+		}
+
+		unproject_points(householder_trafo, plane.p, isect.points, isect_onto.points);
+
+		map(ref_q,
+			1., //left unscaled
+			isect_onto,
+			plane_q
+		);
+
+		return true;
+	}
 
 	template<typename T>
 	bool ProjectConvexPolygons<T>::project_intersect_and_map_quadrature(
@@ -25,8 +87,6 @@ namespace moonolith {
 
 			auto angle = dot(onto_normal, projected_normal);
 
-			//FIXME make it parametrizable
-			const T accept_angle = -0.5; 
 			if(angle >= accept_angle) { return false; }
 
 			v = onto[0] + onto_normal;
@@ -46,6 +106,8 @@ namespace moonolith {
 			if(area < 0) {
 				ref_poly_projected.reverse();
 			}
+
+			assert(ref_poly_onto.area() > 0.);
 
 			auto noto_n_points = onto.size();
 			ref_poly_onto.resize(proj_n_points);
@@ -82,7 +144,8 @@ namespace moonolith {
 
 			//construct 3D plane of the projected in the "onto" reference system
 			trafo.apply_inverse(projected[0], projected_plane.p);
-			trafo.apply_to_direction(projected_normal, projected_plane.n);
+			trafo.apply_inverse_to_direction(projected_normal, projected_plane.n);
+			projected_plane.n /= length(projected_plane.n);
 
 			const auto line_proj = projected_plane.n[2];
 

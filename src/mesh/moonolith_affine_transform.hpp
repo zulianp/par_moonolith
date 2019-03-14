@@ -108,7 +108,7 @@ namespace moonolith {
 		mat_inv[3] =  mat[0]/det;
 
 		b_inv.x = -(mat_inv[0] * b.x + mat_inv[1] * b.y);
-		b_inv.y = -(mat_inv[1] * b.x + mat_inv[2] * b.y);
+		b_inv.y = -(mat_inv[2] * b.x + mat_inv[3] * b.y);
 		return true;
 	}
 

@@ -334,6 +334,19 @@ namespace moonolith {
 		}
 	};
 
+	template<typename T, int Dim>
+	bool approxeq(const Vector<T, Dim> &left, const Vector<T, Dim> &right, const T tol = 1e-10)
+	{
+		using std::abs;
+		for(int i = 0; i < Dim; ++i) {
+			if(abs(left[i] - right[i]) > tol) {
+				return false;
+			}
+		}
+
+		return true;
+	} 
+
 }
 
 #endif //<MOONOLITH_VECTOR_HPP

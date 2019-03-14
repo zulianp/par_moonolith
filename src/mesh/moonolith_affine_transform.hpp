@@ -23,7 +23,21 @@ namespace moonolith {
 					out[i] += mat[offset + j] * in[j];
 				}
 			}
+		}
 
+		/// @brief out = A^T in
+		void apply_to_direction(const Vector &in, Vector &out) const
+		{
+			for(int i = 0; i < Dim; ++i) {
+				out[i] = 0.;
+			}
+
+			for(int i = 0; i < Dim; ++i) {
+				const auto offset = i * Dim;
+				for(int j = 0; j < Dim; ++j) {
+					out[j] += mat_inv[offset + j] * in[i];
+				}
+			}
 		}
 
 		void apply_inverse(const Point &in, Point &out) const
@@ -38,7 +52,7 @@ namespace moonolith {
 			}
 		}
 
-	private:
+	// private:
 		std::array<T, Dim*Dim> mat, mat_inv;
 		Vector b, b_inv;
 	};

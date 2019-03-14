@@ -120,65 +120,65 @@ static void polygon_make_ccw_2(const SizeType n_points, Scalar *polygon)
  // @param projection_master is element of return x 3
  // @param projection_slave  is element of return x 3
  // @return the number of intersection points
-static SizeType project_surface_poly_onto_ref_poly(const SizeType n_dims,
-	const SizeType n_points_master, const Scalar * poly_master,
-	const SizeType n_points_slave,  const Scalar * poly_slave,
-	Scalar * projection_master, Scalar * projection_slave)
-{
-	Scalar normal 		   [MAX_N_DIMS];
-	Scalar projected_master[MAX_SHAPE_FUNCS * (MAX_N_DIMS-1)];
-	Scalar projected_slave [MAX_SHAPE_FUNCS * (MAX_N_DIMS-1)];
+	static SizeType project_surface_poly_onto_ref_poly(const SizeType n_dims,
+		const SizeType n_points_master, const Scalar * poly_master,
+		const SizeType n_points_slave,  const Scalar * poly_slave,
+		Scalar * projection_master, Scalar * projection_slave)
+	{
+		Scalar normal 		   [MAX_N_DIMS];
+		Scalar projected_master[MAX_SHAPE_FUNCS * (MAX_N_DIMS-1)];
+		Scalar projected_slave [MAX_SHAPE_FUNCS * (MAX_N_DIMS-1)];
 
-	remove_last_dim(n_dims, n_points_master, poly_master, projected_master);
+		remove_last_dim(n_dims, n_points_master, poly_master, projected_master);
 
-	polygon_make_ccw_2(n_points_master, projected_master);
+		polygon_make_ccw_2(n_points_master, projected_master);
 
-	SizeType n_vertices_result = 0;
-	if(!intersect_convex_polygons(
-		n_points_slave, poly_slave, 
-		n_points_master, projected_master, 
-		&n_vertices_result, projected_slave, 
-		DEFAULT_TOLLERANCE)) {
-		return 0;
-}
+		SizeType n_vertices_result = 0;
+		if(!intersect_convex_polygons(
+			n_points_slave, poly_slave, 
+			n_points_master, projected_master, 
+			&n_vertices_result, projected_slave, 
+			DEFAULT_TOLLERANCE)) {
+			return 0;
+	}
 
-const Vector3 u = vec_3(poly_master[3] - poly_master[0], 
-	poly_master[4] - poly_master[1], 
-	poly_master[5] - poly_master[2]);
+	const Vector3 u = vec_3(poly_master[3] - poly_master[0], 
+		poly_master[4] - poly_master[1], 
+		poly_master[5] - poly_master[2]);
 
-const Vector3 v = vec_3(poly_master[6] - poly_master[0], 
-	poly_master[7] - poly_master[1], 
-	poly_master[8] - poly_master[2]);
+	const Vector3 v = vec_3(poly_master[6] - poly_master[0], 
+		poly_master[7] - poly_master[1], 
+		poly_master[8] - poly_master[2]);
 
-const Vector3 n = normalize(cross(u, v));
+	const Vector3 n = normalize(cross(u, v));
 
-normal[0] = n[0];
-normal[1] = n[1];
-normal[2] = n[2];
+	normal[0] = n[0];
+	normal[1] = n[1];
+	normal[2] = n[2];
 
-const Scalar d = dot_n(n_dims, normal, poly_master);
-const Scalar line_proj = n[2];
+	const Scalar d = dot_n(n_dims, normal, poly_master);
+	const Scalar line_proj = n[2];
 
-		//project isect back to master
-for(SizeType i = 0; i < n_vertices_result; ++i) {
-	const SizeType i2 = i * 2;
-	const SizeType i3 = i * 3;
+			//project isect back to master
+	for(SizeType i = 0; i < n_vertices_result; ++i) {
+		const SizeType i2 = i * 2;
+		const SizeType i3 = i * 3;
 
-			////////////////////////////////////////////////////////////////////
-	projection_master[i3] 	  = projected_slave[i2];
-	projection_master[i3 + 1] = projected_slave[i2 + 1];
-	projection_master[i3 + 2] = 0;
+				////////////////////////////////////////////////////////////////////
+		projection_master[i3] 	  = projected_slave[i2];
+		projection_master[i3 + 1] = projected_slave[i2 + 1];
+		projection_master[i3 + 2] = 0;
 
-	const Scalar point_dist   = point_plane_distance(n_dims, normal, d, &projection_master[i3]);
-	projection_master[i3 + 2] = -point_dist / line_proj; 
+		const Scalar point_dist   = point_plane_distance(n_dims, normal, d, &projection_master[i3]);
+		projection_master[i3 + 2] = -point_dist / line_proj; 
 
-			////////////////////////////////////////////////////////////////////
-	projection_slave[i3] 	 = projected_slave[i2];
-	projection_slave[i3 + 1] = projected_slave[i2 + 1];
-	projection_slave[i3 + 2] = 0;
-}
+				////////////////////////////////////////////////////////////////////
+		projection_slave[i3] 	 = projected_slave[i2];
+		projection_slave[i3 + 1] = projected_slave[i2 + 1];
+		projection_slave[i3 + 2] = 0;
+	}
 
-return n_vertices_result;
+	return n_vertices_result;
 }
 
 

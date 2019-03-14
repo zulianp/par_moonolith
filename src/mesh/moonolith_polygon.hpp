@@ -87,6 +87,8 @@ namespace moonolith {
 			return points.empty();
 		}
 
+		void reverse();
+
 		T area() const;
 		Point barycenter() const;
 		

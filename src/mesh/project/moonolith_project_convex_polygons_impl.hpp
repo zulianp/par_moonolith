@@ -7,85 +7,110 @@ namespace moonolith {
 
 	template<typename T>
 	bool ProjectConvexPolygons<T>::project_intersect_and_map_quadrature(
-		const Polygon3 &poly1,
-		const Polygon3 &poly2,
-		const Plane3 &plane,
-			//ref-quad-rule
-		const Storage<Vector2> &q_points,
-		const Storage<T> &q_weights,
-		const T weight,
-		Storage<Vector3>  &composite_q_points,
-		Storage<T>        &composite_q_weights
-		)
-	{
+		const Polygon3 &projected,
+		const Polygon3 &onto,
+		const Quadrature2<T>  &ref_q,
+		Quadrature3<T>  &projected_q,
+		Quadrature3<T>  &onto_q)
+		{
+			bool ok;
 
-		return false;
+			u = onto[1] - onto[0];
+			v = onto[2] - onto[0];
+			onto_normal = normalize(cross(u, v));
 
-// 		using namespace libMesh;
+			u = projected[1] - projected[0];
+			v = projected[2] - projected[0];
+			projected_normal = normalize(cross(u, v));
 
-// 		typedef Intersector::Scalar Scalar;
+			auto angle = dot(onto_normal, projected_normal);
 
-// 		const int dim = 3;
+			//FIXME make it parametrizable
+			const T accept_angle = -0.5; 
+			if(angle >= accept_angle) { return false; }
 
-// 		Scalar A   [3 * 3], b   [3];
-// 		Scalar Ainv[3 * 3], binv[3];
+			v = onto[0] + onto_normal;
+			ok = make(onto[0], onto[1], onto[2], v, trafo); assert(ok);
 
-// //		Scalar normal_master[3];
-// //		Scalar normal_slave [3];
+			auto proj_n_points = projected.size();
+			ref_poly_projected.resize(proj_n_points);
+			
+			for(std::size_t i = 0; i < proj_n_points; ++i) {
+				trafo.apply_inverse(projected[i], v);
+				//remove last dimension for orthogonal projection
+				ref_poly_projected[i].x = v.x;
+				ref_poly_projected[i].y = v.y;
+			}
 
-// 		Scalar isect_1[MAX_N_ISECT_POINTS * 3];
-// 		Scalar isect_2[MAX_N_ISECT_POINTS * 3];
+			const T area = ref_poly_projected.area();
+			if(area < 0) {
+				ref_poly_projected.reverse();
+			}
 
-// 		libMesh::DenseMatrix<libMesh::Real> ref_polygon_1(polygon_1.m(), polygon_1.n());
-// 		libMesh::DenseMatrix<libMesh::Real> ref_polygon_2(polygon_2.m(), polygon_2.n());
-// 		libMesh::DenseMatrix<libMesh::Real> clipper_2(polygon_1.m(), 2);
+			auto noto_n_points = onto.size();
+			ref_poly_onto.resize(proj_n_points);
 
-// 		ref_polygon_1.resize(polygon_1.m(), polygon_1.n());
-// 		clipper_2.resize(polygon_1.m(), dim - 1);
-// 		ref_polygon_2.resize(polygon_2.m(), polygon_2.n());
+			for(std::size_t i = 0; i < proj_n_points; ++i) {
+				trafo.apply_inverse(onto[i], v);
+				//remove last dimension for orthogonal projection
+				ref_poly_onto[i].x = v.x;
+				ref_poly_onto[i].y = v.y;
+			}
 
-// 		Intersector::triangle_make_affine_transform_3(&polygon_2.get_values()[0], A, b);
-// 		Intersector::make_inverse_affine_transform_3(A, b, Ainv, binv);
+			//intersect
+			if(!isect_convex_poly.apply(ref_poly_projected, ref_poly_onto, isect)) {
+				return false;
+			}
 
-// 		Intersector::apply_affine_transform_3(Ainv, binv,
+			auto isect_n_points = isect.size();
 
-// 										 polygon_1.m(),
-// 										 &polygon_1.get_values()[0],
-// 										 &ref_polygon_1.get_values()[0]);
+			isect_projected.resize(isect_n_points);
+			isect_onto.resize(isect_n_points);
 
-// 		//FIXME could store reference instead of computing it each time
-// 		Intersector::apply_affine_transform_3(Ainv, binv, polygon_2.m(),
-// 										 &polygon_2.get_values()[0],
-// 										 &ref_polygon_2.get_values()[0]);
+			for(std::size_t i = 0; i < isect_n_points; ++i) {
+				//add last dimension
+				v.x = isect[i].x;
+				v.y = isect[i].y;
+				v.z = 0.;
+				
+				//ref-coords
+				isect_projected[i] = v;
 
+				//global coords
+				trafo.apply(v, isect_onto[i]);
+			}
 
-// 		for(uint i = 0; i < polygon_1.m(); ++i) {
-// 			clipper_2(i, 0) = ref_polygon_2(i, 0);
-// 			clipper_2(i, 1) = ref_polygon_2(i, 1);
-// 		}
+			//construct 3D plane of the projected in the "onto" reference system
+			trafo.apply_inverse(projected[0], projected_plane.p);
+			trafo.apply_to_direction(projected_normal, projected_plane.n);
 
-// 		const int n_projection_points = Intersector::project_surface_poly_onto_ref_poly(
-// 																				   dim,
-// 																				   ref_polygon_1.m(), &ref_polygon_1.get_values()[0],
-// 																				   polygon_2.m(),     &clipper_2.get_values()[0],
-// 																				   isect_1, isect_2);
+			const auto line_proj = projected_plane.n[2];
 
+			//project isect back to master
+			for(std::size_t i = 0; i < isect_n_points; ++i) {
+				// isect_projected
+				v = isect_projected[i];
+				const T point_dist = projected_plane.signed_dist(v);
+				v.z = -point_dist / line_proj; 
 
-// 		// plot_polygon(clipper_2.n(),     clipper_2.m(),      &clipper_2.get_values()[0], "clipper");
-// 		// plot_polygon(ref_polygon_1.n(), ref_polygon_1.m(),  &ref_polygon_1.get_values()[0], "clipped");
-// 		// plot_polygon(3, n_projection_points,  isect_1, "clipper_isect");
-// 		// plot_polygon(3, n_projection_points,  isect_2, "clipped_isect");
+				//global coords
+				trafo.apply(v, isect_projected[i]);
+			}
 
-// 		if(!n_projection_points) {
-// 			return false;
-// 		}
+			//map quadrature points to global coordinates
+			map(ref_q,
+				1./onto.area(),
+				isect_onto,
+				onto_q
+			);
 
-// 		projection_1.resize(n_projection_points, 3);
-// 		projection_2.resize(n_projection_points, 3);
+			map(ref_q,
+				1./projected.area(),
+				isect_projected,
+				projected_q
+			);
 
-// 		Intersector::apply_affine_transform_3(A, b, n_projection_points, isect_1, &projection_1.get_values()[0]);
-// 		Intersector::apply_affine_transform_3(A, b, n_projection_points, isect_2, &projection_2.get_values()[0]);
-// 		return true;
+			return true;
 	}
 
 }

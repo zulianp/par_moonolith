@@ -6,6 +6,8 @@
 #include "moonolith_householder.hpp"
 #include "moonolith_intersect_polygons.hpp"
 #include "moonolith_triangulate.hpp"
+#include "moonolith_map_quadrature.hpp"
+#include "moonolith_affine_transform.hpp"
 
 namespace moonolith {
 	template<typename T>
@@ -18,17 +20,36 @@ namespace moonolith {
 		using Vector3  = typename Polygon3::Vector;
 		using Plane3   = moonolith::Plane<T, 3>;
 
+
+		//onto general plane
 		bool project_intersect_and_map_quadrature(
 			const Polygon3 &poly1,
 			const Polygon3 &poly2,
 			const Plane3 &plane,
 			//ref-quad-rule
-			const Storage<Vector2> &q_points,
-			const Storage<T> &q_weights,
+			const Quadrature2<T>  &ref_q,
 			const T weight,
-			Storage<Vector3>  &composite_q_points,
-			Storage<T>        &composite_q_weights
+			Quadrature3<T>  &plane_q
 		);
+
+		//using polygon plane
+		bool project_intersect_and_map_quadrature(
+			const Polygon3 &projected,
+			const Polygon3 &onto,
+			//ref-quad-rule
+			const Quadrature2<T>  &q_ref,
+			Quadrature3<T>  &projected_q,
+			Quadrature3<T>  &onto_q
+		);
+
+	private:
+		AffineTransform<T, 3> trafo;
+		Polygon2 isect, ref_poly_onto, ref_poly_projected;
+		Polygon3 isect_onto, isect_projected;
+		IntersectConvexPolygons<T, 2> isect_convex_poly;
+		IntersectPolygons<T, 2> isect_poly;
+		Vector3 u, v, onto_normal, projected_normal;
+		Plane3 projected_plane;
 	};
 
 }

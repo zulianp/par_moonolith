@@ -3,10 +3,12 @@
 #include "moonolith_test_trees.hpp"
 #include "moonolith_test_spatial_hashing.hpp"
 #include "moonolith_test_intersection.hpp"
+#include "moonolith_mesh_test.hpp"
 
 namespace moonolith {
 	void run_tests() {
 		run_test_intersection();
+		run_mesh_test();
 		run_test_trees();
 		run_test_mpi();
 		run_test_spatial_hashing();

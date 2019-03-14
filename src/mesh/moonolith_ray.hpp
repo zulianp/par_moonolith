@@ -11,16 +11,6 @@ namespace moonolith {
 		Vector<T, Dim> o, dir;
 	};
 
-	template<typename T, int Dim>
-	class Shape {
-	public:
-		virtual ~Shape() {}
-
-		virtual bool intersect(
-			const Ray<T, Dim> &ray,
-			T &t) = 0;
-	};
-
 }
 
 #endif //MOONOLITH_RAY_HPP

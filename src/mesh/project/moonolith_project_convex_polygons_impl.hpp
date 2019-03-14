@@ -32,8 +32,7 @@ namespace moonolith {
 
 		v = plane.n;
 		v.z += 1.;
-		auto len = length(v);
-		v /= len;
+		v /= length(v);
 
 		householder_trafo.init(v);
 

@@ -35,7 +35,7 @@ namespace moonolith {
 			for(int i = 0; i < Dim; ++i) {
 				const auto offset = i * Dim;
 				for(int j = 0; j < Dim; ++j) {
-					out[j] += mat[offset + j] * in[i];
+					out[j] += mat_inv[offset + j] * in[i];
 				}
 			}
 		}
@@ -50,7 +50,7 @@ namespace moonolith {
 			for(int i = 0; i < Dim; ++i) {
 				const auto offset = i * Dim;
 				for(int j = 0; j < Dim; ++j) {
-					out[j] += mat_inv[offset + j] * in[i];
+					out[j] += mat[offset + j] * in[i];
 				}
 			}
 		}

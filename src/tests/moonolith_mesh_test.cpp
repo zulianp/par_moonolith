@@ -4,10 +4,11 @@
 
 namespace moonolith {
 
-	void test_affine_trafo2()
+	void test_affine_trafo_2()
 	{
 		using AT2 = moonolith::AffineTransform<double, 2>;
 		using Point2 = moonolith::Vector<double, 2>;
+		using Vector2 = moonolith::Vector<double, 2>;
 
 		AT2 t;
 		make({0., 0.}, {1., 0.}, {0., 1.}, t);
@@ -19,24 +20,48 @@ namespace moonolith {
 		t.apply(p_in,  p_out);
 		t.apply_inverse(p_out, p_actual);
 
+		//test identity
 		assert(approxeq(p_in, p_out, 1e-10));
 		assert(approxeq(p_in, p_actual, 1e-10));
 
-		make({0.1, 0.}, {1.1, 0.}, {1.1, 1.}, t);
+
+		Point2 p1 = {0.1, 0.};
+		Point2 p2 = {1.1, 0.};
+		Point2 p3 = {1.1, 1.};
+
+		make(p1, p2, p3, t);
 
 		t.apply(p_in,  p_out);
 		t.apply_inverse(p_out, p_actual);
 
 		Point2 p_trafo(0.3, 0.1);
 
+		//test actual transformation
 		assert(approxeq(p_trafo, p_out, 1e-10));
 		assert(approxeq(p_in, p_actual, 1e-10));
+
+		//test normal transformation
+		Vector2 v = p3 - p2;
+		Vector2 n(v.y, -v.x);
+		n /= length(n);
+
+		assert(approxeq(n, {1., 0.}, 1e-10));
+
+		Vector2 n_ref;
+		t.apply_inverse_to_direction(n, n_ref);
+		n_ref /= length(n_ref);
+
+		Vector2 expected(1., 1.);
+		expected /= length(expected);
+
+		assert(approxeq(n_ref, expected, 1e-10));
 	}
 
-	void test_affine_trafo3()
+	void test_affine_trafo_3()
 	{
 		using AT3 = moonolith::AffineTransform<double, 3>;
 		using Point3 = moonolith::Vector<double, 3>;
+		using Vector3 = moonolith::Vector<double, 3>;
 
 		AT3 t;
 		make({0., 0., 0.}, {1., 0., 0.}, {0., 1., 0.}, {0., 0., 1.}, t);
@@ -48,23 +73,41 @@ namespace moonolith {
 		t.apply(p_in,  p_out);
 		t.apply_inverse(p_out, p_actual);
 
+		//test identity
 		assert(approxeq(p_in, p_out, 1e-10));
 		assert(approxeq(p_in, p_actual, 1e-10));
 
-		make({0.1, 0., 0.}, {1.1, 0., 0.}, {0.1, 1., 0.}, {0.1, 0., 2.}, t);
+		Point3 p1{0.1, 0., 0.}, p2{1.1, 0., 0.}, p3{0.1, 1., 0.}, p4{0.1, 0., 2.};
+		make(p1, p2, p3, p4, t);
 
 		t.apply(p_in,  p_out);
 		t.apply_inverse(p_out, p_actual);
 
+		//test actual transformation
 		assert(!approxeq(p_in, p_out, 1e-10));
 		assert(approxeq(p_in, p_actual, 1e-10));
+
+		//test normal transformation
+		auto u = p3 - p2;
+		auto v = p4 - p2;
+		auto n = normalize(cross(u, v));
+
+		Vector3 expected(1., 1., 1.);
+		expected /= length(expected);
+
+
+		Vector3 n_ref;
+		t.apply_inverse_to_direction(n, n_ref);
+		n_ref /= length(n_ref);
+
+		assert(approxeq(n_ref, expected, 1e-10));
 	}
 	
 	void run_mesh_test()
 	{
 		std::cout << "running mesh_test" << std::endl;
-		test_affine_trafo2();
-		test_affine_trafo3();
+		test_affine_trafo_2();
+		test_affine_trafo_3();
 	}
 
 }

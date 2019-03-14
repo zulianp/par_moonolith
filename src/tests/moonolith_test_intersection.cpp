@@ -449,7 +449,7 @@ namespace moonolith {
 		Polygon3 p1;
 		Polyhedron p2;
 
-		make_square<double, 3>(
+		make_quad<double, 3>(
 			{0., 0., 0.},
 			{1., 0., 1.},
 			{1., 1., 1.},
@@ -488,7 +488,7 @@ namespace moonolith {
 		using Point2     = moonolith::Vector<double, 2>;
 		
 		Polygon2 p1;
-		make_square<double, 2>(
+		make_quad<double, 2>(
 			{0., 0.},
 			{1., 0.},
 			{1., 1.},

@@ -103,7 +103,7 @@ namespace moonolith {
 	};
 
 	template<typename T, int Dim>
-	void make_square(
+	void make_quad(
 		const Vector<T, Dim> &p0,
 		const Vector<T, Dim> &p1,
 		const Vector<T, Dim> &p2,

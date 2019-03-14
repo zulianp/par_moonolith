@@ -1,5 +1,8 @@
 #include "moonolith_mesh_test.hpp"
 #include "moonolith_affine_transform.hpp"
+#include "moonolith_polygon.hpp"
+#include "moonolith_triangulate.hpp"
+
 #include <iostream>
 
 namespace moonolith {
@@ -23,7 +26,6 @@ namespace moonolith {
 		//test identity
 		assert(approxeq(p_in, p_out, 1e-10));
 		assert(approxeq(p_in, p_actual, 1e-10));
-
 
 		Point2 p1 = {0.1, 0.};
 		Point2 p2 = {1.1, 0.};
@@ -95,19 +97,44 @@ namespace moonolith {
 		Vector3 expected(1., 1., 1.);
 		expected /= length(expected);
 
-
 		Vector3 n_ref;
 		t.apply_inverse_to_direction(n, n_ref);
 		n_ref /= length(n_ref);
 
 		assert(approxeq(n_ref, expected, 1e-10));
 	}
+
+	void test_triangulate()
+	{
+		using Polygon2 = moonolith::Polygon<double, 2>;
+		using Point2 = moonolith::Vector<double, 2>;
+		using Vector2 = moonolith::Vector<double, 2>;
+
+		Polygon2 p;
+		//make non-convex quad
+		make_quad({0., 0.}, {1., 0.}, {0.4, 0.4}, {0., 1.}, p, false);
+
+		Storage<int> tri;
+		triangulate_polygon(p, tri);
+
+		assert(tri.size() == 6);
+
+		assert(tri[0] == 0);
+		assert(tri[1] == 1);
+		assert(tri[2] == 2);
+
+		assert(tri[3] == 0);
+		assert(tri[4] == 2);
+		assert(tri[5] == 3);
+	}
 	
+
 	void run_mesh_test()
 	{
 		std::cout << "running mesh_test" << std::endl;
 		test_affine_trafo_2();
 		test_affine_trafo_3();
+		test_triangulate();
 	}
 
 }

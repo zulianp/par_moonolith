@@ -58,7 +58,7 @@ namespace moonolith {
 
         for (int m = 0; m < n_points; m++) {
             if ((m!=i) && (m!=j) && (m!=k)) {
-                if (point_in_triangle(p.points[m], t)) return false;
+                if(point_in_triangle(p.points[m], t)) return false;
             }
         }
         
@@ -89,7 +89,8 @@ namespace moonolith {
         }
         
         int i = n_points-1;
-        while (t.size() < (n_points-2)) {
+        int n_triangles_x_3 = (n_points-2) * 3;
+        while (t.size() < n_triangles_x_3) {
             i = r[i];
 
             if (ear_q(l[i], i, r[i], p)) {

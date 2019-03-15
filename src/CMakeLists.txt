@@ -6,6 +6,7 @@
 set(MOONOLITH_MODULES 
 	tests
 	mesh
+	external
 	spatialhashing
 	opencl
 	intersection

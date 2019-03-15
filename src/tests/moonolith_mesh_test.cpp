@@ -9,8 +9,8 @@ namespace moonolith {
 
 	void test_affine_trafo_2()
 	{
-		using AT2 = moonolith::AffineTransform<double, 2>;
-		using Point2 = moonolith::Vector<double, 2>;
+		using AT2     = moonolith::AffineTransform<double, 2>;
+		using Point2  = moonolith::Vector<double, 2>;
 		using Vector2 = moonolith::Vector<double, 2>;
 
 		AT2 t;
@@ -61,8 +61,8 @@ namespace moonolith {
 
 	void test_affine_trafo_3()
 	{
-		using AT3 = moonolith::AffineTransform<double, 3>;
-		using Point3 = moonolith::Vector<double, 3>;
+		using AT3     = moonolith::AffineTransform<double, 3>;
+		using Point3  = moonolith::Vector<double, 3>;
 		using Vector3 = moonolith::Vector<double, 3>;
 
 		AT3 t;
@@ -107,8 +107,8 @@ namespace moonolith {
 	void test_triangulate()
 	{
 		using Polygon2 = moonolith::Polygon<double, 2>;
-		using Point2 = moonolith::Vector<double, 2>;
-		using Vector2 = moonolith::Vector<double, 2>;
+		using Point2   = moonolith::Vector<double, 2>;
+		using Vector2  = moonolith::Vector<double, 2>;
 
 		Polygon2 p;
 		//make non-convex quad

@@ -1,0 +1,3 @@
+[submodule "src/external/mars"]
+	path = src/external/mars
+	url = https://zulianp@bitbucket.org/zulianp/mars.git

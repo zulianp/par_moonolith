@@ -13,6 +13,7 @@ if(MARS_DIR)
 	
 	list(APPEND EXTERNAL_MODULES
 		mars
+		mars_adapter
 	)
 
 	file(WRITE mars/mars_config.hpp "//FIXME\n")
@@ -25,7 +26,7 @@ if(MARS_DIR)
 		${CMAKE_CURRENT_SOURCE_DIR}/mars
 	)
 
-	# target_link_libraries(par_moonolith_external )
+	target_link_libraries(par_moonolith_external par_moonolith_mesh)
 
 	install(TARGETS par_moonolith_external
 		RUNTIME DESTINATION bin 

@@ -24,11 +24,19 @@ namespace moonolith {
 		}
 
 		Logger()
-		: use_file_stream_(false)
+		: use_file_stream_(false), stream_open_(false)
 		{}
+
+		~Logger() 
+		{
+			if(use_file_stream_) {
+				file_stream_.close();
+			}
+		}
 
 	private:
 		bool use_file_stream_;
+		bool stream_open_;
 		std::string file_name_;
 		std::ofstream file_stream_;
 	};

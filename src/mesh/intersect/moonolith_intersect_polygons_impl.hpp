@@ -325,7 +325,7 @@ namespace moonolith {
                 
                 if(is_inside[j]) {
                     if(n_output_points >= output->size()) {
-                        output->resize(n_output_points);
+                        output->resize(n_output_points + 1);
                     }
                     
                     (*output)[n_output_points++] = s;
@@ -333,7 +333,7 @@ namespace moonolith {
                     
                     if( ( is_inside[j] != ON_EDGE ) && ( !is_inside[jp1] ) ) {
                         if(n_output_points >= output->size()) {
-                            output->resize(n_output_points);
+                            output->resize(n_output_points + 1);
                         }
                         
                         (*output)[n_output_points++] = intersect_lines(e1, e2, s, e);
@@ -341,7 +341,7 @@ namespace moonolith {
                 } else if(is_inside[jp1]) {
                     
                     if(n_output_points >= output->size()) {
-                        output->resize(n_output_points);
+                        output->resize(n_output_points + 1);
                     }
                     
                     (*output)[n_output_points++] = intersect_lines(e1, e2, s, e);

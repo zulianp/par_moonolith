@@ -16,6 +16,8 @@
 #include "moonolith_asynch_lookup_table_builder.hpp"
 #include "moonolith_test_trees.hpp"
 #include "moonolith_make_unique.hpp"
+#include "moonolith_polygon.hpp"
+#include "moonolith_intersect_polygons.hpp"
 
 #include <map>
 #include <algorithm>
@@ -37,7 +39,7 @@ namespace moonolith {
 		using Mesh = mars::Mesh<Dim, ManifoldDim>;
 		using Point = typename Mesh::Point;
 
-		static Elem &elem(const Mesh &mesh, const Integer handle) 
+		static const Elem &elem(const Mesh &mesh, const Integer handle) 
 		{
 			return mesh.elem(handle);
 		}
@@ -166,6 +168,7 @@ namespace moonolith {
 	public:
 		typedef moonolith::AABBWithKDOPSpan<Dimension_, double> Bound;
 		using MT = moonolith::MeshTraits<Mesh>;
+		using Elem = typename MT::Elem;
 
 		class Adapter : public Serializable, public Describable {
 		public:
@@ -201,6 +204,20 @@ namespace moonolith {
 				return bound_;
 			}
 
+			Mesh &mesh()
+			{
+				assert(mesh_);
+				return *mesh_;
+			}
+
+
+			const Mesh &mesh() const
+			{
+				assert(mesh_);
+				return *mesh_;
+			}
+
+
 			void apply_read_write(Stream &stream) override
 			{
 				stream & handle_;
@@ -227,7 +244,7 @@ namespace moonolith {
 				return tag_;
 			}
 
-			Elem &elem()
+			const Elem &elem() const
 			{
 				assert(mesh_);
 				return MeshTraits<Mesh>::elem(*mesh_, handle_);
@@ -279,6 +296,54 @@ namespace moonolith {
 		{
 			(*tree) += Adapter(mesh, handle, tag);
 		}
+
+		bool compute(const std::function<bool(const Storage<Adapter> &, const Adapter &)> &f)
+		{
+
+			Storage<Adapter> masters;
+
+			Integer found_matches = 0;
+			for(Integer i = 0; i < tree->memory().n_data(); ++i) {
+				if(candidates[i].empty()) continue;
+
+				auto &slave = tree->data(i);
+
+				for(auto c : candidates[i]) {
+					masters.push_back(tree->data(c));
+				}
+
+				if(f(masters, slave)) {
+					++found_matches;
+				}
+
+				masters.clear();
+			}
+
+			logger() << "found_matches: " << found_matches << std::endl;
+			return found_matches > 0;
+		}
+
+		bool compute(const std::function<bool(const Adapter &, const Adapter &)> &f)
+		{
+			Integer found_matches = 0;
+			for(Integer i = 0; i < tree->memory().n_data(); ++i) {
+				if(candidates[i].empty()) continue;
+
+				auto &slave = tree->data(i);
+
+				for(auto c : candidates[i]) {
+					auto &master = tree->data(c);
+
+					if(f(master, slave)) {
+						++found_matches;
+					}
+				}
+			}
+
+			logger() << "found_matches: " << found_matches << std::endl;
+			return found_matches > 0;
+		}	
+
 
 		bool init_simple(Mesh &master, Mesh &slave)
 		{
@@ -333,7 +398,7 @@ namespace moonolith {
 
 			const Integer n_connections = comm.i_send_recv_all(send_buffers, recv_buffers);
 
-			std::map<Integer, std::unique_ptr<Mesh>> remote_meshes;
+			remote_meshes.clear();
 
 			for(Integer i = 0; i < n_connections; ++i) {
 				Integer rank, index;
@@ -355,7 +420,11 @@ namespace moonolith {
 
 			//refine tree where necessary
 		    tree->refine();
-		    std::vector< std::set<Integer> > candidates(tree->memory().n_data());
+
+		    ////////////////////////////////////////////////////////////////////////
+
+		    candidates.clear();
+		    candidates.resize(tree->memory().n_data());
 
 		    Integer n_candidates = 0;
 		    Integer n_isect_candidates = 0;
@@ -386,26 +455,25 @@ namespace moonolith {
 	        						candidates[*it].insert(*it_other);
 	        						++n_candidates;
 	        					}
-
 	        				}
 		        		}
 		        	}
 		        }
 		    }
 
-		    for(Integer i = 0; i < tree->memory().n_data(); ++i) {
-		    	if(candidates[i].empty()) continue;
+		    // for(Integer i = 0; i < tree->memory().n_data(); ++i) {
+		    // 	if(candidates[i].empty()) continue;
 
-		    	logger() << tree->data(i).handle() << " -> ";
+		    // 	logger() << tree->data(i).handle() << " -> ";
 
-		    	for(auto c : candidates[i]) {
-		    		logger() << tree->data(c).handle() << " ";
-		    	}
+		    // 	for(auto c : candidates[i]) {
+		    // 		logger() << tree->data(c).handle() << " ";
+		    // 	}
 
-		    	logger() << std::endl;
-		    }
+		    // 	logger() << std::endl;
+		    // }
 
-			return false;
+			return n_candidates > 0;
 		}
 
 		SlaveBasedAlgorithm(Communicator &comm)
@@ -419,6 +487,8 @@ namespace moonolith {
 		std::shared_ptr<SlaveBasedTree> tree;
 		std::shared_ptr<moonolith::MasterAndSlave> predicate;
 		std::shared_ptr<LookUpTable> table;
+		std::map<Integer, std::unique_ptr<Mesh>> remote_meshes;
+		std::vector< std::set<Integer> > candidates;
 
 		bool build_look_up_table()
 		{
@@ -436,28 +506,108 @@ namespace moonolith {
 
 	};
 
+
+	void make(const mars::Mesh2 &mesh, const  mars::Mesh2::Elem &elem, Polygon<double, 2> &poly)
+	{
+		poly.resize(mars::n_nodes(elem));
+
+		for(Integer i = 0; i < mars::n_nodes(elem); ++i) {
+			const  auto &p = mesh.point(elem.nodes[i]);
+			poly[i].x = p[0];
+			poly[i].y = p[1];
+		}
+	}
+
 	void run_mars_test()
 	{
+		using Elem2 = mars::Mesh2::Elem;
+		using Polygon2 = moonolith::Polygon<double, 2>;
+
+		Communicator comm;
+
 		mars::Mesh2 mesh_master(true);
-		read_mesh("../src/external/mars/data/square_2.MFEM", mesh_master);
+
+		if(comm.rank() == 0 || comm.is_alone()) {
+			read_mesh("../src/external/mars/data/square_2.MFEM", mesh_master);
+			mars::write_mesh("mesh_m", mesh_master);
+		}
 		// mesh_master.describe(logger());
 
 
 		mars::Mesh2 mesh_slave(true);
-		read_mesh("../src/external/mars/data/square_2.MFEM", mesh_slave);
-		mars::Bisection<mars::Mesh2> b(mesh_slave);
-		b.uniform_refine(2);
-		mesh_slave.clean_up();
+
+		if(comm.rank() == 1 || comm.is_alone()) {
+			read_mesh("../src/external/mars/data/square_2.MFEM", mesh_slave);
+			mars::Bisection<mars::Mesh2> b(mesh_slave);
+			b.uniform_refine(2);
+			mesh_slave.clean_up();
+
+			mars::write_mesh("mesh_s", mesh_slave);
+		}
+
 		// mesh_slave.describe(logger());
 
-
-		Communicator comm;
 		SlaveBasedAlgorithm<2, mars::Mesh2> algo(comm);
+		using Adapter = SlaveBasedAlgorithm<2, mars::Mesh2>::Adapter;
 
 		algo.init_simple(
 			mesh_master,
 			mesh_slave
 		);
+
+
+		Polygon2 poly_m, poly_s, poly_isect;
+		IntersectConvexPolygons<double, 2> isect;
+
+		double area = 0.;
+
+		////////////////////////////////////////////////////
+		
+		algo.compute([&](const Adapter &master, const Adapter &slave) -> bool {
+			auto &e_m = master.elem();
+			auto &e_s = slave.elem();
+
+			auto &m_m = master.mesh();
+			auto &m_s = slave.mesh();
+
+			make(m_m, e_m, poly_m);
+			make(m_s, e_s, poly_s);
+
+			if(isect.apply(poly_m, poly_s, poly_isect)) {
+				area += poly_isect.area();
+				return true;
+			} else {
+				return false;
+			}
+		});
+
+		logger() << area << std::endl;
+
+		////////////////////////////////////////////////////
+
+		area = 0.;
+		algo.compute([&](const Storage<Adapter> &masters, const Adapter &slave) -> bool {
+			auto &e_s = slave.elem();
+			auto &m_s = slave.mesh();
+			make(m_s, e_s, poly_s);
+
+			bool intersected = false;
+
+			for(const auto &master : masters) {
+				auto &e_m = master.elem();
+				auto &m_m = master.mesh();
+				make(m_m, e_m, poly_m);
+				
+				if(isect.apply(poly_m, poly_s, poly_isect)) {
+					area += poly_isect.area();
+					intersected = true;
+				} 
+			}
+
+			return intersected;
+		});
+
+		logger() << area << std::endl;
 	}
 
 }

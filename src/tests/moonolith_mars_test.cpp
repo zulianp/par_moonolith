@@ -351,6 +351,8 @@ namespace moonolith {
 			auto master_begin = MT::elements_begin(master);
 
 			add_master_and_slave_pairing(0, 1);
+
+			tree->reserve(MT::n_elements(master) + MT::n_elements(slave));
 			
 			for(auto it = master_begin; it != master_end; ++it) {
 				add_elem(&master, MT::handle(master, it), 0);
@@ -410,7 +412,6 @@ namespace moonolith {
 				auto remote_master_end   = MT::elements_end(remote_master);
 				auto remote_master_begin = MT::elements_begin(remote_master);
 
-
 				for(auto it = remote_master_begin; it != remote_master_end; ++it) {
 					add_elem(&remote_master, MT::handle(remote_master, it), 0);
 				}
@@ -461,18 +462,6 @@ namespace moonolith {
 		        }
 		    }
 
-		    // for(Integer i = 0; i < tree->memory().n_data(); ++i) {
-		    // 	if(candidates[i].empty()) continue;
-
-		    // 	logger() << tree->data(i).handle() << " -> ";
-
-		    // 	for(auto c : candidates[i]) {
-		    // 		logger() << tree->data(c).handle() << " ";
-		    // 	}
-
-		    // 	logger() << std::endl;
-		    // }
-
 			return n_candidates > 0;
 		}
 
@@ -493,7 +482,6 @@ namespace moonolith {
 		bool build_look_up_table()
 		{
 			table = std::make_shared<LookUpTable>();
-
 			AsynchLookUpTableBuilder<SlaveBasedTree> builder;
 			
 			if(!builder.build_for(comm, *tree, table)) {
@@ -506,8 +494,7 @@ namespace moonolith {
 
 	};
 
-
-	void make(const mars::Mesh2 &mesh, const  mars::Mesh2::Elem &elem, Polygon<double, 2> &poly)
+	void make(const mars::Mesh2 &mesh, const mars::Mesh2::Elem &elem, Polygon<double, 2> &poly)
 	{
 		poly.resize(mars::n_nodes(elem));
 
@@ -525,27 +512,33 @@ namespace moonolith {
 
 		Communicator comm;
 
+		Integer res = 4;
+
 		mars::Mesh2 mesh_master(true);
 
 		if(comm.rank() == 0 || comm.is_alone()) {
 			read_mesh("../src/external/mars/data/square_2.MFEM", mesh_master);
-			mars::write_mesh("mesh_m", mesh_master);
-		}
-		// mesh_master.describe(logger());
+			mars::Bisection<mars::Mesh2> b(mesh_master);
+			b.uniform_refine(res * 3);
+			mesh_master.clean_up();
 
+			// mars::write_mesh("mesh_m", mesh_master);
+		}
 
 		mars::Mesh2 mesh_slave(true);
 
 		if(comm.rank() == 1 || comm.is_alone()) {
 			read_mesh("../src/external/mars/data/square_2.MFEM", mesh_slave);
 			mars::Bisection<mars::Mesh2> b(mesh_slave);
-			b.uniform_refine(2);
+			b.uniform_refine(res * 4);
 			mesh_slave.clean_up();
 
-			mars::write_mesh("mesh_s", mesh_slave);
+			// mars::write_mesh("mesh_s", mesh_slave);
 		}
 
-		// mesh_slave.describe(logger());
+		logger() << "n_master " << mesh_master.n_elements() << " n_slave " << mesh_slave.n_elements() << " " << std::endl;
+
+		double elapsed = MPI_Wtime();
 
 		SlaveBasedAlgorithm<2, mars::Mesh2> algo(comm);
 		using Adapter = SlaveBasedAlgorithm<2, mars::Mesh2>::Adapter;
@@ -555,13 +548,17 @@ namespace moonolith {
 			mesh_slave
 		);
 
-
 		Polygon2 poly_m, poly_s, poly_isect;
 		IntersectConvexPolygons<double, 2> isect;
 
 		double area = 0.;
 
+
+		elapsed = MPI_Wtime() - elapsed;
+		logger() << "init: " << elapsed  << std::endl;
+
 		////////////////////////////////////////////////////
+		elapsed = MPI_Wtime();
 		
 		algo.compute([&](const Adapter &master, const Adapter &slave) -> bool {
 			auto &e_m = master.elem();
@@ -583,7 +580,12 @@ namespace moonolith {
 
 		logger() << area << std::endl;
 
+		elapsed = MPI_Wtime() - elapsed;
+		logger() << "time(master, slave): " << elapsed  << std::endl;
+
 		////////////////////////////////////////////////////
+
+		elapsed = MPI_Wtime();
 
 		area = 0.;
 		algo.compute([&](const Storage<Adapter> &masters, const Adapter &slave) -> bool {
@@ -606,6 +608,9 @@ namespace moonolith {
 
 			return intersected;
 		});
+
+		elapsed = MPI_Wtime() - elapsed;
+		logger() << "time(vector<master>, slave): " << elapsed  << std::endl;
 
 		logger() << area << std::endl;
 	}

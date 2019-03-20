@@ -22,11 +22,13 @@ if(MARS_DIR)
 
 	add_library(par_moonolith_external STATIC ${LOCAL_SOURCES})
 	target_include_directories(par_moonolith_external PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+	
 	target_include_directories(par_moonolith_external PUBLIC 
 		${CMAKE_CURRENT_SOURCE_DIR}/mars
+		${CMAKE_CURRENT_SOURCE_DIR}/mars_adapter
 	)
 
-	target_link_libraries(par_moonolith_external par_moonolith_mesh)
+	target_link_libraries(par_moonolith_external par_moonolith_mesh par_moonolith_tree)
 
 	install(TARGETS par_moonolith_external
 		RUNTIME DESTINATION bin 

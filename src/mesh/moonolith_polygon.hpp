@@ -119,6 +119,12 @@ namespace moonolith {
 		poly.convex = convex;
 	}
 
+	template<typename T, int Dim>
+	T volume(const Polygon<T, Dim> &p)
+	{
+		return p.area();
+	}
+
 }
 
 #endif //MOONOLITH_POLYGON_HPP

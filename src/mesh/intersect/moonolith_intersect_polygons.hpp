@@ -68,6 +68,19 @@ namespace moonolith {
 		Storage<bool> keep;
 		Polygon input_buffer;
 	};
+
+
+	// template<typename T>
+	// class IntersectConvexPolygons<T, 3> final {
+	// public:
+	// 	using Polygon = moonolith::Polygon<T, 3>;
+	// 	using Point   = typename Polygon::Point;
+
+	// 	bool apply(const Polygon &poly1, const Polygon &poly2, Polygon &result, const T &tol = 1e-10);
+
+	// private:
+	// 	IntersectConvexPolygons<T, 2> isect;
+	// };
 }
 
 #endif //MOONOLITH_INTERSECT_POLYGONS_HPP

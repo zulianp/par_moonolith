@@ -4,6 +4,7 @@ namespace moonolith {
 
 	template class IntersectPolygons<double, 2>;
 	template class IntersectConvexPolygons<double, 2>;
+	// template class IntersectConvexPolygons<double, 3>;
 
 	template bool sorted<double, Integer>(
 		const Storage<Vector<double, 3>> &points,

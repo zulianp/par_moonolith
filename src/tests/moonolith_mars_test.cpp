@@ -221,7 +221,7 @@ namespace moonolith {
 		extract_surface(mesh_slave, surf_mesh_slave);
 
 		logger() << "n_master " << surf_mesh_master.n_elements() << " n_slave " << surf_mesh_slave.n_elements() << " " << std::endl;
-		//mars_compute_isect_area(comm, mesh_master, mesh_slave);
+		// mars_compute_isect_area(comm, surf_mesh_master, surf_mesh_slave);
 	}
 
 

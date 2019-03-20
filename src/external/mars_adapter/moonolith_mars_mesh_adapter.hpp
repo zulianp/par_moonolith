@@ -219,7 +219,6 @@ namespace moonolith {
 
 	};
 
-
 	void make(const mars::Mesh2 &mesh, const mars::Mesh2::Elem &elem, Polygon<double, 2> &poly)
 	{
 		poly.resize(mars::n_nodes(elem));
@@ -228,6 +227,19 @@ namespace moonolith {
 			const  auto &p = mesh.point(elem.nodes[i]);
 			poly[i].x = p[0];
 			poly[i].y = p[1];
+		}
+	}
+
+	void make(const mars::Mesh<3, 2> &mesh, const mars::Mesh<3, 2>::Elem &elem, Polygon<double, 3> &poly)
+	{
+		poly.resize(mars::n_nodes(elem));
+
+		for(Integer i = 0; i < mars::n_nodes(elem); ++i) {
+			const auto &p = mesh.point(elem.nodes[i]);
+
+			poly.points[i].x = p[0];
+			poly.points[i].y = p[1];
+			poly.points[i].z = p[2];
 		}
 	}
 

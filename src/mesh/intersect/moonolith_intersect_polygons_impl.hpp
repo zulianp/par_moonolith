@@ -490,7 +490,13 @@ namespace moonolith {
     {
         return impl_->apply(poly1, poly2, result, tol);
     }
-    
+
+    // template<typename T>
+    // bool IntersectConvexPolygons<T, 3> ::apply(const Polygon &poly1, const Polygon &poly2, Polygon &result, const T &tol)
+    // {
+    //     return false;
+    // }
+  
 }
 
 #endif //MOONOLITH_INTERSECT_POLYGONS_IMPL_HPP]

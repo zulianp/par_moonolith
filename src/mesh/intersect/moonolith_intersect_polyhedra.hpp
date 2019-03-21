@@ -149,6 +149,8 @@ namespace moonolith {
 			const auto &p2 = poly1.points[2];
 			const auto &p3 = poly1.points[3];
 
+			//add code for checking normals
+
 			if(!make(
 			    p0,
 			    p1,
@@ -168,7 +170,6 @@ namespace moonolith {
 
 			for(std::size_t i = 0; i < n_points_1; ++i) {
 			    trafo.apply_inverse(poly1.points[i], ref_poly_1.points[i]);
-
 			}
 
 			for(std::size_t i = 0; i < n_points_2; ++i) {
@@ -184,9 +185,22 @@ namespace moonolith {
 			ref_poly_2.el_index = poly2.el_index;
 			ref_poly_2.type     = poly2.type;
 
+			//check if poly2 is not on the same hyperplane
+			if(moonolith::measure(ref_poly_2) == 0.) {
+				return false;
+			}
+
+			ref_poly_1.fix_ordering();
+			ref_poly_2.fix_ordering();
+
 			if(!isect.apply(ref_poly_1, ref_poly_2, ref_isect)) {
 			    return false;
 			}
+
+			auto ref_measure = moonolith::measure(ref_isect);
+			auto trafo_measure = moonolith::pseudo_det<T, 4, 3>(trafo.mat);
+
+			isect_measure_ = std::abs(ref_measure) * std::abs(trafo_measure);
 
 			const auto n_points_isect = ref_isect.n_nodes();
 			result.points.resize(n_points_isect);
@@ -201,11 +215,18 @@ namespace moonolith {
 			return true;
 		}
 
+		inline T isect_measure() const
+		{
+			return isect_measure_;
+		}
+
 	private:
 		Point v;
 		IntersectConvexPolyhedra<T> isect;
 		AffineTransform<T, 3, 4> trafo;
 		Polyhedron ref_poly_1, ref_poly_2, ref_isect;
+
+		T isect_measure_;
 	};
 
 }

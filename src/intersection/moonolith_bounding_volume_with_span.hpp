@@ -132,6 +132,10 @@ namespace moonolith {
 
 	template<typename T>
 	class AABBWithKDOPSpan<3, T> : public BoundingVolumeWithSpan<3, T, AABB<3, T>, KDOP<3, 9, T> > {};
+
+	//FIXME
+	template<typename T>
+	class AABBWithKDOPSpan<4, T> : public BoundingVolumeWithSpan<4, T, AABB<4, T>, AABB<4, T> > {};
 }
 
 #endif //MOONOLITH_BOUNDING_VOLUME_WITH_SPAN_HPP

@@ -18,6 +18,25 @@ namespace moonolith {
 	public:
 		Line<double, Dim> poly_m, poly_s, poly_isect;
 		IntersectLines<double, Dim> isect;
+
+		template<class Adapter>
+		inline double compute(const Adapter &master, const Adapter &slave)
+		{
+			auto &e_m = master.elem();
+			auto &e_s = slave.elem();
+
+			auto &m_m = master.mesh();
+			auto &m_s = slave.mesh();
+
+			make(m_m, e_m, poly_m);
+			make(m_s, e_s, poly_s);
+
+			if(isect.apply(poly_m, poly_s, poly_isect)) {
+				return moonolith::measure(poly_isect);
+			} else {
+				return 0.;
+			}
+		}
 	};
 
 
@@ -26,6 +45,25 @@ namespace moonolith {
 	public:
 		Polygon<double, Dim> poly_m, poly_s, poly_isect;
 		IntersectConvexPolygons<double, Dim> isect;
+		
+		template<class Adapter>
+		inline double compute(const Adapter &master, const Adapter &slave)
+		{
+			auto &e_m = master.elem();
+			auto &e_s = slave.elem();
+
+			auto &m_m = master.mesh();
+			auto &m_s = slave.mesh();
+
+			make(m_m, e_m, poly_m);
+			make(m_s, e_s, poly_s);
+
+			if(isect.apply(poly_m, poly_s, poly_isect)) {
+				return moonolith::measure(poly_isect);
+			} else {
+				return 0.;
+			}
+		}
 	};
 
 	template<>
@@ -33,7 +71,62 @@ namespace moonolith {
 	public:
 		Polyhedron<double> poly_m, poly_s, poly_isect;
 		IntersectConvexPolyhedra<double> isect;
+
+		template<class Adapter>
+		inline double compute(const Adapter &master, const Adapter &slave)
+		{
+			auto &e_m = master.elem();
+			auto &e_s = slave.elem();
+
+			auto &m_m = master.mesh();
+			auto &m_s = slave.mesh();
+
+			make(m_m, e_m, poly_m);
+			make(m_s, e_s, poly_s);
+
+			if(isect.apply(poly_m, poly_s, poly_isect)) {
+				return moonolith::measure(poly_isect);
+			} else {
+				return 0.;
+			}
+		}
 	};
+
+	template<>
+	class IntersectData<4, 3> {
+	public:
+		Polyhedron4<double> poly_m, poly_s, poly_isect;
+		IntersectConvexSurfPolyhedra4<double> isect;
+
+		template<class Adapter>
+		inline double compute(const Adapter &master, const Adapter &slave)
+		{
+			auto &e_m = master.elem();
+			auto &e_s = slave.elem();
+
+			auto &m_m = master.mesh();
+			auto &m_s = slave.mesh();
+
+			auto n_m = mars::normal(e_m, m_m.points());
+			auto n_s = mars::normal(e_s, m_s.points());
+
+			if(!approxeq(mars::dot(n_m, n_s), 1., 1e-10)) {
+				return 0.;
+			}
+
+			make(m_m, e_m, poly_m);
+			make(m_s, e_s, poly_s);
+
+			if(isect.apply(poly_m, poly_s, poly_isect)) {
+				auto ret = isect.isect_measure();
+				// logger() << master.handle() << " -> " << slave.handle() << " " << ret << std::endl;
+				return ret;
+			} else {
+				return 0.;
+			}
+		}
+	};
+
 
 	template<Integer Dim, Integer ManifoldDim>
 	static double mars_compute_isect_measure(
@@ -68,21 +161,12 @@ namespace moonolith {
 		elapsed = MPI_Wtime();
 		
 		algo.compute([&](const Adapter &master, const Adapter &slave) -> bool {
-			auto &e_m = master.elem();
-			auto &e_s = slave.elem();
+			auto v = isect.compute(master, slave);
 
-			auto &m_m = master.mesh();
-			auto &m_s = slave.mesh();
+			if(v == 0.) return false;
 
-			make(m_m, e_m, isect.poly_m);
-			make(m_s, e_s, isect.poly_s);
-
-			if(isect.isect.apply(isect.poly_m, isect.poly_s, isect.poly_isect)) {
-				vol += moonolith::measure(isect.poly_isect);
-				return true;
-			} else {
-				return false;
-			}
+			vol += v;
+			return true;
 		});
 
 
@@ -93,33 +177,33 @@ namespace moonolith {
 		////////////////////////////////////////////////////
 		/////////////////// many-to-one method ///////////////////////
 
-		elapsed = MPI_Wtime();
+		// elapsed = MPI_Wtime();
 
-		vol = 0.;
-		algo.compute([&](const Storage<Adapter> &masters, const Adapter &slave) -> bool {
-			auto &e_s = slave.elem();
-			auto &m_s = slave.mesh();
-			make(m_s, e_s, isect.poly_s);
+		// vol = 0.;
+		// algo.compute([&](const Storage<Adapter> &masters, const Adapter &slave) -> bool {
+		// 	auto &e_s = slave.elem();
+		// 	auto &m_s = slave.mesh();
+		// 	make(m_s, e_s, isect.poly_s);
 
-			bool intersected = false;
+		// 	bool intersected = false;
 
-			for(const auto &master : masters) {
-				auto &e_m = master.elem();
-				auto &m_m = master.mesh();
-				make(m_m, e_m, isect.poly_m);
+		// 	for(const auto &master : masters) {
+		// 		auto &e_m = master.elem();
+		// 		auto &m_m = master.mesh();
+		// 		make(m_m, e_m, isect.poly_m);
 				
-				if(isect.isect.apply(isect.poly_m, isect.poly_s, isect.poly_isect)) {
-					vol += moonolith::measure(isect.poly_isect);
-					intersected = true;
-				} 
-			}
+		// 		if(isect.isect.apply(isect.poly_m, isect.poly_s, isect.poly_isect)) {
+		// 			vol += moonolith::measure(isect.poly_isect);
+		// 			intersected = true;
+		// 		} 
+		// 	}
 
-			return intersected;
-		});
+		// 	return intersected;
+		// });
 
-		elapsed = MPI_Wtime() - elapsed;
-		logger() << "time(vector<master>, slave): " << elapsed  << std::endl;
-		logger() << "vol " << vol << std::endl;
+		// elapsed = MPI_Wtime() - elapsed;
+		// logger() << "time(vector<master>, slave): " << elapsed  << std::endl;
+		// logger() << "vol " << vol << std::endl;
 
 		return vol;
 	}
@@ -302,12 +386,62 @@ namespace moonolith {
 	}
 
 
+	static void run_mars_surf_intersect_4()
+	{
+		Communicator comm;
+
+		Integer res = 2;
+
+		mars::Mesh4 mesh_master(true);
+		mars::Mesh<4, 3> surf_mesh_master(true);
+
+		if(comm.rank() == 0 || comm.is_alone()) {
+			read_mesh("../src/external/mars/data/pentatope_1.MFEM", mesh_master);
+			mars::mark_boundary(mesh_master);
+
+			mars::Bisection<mars::Mesh4> b(mesh_master);
+			b.uniform_refine(res);
+			mesh_master.clean_up();
+
+			mesh_master.update_dual_graph(true);
+			extract_surface(mesh_master, surf_mesh_master);
+		}
+
+		mars::Mesh4 mesh_slave(true);
+		mars::Mesh<4, 3> surf_mesh_slave(true);
+
+		if(comm.rank() == 1 || comm.is_alone()) {
+			read_mesh("../src/external/mars/data/pentatope_1.MFEM", mesh_slave);
+			mars::mark_boundary(mesh_slave);
+			
+			mars::Bisection<mars::Mesh4> b(mesh_slave);
+			b.uniform_refine(res*2);
+			mesh_slave.clean_up();
+
+			mesh_slave.update_dual_graph(true);
+			
+			extract_surface(mesh_slave, surf_mesh_slave);
+
+			// mesh_slave.describe(logger());
+			// surf_mesh_slave.describe(logger());
+		}
+
+		logger() << "n_master " << surf_mesh_master.n_elements() << " n_slave " << surf_mesh_slave.n_elements() << " " << std::endl;
+		double area = mars_compute_isect_measure(comm, surf_mesh_master, surf_mesh_slave);
+
+		if(comm.rank() == 1 || comm.is_alone()) {
+			assert(approxeq(1., area, 1e-8));
+		}
+	}
+
+
 	void run_mars_test()
 	{
 		run_mars_intersect_2();
 		run_mars_intersect_3();
 		run_mars_surf_intersect_2();
 		run_mars_surf_intersect_3();
+		run_mars_surf_intersect_4();
 	}
 
 }

@@ -523,6 +523,15 @@ namespace moonolith {
 		}
 	}
 
+	template<typename T, std::size_t Rows, std::size_t Cols>
+	T pseudo_det(const std::array<T, Rows*Cols> &in)
+	{
+		using std::sqrt;
+		std::array<T, Cols * Cols> A;
+		mat_T_mat_mul<T, Rows, Cols>(in, A);
+		return sqrt(det(A));
+	}
+
 
 	template<typename T, std::size_t Rows, std::size_t Cols>
 	bool pseudo_invert(const std::array<T, Rows*Cols> &in, std::array<T, Cols*Rows> &out)
@@ -578,7 +587,7 @@ namespace moonolith {
 		b_inv.x = -(mat_inv[0]  * b.x + mat_inv[1]  * b.y + mat_inv[2]  * b.z + mat_inv[3]  * b.w);
 		b_inv.y = -(mat_inv[4]  * b.x + mat_inv[5]  * b.y + mat_inv[6]  * b.z + mat_inv[7]  * b.w);
 		b_inv.z = -(mat_inv[8]  * b.x + mat_inv[9]  * b.y + mat_inv[10] * b.z + mat_inv[11] * b.w);
-		return false;
+		return true;
 	}
 }
 

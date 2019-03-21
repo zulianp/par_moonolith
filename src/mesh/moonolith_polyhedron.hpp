@@ -238,6 +238,13 @@ namespace moonolith {
 			n /= length(n);
 		}	
 
+		void fix_ordering()
+		{
+			Storage<Vector> normals;
+			fix_ordering_and_get_normals(normals);
+
+		}
+
 		void fix_ordering_and_get_normals(Storage<Vector> &normals)
 		{
 			auto bary = barycenter();		//FIXME TO REMOVE?
@@ -394,32 +401,17 @@ namespace moonolith {
 	template<typename T>
 	T measure(const Polyhedron4<T> &polyhedron)
 	{
-		// assert(!poly1.empty() && !poly2.empty());
-		// //only for tetrahedral faces on poly1
-		// assert(poly1.n_elements() == 4);
-		// assert(poly1.n_nodes()    == 4);
+		assert(!polyhedron.empty());
 
-		// const auto &p0 = poly1.points[0];
-		// const auto &p1 = poly1.points[1];
-		// const auto &p2 = poly1.points[2];
-		// const auto &p3 = poly1.points[3];
+		if(polyhedron.empty()) {
+			return 0.0;
+		}
 
+		// AffineTransform<T, 3, 4> t;
+		// make
 
-
-
-		// const auto n_points_1 = poly1.size();
-		// const auto n_points_2 = poly2.size();
-
-		// ref_poly_1.resize(n_points_1);
-		// ref_poly_2.resize(n_points_2);
-
-		// for(std::size_t i = 0; i < n_points_1; ++i) {
-		//     trafo.apply_inverse(poly1[i], v);
-		//     ref_poly_1[i].x = v.x;
-		//     ref_poly_1[i].y = v.y;
-		//     ref_poly_1[i].z = v.z;
-		// }
-
+		assert(false);
+		return 1.0;
 
 	}
 

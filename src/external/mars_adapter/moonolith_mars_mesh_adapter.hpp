@@ -335,6 +335,46 @@ namespace moonolith {
 		       
 	}
 
+	void make(const mars::Mesh<4, 3> &mesh, const mars::Mesh<4, 3>::Elem &elem, Polyhedron4<double> &poly)
+	{
+		poly.el_ptr.resize(4 + 1);
+		poly.el_index.resize(12);
+		poly.points.resize(4);
+
+		poly.type = Polyhedron4<double>::TET;
+
+		poly.el_ptr[0] = 0;
+		poly.el_ptr[1] = 3;
+		poly.el_ptr[2] = 6;
+		poly.el_ptr[3] = 9;
+		poly.el_ptr[4] = 12;
+
+		for(Integer i = 0; i < mars::n_nodes(elem); ++i) {
+			const  auto &p = mesh.point(elem.nodes[i]);
+			poly.points[i].x = p[0];
+			poly.points[i].y = p[1];
+			poly.points[i].z = p[2];
+			poly.points[i].w = p[3];
+		}
+
+        poly.el_index[0] = 0;
+        poly.el_index[1] = 2;
+        poly.el_index[2] = 1;
+   
+        poly.el_index[3] = 0;
+        poly.el_index[4] = 3;
+        poly.el_index[5] = 2;
+   
+        poly.el_index[6] = 0;
+        poly.el_index[7] = 1;
+        poly.el_index[8] = 3;
+   
+        poly.el_index[9] = 1;
+        poly.el_index[10] = 2;
+        poly.el_index[11] = 3;
+		       
+	}
+
 }
 
 #endif //MOONOLITH_MARS_MESH_ADAPTER_HPP

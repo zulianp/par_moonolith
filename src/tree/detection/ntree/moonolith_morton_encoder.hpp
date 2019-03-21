@@ -142,42 +142,47 @@ namespace moonolith {
 	};
 
 
-	//todo
-	// template<>
-	// class MortonEncoder<Integer, 4> {
-	// public:
-	// 	typedef std::make_unsigned<Integer>::type Unsigned;
+	//todo make this as the others
+	template<>
+	class MortonEncoder<Integer, 4> {
+	public:
+		typedef std::make_unsigned<Integer>::type Unsigned;
 
-	// 	inline static Unsigned encode(const Unsigned * coords)		
-	// 	{
-	// 		return encode(coords[0], coords[1], coords[2], coords[3]);
-	// 	}
+		inline static Unsigned encode(const Unsigned * coords)		
+		{
+			return encode(coords[0], coords[1], coords[2], coords[3]);
+		}
 
-	// 	inline static Unsigned encode(const Integer * coords)		
-	// 	{
-	// 		return encode(coords[0], coords[1], coords[2], coords[3]);
-	// 	}
+		inline static Unsigned encode(const Integer * coords)		
+		{
+			return encode(coords[0], coords[1], coords[2], coords[3]);
+		}
 
-	// 	inline static Unsigned encode(Unsigned x, Unsigned y, Unsigned z, Unsigned w)
-	// 	{
-	// 		return 
-	// 	}
+		inline static Unsigned encode(Unsigned x, Unsigned y, Unsigned z, Unsigned w)
+		{
+			Unsigned answer = 0;
+			answer += (x == 1) * 8 + (y == 1) * 4 + (z == 1) * 2 + (w == 1);
+			return answer;
+		}
 
-	// 	inline static Unsigned encode_child(Unsigned parent, Unsigned childNumber) 
-	// 	{
-	// 		return (parent << 4) + childNumber;
-	// 	}
+		inline static Unsigned encode_child(Unsigned parent, Unsigned childNumber) 
+		{
+			return (parent << 4) + childNumber;
+		}
 
-	// 	inline static void decode(Unsigned morton, Integer * coords) 
-	// 	{
-	// 		Integer &x = coords[0];
-	// 		Integer &y = coords[1];
-	// 		Integer &z = coords[2];
-	// 		Integer &w = coords[3];
-			
+		inline static void decode(Unsigned morton, Integer * coords) 
+		{
+			Integer &x = coords[0];
+			Integer &y = coords[1];
+			Integer &z = coords[2];
+			Integer &w = coords[3];
 
-	// 	}
-	// };
+			w = (1 & morton) > 0;
+			z = (2 & morton) > 0;
+			y = (4 & morton) > 0;
+			x = (8 & morton) > 0;
+		}
+	};
 }
 
 #endif //MOONOLITH_MORTON_ENCODER_HPP

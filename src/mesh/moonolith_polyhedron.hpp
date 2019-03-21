@@ -288,6 +288,9 @@ namespace moonolith {
 	using Polyhedron = PMesh<T, 3>;
 
 	template<typename T>
+	using Polyhedron4 = PMesh<T, 4>;
+
+	template<typename T>
 	void make_cube(
 		const Vector<T, 3> &min,
 		const Vector<T, 3> &max,
@@ -349,7 +352,7 @@ namespace moonolith {
 	}
 
 	template<typename T>
-	T volume(const Polyhedron<T> &polyhedron)
+	T measure(const Polyhedron<T> &polyhedron)
 	{
 		using std::abs;
 		auto n_nodes = polyhedron.n_nodes();
@@ -387,6 +390,39 @@ namespace moonolith {
 
 		return result;
 	}
+
+	template<typename T>
+	T measure(const Polyhedron4<T> &polyhedron)
+	{
+		// assert(!poly1.empty() && !poly2.empty());
+		// //only for tetrahedral faces on poly1
+		// assert(poly1.n_elements() == 4);
+		// assert(poly1.n_nodes()    == 4);
+
+		// const auto &p0 = poly1.points[0];
+		// const auto &p1 = poly1.points[1];
+		// const auto &p2 = poly1.points[2];
+		// const auto &p3 = poly1.points[3];
+
+
+
+
+		// const auto n_points_1 = poly1.size();
+		// const auto n_points_2 = poly2.size();
+
+		// ref_poly_1.resize(n_points_1);
+		// ref_poly_2.resize(n_points_2);
+
+		// for(std::size_t i = 0; i < n_points_1; ++i) {
+		//     trafo.apply_inverse(poly1[i], v);
+		//     ref_poly_1[i].x = v.x;
+		//     ref_poly_1[i].y = v.y;
+		//     ref_poly_1[i].z = v.z;
+		// }
+
+
+	}
+
 }
 
 #endif //MOONOLITH_POLYHEDRON_HPP

@@ -20,7 +20,7 @@ namespace moonolith {
 	};
 
 	template<typename T, int Dim>
-	T volume(const Line<T, Dim> &line)
+	T measure(const Line<T, Dim> &line)
 	{
 		return length(line.p1 - line.p0);
 	}

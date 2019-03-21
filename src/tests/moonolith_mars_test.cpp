@@ -36,7 +36,7 @@ namespace moonolith {
 	};
 
 	template<Integer Dim, Integer ManifoldDim>
-	static double mars_compute_isect_area(
+	static double mars_compute_isect_measure(
 		Communicator &comm,
 		const mars::Mesh<Dim, ManifoldDim> &mesh_master,
 		const mars::Mesh<Dim, ManifoldDim> &mesh_slave)
@@ -78,7 +78,7 @@ namespace moonolith {
 			make(m_s, e_s, isect.poly_s);
 
 			if(isect.isect.apply(isect.poly_m, isect.poly_s, isect.poly_isect)) {
-				vol += moonolith::volume(isect.poly_isect);
+				vol += moonolith::measure(isect.poly_isect);
 				return true;
 			} else {
 				return false;
@@ -109,7 +109,7 @@ namespace moonolith {
 				make(m_m, e_m, isect.poly_m);
 				
 				if(isect.isect.apply(isect.poly_m, isect.poly_s, isect.poly_isect)) {
-					vol += moonolith::volume(isect.poly_isect);
+					vol += moonolith::measure(isect.poly_isect);
 					intersected = true;
 				} 
 			}
@@ -153,7 +153,11 @@ namespace moonolith {
 		}
 
 		logger() << "n_master " << mesh_master.n_elements() << " n_slave " << mesh_slave.n_elements() << " " << std::endl;
-		mars_compute_isect_area(comm, mesh_master, mesh_slave);
+		auto area = mars_compute_isect_measure(comm, mesh_master, mesh_slave);
+
+		if(comm.rank() == 1 || comm.is_alone()) {
+			assert(approxeq(1., area, 1e-8));
+		}
 	}
 
 	static void run_mars_intersect_3()
@@ -185,7 +189,11 @@ namespace moonolith {
 		}
 
 		logger() << "n_master " << mesh_master.n_elements() << " n_slave " << mesh_slave.n_elements() << " " << std::endl;
-		mars_compute_isect_area(comm, mesh_master, mesh_slave);
+		auto vol = mars_compute_isect_measure(comm, mesh_master, mesh_slave);
+
+		if(comm.rank() == 1 || comm.is_alone()) {
+			assert(approxeq(1., vol, 1e-8));
+		}
 	}
 
 	static void run_mars_surf_intersect_2()
@@ -233,7 +241,12 @@ namespace moonolith {
 
 		
 		logger() << "n_master " << surf_mesh_master.n_elements() << " n_slave " << surf_mesh_slave.n_elements() << " " << std::endl;
-		mars_compute_isect_area(comm, surf_mesh_master, surf_mesh_slave);
+		double arclen = mars_compute_isect_measure(comm, surf_mesh_master, surf_mesh_slave);
+
+
+		if(comm.rank() == 1 || comm.is_alone()) {
+			assert(approxeq(4., arclen, 1e-8));
+		}
 	}
 
 	static void run_mars_surf_intersect_3()
@@ -281,7 +294,11 @@ namespace moonolith {
 
 		
 		logger() << "n_master " << surf_mesh_master.n_elements() << " n_slave " << surf_mesh_slave.n_elements() << " " << std::endl;
-		mars_compute_isect_area(comm, surf_mesh_master, surf_mesh_slave);
+		double area = mars_compute_isect_measure(comm, surf_mesh_master, surf_mesh_slave);
+
+		if(comm.rank() == 1 || comm.is_alone()) {
+			assert(approxeq(6., area, 1e-8));
+		}
 	}
 
 

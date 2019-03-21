@@ -334,6 +334,131 @@ namespace moonolith {
 		}
 	};
 
+
+	/////////////////////////////////////////////////////////////////////////////////////////////
+
+
+	template<typename T>
+	class Vector<T, 4> { 
+	public:
+		T x, y, z, w;
+
+		enum {
+			n_dims = 4
+		};
+
+		Vector(const T x = 0.0, const T y = 0.0, const T z = 0.0, const T w = 0.0)
+		: x(x), y(y), z(z), w(w)
+		{}
+
+		T operator[](const int i) const
+		{
+			switch(i) { case 0: {return x;} case 1: {return y;} case 2: {return z;} case 3: {return w;} default: {assert(false);} }
+			return 0;
+		}
+
+		T &operator[](const int i)
+		{
+			static T null_object = 0;
+			switch(i) { case 0: {return x;} case 1: {return y;} case 2: {return z;} case 3: {return w;} default: {assert(false);} }
+			return null_object;
+		}
+
+		inline friend T dot(const Vector &left, const Vector &right)
+		{
+			return left.x * right.x + left.y * right.y + left.z * right.z + left.w * right.w;
+		}
+
+		inline friend T length(const Vector &left)
+		{
+			return sqrt(left.x * left.x  + left.y * left.y + left.z * left.z + left.w * left.w);
+		}
+
+		inline friend Vector operator+(const Vector &left, const Vector &right)
+		{
+			return Vector(left.x + right.x, left.y + right.y, left.z + right.z, left.w + right.w);
+		}
+
+		inline friend Vector operator-(const Vector &left, const Vector &right)
+		{
+			return Vector(left.x - right.x, left.y - right.y, left.z - right.z, left.w - right.w);
+		}
+
+		inline friend Vector operator*(const T &left, const Vector &right)
+		{
+			return Vector(left * right.x, left * right.y, left * right.z, left.w * right.w);
+		}
+
+		inline friend Vector operator*(const Vector &left, const T &right)
+		{
+			return Vector(left.x * right, left.y * right, left.z * right, left.w + right);
+		}
+
+		inline friend Vector operator/(const Vector &left, const T &right)
+		{
+			return Vector(left.x / right, left.y / right, left.z / right, left.w / right.w);
+		}
+
+		//in-place
+		inline Vector & operator+=(const Vector &other)
+		{
+			x += other.x;
+			y += other.y;
+			z += other.z;
+			w += other.w;
+			return *this;
+		}
+
+		inline Vector & operator-=(const Vector &other)
+		{
+			x -= other.x;
+			y -= other.y;
+			z -= other.z;
+			w -= other.w;
+			return *this;
+		}
+
+		inline Vector & operator*=(const T &other)
+		{
+			x *= other;
+			y *= other;
+			z *= other;
+			w *= other.w;
+			return *this;
+		}
+
+		inline Vector & operator/=(const T &other)
+		{
+			x /= other;
+			y /= other;
+			z /= other;
+			w /= other.w;
+			return *this;
+		}
+
+		inline friend Vector operator-(const Vector &other)
+		{
+			return Vector(-other.x, -other.y, -other.z, -other.w);
+		}
+
+		inline friend T distance(const Vector &left, const Vector &right)
+		{
+			return length(left - right);
+		}
+
+		// inline friend Vector cross(const Vector &left, const Vector &right)
+		// {
+		// 	return Vector( (left.y * right.z) - ( right.y * left.z ),
+		// 		(left.z * right.x) - ( right.z * left.x ),
+		// 		(left.x * right.y) - ( right.x * left.y ) ); 
+		// }
+
+		inline friend Vector normalize(const Vector &v)
+		{
+			return v * (1.0/length(v));
+		}
+	};
+
 	template<typename T, int Dim>
 	bool approxeq(const Vector<T, Dim> &left, const Vector<T, Dim> &right, const T tol = 1e-10)
 	{

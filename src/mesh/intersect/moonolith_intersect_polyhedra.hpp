@@ -8,6 +8,8 @@
 #include "moonolith_intersect_plane.hpp"
 #include "moonolith_intersect_halfspace.hpp"
 
+#include <cassert>
+
 namespace moonolith {
 	
 	template<typename T>
@@ -122,6 +124,89 @@ namespace moonolith {
 	inline bool intersect_convex_polyhedra(const Polyhedron<T> &poly1, const Polyhedron<T> &poly2, Polyhedron<T> &result) {
 		return IntersectConvexPolyhedra<T>().apply(poly1, poly2, result);
 	}
+
+	template<typename T>
+	class IntersectConvexSurfPolyhedra4 {
+	public:
+		using Polyhedron4 = moonolith::Polyhedron4<T>;
+		using Polyhedron  = moonolith::Polyhedron<T>;
+		using HPolyhedron = moonolith::HPolytope<T, 4>;
+		using Vector = typename HPolyhedron::Vector;
+		using Point = typename HPolyhedron::Point;
+
+		inline bool apply(
+			const Polyhedron4 &poly1,
+			const Polyhedron4 &poly2,
+			Polyhedron4 &result, const T tol = 1e-10)
+		{
+			assert(!poly1.empty() && !poly2.empty());
+			//only for tetrahedral faces on poly1
+			assert(poly1.n_elements() == 4);
+			assert(poly1.n_nodes()    == 4);
+
+			const auto &p0 = poly1.points[0];
+			const auto &p1 = poly1.points[1];
+			const auto &p2 = poly1.points[2];
+			const auto &p3 = poly1.points[3];
+
+			if(!make(
+			    p0,
+			    p1,
+			    p2,
+			    p3,
+			    trafo)) {
+			    assert(false);
+			    std::cerr << "[Error] bad element" << std::endl;
+			    return false;
+			}
+
+			const auto n_points_1 = poly1.n_nodes();
+			const auto n_points_2 = poly2.n_nodes();
+
+			ref_poly_1.points.resize(n_points_1);
+			ref_poly_2.points.resize(n_points_2);
+
+			for(std::size_t i = 0; i < n_points_1; ++i) {
+			    trafo.apply_inverse(poly1.points[i], ref_poly_1.points[i]);
+
+			}
+
+			for(std::size_t i = 0; i < n_points_2; ++i) {
+			    trafo.apply_inverse(poly2.points[i], ref_poly_2.points[i]);
+			}
+
+			ref_poly_1.el_ptr   = poly1.el_ptr;
+			ref_poly_1.el_index = poly1.el_index;
+			ref_poly_1.type     = poly1.type;
+
+
+			ref_poly_2.el_ptr   = poly2.el_ptr;
+			ref_poly_2.el_index = poly2.el_index;
+			ref_poly_2.type     = poly2.type;
+
+			if(!isect.apply(ref_poly_1, ref_poly_2, ref_isect)) {
+			    return false;
+			}
+
+			const auto n_points_isect = ref_isect.n_nodes();
+			result.points.resize(n_points_isect);
+
+			for(std::size_t i = 0; i < n_points_isect; ++i) {
+			    trafo.apply(ref_isect.points[i], result.points[i]);
+			}
+
+			result.el_ptr   = ref_isect.el_ptr;
+			result.el_index = ref_isect.el_index;
+			result.type     = ref_isect.type;
+			return true;
+		}
+
+	private:
+		Point v;
+		IntersectConvexPolyhedra<T> isect;
+		AffineTransform<T, 3, 4> trafo;
+		Polyhedron ref_poly_1, ref_poly_2, ref_isect;
+	};
 
 }
 

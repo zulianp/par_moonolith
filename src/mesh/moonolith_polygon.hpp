@@ -120,7 +120,7 @@ namespace moonolith {
 	}
 
 	template<typename T, int Dim>
-	T volume(const Polygon<T, Dim> &p)
+	T measure(const Polygon<T, Dim> &p)
 	{
 		return p.area();
 	}

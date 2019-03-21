@@ -381,7 +381,7 @@ namespace moonolith {
 		assert(result.n_nodes() == 8);
 		assert(result.n_elements() == 6);
 
-		const auto vol = volume(result);
+		const auto vol = moonolith::measure(result);
 		assert( std::abs(vol - 0.9*0.9*0.9) < 1e-6 );
 	}
 
@@ -423,7 +423,7 @@ namespace moonolith {
 
 		Polyhedron isect;
 		ok = moonolith::intersect_convex_polyhedra(p1, p2, isect); assert(ok);
-		const auto vol_isect = volume(isect);
+		const auto vol_isect = moonolith::measure(isect);
 
 		p1.save_obj("p1.obj");
 		p2.save_obj("p2.obj");

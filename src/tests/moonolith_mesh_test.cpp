@@ -104,6 +104,31 @@ namespace moonolith {
 		assert(approxeq(n_ref, expected, 1e-10));
 	}
 
+
+	void test_affine_trafo_43()
+	{
+		using AT43     = moonolith::AffineTransform<double, 3, 4>;
+		using Point3  = moonolith::Vector<double, 3>;
+		using Vector3 = moonolith::Vector<double, 3>;
+
+		using Point4  = moonolith::Vector<double, 4>;
+		using Vector4 = moonolith::Vector<double, 4>;
+
+		AT43 t;
+		Point4 p1{0.1, 0., 0., 0.}, p2{1.1, 0., 0., 0.}, p3{0.1, 1., 0., 4.}, p4{0.1, 0., 2., 0.};
+		make(p1, p2, p3, p4, t);
+
+
+		Point3 p_in(0.1, 0.1, 0.1), p_actual;
+		Point4 p_out;
+
+		t.apply(p_in,  p_out);
+		t.apply_inverse(p_out, p_actual);
+
+		//test actual transformation
+		assert(approxeq(p_in, p_actual, 1e-10));
+	}
+
 	void test_triangulate()
 	{
 		using Polygon2 = moonolith::Polygon<double, 2>;
@@ -134,6 +159,7 @@ namespace moonolith {
 		std::cout << "running mesh_test" << std::endl;
 		test_affine_trafo_2();
 		test_affine_trafo_3();
+		test_affine_trafo_43();
 		test_triangulate();
 	}
 

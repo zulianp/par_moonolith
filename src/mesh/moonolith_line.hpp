@@ -18,6 +18,13 @@ namespace moonolith {
 		Point p0;
 		Point p1;
 	};
+
+	template<typename T, int Dim>
+	T volume(const Line<T, Dim> &line)
+	{
+		return length(line.p1 - line.p0);
+	}
+
 }
 
 #endif //MOONOLITH_LINE_HPP

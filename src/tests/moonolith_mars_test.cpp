@@ -5,12 +5,20 @@
 #include "moonolith_polygon.hpp"
 #include "moonolith_intersect_polygons.hpp"
 #include "moonolith_intersect_polyhedra.hpp"
+#include "moonolith_intersect_lines.hpp"
 #include "moonolith_mars_mesh_adapter.hpp"
 
 namespace moonolith {
 
 	template<Integer Dim, Integer ManifoldDim>
 	class IntersectData {};
+
+	template<Integer Dim>
+	class IntersectData<Dim, 1> {
+	public:
+		Line<double, Dim> poly_m, poly_s, poly_isect;
+		IntersectLines<double, Dim> isect;
+	};
 
 
 	template<Integer Dim>
@@ -150,7 +158,6 @@ namespace moonolith {
 
 	static void run_mars_intersect_3()
 	{
-
 		Communicator comm;
 
 		Integer res = 1;
@@ -181,12 +188,59 @@ namespace moonolith {
 		mars_compute_isect_area(comm, mesh_master, mesh_slave);
 	}
 
-	static void run_mars_surf_intersect_3()
+	static void run_mars_surf_intersect_2()
 	{
-
 		Communicator comm;
 
-		Integer res = 1;
+		Integer res = 2;
+
+		mars::Mesh2 mesh_master(true);
+		mars::Mesh<2, 1> surf_mesh_master(true);
+
+		if(comm.rank() == 0 || comm.is_alone()) {
+			read_mesh("../src/external/mars/data/square_2.MFEM", mesh_master);
+			mars::mark_boundary(mesh_master);
+
+			mars::Bisection<mars::Mesh2> b(mesh_master);
+			b.uniform_refine(res);
+			mesh_master.clean_up();
+
+			mars::write_mesh("mesh_m", mesh_master);
+
+			mesh_master.update_dual_graph(true);
+			extract_surface(mesh_master, surf_mesh_master);
+		}
+
+		mars::Mesh2 mesh_slave(true);
+		mars::Mesh<2, 1> surf_mesh_slave(true);
+
+		if(comm.rank() == 1 || comm.is_alone()) {
+			read_mesh("../src/external/mars/data/square_2.MFEM", mesh_slave);
+			mars::mark_boundary(mesh_slave);
+			
+			mars::Bisection<mars::Mesh2> b(mesh_slave);
+			b.uniform_refine(res * 3);
+			mesh_slave.clean_up();
+
+			mars::write_mesh("mesh_s", mesh_slave);
+
+			mesh_slave.update_dual_graph(true);
+			
+			extract_surface(mesh_slave, surf_mesh_slave);
+
+			// surf_mesh_slave.describe(logger());
+		}
+
+		
+		logger() << "n_master " << surf_mesh_master.n_elements() << " n_slave " << surf_mesh_slave.n_elements() << " " << std::endl;
+		mars_compute_isect_area(comm, surf_mesh_master, surf_mesh_slave);
+	}
+
+	static void run_mars_surf_intersect_3()
+	{
+		Communicator comm;
+
+		Integer res = 2;
 
 		mars::Mesh3 mesh_master(true);
 		mars::Mesh<3, 2> surf_mesh_master(true);
@@ -205,7 +259,6 @@ namespace moonolith {
 			extract_surface(mesh_master, surf_mesh_master);
 		}
 
-
 		mars::Mesh3 mesh_slave(true);
 		mars::Mesh<3, 2> surf_mesh_slave(true);
 
@@ -214,7 +267,7 @@ namespace moonolith {
 			mars::mark_boundary(mesh_slave);
 			
 			mars::Bisection<mars::Mesh3> b(mesh_slave);
-			b.uniform_refine(res * 1);
+			b.uniform_refine(res * 3);
 			mesh_slave.clean_up();
 
 			mars::write_mesh("mesh_s", mesh_slave);
@@ -236,6 +289,7 @@ namespace moonolith {
 	{
 		run_mars_intersect_2();
 		run_mars_intersect_3();
+		run_mars_surf_intersect_2();
 		run_mars_surf_intersect_3();
 	}
 

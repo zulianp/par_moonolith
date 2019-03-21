@@ -4,6 +4,7 @@
 #include "mars.hpp"
 #include "moonolith_mesh_adapter.hpp"
 #include "moonolith_polygon.hpp"
+#include "moonolith_line.hpp"
 
 #include <numeric>
 
@@ -258,6 +259,18 @@ namespace moonolith {
 		}
 
 	};
+
+	void make(const mars::Mesh<2, 1> &mesh, const mars::Mesh<2, 1>::Elem &elem, Line<double, 2> &poly)
+	{	
+		const auto &p0 = mesh.point(elem.nodes[0]);
+		const auto &p1 = mesh.point(elem.nodes[1]);
+
+		poly.p0.x = p0[0];
+		poly.p0.y = p0[1];
+
+		poly.p1.x = p1[0];
+		poly.p1.y = p1[1];
+	}
 
 	void make(const mars::Mesh2 &mesh, const mars::Mesh2::Elem &elem, Polygon<double, 2> &poly)
 	{

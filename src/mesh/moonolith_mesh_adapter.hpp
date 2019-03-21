@@ -167,7 +167,7 @@ namespace moonolith {
 
 			Storage<Adapter> masters;
 
-			Integer found_matches = 0;
+			Integer found_matches = 0, false_positives = 0;
 			for(Integer i = 0; i < tree->memory().n_data(); ++i) {
 				if(candidates[i].empty()) continue;
 
@@ -179,18 +179,20 @@ namespace moonolith {
 
 				if(f(masters, slave)) {
 					++found_matches;
+				} else {
+					++false_positives;
 				}
 
 				masters.clear();
 			}
 
-			logger() << "found_matches: " << found_matches << std::endl;
+			logger() << "found_matches: " << found_matches << " false positives: " << false_positives << std::endl;
 			return found_matches > 0;
 		}
 
 		bool compute(const std::function<bool(const Adapter &, const Adapter &)> &f)
 		{
-			Integer found_matches = 0;
+			Integer found_matches = 0, false_positives = 0;
 			for(Integer i = 0; i < tree->memory().n_data(); ++i) {
 				if(candidates[i].empty()) continue;
 
@@ -201,11 +203,13 @@ namespace moonolith {
 
 					if(f(master, slave)) {
 						++found_matches;
+					} else {
+						++false_positives;
 					}
 				}
 			}
 
-			logger() << "found_matches: " << found_matches << std::endl;
+			logger() << "found_matches: " << found_matches << " false positives: " << false_positives << std::endl;
 			return found_matches > 0;
 		}	
 

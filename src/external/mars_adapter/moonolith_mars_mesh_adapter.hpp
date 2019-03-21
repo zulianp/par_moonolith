@@ -25,29 +25,33 @@ namespace moonolith {
 
 		Simplex<Dim, ManifoldDim-1> side;
 		for(Integer i = 0; i < vol.n_elements(); ++i) {
+			
 			if(vol.is_active(i)) {
 				const auto &e = vol.elem(i);
 				const auto &adj = vol.dual_graph().adj(i);
 
 				for(Integer side_num = 0; side_num < n_sides(e); ++side_num) {
-				// for(auto a : adj) {
 					auto a  = adj[side_num];
-					if(a == INVALID_INDEX) {
-						boundary_elems.emplace_back(i, side_num);
-					}
-				}
 
-				// }
+					if(a < 0) {
+						boundary_elems.emplace_back(i, side_num);
+						
+					} 
+				}
 			}
+
 		}
 
 		Integer surf_n_elems = boundary_elems.size();
-		
-
 		std::vector<Integer> node_index(vol.n_nodes(), 0);
 
 		for(const auto &b : boundary_elems) {
-			vol.elem(b.first).side(b.second, side);
+			const auto &e = vol.elem(b.first);
+			const auto side_num = b.second;
+
+			e.side(side_num, side);
+
+			// std::cout << e.side_tags[side_num] << std::endl;
 
 			for(auto n : side.nodes) {
 				node_index[n] = 1;
@@ -55,7 +59,14 @@ namespace moonolith {
 		}
 
 		Integer surf_n_nodes = std::accumulate(std::begin(node_index), std::end(node_index), 0);
-		std::partial_sum(std::begin(node_index), std::end(node_index), std::begin(node_index), std::plus<Integer>());
+			
+		Integer cum_sum = 0;
+		for(auto &n : node_index) {
+			if(n == 1) {
+				cum_sum += n;
+				n = cum_sum;
+			}
+		}
 
 		std::for_each(std::begin(node_index), std::end(node_index), [](Integer &v) {
 			v -= 1;
@@ -131,8 +142,30 @@ namespace moonolith {
 		{
 			const auto &e = mesh.elem(handle);
 
-			for(const auto &n : e.nodes) {
-				bound += mesh.point(n).values;
+			if(ManifoldDim < Dim) {
+				Point p;
+				static const double blow_up = 1e-10;
+
+				for(const auto &n : e.nodes) {
+					p = mesh.point(n);
+
+					for(Integer d = 0; d < Dim; ++d) {
+						p[d] += blow_up;
+					}
+
+					bound += p.values;
+
+					for(Integer d = 0; d < Dim; ++d) {
+						p[d] -= 2. * blow_up;
+					}
+
+					bound += p.values;
+				}
+
+			} else {
+				for(const auto &n : e.nodes) {
+					bound += mesh.point(n).values;
+				}
 			}
 		}
 
@@ -152,9 +185,16 @@ namespace moonolith {
 			}
 
 			Integer n_nodes = std::accumulate(std::begin(node_index), std::end(node_index), 0);
-			std::partial_sum(std::begin(node_index), std::end(node_index), std::begin(node_index), std::plus<Integer>());
 
 			os << n_nodes;
+
+			Integer cum_sum = 0;
+			for(auto &n : node_index) {
+				if(n == 1) {
+					cum_sum += n;
+					n = cum_sum;
+				}
+			}
 
 			// logger() << "outgoing: " << n_elements << ", " << n_nodes << std::endl;
 

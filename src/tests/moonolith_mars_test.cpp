@@ -127,7 +127,7 @@ namespace moonolith {
 		if(comm.rank() == 0 || comm.is_alone()) {
 			read_mesh("../src/external/mars/data/square_2.MFEM", mesh_master);
 			mars::Bisection<mars::Mesh2> b(mesh_master);
-			b.uniform_refine(res * 3);
+			b.uniform_refine(res * 2);
 			mesh_master.clean_up();
 
 			// mars::write_mesh("mesh_m", mesh_master);
@@ -138,7 +138,7 @@ namespace moonolith {
 		if(comm.rank() == 1 || comm.is_alone()) {
 			read_mesh("../src/external/mars/data/square_2.MFEM", mesh_slave);
 			mars::Bisection<mars::Mesh2> b(mesh_slave);
-			b.uniform_refine(res * 4);
+			b.uniform_refine(res * 3);
 			mesh_slave.clean_up();
 
 			// mars::write_mesh("mesh_s", mesh_slave);
@@ -160,7 +160,7 @@ namespace moonolith {
 		if(comm.rank() == 0 || comm.is_alone()) {
 			read_mesh("../src/external/mars/data/cube_6.MFEM", mesh_master);
 			mars::Bisection<mars::Mesh3> b(mesh_master);
-			b.uniform_refine(res * 3);
+			b.uniform_refine(res * 2);
 			mesh_master.clean_up();
 
 			mars::write_mesh("mesh_m", mesh_master);
@@ -171,7 +171,7 @@ namespace moonolith {
 		if(comm.rank() == 1 || comm.is_alone()) {
 			read_mesh("../src/external/mars/data/cube_6.MFEM", mesh_slave);
 			mars::Bisection<mars::Mesh3> b(mesh_slave);
-			b.uniform_refine(res * 4);
+			b.uniform_refine(res * 3);
 			mesh_slave.clean_up();
 
 			mars::write_mesh("mesh_s", mesh_slave);
@@ -189,39 +189,46 @@ namespace moonolith {
 		Integer res = 1;
 
 		mars::Mesh3 mesh_master(true);
-		mars::Mesh<3, 2> surf_mesh_master;
+		mars::Mesh<3, 2> surf_mesh_master(true);
 
 		if(comm.rank() == 0 || comm.is_alone()) {
 			read_mesh("../src/external/mars/data/cube_6.MFEM", mesh_master);
-			// mars::Bisection<mars::Mesh3> b(mesh_master);
-			// b.uniform_refine(res * 3);
-			// mesh_master.clean_up();
+			mars::mark_boundary(mesh_master);
+
+			mars::Bisection<mars::Mesh3> b(mesh_master);
+			b.uniform_refine(res);
+			mesh_master.clean_up();
 
 			mars::write_mesh("mesh_m", mesh_master);
+
+			mesh_master.update_dual_graph(true);
+			extract_surface(mesh_master, surf_mesh_master);
 		}
 
-		mesh_master.build_dual_graph();
-		mars::mark_boundary(mesh_master);
-		extract_surface(mesh_master, surf_mesh_master);
 
 		mars::Mesh3 mesh_slave(true);
-		mars::Mesh<3, 2> surf_mesh_slave;
+		mars::Mesh<3, 2> surf_mesh_slave(true);
 
 		if(comm.rank() == 1 || comm.is_alone()) {
 			read_mesh("../src/external/mars/data/cube_6.MFEM", mesh_slave);
-			// mars::Bisection<mars::Mesh3> b(mesh_slave);
-			// b.uniform_refine(res * 4);
-			// mesh_slave.clean_up();
+			mars::mark_boundary(mesh_slave);
+			
+			mars::Bisection<mars::Mesh3> b(mesh_slave);
+			b.uniform_refine(res * 1);
+			mesh_slave.clean_up();
 
 			mars::write_mesh("mesh_s", mesh_slave);
+
+			mesh_slave.update_dual_graph(true);
+			
+			extract_surface(mesh_slave, surf_mesh_slave);
+
+			// surf_mesh_slave.describe(logger());
 		}
 
-		mesh_slave.build_dual_graph();
-		mars::mark_boundary(mesh_slave);
-		extract_surface(mesh_slave, surf_mesh_slave);
-
+		
 		logger() << "n_master " << surf_mesh_master.n_elements() << " n_slave " << surf_mesh_slave.n_elements() << " " << std::endl;
-		// mars_compute_isect_area(comm, surf_mesh_master, surf_mesh_slave);
+		mars_compute_isect_area(comm, surf_mesh_master, surf_mesh_slave);
 	}
 
 

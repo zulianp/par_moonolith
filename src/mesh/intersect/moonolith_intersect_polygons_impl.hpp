@@ -43,7 +43,7 @@ namespace moonolith {
     }
     
     template<typename T, int Dim>
-    void IntersectConvexPolygons<T, Dim>::remove_duplicate_points(Storage<Point> &polygon, const T tol)
+    void RemoveDuplicatePoints<T, Dim>::apply(Storage<Point> &polygon, const T tol)
     {
         auto current_n_points = polygon.size();
         keep.resize(current_n_points);
@@ -283,7 +283,8 @@ namespace moonolith {
     {
         std::size_t n_vertices_1    = poly1.size();
         std::size_t n_input_points  = poly2.size();
-        std::size_t n_output_points = 0;
+
+        result.clear();
         
         input_buffer = poly2;
         Polygon * input  = &input_buffer;
@@ -295,17 +296,14 @@ namespace moonolith {
             if(i > 0) {
                 std::swap(input, output);
                 
-                n_input_points  = n_output_points;
-                n_output_points = 0;
+                n_input_points  = input->size();
+                output->clear();
             }
             
             const auto &e1 = poly1[i];
             const auto &e2 = poly1[ip1];
             
-            //lazy expand
-            if(is_inside.size() < n_input_points) {
-                is_inside.resize(n_input_points);
-            }
+            is_inside.resize(n_input_points);
             
             std::size_t n_outside = 0;
             for(std::size_t j = 0; j < n_input_points; ++j) {
@@ -324,31 +322,18 @@ namespace moonolith {
                 const auto &e = (*input)[jp1];
                 
                 if(is_inside[j]) {
-                    if(n_output_points >= output->size()) {
-                        output->resize(n_output_points + 1);
-                    }
-                    
-                    (*output)[n_output_points++] = s;
-                    
+                    output->points.push_back(s);
                     
                     if( ( is_inside[j] != ON_EDGE ) && ( !is_inside[jp1] ) ) {
-                        if(n_output_points >= output->size()) {
-                            output->resize(n_output_points + 1);
-                        }
-                        
-                        (*output)[n_output_points++] = intersect_lines(e1, e2, s, e);
+                        output->points.push_back(intersect_lines(e1, e2, s, e));
                     }
+
                 } else if(is_inside[jp1]) {
-                    
-                    if(n_output_points >= output->size()) {
-                        output->resize(n_output_points + 1);
-                    }
-                    
-                    (*output)[n_output_points++] = intersect_lines(e1, e2, s, e);
+                    output->points.push_back(intersect_lines(e1, e2, s, e));
                 }
             }
             
-            if(n_output_points < 3) {
+            if(output->size() < 3) {
                 return false;
             }
             
@@ -491,11 +476,64 @@ namespace moonolith {
         return impl_->apply(poly1, poly2, result, tol);
     }
 
-    // template<typename T>
-    // bool IntersectConvexPolygons<T, 3> ::apply(const Polygon &poly1, const Polygon &poly2, Polygon &result, const T &tol)
-    // {
-    //     return false;
-    // }
+    template<typename T>
+    bool IntersectConvexPolygons<T, 3> ::apply(const Polygon &poly1, const Polygon &poly2, Polygon &result, const T &tol)
+    {
+        const auto &p0 = poly1[0];
+        const auto &p1 = poly1[1];
+        const auto &p2 = poly1[2];
+       
+        u = p1 - p0;
+        v = p2 - p0;
+        n = cross(u, v);
+        n /= length(n);
+        n += p0;
+
+        if(!make(
+            p0,
+            p1,
+            p2,
+            n,
+            trafo)) {
+            assert(false);
+            std::cerr << "[Error] bad element" << std::endl;
+            return false;
+        }
+
+        const auto n_points_1 = poly1.size();
+        const auto n_points_2 = poly2.size();
+
+        ref_poly_1.resize(n_points_1);
+        ref_poly_2.resize(n_points_2);
+
+        for(std::size_t i = 0; i < n_points_1; ++i) {
+            trafo.apply_inverse(poly1[i], v);
+            ref_poly_1[i].x = v.x;
+            ref_poly_1[i].y = v.y;
+        }
+
+        for(std::size_t i = 0; i < n_points_2; ++i) {
+            trafo.apply_inverse(poly2[i], v);
+            ref_poly_2[i].x = v.x;
+            ref_poly_2[i].y = v.y;
+        }
+
+        if(!isect.apply(ref_poly_1, ref_poly_2, ref_isect)) {
+            return false;
+        }
+
+        const auto n_points_isect = ref_isect.size();
+        result.resize(n_points_isect);
+
+        for(std::size_t i = 0; i < n_points_isect; ++i) {
+            v.x = ref_isect[i].x;
+            v.y = ref_isect[i].y;
+            v.z = 0.;
+            trafo.apply(v, result[i]);
+        }
+
+        return true;
+    }
   
 }
 

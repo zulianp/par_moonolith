@@ -7,6 +7,7 @@
 #include "moonolith_line.hpp"
 
 #include <numeric>
+#include <vector>
 
 namespace moonolith {
 	
@@ -99,14 +100,42 @@ namespace moonolith {
 		return true;
 	}
 
+	template<class Mesh>
+	class MeshAllocator {};
+
 
 	template<Integer Dim, Integer ManifoldDim>
-	class MeshTraits< mars::Mesh<Dim, ManifoldDim> > {
+	class MeshAllocator< mars::Mesh<Dim, ManifoldDim> > {
 	public:
-		using Elem     = mars::Simplex<Dim, ManifoldDim>;
-		using SideElem = mars::Simplex<Dim, ManifoldDim-1>; 
-		using Mesh = mars::Mesh<Dim, ManifoldDim>;
+		inline static std::unique_ptr< mars::Mesh<Dim, ManifoldDim> > make(const Integer type)
+		{
+			(void)type;
+			return moonolith::make_unique< mars::Mesh<Dim, ManifoldDim> >();
+		}
+	};
+
+	template<Integer Dim>
+	class MeshAllocator< mars::IMesh<Dim> > {
+	public:
+		inline static std::unique_ptr< mars::IMesh<Dim> > make(const Integer type)
+		{
+			switch(type)
+			{
+				case 1: { return moonolith::make_unique< mars::Mesh<Dim, 1> >(); }
+				case 2: { return moonolith::make_unique< mars::Mesh<Dim, 2> >(); }
+				case 3: { return moonolith::make_unique< mars::Mesh<Dim, 3> >(); }
+				case 4: { return moonolith::make_unique< mars::Mesh<Dim, 4> >(); }
+				default: {assert(false); return nullptr; }
+			}
+		}
+	};
+
+	template<class Mesh>
+	class MarsMeshTraits {
+	public:
+		using Elem  = typename Mesh::Elem;
 		using Point = typename Mesh::Point;
+		static const Integer Dim = Mesh::Dim;
 
 		static const Elem &elem(const Mesh &mesh, const Integer handle) 
 		{
@@ -143,11 +172,13 @@ namespace moonolith {
 		{
 			const auto &e = mesh.elem(handle);
 
-			if(ManifoldDim < Dim) {
+			if(e.type() < Dim) {
 				Point p;
 				static const double blow_up = 1e-10;
 
-				for(const auto &n : e.nodes) {
+				for(Integer i = 0; i < n_nodes(e); ++i) {
+					
+					auto n = e.node(i);
 					p = mesh.point(n);
 
 					for(Integer d = 0; d < Dim; ++d) {
@@ -164,7 +195,9 @@ namespace moonolith {
 				}
 
 			} else {
-				for(const auto &n : e.nodes) {
+
+				for(Integer i = 0; i < n_nodes(e); ++i) {
+					auto n = e.node(i);
 					bound += mesh.point(n).values;
 				}
 			}
@@ -175,13 +208,16 @@ namespace moonolith {
 		{
 			Integer n_elements = std::distance(begin, end);
 
+			os << mesh.type();
 			os << n_elements;
 
 			std::vector<Integer> node_index(mesh.n_nodes(), 0);
 
 			for(auto it = begin; it != end; ++it) {
-				for(auto n : mesh.elem(*it).nodes) {
-					node_index[n] = 1;
+				const auto &e = mesh.elem(*it);
+
+				for(Integer i = 0; i < n_nodes(e); ++i) {
+					node_index[e.node(i)] = 1; 
 				}
 			}
 
@@ -216,7 +252,10 @@ namespace moonolith {
 
 			//write element connectivity
 			for(auto it = begin; it != end; ++it) {
-				for(auto n : mesh.elem(*it).nodes) {
+				const auto &e = mesh.elem(*it);
+
+				for(Integer i = 0; i < mars::n_nodes(e); ++i) {
+					auto n = e.node(i);
 					assert(node_index[n] >= 0);
 					os << node_index[n];
 				}
@@ -225,13 +264,12 @@ namespace moonolith {
 
 		static std::unique_ptr<Mesh> build(InputStream &is)
 		{
-			static const int NXE = ManifoldDim+1;
-
-			auto m = moonolith::make_unique<Mesh>();
-
-			Integer n_elements, n_nodes;
+			Integer type, n_elements, n_nodes;
+			is >> type;
 			is >> n_elements;
 			is >> n_nodes;
+
+			auto m = MeshAllocator<Mesh>::make(type);
 
 			// logger() << "incoming: " << n_elements << ", " << n_nodes << std::endl;
 
@@ -246,19 +284,28 @@ namespace moonolith {
 				m->add_point(p);
 			}
 
-			Elem elem;
+
+			//FIXME make it so that this is surely checked in case we something else that simplices
+			std::vector<Integer> nodes(type + 1);
+
 			for(Integer i = 0; i < n_elements; ++i) {
-				for(auto &n : elem.nodes) {
+				for(auto &n : nodes) {
 					is >> n;
 				}
 
-				m->add_elem(elem);
+				m->add_elem(nodes);
 			}
 
 			return m;
 		}
 
 	};
+
+	template<Integer Dim, Integer ManifoldDim>
+	class MeshTraits< mars::Mesh<Dim, ManifoldDim> > : public MarsMeshTraits< mars::Mesh<Dim, ManifoldDim> > {};
+
+	template<Integer Dim>
+	class MeshTraits< mars::IMesh<Dim> > : public MarsMeshTraits< mars::IMesh<Dim> > {};
 
 	void make(const mars::Mesh<2, 1> &mesh, const mars::Mesh<2, 1>::Elem &elem, Line<double, 2> &poly)
 	{	
@@ -288,7 +335,7 @@ namespace moonolith {
 		poly.resize(mars::n_nodes(elem));
 
 		for(Integer i = 0; i < mars::n_nodes(elem); ++i) {
-			const auto &p = mesh.point(elem.nodes[i]);
+			const auto &p = mesh.point(elem.node(i));
 
 			poly.points[i].x = p[0];
 			poly.points[i].y = p[1];
@@ -296,7 +343,32 @@ namespace moonolith {
 		}
 	}
 
-	void make(const mars::Mesh3 &mesh, const mars::Mesh3::Elem &elem, Polyhedron<double> &poly)
+
+
+	void make(const mars::IMesh<3> &mesh, const mars::IMesh<3>::Elem &elem, Polygon<double, 3> &poly)
+	{
+		auto mesh_ptr = dynamic_cast<const mars::Mesh<3, 2> *>(&mesh);
+		auto elem_ptr = dynamic_cast<const mars::Mesh<3, 2>::Elem *>(&elem);
+
+		if(!mesh_ptr || !elem_ptr) {
+			assert(false);
+			std::cerr << "[Error] unknown mesh type" << std::endl;
+			return;
+		}
+
+
+		poly.resize(mars::n_nodes(elem));
+
+		for(Integer i = 0; i < mars::n_nodes(elem); ++i) {
+			const auto &p = mesh.point(elem.node(i));
+
+			poly.points[i].x = p[0];
+			poly.points[i].y = p[1];
+			poly.points[i].z = p[2];
+		}
+	}
+
+	void make_aux(const mars::Mesh3 &mesh, const mars::Mesh3::Elem &elem, Polyhedron<double> &poly)
 	{
 		poly.el_ptr.resize(4 + 1);
 		poly.el_index.resize(12);
@@ -333,6 +405,25 @@ namespace moonolith {
         poly.el_index[10] = 2;
         poly.el_index[11] = 3;
 		       
+	}
+
+	void make(const mars::Mesh3 &mesh, const mars::Mesh3::Elem &elem, Polyhedron<double> &poly)
+	{
+		make_aux(mesh, elem, poly);
+	}
+
+	void make(const mars::IMesh<3> &mesh, const mars::IMesh<3>::Elem &elem, Polyhedron<double> &poly)
+	{
+		auto mesh_ptr = dynamic_cast<const mars::Mesh3 *>(&mesh);
+		auto elem_ptr = dynamic_cast<const mars::Mesh3::Elem *>(&elem);
+
+		if(!mesh_ptr || !elem_ptr) {
+			assert(false);
+			std::cerr << "[Error] unknown mesh type" << std::endl;
+			return;
+		}
+
+		make_aux(*mesh_ptr, *elem_ptr, poly);
 	}
 
 	void make(const mars::Mesh<4, 3> &mesh, const mars::Mesh<4, 3>::Elem &elem, Polyhedron4<double> &poly)

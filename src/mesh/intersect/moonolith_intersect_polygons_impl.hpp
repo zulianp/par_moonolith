@@ -45,6 +45,8 @@ namespace moonolith {
     template<typename T, int Dim>
     void RemoveDuplicatePoints<T, Dim>::apply(Storage<Point> &polygon, const T tol)
     {
+        if(polygon.empty()) return;
+
         auto current_n_points = polygon.size();
         keep.resize(current_n_points);
         keep[0] = true;

@@ -307,7 +307,7 @@ namespace moonolith {
 	template<Integer Dim>
 	class MeshTraits< mars::IMesh<Dim> > : public MarsMeshTraits< mars::IMesh<Dim> > {};
 
-	void make(const mars::Mesh<2, 1> &mesh, const mars::Mesh<2, 1>::Elem &elem, Line<double, 2> &poly)
+	void make_aux(const mars::Mesh<2, 1> &mesh, const mars::Mesh<2, 1>::Elem &elem, Line<double, 2> &poly)
 	{	
 		const auto &p0 = mesh.point(elem.nodes[0]);
 		const auto &p1 = mesh.point(elem.nodes[1]);
@@ -319,7 +319,21 @@ namespace moonolith {
 		poly.p1.y = p1[1];
 	}
 
-	void make(const mars::Mesh2 &mesh, const mars::Mesh2::Elem &elem, Polygon<double, 2> &poly)
+	void make(const mars::Mesh<2, 1> &mesh, const mars::Mesh<2, 1>::Elem &elem, Line<double, 2> &poly)
+	{
+		make_aux(mesh, elem, poly);
+	}
+
+	void make(const mars::Mesh<1, 1> &mesh, const mars::Mesh<1, 1>::Elem &elem, Line<double, 1> &poly)
+	{
+		const auto &p0 = mesh.point(elem.nodes[0]);
+		const auto &p1 = mesh.point(elem.nodes[1]);
+
+		poly.p0.x = p0[0];
+		poly.p1.x = p1[0];
+	}
+
+	void make_aux(const mars::Mesh2 &mesh, const mars::Mesh2::Elem &elem, Polygon<double, 2> &poly)
 	{
 		poly.resize(mars::n_nodes(elem));
 
@@ -328,6 +342,39 @@ namespace moonolith {
 			poly[i].x = p[0];
 			poly[i].y = p[1];
 		}
+	}
+
+	void make(const mars::Mesh2 &mesh, const mars::Mesh2::Elem &elem, Polygon<double, 2> &poly)
+	{
+		make_aux(mesh, elem, poly);
+	}
+
+	void make(const mars::IMesh<2> &mesh, const mars::IMesh<2>::Elem &elem, Polygon<double, 2> &poly)
+	{
+		auto mesh_ptr = dynamic_cast<const mars::Mesh2 *>(&mesh);
+		auto elem_ptr = dynamic_cast<const mars::Mesh2::Elem *>(&elem);
+
+		if(!mesh_ptr || !elem_ptr) {
+			assert(false);
+			std::cerr << "[Error] unknown mesh type" << std::endl;
+			return;
+		}
+
+		make_aux(*mesh_ptr, *elem_ptr, poly);
+	}
+
+	void make(const mars::IMesh<2> &mesh, const mars::IMesh<2>::Elem &elem, Line<double, 2> &poly)
+	{
+		auto mesh_ptr = dynamic_cast<const mars::Mesh<2, 1> *>(&mesh);
+		auto elem_ptr = dynamic_cast<const mars::Mesh<2, 1>::Elem *>(&elem);
+
+		if(!mesh_ptr || !elem_ptr) {
+			assert(false);
+			std::cerr << "[Error] unknown mesh type" << std::endl;
+			return;
+		}
+
+		make_aux(*mesh_ptr, *elem_ptr, poly);
 	}
 
 	void make(const mars::Mesh<3, 2> &mesh, const mars::Mesh<3, 2>::Elem &elem, Polygon<double, 3> &poly)
@@ -342,8 +389,6 @@ namespace moonolith {
 			poly.points[i].z = p[2];
 		}
 	}
-
-
 
 	void make(const mars::IMesh<3> &mesh, const mars::IMesh<3>::Elem &elem, Polygon<double, 3> &poly)
 	{

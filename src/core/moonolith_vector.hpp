@@ -42,7 +42,7 @@ namespace moonolith {
 
 		inline friend T length(const Vector &left)
 		{
-			return std::abs(left.x * left.x);
+			return std::abs(left.x);
 		}
 
 		inline friend Vector operator+(const Vector &left, const Vector &right)

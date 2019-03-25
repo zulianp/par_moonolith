@@ -106,17 +106,19 @@ namespace moonolith {
 				ref_poly_projected.reverse();
 			}
 
-			assert(ref_poly_onto.area() > 0.);
+			assert(ref_poly_projected.area() > 0.);
 
-			auto noto_n_points = onto.size();
-			ref_poly_onto.resize(proj_n_points);
+			auto onto_n_points = onto.size();
+			ref_poly_onto.resize(onto_n_points);
 
-			for(std::size_t i = 0; i < proj_n_points; ++i) {
+			for(std::size_t i = 0; i < onto_n_points; ++i) {
 				trafo.apply_inverse(onto[i], v);
 				//remove last dimension for orthogonal projection
 				ref_poly_onto[i].x = v.x;
 				ref_poly_onto[i].y = v.y;
 			}
+
+			assert(ref_poly_onto.area() > 0.);
 
 			//intersect
 			if(!isect_convex_poly.apply(ref_poly_projected, ref_poly_onto, isect)) {

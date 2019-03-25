@@ -131,6 +131,43 @@ namespace moonolith {
 	};
 
 	template<class Mesh>
+	class BlowUpDir {
+	public:
+		template<class Elem, class Vector>
+		static void build(const Mesh &mesh, const Elem&e, Vector &normal)
+		{
+			normal.set(1.);
+		}
+	};
+
+
+	template<Integer Dim>
+	class BlowUpDir< mars::Mesh<Dim, Dim-1> > {
+	public:
+		static void build(const mars::Mesh<Dim, Dim-1> &mesh, const mars::Simplex<Dim, Dim-1> &e, mars::Vector<double, Dim> &normal)
+		{
+			normal = mars::normal(e, mesh.points());
+		}
+	};
+
+	template<Integer Dim>
+	class BlowUpDir<mars::IMesh<Dim>> {
+	public:
+		static void build(const mars::IMesh<Dim> &mesh, const mars::IElem &e, mars::Vector<double, Dim> &normal)
+		{
+			auto m_ptr = dynamic_cast<const mars::Mesh<Dim, Dim-1> *>(&mesh);
+			auto e_ptr = dynamic_cast<const mars::Simplex<Dim, Dim-1> *>(&e);
+
+			if(m_ptr && e_ptr) {
+				normal = mars::normal(*e_ptr, m_ptr->points());
+			} else {
+				normal.set(1.);
+			}
+		}
+	};
+
+
+	template<class Mesh>
 	class MarsMeshTraits {
 	public:
 		using Elem  = typename Mesh::Elem;
@@ -168,13 +205,15 @@ namespace moonolith {
 		}
 
 		template<class Bound>
-		static void fill_bound(const Mesh &mesh, const Integer handle, Bound &bound)
+		static void fill_bound(const Mesh &mesh, const Integer handle, Bound &bound, const double blow_up)
 		{
 			const auto &e = mesh.elem(handle);
 
 			if(e.type() < Dim) {
 				Point p;
-				static const double blow_up = 1e-10;
+				
+				mars::Vector<double, Dim> nn;
+				BlowUpDir<Mesh>::build(mesh, e, nn);
 
 				for(Integer i = 0; i < n_nodes(e); ++i) {
 					
@@ -182,13 +221,13 @@ namespace moonolith {
 					p = mesh.point(n);
 
 					for(Integer d = 0; d < Dim; ++d) {
-						p[d] += blow_up;
+						p[d] += blow_up * nn[d];
 					}
 
 					bound += p.values;
 
 					for(Integer d = 0; d < Dim; ++d) {
-						p[d] -= 2. * blow_up;
+						p[d] -= 2. * blow_up * nn[d];
 					}
 
 					bound += p.values;
@@ -307,7 +346,7 @@ namespace moonolith {
 	template<Integer Dim>
 	class MeshTraits< mars::IMesh<Dim> > : public MarsMeshTraits< mars::IMesh<Dim> > {};
 
-	void make_aux(const mars::Mesh<2, 1> &mesh, const mars::Mesh<2, 1>::Elem &elem, Line<double, 2> &poly)
+	inline void make_aux(const mars::Mesh<2, 1> &mesh, const mars::Mesh<2, 1>::Elem &elem, Line<double, 2> &poly)
 	{	
 		const auto &p0 = mesh.point(elem.nodes[0]);
 		const auto &p1 = mesh.point(elem.nodes[1]);
@@ -319,12 +358,12 @@ namespace moonolith {
 		poly.p1.y = p1[1];
 	}
 
-	void make(const mars::Mesh<2, 1> &mesh, const mars::Mesh<2, 1>::Elem &elem, Line<double, 2> &poly)
+	inline void make(const mars::Mesh<2, 1> &mesh, const mars::Mesh<2, 1>::Elem &elem, Line<double, 2> &poly)
 	{
 		make_aux(mesh, elem, poly);
 	}
 
-	void make(const mars::Mesh<1, 1> &mesh, const mars::Mesh<1, 1>::Elem &elem, Line<double, 1> &poly)
+	inline void make(const mars::Mesh<1, 1> &mesh, const mars::Mesh<1, 1>::Elem &elem, Line<double, 1> &poly)
 	{
 		const auto &p0 = mesh.point(elem.nodes[0]);
 		const auto &p1 = mesh.point(elem.nodes[1]);
@@ -333,7 +372,7 @@ namespace moonolith {
 		poly.p1.x = p1[0];
 	}
 
-	void make_aux(const mars::Mesh2 &mesh, const mars::Mesh2::Elem &elem, Polygon<double, 2> &poly)
+	inline void make_aux(const mars::Mesh2 &mesh, const mars::Mesh2::Elem &elem, Polygon<double, 2> &poly)
 	{
 		poly.resize(mars::n_nodes(elem));
 
@@ -344,12 +383,12 @@ namespace moonolith {
 		}
 	}
 
-	void make(const mars::Mesh2 &mesh, const mars::Mesh2::Elem &elem, Polygon<double, 2> &poly)
+	inline void make(const mars::Mesh2 &mesh, const mars::Mesh2::Elem &elem, Polygon<double, 2> &poly)
 	{
 		make_aux(mesh, elem, poly);
 	}
 
-	void make(const mars::IMesh<2> &mesh, const mars::IMesh<2>::Elem &elem, Polygon<double, 2> &poly)
+	inline void make(const mars::IMesh<2> &mesh, const mars::IMesh<2>::Elem &elem, Polygon<double, 2> &poly)
 	{
 		auto mesh_ptr = dynamic_cast<const mars::Mesh2 *>(&mesh);
 		auto elem_ptr = dynamic_cast<const mars::Mesh2::Elem *>(&elem);
@@ -363,7 +402,7 @@ namespace moonolith {
 		make_aux(*mesh_ptr, *elem_ptr, poly);
 	}
 
-	void make(const mars::IMesh<2> &mesh, const mars::IMesh<2>::Elem &elem, Line<double, 2> &poly)
+	inline void make(const mars::IMesh<2> &mesh, const mars::IMesh<2>::Elem &elem, Line<double, 2> &poly)
 	{
 		auto mesh_ptr = dynamic_cast<const mars::Mesh<2, 1> *>(&mesh);
 		auto elem_ptr = dynamic_cast<const mars::Mesh<2, 1>::Elem *>(&elem);
@@ -377,7 +416,7 @@ namespace moonolith {
 		make_aux(*mesh_ptr, *elem_ptr, poly);
 	}
 
-	void make(const mars::Mesh<3, 2> &mesh, const mars::Mesh<3, 2>::Elem &elem, Polygon<double, 3> &poly)
+	inline void make(const mars::Mesh<3, 2> &mesh, const mars::Mesh<3, 2>::Elem &elem, Polygon<double, 3> &poly)
 	{
 		poly.resize(mars::n_nodes(elem));
 
@@ -390,7 +429,7 @@ namespace moonolith {
 		}
 	}
 
-	void make(const mars::IMesh<3> &mesh, const mars::IMesh<3>::Elem &elem, Polygon<double, 3> &poly)
+	inline void make(const mars::IMesh<3> &mesh, const mars::IMesh<3>::Elem &elem, Polygon<double, 3> &poly)
 	{
 		auto mesh_ptr = dynamic_cast<const mars::Mesh<3, 2> *>(&mesh);
 		auto elem_ptr = dynamic_cast<const mars::Mesh<3, 2>::Elem *>(&elem);
@@ -413,7 +452,7 @@ namespace moonolith {
 		}
 	}
 
-	void make_aux(const mars::Mesh3 &mesh, const mars::Mesh3::Elem &elem, Polyhedron<double> &poly)
+	inline void make_aux(const mars::Mesh3 &mesh, const mars::Mesh3::Elem &elem, Polyhedron<double> &poly)
 	{
 		poly.el_ptr.resize(4 + 1);
 		poly.el_index.resize(12);
@@ -452,12 +491,12 @@ namespace moonolith {
 		       
 	}
 
-	void make(const mars::Mesh3 &mesh, const mars::Mesh3::Elem &elem, Polyhedron<double> &poly)
+	inline void make(const mars::Mesh3 &mesh, const mars::Mesh3::Elem &elem, Polyhedron<double> &poly)
 	{
 		make_aux(mesh, elem, poly);
 	}
 
-	void make(const mars::IMesh<3> &mesh, const mars::IMesh<3>::Elem &elem, Polyhedron<double> &poly)
+	inline void make(const mars::IMesh<3> &mesh, const mars::IMesh<3>::Elem &elem, Polyhedron<double> &poly)
 	{
 		auto mesh_ptr = dynamic_cast<const mars::Mesh3 *>(&mesh);
 		auto elem_ptr = dynamic_cast<const mars::Mesh3::Elem *>(&elem);
@@ -471,7 +510,7 @@ namespace moonolith {
 		make_aux(*mesh_ptr, *elem_ptr, poly);
 	}
 
-	void make(const mars::Mesh<4, 3> &mesh, const mars::Mesh<4, 3>::Elem &elem, Polyhedron4<double> &poly)
+	inline void make(const mars::Mesh<4, 3> &mesh, const mars::Mesh<4, 3>::Elem &elem, Polyhedron4<double> &poly)
 	{
 		poly.el_ptr.resize(4 + 1);
 		poly.el_index.resize(12);

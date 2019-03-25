@@ -5,6 +5,7 @@
 #include "moonolith_test_intersection.hpp"
 #include "moonolith_mesh_test.hpp"
 #include "moonolith_mars_test.hpp"
+#include "moonolith_mars_project_test.hpp"
 
 namespace moonolith {
 	void run_tests() {
@@ -16,6 +17,7 @@ namespace moonolith {
 
 		run_test_intersection();
 		run_mesh_test();
+		run_mars_project_test();
 		run_mars_test();
 
 	}

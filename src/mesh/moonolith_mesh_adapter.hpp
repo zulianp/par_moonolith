@@ -47,12 +47,13 @@ namespace moonolith {
 			Adapter(
 				const Mesh * mesh,
 				const Integer handle,
-				const Integer tag
+				const Integer tag,
+				const double blow_up
 			)
 			: mesh_(mesh), handle_(handle), tag_(tag)
 			{
 				assert(mesh);
-				MT::fill_bound(*mesh, handle, bound_);
+				MT::fill_bound(*mesh, handle, bound_, blow_up);
 			}
 
 			Adapter()
@@ -157,9 +158,10 @@ namespace moonolith {
 
 		void add_elem(const Mesh * mesh,
 				      const Integer handle,
-				      const Integer tag)
+				      const Integer tag,
+				      const double blow_up)
 		{
-			(*tree) += Adapter(mesh, handle, tag);
+			(*tree) += Adapter(mesh, handle, tag, blow_up);
 		}
 
 		bool compute(const std::function<bool(const Storage<Adapter> &, const Adapter &)> &f)
@@ -214,7 +216,7 @@ namespace moonolith {
 		}	
 
 
-		bool init_simple(const Mesh &master, const Mesh &slave)
+		bool init_simple(const Mesh &master, const Mesh &slave, const double blow_up)
 		{
 			auto master_end   = MT::elements_end(master);
 			auto master_begin = MT::elements_begin(master);
@@ -224,14 +226,14 @@ namespace moonolith {
 			tree->reserve(MT::n_elements(master) + MT::n_elements(slave));
 			
 			for(auto it = master_begin; it != master_end; ++it) {
-				add_elem(&master, MT::handle(master, it), 0);
+				add_elem(&master, MT::handle(master, it), 0, blow_up);
 			}
 
 			auto slave_end   = MT::elements_end(slave);
 			auto slave_begin = MT::elements_begin(slave);
 
 			for(auto it = slave_begin; it != slave_end; ++it) {
-				add_elem(&slave, MT::handle(slave, it), 1);
+				add_elem(&slave, MT::handle(slave, it), 1, blow_up);
 			}
 
 
@@ -282,7 +284,7 @@ namespace moonolith {
 				auto remote_master_begin = MT::elements_begin(remote_master);
 
 				for(auto it = remote_master_begin; it != remote_master_end; ++it) {
-					add_elem(&remote_master, MT::handle(remote_master, it), 0);
+					add_elem(&remote_master, MT::handle(remote_master, it), 0, blow_up);
 				}
 			}
 

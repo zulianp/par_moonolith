@@ -210,7 +210,8 @@ namespace moonolith {
 
 		algo.init_simple(
 			mesh_master,
-			mesh_slave
+			mesh_slave,
+			1e-10
 		);
 
 		IntersectDataT isect;
@@ -292,7 +293,8 @@ namespace moonolith {
 
 		algo.init_simple(
 			mesh_master,
-			mesh_slave
+			mesh_slave,
+			1e-12
 		);
 
 		Vol2SurfIntersectData<Dim> isect;

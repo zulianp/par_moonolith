@@ -210,7 +210,7 @@ namespace moonolith {
 			const auto &e = mesh.elem(handle);
 
 			if(e.type() < Dim) {
-				Point p;
+				Point p, q;
 				
 				mars::Vector<double, Dim> nn;
 				BlowUpDir<Mesh>::build(mesh, e, nn);
@@ -218,16 +218,16 @@ namespace moonolith {
 				for(Integer i = 0; i < n_nodes(e); ++i) {
 					
 					auto n = e.node(i);
-					p = mesh.point(n);
+					q = mesh.point(n);
 
 					for(Integer d = 0; d < Dim; ++d) {
-						p[d] += blow_up * nn[d];
+						p[d] = q[d] + blow_up * nn[d];
 					}
 
 					bound += p.values;
 
 					for(Integer d = 0; d < Dim; ++d) {
-						p[d] -= 2. * blow_up * nn[d];
+						p[d] = q[d] - blow_up * nn[d];
 					}
 
 					bound += p.values;

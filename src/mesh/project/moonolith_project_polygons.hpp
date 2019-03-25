@@ -6,14 +6,12 @@
 #include "moonolith_householder.hpp"
 #include "moonolith_intersect_polygons.hpp"
 #include "moonolith_triangulate.hpp"
-
+#include "moonolith_map_quadrature.hpp"
 
 namespace moonolith {
 
-	
-
 	template<typename T>
-	class Project3 {
+	class ProjectPolygons {
 	public:
 		using Polygon2 = moonolith::Polygon<T, 2>;
 		using Vector2  = typename Polygon2::Vector;
@@ -22,17 +20,16 @@ namespace moonolith {
 		using Vector3  = typename Polygon3::Vector;
 		using Plane3   = moonolith::Plane<T, 3>;
 
-		bool project_intersect_and_map_quadrature(
-			const Polygon3 &poly1,
-			const Polygon3 &poly2,
-			const Plane3 &plane,
-			//ref-quad-rule
-			const Storage<Vector2> &q_points,
-			const Storage<T> &q_weights,
-			const T weight,
-			Storage<Vector3>  &composite_q_points,
-			Storage<T>        &composite_q_weights
-		);
+	//onto general plane
+	bool project_intersect_and_map_quadrature(
+		const Polygon3 &poly1,
+		const Polygon3 &poly2,
+		const Plane3   &plane,
+		//ref-quad-rule
+		const Quadrature2<T>  &ref_q,
+		Quadrature3<T>        &plane_q
+	);
+
 
 	private:
 		void map_quadrature_rule(

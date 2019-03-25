@@ -28,7 +28,7 @@ namespace moonolith {
 		auto angle1 = dot(projected_normal, plane.n);
 		auto angle2 = dot(onto_normal, plane.n);
 		
-		if(angle1 >= accept_angle || angle2 >= accept_angle) { return false; }
+		if(angle1 * angle2 >= 0) { return false; }
 
 		v = plane.n;
 		v.z += 1.;
@@ -49,6 +49,14 @@ namespace moonolith {
 				poly2.points,
 				ref_poly_onto.points
 		);
+
+		if(ref_poly_projected.area() < 0) {
+			ref_poly_projected.reverse();
+		}
+
+		if(ref_poly_onto.area() < 0) {
+			ref_poly_onto.reverse();
+		}
 
 		//intersect
 		if(!isect_convex_poly.apply(ref_poly_projected, ref_poly_onto, isect)) {

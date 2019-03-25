@@ -4,20 +4,18 @@
 #include "moonolith_project_polygons.hpp"
 #include "moonolith_profiler.hpp"
 #include "moonolith_project_points.hpp"
+#include "moonolith_geo_algebra.hpp"
 
 namespace moonolith {
 
 	template<typename T>
-	bool Project3<T>::project_intersect_and_map_quadrature(
+	bool ProjectPolygons<T>::project_intersect_and_map_quadrature(
 		const Polygon3 &poly1,
 		const Polygon3 &poly2,
-		const Plane3 &plane,
+		const Plane3   &plane,
 		//ref-quad-rule
-		const Storage<Vector2> &q_points,
-		const Storage<T> &q_weights,
-		const T weight,
-		Storage<Vector3>  &composite_q_points,
-		Storage<T>        &composite_q_weights
+		const Quadrature2<T>  &ref_q,
+		Quadrature3<T>        &plane_q
 	)
 	{
 		np1 = plane.n;
@@ -30,6 +28,22 @@ namespace moonolith {
 		project_points(trafo, plane.p, poly1.points, projected_1.points);
 		project_points(trafo, plane.p, poly2.points, projected_2.points);
 
+		auto area_1 = projected_1.area();
+		auto area_2 = projected_2.area();
+
+		if(approxeq(area_1, 0., 1e-10) || 
+		   approxeq(area_2, 0., 1e-10)) {
+			return false;
+		} 
+
+		if(area_1 < 0) {
+			projected_1.reverse();
+		}
+
+		if(area_2 < 0) {
+			projected_2.reverse();
+		}
+
 		const auto n_points_1 = poly1.points.size();
 		const auto n_points_2 = poly2.points.size();
 
@@ -40,31 +54,41 @@ namespace moonolith {
 		}
 
 		const auto n_islands = result_2d.size();
+		std::size_t actual_n_islands = 0;
+
 		triangulations.resize(n_islands);
 
 		for(std::size_t k = 0; k < n_islands; ++k) {
-			triangulate_poly.apply(result_2d[k], triangulations[k]);
+			if(!approxeq(result_2d[k].area(), 0., 1e-16)) {
+				triangulate_poly.apply(result_2d[k], triangulations[k]);
+				actual_n_islands++;
+			} else {
+				result_2d[k].clear();
+				triangulations[k].clear();
+			}
 		}
+
+		if(actual_n_islands == 0) return false;
 
 		composite_q_points_2d.clear();
 		
 		map_quadrature_rule(
-			q_points,
-			q_weights,
-			weight,
+			ref_q.points,
+			ref_q.weights,
+			1.,
 			result_2d,
 			triangulations,
 			composite_q_points_2d,
-			composite_q_weights
+			plane_q.weights
 		);
 
 		auto n_qps = composite_q_points_2d.size();
-		unproject_points(trafo, plane.p, composite_q_points_2d, composite_q_points);
+		unproject_points(trafo, plane.p, composite_q_points_2d, plane_q.points);
 		return true;
 	}
 
 	template<typename T>
-	void Project3<T>::map_quadrature_rule(
+	void ProjectPolygons<T>::map_quadrature_rule(
 		const Storage<Vector2> &q_points,
 		const Storage<T> &q_weights,
 		const T weight,
@@ -105,7 +129,7 @@ namespace moonolith {
 				triangle.points[1] = u;
 				triangle.points[2] = v;
 
-				auto scale = triangle.area() * weight;
+				auto scale = std::abs(triangle.area()) * weight;
 				assert(scale > 0.);
 
 				for(std::size_t j = 0; j < n_qps_rule; ++j) {

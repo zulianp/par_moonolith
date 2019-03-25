@@ -201,11 +201,11 @@ namespace moonolith {
 	{
 		using MeshT = mars::Mesh<Dim, ManifoldDim>;
 		using IntersectDataT = moonolith::IntersectData<Dim, ManifoldDim>;
-		using Adapter = typename moonolith::SlaveBasedAlgorithm<Dim, MeshT>::Adapter;
+		using Adapter = typename moonolith::ManyMastersOneSlaveAlgorithm<Dim, MeshT>::Adapter;
 
 		double elapsed = MPI_Wtime();
 
-		SlaveBasedAlgorithm<Dim, MeshT> algo(comm);
+		ManyMastersOneSlaveAlgorithm<Dim, MeshT> algo(comm);
 		
 
 		algo.init_simple(
@@ -281,16 +281,13 @@ namespace moonolith {
 		const mars::IMesh<Dim> &mesh_master,
 		const mars::IMesh<Dim> &mesh_slave)
 	{
-		using MeshT = mars::IMesh<Dim>;
-		using Adapter = typename moonolith::SlaveBasedAlgorithm<Dim, MeshT>::Adapter;
+		using MeshT   = mars::IMesh<Dim>;
+		using Adapter = typename moonolith::ManyMastersOneSlaveAlgorithm<Dim, MeshT>::Adapter;
 
 		double elapsed = MPI_Wtime();
 
+		ManyMastersOneSlaveAlgorithm<Dim, MeshT> algo(comm);
 		
-
-		SlaveBasedAlgorithm<Dim, MeshT> algo(comm);
-		
-
 		algo.init_simple(
 			mesh_master,
 			mesh_slave,

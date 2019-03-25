@@ -29,7 +29,7 @@ namespace moonolith {
 	class MeshTraits {};
 
 	template<Integer Dimension_, class Mesh>
-	class SlaveBasedAlgorithm {
+	class ManyMastersOneSlaveAlgorithm {
 	public:
 		typedef moonolith::AABBWithKDOPSpan<Dimension_, double> Bound;
 		using MT = moonolith::MeshTraits<Mesh>;
@@ -336,7 +336,7 @@ namespace moonolith {
 			return n_candidates > 0;
 		}
 
-		SlaveBasedAlgorithm(Communicator &comm)
+		ManyMastersOneSlaveAlgorithm(Communicator &comm)
 		: comm(comm), predicate(std::make_shared<moonolith::MasterAndSlave>())
 		{
 			tree = SlaveBasedTree::New(predicate);

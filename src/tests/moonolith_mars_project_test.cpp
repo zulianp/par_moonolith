@@ -48,7 +48,7 @@ namespace moonolith {
 
 			Plane<double, 3> p;
 			p.p = {1.1, 0., 0.};
-			p.n = {-1, 0., 0.};
+			p.n = {-1,  0., 0.};
 
 			if(project.project_intersect_and_map_quadrature(
 				poly_m,
@@ -89,21 +89,22 @@ namespace moonolith {
 	static double mars_compute_project_measure(
 		Communicator &comm,
 		const mars::Mesh<Dim, ManifoldDim> &mesh_master,
-		const mars::Mesh<Dim, ManifoldDim> &mesh_slave)
+		const mars::Mesh<Dim, ManifoldDim> &mesh_slave,
+		const double blow_up)
 	{
 		using MeshT = mars::Mesh<Dim, ManifoldDim>;
 		using ProjectDataT = moonolith::ProjectData<Dim, ManifoldDim>;
-		using Adapter = typename moonolith::SlaveBasedAlgorithm<Dim, MeshT>::Adapter;
+		using Adapter = typename moonolith::ManyMastersOneSlaveAlgorithm<Dim, MeshT>::Adapter;
 
 		double elapsed = MPI_Wtime();
 
-		SlaveBasedAlgorithm<Dim, MeshT> algo(comm);
+		ManyMastersOneSlaveAlgorithm<Dim, MeshT> algo(comm);
 		
 
 		algo.init_simple(
 			mesh_master,
 			mesh_slave,
-			0.1001
+			blow_up
 		);
 
 		ProjectDataT isect;
@@ -183,7 +184,7 @@ namespace moonolith {
 
 		
 		logger() << "n_master " << surf_mesh_master.n_elements() << " n_slave " << surf_mesh_slave.n_elements() << " " << std::endl;
-		double area = mars_compute_project_measure(comm, surf_mesh_master, surf_mesh_slave);
+		double area = mars_compute_project_measure(comm, surf_mesh_master, surf_mesh_slave, 0.1001);
 
 		if(comm.rank() == 1 || comm.is_alone()) {
 			assert(approxeq(1., area, 1e-8));

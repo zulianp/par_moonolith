@@ -79,8 +79,8 @@ namespace moonolith {
 		Quadrature2<double> q_ref;
 		Quadrature3<double> q_m, q_s;
 		Polygon3 poly_m, poly_s, poly_isect;
-		ProjectConvexPolygons<double> project;
-		// ProjectPolygons<double> project;
+		// ProjectConvexPolygons<double> project;
+		ProjectPolygons<double> project;
 	};
 
 

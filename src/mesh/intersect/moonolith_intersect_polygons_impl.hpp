@@ -363,7 +363,7 @@ namespace moonolith {
         using Point   = typename Polygon::Point;
         
         Paths subj, clip, solution;
-        Clipper c;
+        // Clipper c;
         
         inline bool apply(const Polygon &poly1, const Polygon &poly2, Storage<Polygon> &result, const T &tol)
         {
@@ -393,10 +393,14 @@ namespace moonolith {
                 max_y = std::max(max_y, poly2.points[i].y);
             }
             
-            const T denom = std::max(max_x - min_x, max_y - min_y);
-            const T cut_off = std::min(1e16, 1e16/denom); //1e18 is the max represented value
+            const T denom   = std::max(max_x - min_x, max_y - min_y);
+            const T cut_off = 1e10/denom; //1e18 is the max represented value
             
+            // Paths subj, clip, solution;
             subj.resize(1), clip.resize(1);
+            subj[0].clear();
+            clip[0].clear();
+
             subj[0].reserve(n_vertices_1);
             clip[0].reserve(n_vertices_2);
             
@@ -411,12 +415,14 @@ namespace moonolith {
             for(int i = 0; i < n_vertices_2; ++i) {
                 clip[0].push_back(
                                   IntPoint(
-                                           (poly2.points[i].x - min_x) * cut_off,
-                                           (poly2.points[i].y - min_y) * cut_off)
+                                           (poly2[i].x - min_x) * cut_off,
+                                           (poly2[i].y - min_y) * cut_off)
                                   );
             }
             
             //perform intersection ...
+            Clipper c;
+
             c.AddPaths(subj, ptSubject, true);
             c.AddPaths(clip, ptClip, true);
             c.Execute(ctIntersection, solution, pftNonZero, pftNonZero);
@@ -432,6 +438,7 @@ namespace moonolith {
             
             for(std::size_t k = 0; k < n_islands; ++k) {
                 auto n_nodes = solution[k].size();
+                
                 if(n_nodes < 3) {
                     continue;
                 }
@@ -439,8 +446,8 @@ namespace moonolith {
                 result[n_actual_intersection].points.resize(n_nodes);
                 
                 for(std::size_t i = 0; i < n_nodes; ++i) {
-                    result[n_actual_intersection].points[i].x = solution[k][i].X/cut_off + min_x;
-                    result[n_actual_intersection].points[i].y = solution[k][i].Y/cut_off + min_y;
+                    result[n_actual_intersection][i].x = solution[k][i].X/cut_off + min_x;
+                    result[n_actual_intersection][i].y = solution[k][i].Y/cut_off + min_y;
                 }
                 
                 ++n_actual_intersection;
@@ -450,7 +457,7 @@ namespace moonolith {
             subj.clear();
             clip.clear();
             solution.clear();
-            c.Clear();
+            // c.Clear();
             
             if(n_actual_intersection == 0) {
                 result.clear();

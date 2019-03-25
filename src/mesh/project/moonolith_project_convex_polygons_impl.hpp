@@ -29,6 +29,8 @@ namespace moonolith {
 		auto angle2 = dot(onto_normal, plane.n);
 		
 		if(angle1 * angle2 >= 0) { return false; }
+		if(std::abs(angle1) < std::abs(accept_angle)) { return false; }
+		if(std::abs(angle2) < std::abs(accept_angle)) { return false; }
 
 		v = plane.n;
 		v.z += 1.;

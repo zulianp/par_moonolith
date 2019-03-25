@@ -59,7 +59,7 @@ namespace moonolith {
 		triangulations.resize(n_islands);
 
 		for(std::size_t k = 0; k < n_islands; ++k) {
-			if(!approxeq(result_2d[k].area(), 0., 1e-16)) {
+			if(!approxeq(result_2d[k].area(), 0., 1e-10)) {
 				triangulate_poly.apply(result_2d[k], triangulations[k]);
 				actual_n_islands++;
 			} else {

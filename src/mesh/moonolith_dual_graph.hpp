@@ -25,7 +25,7 @@ namespace moonolith {
 		)
 		{
 			auto i1p1 = (side_num_1 + 1) == poly1.size() ? 0 : side_num_1 + 1;
-			auto i2p1 = (side_num_2 + 2) == poly2.size() ? 0 : side_num_2 + 1;
+			auto i2p1 = (side_num_2 + 1) == poly2.size() ? 0 : side_num_2 + 1;
 
 			const auto &p1 = poly1[side_num_1];
 			const auto &p2 = poly1[i1p1];

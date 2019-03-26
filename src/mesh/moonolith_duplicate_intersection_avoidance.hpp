@@ -26,7 +26,6 @@ namespace moonolith {
 
 			isect.resize(n);
 			intersected.resize(n);
-
 			side_intersected.resize(n);
 
 			Integer n_intersected = 0;
@@ -34,7 +33,7 @@ namespace moonolith {
 			bool has_side_isect = false;
 
 			for(std::size_t i = 0; i < n; ++i) {
-				bool yes = algo.apply(slave_poly, master_poly[i], isect[i]);
+				const bool yes = algo.apply(slave_poly, master_poly[i], isect[i]);
 				intersected[i] = yes;
 				n_intersected += yes;
 				side_intersected[i] = algo.side_num();
@@ -57,7 +56,7 @@ namespace moonolith {
 				if(!intersected[i]) continue;
 
 				for(std::size_t j = 0; j < n; ++j) {
-					if(!intersected[j]) continue;
+					if(!intersected[j] || i == j) continue;
 
 					auto side_i = side_intersected[i];
 					auto side_j = side_intersected[j];
@@ -80,6 +79,8 @@ namespace moonolith {
 							} else {
 								intersected[j] = false;
 							}
+
+							// std::cout << "HERE" << std::endl;
 
 							--n_intersected;
 
@@ -106,7 +107,6 @@ namespace moonolith {
 
 		}
 
-
 		//set these from outside then call apply
 		Storage<PolygonT> master_poly;
 		LineT slave_poly;
@@ -114,6 +114,8 @@ namespace moonolith {
 		//results will be stored here
 		Storage<LineT> isect;
 		Storage<bool>  intersected;
+
+	private:
 		Storage<Integer> side_intersected;
 
 

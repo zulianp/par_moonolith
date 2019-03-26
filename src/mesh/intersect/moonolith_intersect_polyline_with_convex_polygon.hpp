@@ -35,12 +35,23 @@ namespace moonolith {
 
 		bool apply(const Storage<Point2> &polyline, const Polygon2 &polygon, Storage<Point2> &result, const T &tol = 1e-10);
 		short inside_half_plane(const Point2 e1, const Point2 e2, const Point2 point, const T tol);
-	
+		
+		
+		inline bool has_side_intersection() const {
+			return side_num_ == -1;
+		}
+
+		inline Integer side_num() const
+		{
+			return side_num_;
+		}
+
 	private:
 		Storage<short> is_inside;
 		Storage<Point2> input_buffer;
 		Vector2 u, v;
 		IntersectPolygons<T, 2> isect_convex_polygon;
+		Integer side_num_;
 	};
 
 	template<typename T, int Dim>

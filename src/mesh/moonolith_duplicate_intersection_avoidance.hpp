@@ -27,19 +27,25 @@ namespace moonolith {
 			isect.resize(n);
 			intersected.resize(n);
 
+			side_intersected.resize(n);
+
 			Integer n_intersected = 0;
+
+			bool has_side_isect = false;
 
 			for(std::size_t i = 0; i < n; ++i) {
 				bool yes = algo.apply(slave_poly, master_poly[i], isect[i]);
 				intersected[i] = yes;
 				n_intersected += yes;
+				side_intersected[i] = algo.side_num();
+				has_side_isect = has_side_isect || algo.has_side_intersection();
 			}
 
 			if(n_intersected == 0) {
 				return false;
 			}
 
-			if(n_intersected == 1) {
+			if(n_intersected == 1 || !has_side_isect) {
 				return true;
 			}
 
@@ -53,10 +59,40 @@ namespace moonolith {
 				for(std::size_t j = 0; j < n; ++j) {
 					if(!intersected[j]) continue;
 
-					const bool added = dual_graph.template add_if_adj<T, Dim>(i, master_poly[i], j, master_poly[j]);
+					auto side_i = side_intersected[i];
+					auto side_j = side_intersected[j];
 
-					if(added) {
-						found_adj = added;
+					if(side_i >= 0 && side_j >= 0) {	
+
+						//remove when dealing with non-conforming meshes
+						assert(
+							approxeq(
+								moonolith::measure(isect[i]),
+								moonolith::measure(isect[j]),
+								1e-6)
+						);
+
+						//check that side is actually the same geometrically
+						if(dual_graph.sides_are_colplanar(master_poly[i], side_i, master_poly[j], side_j, 1e-8)) {
+							//remove the shortest of the two intersections 
+							if(moonolith::measure(isect[i]) < moonolith::measure(isect[j])) {
+								intersected[i] = false;
+							} else {
+								intersected[j] = false;
+							}
+
+							--n_intersected;
+
+							assert(n_intersected > 0);
+							return true;
+						}
+
+						continue;
+					}
+
+					if(side_i >= 0 || side_j >= 0)  
+					{
+						assert(false); //If this has to be handle we will handle it
 					}
 				}
 			}
@@ -78,11 +114,12 @@ namespace moonolith {
 		//results will be stored here
 		Storage<LineT> isect;
 		Storage<bool>  intersected;
+		Storage<Integer> side_intersected;
 
 
 		IntersectPolylineWithConvexPolygon2<double> algo;
 
-		DualGraph dual_graph;
+		DualGraph<T, Dim> dual_graph;
 	};
 
 }

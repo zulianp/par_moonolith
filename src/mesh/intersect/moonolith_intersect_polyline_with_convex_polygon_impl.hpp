@@ -18,6 +18,8 @@ namespace moonolith {
 		auto input  = &input_buffer;
 		auto output = &result;
 
+		side_num_ = -1;
+
 		for(std::size_t i = 0; i < n_poly_nodes; ++i) {
 			std::size_t ip1 = (i+1 == n_poly_nodes)? 0 : i + 1; 
 			const auto &e1 = polygon[i];
@@ -53,6 +55,8 @@ namespace moonolith {
 				} else if(is_inside[j] == ON_EDGE && is_inside[jp1] == ON_EDGE) {
 					output->push_back(s);
 					output->push_back(e);
+
+					side_num_ = i;
 				}
 			}
 

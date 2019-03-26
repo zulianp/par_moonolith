@@ -4,6 +4,7 @@
 #include "par_moonolith_config.hpp"
 #include "moonolith_expanding_array.hpp"
 #include "moonolith_polygon.hpp"
+#include "moonolith_geo_algebra.hpp"
 
 #include <vector>
 
@@ -25,14 +26,14 @@ namespace moonolith {
 			for(std::size_t i = 0; i < n1; ++i) {
 				auto ip1 = (i + 1) == n1 ? 0 : i + 1;
 
-				const auto &p1 = poly1.point(i);
-				const auto &p2 = poly1.point(ip1);
+				const auto &p1 = poly1[i];
+				const auto &p2 = poly1[ip1];
 
 				for(std::size_t j = 0; j < n2; ++j) {
 					auto jp1 = (j + 1) == n2 ? 0 : j + 1;
 
-					const auto &q1 = poly2.point(j);
-					const auto &q2 = poly2.point(jp1);
+					const auto &q1 = poly2[j];
+					const auto &q2 = poly2[jp1];
 
 					const T l11 = length(p1 - q1);
 					

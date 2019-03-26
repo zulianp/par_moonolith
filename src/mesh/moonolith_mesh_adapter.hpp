@@ -26,18 +26,18 @@
 namespace moonolith {
 
 	template<class Mesh>
-	class MeshTraits {};
+	class CollectionTraits {};
 
 	template<Integer Dimension_, class Mesh>
 	class ManyMastersOneSlaveAlgorithm {
 	public:
 		typedef moonolith::AABBWithKDOPSpan<Dimension_, double> Bound;
-		using MT = moonolith::MeshTraits<Mesh>;
+		using MT = moonolith::CollectionTraits<Mesh>;
 		using Elem = typename MT::Elem;
 
 		class Adapter : public Serializable, public Describable {
 		public:
-			using Elem = typename MeshTraits<Mesh>::Elem;
+			using Elem = typename CollectionTraits<Mesh>::Elem;
 
 			const Mesh * mesh_;
 			Integer handle_;
@@ -113,7 +113,7 @@ namespace moonolith {
 			const Elem &elem() const
 			{
 				assert(mesh_);
-				return MeshTraits<Mesh>::elem(*mesh_, handle_);
+				return CollectionTraits<Mesh>::elem(*mesh_, handle_);
 			}
 		};
 

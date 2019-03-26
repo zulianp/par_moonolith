@@ -168,7 +168,7 @@ namespace moonolith {
 
 
 	template<class Mesh>
-	class MarsMeshTraits {
+	class MarsCollectionTraits {
 	public:
 		using Elem  = typename Mesh::Elem;
 		using Point = typename Mesh::Point;
@@ -341,10 +341,10 @@ namespace moonolith {
 	};
 
 	template<Integer Dim, Integer ManifoldDim>
-	class MeshTraits< mars::Mesh<Dim, ManifoldDim> > : public MarsMeshTraits< mars::Mesh<Dim, ManifoldDim> > {};
+	class CollectionTraits< mars::Mesh<Dim, ManifoldDim> > : public MarsCollectionTraits< mars::Mesh<Dim, ManifoldDim> > {};
 
 	template<Integer Dim>
-	class MeshTraits< mars::IMesh<Dim> > : public MarsMeshTraits< mars::IMesh<Dim> > {};
+	class CollectionTraits< mars::IMesh<Dim> > : public MarsCollectionTraits< mars::IMesh<Dim> > {};
 
 	inline void make_aux(const mars::Mesh<2, 1> &mesh, const mars::Mesh<2, 1>::Elem &elem, Line<double, 2> &poly)
 	{	

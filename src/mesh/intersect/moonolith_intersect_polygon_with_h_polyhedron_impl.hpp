@@ -12,6 +12,8 @@ namespace moonolith {
 		const std::size_t n_half_spaces = h_poly.half_spaces.size();
 		in = polygon;
 
+		side_num_ = -1;
+
 		for(std::size_t k = 0; k < n_half_spaces; ++k) {
 			const std::size_t n_points = in.points.size();
 			result.clear();
@@ -32,7 +34,7 @@ namespace moonolith {
 				switch(ret) {
 					case IsectLineWithHS::NO_INTERSECTION:
 					{
-					//outside half-space
+						//outside half-space
 						line_outside_h_poly = true;
 						break;
 					}
@@ -45,7 +47,7 @@ namespace moonolith {
 					}
 					case IsectLineWithHS::SEGMENT_FROM_POINT_1:
 					{
-					//intersection with separating plane
+						//intersection with separating plane
 						orginal_vertex[0] = false;
 						line = isect_line;
 						++n_intersected;
@@ -54,14 +56,16 @@ namespace moonolith {
 
 					case IsectLineWithHS::INSIDE:
 					{
-					//completely inside
-					// line3 = isect_line; //they are the same
+						//completely inside
+						// line3 = isect_line; //they are the same
 						break;
 					}
 
 					case IsectLineWithHS::ON_BOUNDARY:
 					{
 						aligned_with_separating_plane = true;
+						assert(side_num_ == -1);
+						side_num_ = k;
 						break;
 					}
 

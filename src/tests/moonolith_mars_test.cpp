@@ -133,35 +133,77 @@ namespace moonolith {
 	template<Integer Dim>
 	class Vol2SurfIntersectData {};
 
+	template<class VolElement, class SurfElement>
+	class Vol2SurfIntersectDataAux {
+	public:
+
+		template<class Adapter>
+		inline double compute_aux(const Storage<Adapter> &masters, const Adapter &slave)
+		{	
+			auto n = masters.size();
+			algo.master_poly.resize(n);
+
+			for(std::size_t i = 0; i < n; ++i) {
+				const auto &master = masters[i];
+				const auto &m_m = master.mesh();
+				const auto &e_m = master.elem();
+				make(m_m, e_m, algo.master_poly[i]);
+			}
+
+			auto &m_s = slave.mesh();
+			auto &e_s = slave.elem();
+			make(m_s, e_s, algo.slave_poly);
+
+			if(!algo.apply()) {
+				return 0.;
+			}
+
+			double ret = 0.;
+			for(std::size_t i = 0; i < n; ++i) {
+				if(algo.intersected[i]) {
+					const auto len_i = moonolith::measure(algo.isect[i]);
+					ret += len_i;
+				}
+			}
+
+			return ret;
+		}
+
+		DuplicateIntersectionAvoidance<VolElement,SurfElement> algo;
+	};
+
+
 	template<>
-	class Vol2SurfIntersectData<3> {
+	class Vol2SurfIntersectData<3> : private Vol2SurfIntersectDataAux<Polyhedron<double>, Polygon<double, 3>> {
 	public:
 
 		//FIXME use duplicate intersection avoidance algorithm
 		template<class Adapter>
 		inline double compute(const Storage<Adapter> &masters, const Adapter &slave)
 		{
-			auto n = masters.size();
+			// auto n = masters.size();
 
-			auto &m_s = slave.mesh();
-			auto &e_s = slave.elem();
-			make(m_s, e_s, poly_s);
+			// auto &m_s = slave.mesh();
+			// auto &e_s = slave.elem();
+			// make(m_s, e_s, poly_s);
 
-			double ret = 0.;
-			for(std::size_t i = 0; i < n; ++i) {
-				const auto &master = masters[i];
-				const auto &m_m = master.mesh();
-				const auto &e_m = master.elem();
-				make(m_m, e_m, poly_m);
+			// double ret = 0.;
+			// for(std::size_t i = 0; i < n; ++i) {
+			// 	const auto &master = masters[i];
+			// 	const auto &m_m = master.mesh();
+			// 	const auto &e_m = master.elem();
+			// 	make(m_m, e_m, poly_m);
 
-				h_poly_m.make(poly_m);
+			// 	h_poly_m.make(poly_m);
 
-				if(isect.apply(poly_s, h_poly_m, poly_isect)) {
-					ret += moonolith::measure(poly_isect);
-				}
-			}
+			// 	if(isect.apply(poly_s, h_poly_m, poly_isect)) {
+			// 		ret += moonolith::measure(poly_isect);
+			// 	}
+			// }
 
-			return ret;
+			// return ret;
+
+			return this->compute_aux(masters, slave);
 		}
 
 
@@ -193,42 +235,15 @@ namespace moonolith {
 	};
 
 
+
 	template<>
-	class Vol2SurfIntersectData<2> {
+	class Vol2SurfIntersectData<2> : private Vol2SurfIntersectDataAux< Polygon<double, 2>, Line<double, 2> >{
 	public:
 
 		template<class Adapter>
 		inline double compute(const Storage<Adapter> &masters, const Adapter &slave)
 		{	
-			auto n = masters.size();
-			algo.master_poly.resize(n);
-
-			for(std::size_t i = 0; i < n; ++i) {
-				const auto &master = masters[i];
-				const auto &m_m = master.mesh();
-				const auto &e_m = master.elem();
-				make(m_m, e_m, algo.master_poly[i]);
-			}
-
-			auto &m_s = slave.mesh();
-			auto &e_s = slave.elem();
-			make(m_s, e_s, algo.slave_poly);
-
-			if(!algo.apply()) {
-				return 0.;
-			}
-
-			double ret = 0.;
-			for(std::size_t i = 0; i < n; ++i) {
-				if(algo.intersected[i]) {
-					const auto len_i = moonolith::measure(algo.isect[i]);
-					ret += len_i;
-
-					logger() << masters[i].handle() << ", " << slave.handle() << ": " << len_i << std::endl;
-				}
-			}
-
-			return ret;
+			return this->compute_aux(masters, slave);
 		}
 
 		template<class Adapter>
@@ -248,15 +263,12 @@ namespace moonolith {
 			}
 
 			auto ret = moonolith::measure(poly_isect);
-			logger() << master.handle() << ", " << slave.handle() << ": " << ret << std::endl;
 			return ret;
 		}
 
 		Polygon<double, 2> poly_m;
 		Line<double, 2> poly_s, poly_isect;
 		IntersectPolylineWithConvexPolygon2<double> isect;
-
-		DuplicateIntersectionAvoidance<Polygon<double, 2>, Line<double, 2>> algo;
 	};
 
 
@@ -805,14 +817,14 @@ namespace moonolith {
 	void run_mars_test()
 	{	
 		//volume-to-volume
-		// run_mars_intersect_1();
-		// run_mars_intersect_2();
-		// run_mars_intersect_3();
+		run_mars_intersect_1();
+		run_mars_intersect_2();
+		run_mars_intersect_3();
 
-		// //surface-to-surface
-		// run_mars_surf_intersect_2();
-		// run_mars_surf_intersect_3();
-		// run_mars_surf_intersect_4();
+		//surface-to-surface
+		run_mars_surf_intersect_2();
+		run_mars_surf_intersect_3();
+		run_mars_surf_intersect_4();
 
 		//volume-to-surface
 		run_mars_vol_2_surf_intersect_2();

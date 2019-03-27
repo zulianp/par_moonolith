@@ -7,18 +7,18 @@
 #include "moonolith_line.hpp"
 #include "moonolith_dual_graph.hpp"
 #include "moonolith_intersect_polyline_with_convex_polygon.hpp"
+#include "moonolith_intersect_polygon_with_h_polyhedron.hpp"
 
 namespace moonolith {
 
-	template<class MasterPoly, class SlavePoly>
-	class DuplicateIntersectionAvoidance {};
 
-	template<typename T, Integer Dim>
-	class DuplicateIntersectionAvoidance<Polygon<T, Dim>, Line<T, Dim>> {
+	template<typename T,
+			 Integer Dim,
+	         class VolumeElement,
+			 class SurfaceElement,
+			 class Algorithm>
+	class DuplicateIntersectionAvoidanceAux {
 	public:
-		using PolygonT = moonolith::Polygon<T, Dim>;
-		using LineT    = moonolith::Line<T, Dim>;
-
 
 		bool apply()
 		{
@@ -100,29 +100,35 @@ namespace moonolith {
 
 			if(!found_adj) return true;
 
-
-
 			///TODO
+			assert(false);
 			return false;
-
 		}
 
 		//set these from outside then call apply
-		Storage<PolygonT> master_poly;
-		LineT slave_poly;
+		Storage<VolumeElement> master_poly;
+		SurfaceElement slave_poly;
 
 		//results will be stored here
-		Storage<LineT> isect;
+		Storage<SurfaceElement> isect;
 		Storage<bool>  intersected;
 
 	private:
 		Storage<Integer> side_intersected;
-
-
-		IntersectPolylineWithConvexPolygon2<double> algo;
-
+		Algorithm algo;
 		DualGraph<T, Dim> dual_graph;
 	};
+	
+	template<class MasterPoly, class SlavePoly>
+	class DuplicateIntersectionAvoidance {};
+
+	template<typename T, Integer Dim>
+	class DuplicateIntersectionAvoidance<Polygon<T, Dim>, Line<T, Dim>> 
+	: public DuplicateIntersectionAvoidanceAux<T, Dim, Polygon<T, Dim>, Line<T, Dim>, IntersectPolylineWithConvexPolygon2<T> > {};
+
+	template<typename T>
+	class DuplicateIntersectionAvoidance<Polyhedron<T>, Polygon<T, 3>> 
+	: public DuplicateIntersectionAvoidanceAux<T, 3, Polyhedron<T>, Polygon<T, 3>, IntersectPolygonWithHPolyhedron<T> > {};
 
 }
 

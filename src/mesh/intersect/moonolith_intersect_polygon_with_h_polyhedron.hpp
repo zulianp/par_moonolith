@@ -22,12 +22,30 @@ namespace moonolith {
 
 		short apply(const Polygon3 &polygon, const HPolyhedron &h_poly, Polygon3 &result, T tol = 1e-10);
 
+		short apply(const Polygon3 &polygon, const Polyhedron<T> &poly, Polygon3 &result, T tol = 1e-10)
+		{
+			HPolyhedron h_poly;
+			h_poly.make(poly);
+			return apply(polygon, h_poly, result, tol);
+		}
+
+		inline bool has_side_intersection() const {
+			return side_num_ == -1;
+		}
+
+		inline Integer side_num() const
+		{
+			return side_num_;
+		}
+
 	private:
 		Line3 line, isect_line;
 		Polygon3 in;
 
 		IsectLineWithHS isect_line_with_half_space;
 		IntersectConvexPolygons<T, 3> intersect_polygons;
+
+		Integer side_num_;
 	};
 
 

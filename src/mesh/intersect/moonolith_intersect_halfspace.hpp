@@ -29,7 +29,7 @@ namespace moonolith {
 
 	public:
 
-		bool apply(const Line &line, const HalfSpace &half_space, Line &result, const T &tol = 1e-10);
+		short apply(const Line &line, const HalfSpace &half_space, Line &result, const T &tol = 1e-10);
 
 	private:
 		IsectLinePlane isect_line_plane;

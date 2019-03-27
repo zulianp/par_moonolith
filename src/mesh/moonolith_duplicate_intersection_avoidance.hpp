@@ -36,8 +36,13 @@ namespace moonolith {
 				const bool yes = algo.apply(slave_poly, master_poly[i], isect[i]);
 				intersected[i] = yes;
 				n_intersected += yes;
-				side_intersected[i] = algo.side_num();
-				has_side_isect = has_side_isect || algo.has_side_intersection();
+
+				if(yes) {
+					side_intersected[i] = algo.side_num();
+					has_side_isect = has_side_isect || algo.has_side_intersection();
+				} else {
+					side_intersected[i] = -1;
+				}
 			}
 
 			if(n_intersected == 0) {
@@ -51,7 +56,6 @@ namespace moonolith {
 			//discover redundant intersections
 			dual_graph.clear();
 
-			bool found_adj = false;
 			for(std::size_t i = 0; i < n; ++i) {
 				if(!intersected[i]) continue;
 
@@ -71,8 +75,13 @@ namespace moonolith {
 								1e-6)
 						);
 
+						//there might be a degenerate case where the intersection
+						//might not be redundant but will be detected as such
+						//The most robust test is to check if one intersection contains
+						//the other (still there are false negatives for side_intersected)
+
 						//check that side is actually the same geometrically
-						if(dual_graph.sides_are_colplanar(master_poly[i], side_i, master_poly[j], side_j, 1e-8)) {
+						if(dual_graph.sides_are_coplanar(master_poly[i], side_i, master_poly[j], side_j, 1e-8)) {
 							//remove the shortest of the two intersections 
 							if(moonolith::measure(isect[i]) < moonolith::measure(isect[j])) {
 								intersected[i] = false;
@@ -80,29 +89,16 @@ namespace moonolith {
 								intersected[j] = false;
 							}
 
-							// std::cout << "HERE" << std::endl;
-
 							--n_intersected;
 
 							assert(n_intersected > 0);
 							return true;
-						}
-
-						continue;
-					}
-
-					if(side_i >= 0 || side_j >= 0)  
-					{
-						assert(false); //If this has to be handle we will handle it
+						} 
 					}
 				}
 			}
 
-			if(!found_adj) return true;
-
-			///TODO
-			assert(false);
-			return false;
+			return true;
 		}
 
 		//set these from outside then call apply

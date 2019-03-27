@@ -7,7 +7,7 @@
 namespace moonolith {
 
 	template<typename T, int Dim>
-	bool IntersectLineWithHalfSpace<T, Dim>::apply(
+	short IntersectLineWithHalfSpace<T, Dim>::apply(
 		const Line &line,
 		const HalfSpace &half_space,
 		Line &result,
@@ -59,6 +59,11 @@ namespace moonolith {
 
 		assert(t >= -tol);
 		assert(t <= 1. + tol);
+
+		// if(approxeq(t, 1.0, tol)) {
+		// 	result = line;
+		// 	return 4;
+		// }
 
 		auto u = line.p1 - line.p0;
 

@@ -79,6 +79,17 @@ namespace moonolith {
 			return true;
 		}
 
+		template<class Iterator>
+		Integer n_contained(const Iterator &begin, const Iterator &end, const T tol = 1e-10) const
+		{
+			Integer ret = 0;
+			for(Iterator it = begin; it != end; ++it) {
+				ret += contains(*it, tol);
+			}
+
+			return ret;
+		}
+
 		void describe(std::ostream &os) const {
 
 			for(const auto &h : half_spaces) {

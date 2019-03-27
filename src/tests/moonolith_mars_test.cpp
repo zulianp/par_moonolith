@@ -154,6 +154,8 @@ namespace moonolith {
 			auto &e_s = slave.elem();
 			make(m_s, e_s, algo.slave_poly);
 
+			// logger() << "---------------------------------\n" << std::endl;
+
 			if(!algo.apply()) {
 				return 0.;
 			}
@@ -163,8 +165,7 @@ namespace moonolith {
 				if(algo.intersected[i]) {
 					const auto len_i = moonolith::measure(algo.isect[i]);
 					ret += len_i;
-
-					logger() << masters[i].handle() << " " << slave.handle() << " -> " << len_i << std::endl;
+					logger() << masters[i].handle() << "/" << i << ", " << slave.handle() << " -> " << len_i << std::endl;
 				}
 			}
 
@@ -525,7 +526,7 @@ namespace moonolith {
 
 		Communicator comm;
 
-		Integer res = 2;
+		Integer res = 5;
 
 		mars::Mesh2 mesh_master(true);
 
@@ -624,7 +625,7 @@ namespace moonolith {
 
 		Communicator comm;
 
-		Integer res = 2;
+		Integer res = 5;
 
 		mars::Mesh3 mesh_master(true);
 
@@ -644,7 +645,7 @@ namespace moonolith {
 		mars::Mesh<3, 2> surf_mesh_slave(true);
 		if(comm.rank() == 1 || comm.is_alone()) {
 			surf_mesh_slave.reserve(2, 4);
-			surf_mesh_slave.add_point({0.0, 0.0, 0.5});
+			surf_mesh_slave.add_point({0.0, 0.0, 0.499999});
 			surf_mesh_slave.add_point({1.0, 0.0, 0.5});
 			surf_mesh_slave.add_point({1.0, 1.0, 0.5});
 			surf_mesh_slave.add_point({0.0, 1.0, 0.5000001});
@@ -653,14 +654,14 @@ namespace moonolith {
 			surf_mesh_slave.add_elem({0, 2, 3});
 
 			mars::Bisection<mars::Mesh<3, 2>> b(surf_mesh_slave);
-			b.uniform_refine(res);
+			b.uniform_refine(res*2);
 			surf_mesh_slave.clean_up();
 		}
 
 		logger() << "n_master " << mesh_master.n_elements() << " n_slave " << surf_mesh_slave.n_elements() << " " << std::endl;
 		double area = mars_vol2surf_isect_measure(comm, mesh_master, surf_mesh_slave);
 		if(comm.rank() == 1 || comm.is_alone()) {
-			assert(approxeq(1., area, 1e-8));
+			assert(approxeq(1., area, 1e-6));
 		}
 	}
 
@@ -731,7 +732,7 @@ namespace moonolith {
 		// run_mars_surf_intersect_4();
 
 		// //volume-to-surface
-		// run_mars_vol_2_surf_intersect_2();
+		run_mars_vol_2_surf_intersect_2();
 		run_mars_vol_2_surf_intersect_3();
 	}
 

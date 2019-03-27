@@ -102,20 +102,17 @@ namespace moonolith {
 
 			if(2 == n_outside) return false;
 
-			if(is_inside[0] == INSIDE) {
-				
+			if(is_inside[0] == ON_EDGE && is_inside[1] == ON_EDGE) {
+				side_num_ = i;
+			} else if(is_inside[0] != OUTSIDE) {
 				if( is_inside[1] == OUTSIDE ) {
 					result.p1 = intersect_lines(e1, e2, result.p0, result.p1);
 				}
-				
-			} else if(is_inside[1] == INSIDE) {
+			} else if(is_inside[1] != OUTSIDE) {
 				if( is_inside[0] == OUTSIDE ) {
 					result.p0 = intersect_lines(e1, e2, result.p0, result.p1);
 				}
-
-			} else if(is_inside[0] == ON_EDGE && is_inside[1] == ON_EDGE) {
-				side_num_ = i;
-			} else {
+			} else  {
 				return false;
 			}
 		}
@@ -134,7 +131,7 @@ namespace moonolith {
 
 		const auto dist = (u.x * v.y) - (v.x * u.y);
 
-		if(dist < -tol) {
+		if(dist < -2*tol) {
 			return INSIDE;
 		}
 

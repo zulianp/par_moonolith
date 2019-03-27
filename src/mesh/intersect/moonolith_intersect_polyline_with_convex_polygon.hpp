@@ -38,7 +38,7 @@ namespace moonolith {
 		
 		
 		inline bool has_side_intersection() const {
-			return side_num_ == -1;
+			return side_num_ != -1;
 		}
 
 		inline Integer side_num() const

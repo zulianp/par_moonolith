@@ -16,7 +16,7 @@ namespace moonolith {
 	public:
 		using Vector = moonolith::Vector<T, Dim>;
 
-		bool sides_are_colplanar(
+		bool sides_are_coplanar(
 			const Polygon<T, Dim> &poly1,
 			const Integer side_num_1,
 			const Polygon<T, Dim> &poly2,
@@ -94,7 +94,7 @@ namespace moonolith {
 
 
 		//sides are assumed to be planar
-		bool sides_are_colplanar(
+		bool sides_are_coplanar(
 			const Polyhedron<T> &poly1,
 			const Integer side_num_1,
 			const Polyhedron<T> &poly2,
@@ -105,13 +105,16 @@ namespace moonolith {
 			const auto begin_1 = poly1.el_ptr[side_num_1];
 			const auto begin_2 = poly2.el_ptr[side_num_2];
 
-			const auto &p1 = poly1.points[side_num_1];
-			const auto &p2 = poly1.points[side_num_1 + 1];
-			const auto &p3 = poly1.points[side_num_1 + 2];
+			assert(poly1.el_ptr[side_num_1 + 1] - begin_1 >= 3);
+			assert(poly2.el_ptr[side_num_2 + 1] - begin_2 >= 3);
 
-			const auto &q1 = poly2.points[side_num_2];
-			const auto &q2 = poly2.points[side_num_2 + 1];
-			const auto &q3 = poly2.points[side_num_1 + 2];
+			const auto &p1 = poly1.points[poly1.el_index[begin_1]];
+			const auto &p2 = poly1.points[poly1.el_index[begin_1 + 1]];
+			const auto &p3 = poly1.points[poly1.el_index[begin_1 + 2]];
+
+			const auto &q1 = poly2.points[poly2.el_index[begin_2]];
+			const auto &q2 = poly2.points[poly2.el_index[begin_2 + 1]];
+			const auto &q3 = poly2.points[poly2.el_index[begin_2 + 2]];
 
 			//constructing frame information for side 1
 			u1 = p2 - p1;
@@ -134,8 +137,8 @@ namespace moonolith {
 
 			auto cos_angle = dot(n1, n2);
 
-			if(!approxeq(std::abs(cos_angle), 1., tol)) {
-				//planes are not aligned
+			if(!approxeq(cos_angle, -1., tol)) {
+				//planes are not aligned and do not have opposite orientation
 				return false;
 			}
 

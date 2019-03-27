@@ -29,7 +29,7 @@ namespace moonolith {
 			}
 		}
 
-		if(approxeq(d0, 0., tol) && approxeq(d1, 0., tol)) {
+		if(approxeq(d0, 0., 2*tol) && approxeq(d1, 0., 2*tol)) {
 			//aligned with half-space boundary
 			result = line;
 			return 4;

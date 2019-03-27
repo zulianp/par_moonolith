@@ -163,49 +163,28 @@ namespace moonolith {
 				if(algo.intersected[i]) {
 					const auto len_i = moonolith::measure(algo.isect[i]);
 					ret += len_i;
+
+					logger() << masters[i].handle() << " " << slave.handle() << " -> " << len_i << std::endl;
 				}
 			}
 
+			auto expected = moonolith::measure(algo.slave_poly);
+			assert(approxeq(ret, expected, 1e-6));
 			return ret;
 		}
 
 		DuplicateIntersectionAvoidance<VolElement,SurfElement> algo;
 	};
 
-
 	template<>
 	class Vol2SurfIntersectData<3> : private Vol2SurfIntersectDataAux<Polyhedron<double>, Polygon<double, 3>> {
 	public:
 
-		//FIXME use duplicate intersection avoidance algorithm
 		template<class Adapter>
 		inline double compute(const Storage<Adapter> &masters, const Adapter &slave)
 		{
-			// auto n = masters.size();
-
-			// auto &m_s = slave.mesh();
-			// auto &e_s = slave.elem();
-			// make(m_s, e_s, poly_s);
-
-			// double ret = 0.;
-			// for(std::size_t i = 0; i < n; ++i) {
-			// 	const auto &master = masters[i];
-			// 	const auto &m_m = master.mesh();
-			// 	const auto &e_m = master.elem();
-			// 	make(m_m, e_m, poly_m);
-
-			// 	h_poly_m.make(poly_m);
-
-			// 	if(isect.apply(poly_s, h_poly_m, poly_isect)) {
-			// 		ret += moonolith::measure(poly_isect);
-			// 	}
-			// }
-
-			// return ret;
-
 			return this->compute_aux(masters, slave);
 		}
-
 
 		template<class Adapter>
 		inline double compute(const Adapter &master, const Adapter &slave)
@@ -318,26 +297,6 @@ namespace moonolith {
 		elapsed = MPI_Wtime() - elapsed;
 		logger() << "time(master, slave): " << elapsed  << std::endl;
 		logger() << "vol " << vol << std::endl;
-
-		////////////////////////////////////////////////////
-		/////////////////// many-to-one method ///////////////////////
-
-		// elapsed = MPI_Wtime();
-
-		// vol = 0.;
-		// algo.compute([&](const Storage<Adapter> &masters, const Adapter &slave) -> bool {
-		// 	auto v = isect.compute(masters, slave);
-
-		// 	if(v == 0.) return false;
-
-		// 	vol += v;
-		// 	return true;
-		// });
-
-		// elapsed = MPI_Wtime() - elapsed;
-		// logger() << "time(vector<master>, slave): " << elapsed  << std::endl;
-		// logger() << "vol " << vol << std::endl;
-
 		return vol;
 	}
 
@@ -365,27 +324,8 @@ namespace moonolith {
 
 		double vol = 0.;
 
-
 		elapsed = MPI_Wtime() - elapsed;
 		logger() << "init: " << elapsed  << std::endl;
-
-		////////////////////////////////////////////////////
-		/////////////////// pair-wise method ///////////////////////
-		// elapsed = MPI_Wtime();
-		
-		// algo.compute([&](const Adapter &master, const Adapter &slave) -> bool {
-		// 	auto v = isect.compute(master, slave);
-
-		// 	if(v == 0.) return false;
-
-		// 	vol += v;
-		// 	return true;
-		// });
-
-
-		// elapsed = MPI_Wtime() - elapsed;
-		// logger() << "time(master, slave): " << elapsed  << std::endl;
-		// logger() << "vol " << vol << std::endl;
 
 		////////////////////////////////////////////////////
 		/////////////////// many-to-one method ///////////////////////
@@ -426,12 +366,6 @@ namespace moonolith {
 			mesh_master.add_point({0.});
 			mesh_master.add_point({1.});
 			mesh_master.add_elem({0, 1});
-
-			// mars::Bisection<mars::Mesh<1, 1>> b(mesh_master);
-			// b.uniform_refine(res * 2);
-			// mesh_master.clean_up();
-
-			// mars::write_mesh("mesh_m", mesh_master);
 		}
 
 		mars::Mesh<1, 1> mesh_slave(true);
@@ -444,12 +378,6 @@ namespace moonolith {
 			mesh_slave.add_point({1.});
 			mesh_slave.add_elem({0, 1});
 			mesh_slave.add_elem({1, 2});
-
-			// mars::Bisection<mars::Mesh<1, 1>> b(mesh_slave);
-			// b.uniform_refine(res * 3);
-			// mesh_slave.clean_up();
-
-			// mars::write_mesh("mesh_s", mesh_slave);
 		}
 
 		logger() << "n_master " << mesh_master.n_elements() << " n_slave " << mesh_slave.n_elements() << " " << std::endl;
@@ -477,8 +405,6 @@ namespace moonolith {
 			mars::Bisection<mars::Mesh2> b(mesh_master);
 			b.uniform_refine(res * 2);
 			mesh_master.clean_up();
-
-			// mars::write_mesh("mesh_m", mesh_master);
 		}
 
 		mars::Mesh2 mesh_slave(true);
@@ -488,8 +414,6 @@ namespace moonolith {
 			mars::Bisection<mars::Mesh2> b(mesh_slave);
 			b.uniform_refine(res * 3);
 			mesh_slave.clean_up();
-
-			// mars::write_mesh("mesh_s", mesh_slave);
 		}
 
 		logger() << "n_master " << mesh_master.n_elements() << " n_slave " << mesh_slave.n_elements() << " " << std::endl;
@@ -581,8 +505,6 @@ namespace moonolith {
 			mesh_slave.update_dual_graph(true);
 			
 			extract_surface(mesh_slave, surf_mesh_slave);
-
-			// surf_mesh_slave.describe(logger());
 		}
 
 		
@@ -620,23 +542,9 @@ namespace moonolith {
 			mesh_master.update_dual_graph(true);
 		}
 
-		// mars::Mesh2 mesh_slave(true);
 		mars::Mesh<2, 1> surf_mesh_slave(true);
 
 		if(comm.rank() == 1 || comm.is_alone()) {
-			// read_mesh("../src/external/mars/data/square_2.MFEM", mesh_slave);
-			// mars::mark_boundary(mesh_slave);
-			
-			// mars::Bisection<mars::Mesh2> b(mesh_slave);
-			// b.uniform_refine(res * 3);
-			// mesh_slave.clean_up();
-
-			// mars::write_mesh("mesh_s", mesh_slave);
-
-			// mesh_slave.update_dual_graph(true);
-			
-			// extract_surface(mesh_slave, surf_mesh_slave);
-
 			surf_mesh_slave.reserve(1, 3);
 			surf_mesh_slave.add_point({0.4999999, 0.});
 			surf_mesh_slave.add_point({0.500001, 0.5});
@@ -649,7 +557,6 @@ namespace moonolith {
 		double area = mars_vol2surf_isect_measure(comm, mesh_master, surf_mesh_slave);
 
 		if(comm.rank() == 1 || comm.is_alone()) {
-			// assert(approxeq(6., area, 1e-8));
 			assert(approxeq(1., area, 1e-4));
 		}
 	}
@@ -734,29 +641,26 @@ namespace moonolith {
 			mesh_master.update_dual_graph(true);
 		}
 
-		mars::Mesh3 mesh_slave(true);
 		mars::Mesh<3, 2> surf_mesh_slave(true);
-
 		if(comm.rank() == 1 || comm.is_alone()) {
-			read_mesh("../src/external/mars/data/cube_6.MFEM", mesh_slave);
-			mars::mark_boundary(mesh_slave);
-			
-			mars::Bisection<mars::Mesh3> b(mesh_slave);
-			b.uniform_refine(res * 3);
-			mesh_slave.clean_up();
+			surf_mesh_slave.reserve(2, 4);
+			surf_mesh_slave.add_point({0.0, 0.0, 0.5});
+			surf_mesh_slave.add_point({1.0, 0.0, 0.5});
+			surf_mesh_slave.add_point({1.0, 1.0, 0.5});
+			surf_mesh_slave.add_point({0.0, 1.0, 0.5000001});
 
-			mars::write_mesh("mesh_s", mesh_slave);
+			surf_mesh_slave.add_elem({0, 1, 2});
+			surf_mesh_slave.add_elem({0, 2, 3});
 
-			mesh_slave.update_dual_graph(true);
-			
-			extract_surface(mesh_slave, surf_mesh_slave);
+			mars::Bisection<mars::Mesh<3, 2>> b(surf_mesh_slave);
+			b.uniform_refine(res);
+			surf_mesh_slave.clean_up();
 		}
 
 		logger() << "n_master " << mesh_master.n_elements() << " n_slave " << surf_mesh_slave.n_elements() << " " << std::endl;
 		double area = mars_vol2surf_isect_measure(comm, mesh_master, surf_mesh_slave);
-
 		if(comm.rank() == 1 || comm.is_alone()) {
-			assert(approxeq(6., area, 1e-8));
+			assert(approxeq(1., area, 1e-8));
 		}
 	}
 
@@ -816,18 +720,18 @@ namespace moonolith {
 
 	void run_mars_test()
 	{	
-		//volume-to-volume
-		run_mars_intersect_1();
-		run_mars_intersect_2();
-		run_mars_intersect_3();
+		// //volume-to-volume
+		// run_mars_intersect_1();
+		// run_mars_intersect_2();
+		// run_mars_intersect_3();
 
-		//surface-to-surface
-		run_mars_surf_intersect_2();
-		run_mars_surf_intersect_3();
-		run_mars_surf_intersect_4();
+		// //surface-to-surface
+		// run_mars_surf_intersect_2();
+		// run_mars_surf_intersect_3();
+		// run_mars_surf_intersect_4();
 
-		//volume-to-surface
-		run_mars_vol_2_surf_intersect_2();
+		// //volume-to-surface
+		// run_mars_vol_2_surf_intersect_2();
 		run_mars_vol_2_surf_intersect_3();
 	}
 

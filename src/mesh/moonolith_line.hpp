@@ -43,6 +43,20 @@ namespace moonolith {
 		return length(line.p1 - line.p0);
 	}
 
+	template<typename T, int Dim>
+	bool approxeq(const Line<T, Dim> &l, const Line<T, Dim> &r, const T tol)
+	{
+		if(length(l.p0 - r.p0) < tol) {
+			return length(l.p1 - r.p1) < tol; 
+		} else {
+			if(length(l.p0 - r.p1) < tol) {
+				return length(l.p1 - r.p0) < tol; 
+			}
+		}
+
+		return false;
+	}
+
 }
 
 #endif //MOONOLITH_LINE_HPP

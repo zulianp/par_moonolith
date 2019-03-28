@@ -5,6 +5,8 @@
 #include "moonolith_line.hpp"
 #include "moonolith_halfspace.hpp"
 #include "moonolith_intersect_polygons.hpp"
+#include "moonolith_h_polytope.hpp"
+#include "moonolith_intersect_halfspace.hpp"
 
 namespace moonolith {
 	template<typename T>
@@ -15,28 +17,11 @@ namespace moonolith {
 		using Line2      = moonolith::Line<T, 2>;
 		using HalfPlane2 = moonolith::HalfSpace<T, 2>;
 		using Polygon2   = moonolith::Polygon<T, 2>;
+		using HPolygon   = moonolith::HPolytope<T, 2>;
+		using IsectLineHS = moonolith::IntersectLineWithHalfSpace<T ,2>;
 
 		bool apply(const Line2 &line, const Polygon2 &polygon, Line2 &result, const T &tol = 1e-10);
-		// {
-		// 	Storage<Point2> temp(2), temp_res;
-		// 	temp[0] = line.p0;
-		// 	temp[1] = line.p1;
 
-		// 	if(!apply(temp, polygon, temp_res)) {
-		// 		return false;
-		// 	}
-
-		// 	assert(temp_res.size() == 2);
-
-		// 	result.p0 = temp_res[0];
-		// 	result.p1 = temp_res[1];
-		// 	return true;
-		// }
-
-		// bool apply(const Storage<Point2> &polyline, const Polygon2 &polygon, Storage<Point2> &result, const T &tol = 1e-10);
-		short inside_half_plane(const Point2 &e1, const Point2 &e2, const Point2 &point, const T tol);
-		
-		
 		inline bool has_side_intersection() const {
 			return side_num_ != -1;
 		}
@@ -52,7 +37,11 @@ namespace moonolith {
 		Vector2 u, v;
 		// IntersectPolygons<T, 2> isect_convex_polygon;
 		RemoveDuplicatePoints<T, 2> remove_dups;
+		IsectLineHS isect_halfspace;
 		Integer side_num_;
+		Line2 buff;
+
+		HPolygon h_poly;
 	};
 
 	template<typename T, int Dim>

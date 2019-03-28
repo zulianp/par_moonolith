@@ -4,6 +4,7 @@
 #include "par_moonolith_config.hpp"
 #include "moonolith_vector.hpp"
 #include "moonolith_expanding_array.hpp"
+#include "moonolith_aabb.hpp"
 
 #include <vector>
 #include <memory>
@@ -123,6 +124,22 @@ namespace moonolith {
 	T measure(const Polygon<T, Dim> &p)
 	{
 		return p.area();
+	}
+
+	template<typename T, int Dim>
+	bool approxeq(const Polygon<T, Dim> &l, const Polygon<T, Dim> &r, const T tol)
+	{
+		AABB<Dim, T> aabb_l, aabb_r;
+
+		for(const auto &p : l.points) {
+			aabb_l += p;
+		}
+
+		for(const auto &p : r.points) {
+			aabb_r += p;
+		}
+
+		return moonolith::approxeq(aabb_l, aabb_r, tol);
 	}
 
 }

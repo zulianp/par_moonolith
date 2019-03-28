@@ -165,7 +165,7 @@ namespace moonolith {
 				if(algo.intersected[i]) {
 					const auto len_i = moonolith::measure(algo.isect[i]);
 					ret += len_i;
-					logger() << masters[i].handle() << "/" << i << ", " << slave.handle() << " -> " << len_i << std::endl;
+					// logger() << masters[i].handle() << "/" << i << ", " << slave.handle() << " -> " << len_i << std::endl;
 				}
 			}
 
@@ -526,7 +526,7 @@ namespace moonolith {
 
 		Communicator comm;
 
-		Integer res = 5;
+		Integer res = 8;
 
 		mars::Mesh2 mesh_master(true);
 
@@ -625,7 +625,7 @@ namespace moonolith {
 
 		Communicator comm;
 
-		Integer res = 5;
+		Integer res = 8;
 
 		mars::Mesh3 mesh_master(true);
 
@@ -645,10 +645,10 @@ namespace moonolith {
 		mars::Mesh<3, 2> surf_mesh_slave(true);
 		if(comm.rank() == 1 || comm.is_alone()) {
 			surf_mesh_slave.reserve(2, 4);
-			surf_mesh_slave.add_point({0.0, 0.0, 0.499999});
+			surf_mesh_slave.add_point({0.0, 0.0, 0.49999999});
 			surf_mesh_slave.add_point({1.0, 0.0, 0.5});
 			surf_mesh_slave.add_point({1.0, 1.0, 0.5});
-			surf_mesh_slave.add_point({0.0, 1.0, 0.5000001});
+			surf_mesh_slave.add_point({0.0, 1.0, 0.500000001});
 
 			surf_mesh_slave.add_elem({0, 1, 2});
 			surf_mesh_slave.add_elem({0, 2, 3});
@@ -721,17 +721,17 @@ namespace moonolith {
 
 	void run_mars_test()
 	{	
-		// //volume-to-volume
-		// run_mars_intersect_1();
-		// run_mars_intersect_2();
-		// run_mars_intersect_3();
+		//volume-to-volume
+		run_mars_intersect_1();
+		run_mars_intersect_2();
+		run_mars_intersect_3();
 
-		// //surface-to-surface
-		// run_mars_surf_intersect_2();
-		// run_mars_surf_intersect_3();
-		// run_mars_surf_intersect_4();
+		//surface-to-surface
+		run_mars_surf_intersect_2();
+		run_mars_surf_intersect_3();
+		run_mars_surf_intersect_4();
 
-		// //volume-to-surface
+		//volume-to-surface
 		run_mars_vol_2_surf_intersect_2();
 		run_mars_vol_2_surf_intersect_3();
 	}

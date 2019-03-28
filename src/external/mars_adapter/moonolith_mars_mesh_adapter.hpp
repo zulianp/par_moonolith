@@ -204,6 +204,11 @@ namespace moonolith {
 			return element_index;
 		}
 
+		static bool skip(const Mesh &mesh, const Integer &element_index)
+		{
+			return !mesh.is_active(element_index);
+		}
+
 		template<class Bound>
 		static void fill_bound(const Mesh &mesh, const Integer handle, Bound &bound, const double blow_up)
 		{

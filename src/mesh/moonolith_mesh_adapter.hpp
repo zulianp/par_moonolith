@@ -226,6 +226,7 @@ namespace moonolith {
 			tree->reserve(MT::n_elements(master) + MT::n_elements(slave));
 			
 			for(auto it = master_begin; it != master_end; ++it) {
+				if(MT::skip(master, it)) continue;
 				add_elem(&master, MT::handle(master, it), 0, blow_up);
 			}
 
@@ -233,6 +234,8 @@ namespace moonolith {
 			auto slave_begin = MT::elements_begin(slave);
 
 			for(auto it = slave_begin; it != slave_end; ++it) {
+				if(MT::skip(slave, it)) continue;
+
 				add_elem(&slave, MT::handle(slave, it), 1, blow_up);
 			}
 

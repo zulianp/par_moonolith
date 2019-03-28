@@ -40,8 +40,8 @@ namespace moonolith {
 			auto &e_m = master.elem();
 			auto &e_s = slave.elem();
 
-			auto &m_m = master.mesh();
-			auto &m_s = slave.mesh();
+			auto &m_m = master.collection();
+			auto &m_s = slave.collection();
 
 			make(m_m, e_m, poly_m);
 			make(m_s, e_s, poly_s);
@@ -98,7 +98,8 @@ namespace moonolith {
 
 		double elapsed = MPI_Wtime();
 
-		ManyMastersOneSlaveAlgorithm<Dim, MeshT> algo(comm);
+		auto cm = std::make_shared<CollectionManager<MeshT>>();
+		ManyMastersOneSlaveAlgorithm<Dim, MeshT> algo(comm, cm);
 		
 
 		algo.init_simple(

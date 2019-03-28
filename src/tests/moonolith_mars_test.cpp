@@ -28,8 +28,8 @@ namespace moonolith {
             auto &e_m = master.elem();
             auto &e_s = slave.elem();
 
-            auto &m_m = master.mesh();
-            auto &m_s = slave.mesh();
+            auto &m_m = master.collection();
+            auto &m_s = slave.collection();
 
             make(m_m, e_m, poly_m);
             make(m_s, e_s, poly_s);
@@ -55,8 +55,8 @@ namespace moonolith {
             auto &e_m = master.elem();
             auto &e_s = slave.elem();
 
-            auto &m_m = master.mesh();
-            auto &m_s = slave.mesh();
+            auto &m_m = master.collection();
+            auto &m_s = slave.collection();
 
             make(m_m, e_m, poly_m);
             make(m_s, e_s, poly_s);
@@ -81,8 +81,8 @@ namespace moonolith {
             auto &e_m = master.elem();
             auto &e_s = slave.elem();
 
-            auto &m_m = master.mesh();
-            auto &m_s = slave.mesh();
+            auto &m_m = master.collection();
+            auto &m_s = slave.collection();
 
             make(m_m, e_m, poly_m);
             make(m_s, e_s, poly_s);
@@ -107,8 +107,8 @@ namespace moonolith {
             auto &e_m = master.elem();
             auto &e_s = slave.elem();
 
-            auto &m_m = master.mesh();
-            auto &m_s = slave.mesh();
+            auto &m_m = master.collection();
+            auto &m_s = slave.collection();
 
             auto n_m = mars::normal(e_m, m_m.points());
             auto n_s = mars::normal(e_s, m_s.points());
@@ -145,12 +145,12 @@ namespace moonolith {
 
             for(std::size_t i = 0; i < n; ++i) {
                 const auto &master = masters[i];
-                const auto &m_m = master.mesh();
+                const auto &m_m = master.collection();
                 const auto &e_m = master.elem();
                 make(m_m, e_m, algo.master_poly[i]);
             }
 
-            auto &m_s = slave.mesh();
+            auto &m_s = slave.collection();
             auto &e_s = slave.elem();
             make(m_s, e_s, algo.slave_poly);
 
@@ -193,8 +193,8 @@ namespace moonolith {
             auto &e_m = master.elem();
             auto &e_s = slave.elem();
 
-            auto &m_m = master.mesh();
-            auto &m_s = slave.mesh();
+            auto &m_m = master.collection();
+            auto &m_s = slave.collection();
 
             make(m_m, e_m, poly_m);
             make(m_s, e_s, poly_s);
@@ -232,8 +232,8 @@ namespace moonolith {
             auto &e_m = master.elem();
             auto &e_s = slave.elem();
 
-            auto &m_m = master.mesh();
-            auto &m_s = slave.mesh();
+            auto &m_m = master.collection();
+            auto &m_s = slave.collection();
 
             make(m_m, e_m, poly_m);
             make(m_s, e_s, poly_s);
@@ -264,9 +264,8 @@ namespace moonolith {
 
         double elapsed = MPI_Wtime();
 
-        ManyMastersOneSlaveAlgorithm<Dim, MeshT> algo(comm);
+        ManyMastersOneSlaveAlgorithm<Dim, MeshT> algo(comm, moonolith::make_unique<CollectionManager<MeshT>>());
         
-
         algo.init_simple(
             mesh_master,
             mesh_slave,
@@ -313,7 +312,7 @@ namespace moonolith {
 
         double elapsed = MPI_Wtime();
 
-        ManyMastersOneSlaveAlgorithm<Dim, MeshT> algo(comm);
+        ManyMastersOneSlaveAlgorithm<Dim, MeshT> algo(comm, moonolith::make_unique<CollectionManager<MeshT>>());
         
         algo.init_simple(
             mesh_master,

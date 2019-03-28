@@ -25,36 +25,36 @@
 
 namespace moonolith {
 
-    template<Integer Dimension_, class Mesh>
+    template<Integer Dimension_, class Collection>
     class ManyMastersOneSlaveAlgorithm {
     public:
         typedef moonolith::AABBWithKDOPSpan<Dimension_, double> Bound;
-        using MT = moonolith::CollectionTraits<Mesh>;
-        using Elem = typename MT::Elem;
+        using CM = moonolith::CollectionManager<Collection>;
+        using Elem = typename CM::Elem;
 
         class Adapter : public Serializable, public Describable {
         public:
-            using Elem = typename CollectionTraits<Mesh>::Elem;
+            using Elem = typename CollectionManager<Collection>::Elem;
 
-            const Mesh * mesh_;
+            const Collection * collection_;
             Integer handle_;
             Integer tag_;
             Bound bound_;
             
             Adapter(
-                const Mesh * mesh,
+                const Collection * collection,
                 const Integer handle,
                 const Integer tag,
                 const double blow_up
             )
-            : mesh_(mesh), handle_(handle), tag_(tag)
+            : collection_(collection), handle_(handle), tag_(tag)
             {
-                assert(mesh);
-                MT::fill_bound(*mesh, handle, bound_, blow_up);
+                assert(collection);
+                CM::fill_bound(*collection, handle, bound_, blow_up);
             }
 
             Adapter()
-            : mesh_(nullptr), handle_(-1), tag_(-1)
+            : collection_(nullptr), handle_(-1), tag_(-1)
             {}
 
             const Bound &bound() const
@@ -67,17 +67,17 @@ namespace moonolith {
                 return bound_;
             }
 
-            Mesh &mesh()
+            Collection &collection()
             {
-                assert(mesh_);
-                return *mesh_;
+                assert(collection_);
+                return *collection_;
             }
 
 
-            const Mesh &mesh() const
+            const Collection &collection() const
             {
-                assert(mesh_);
-                return *mesh_;
+                assert(collection_);
+                return *collection_;
             }
 
 
@@ -109,12 +109,12 @@ namespace moonolith {
 
             const Elem &elem() const
             {
-                assert(mesh_);
-                return CollectionTraits<Mesh>::elem(*mesh_, handle_);
+                assert(collection_);
+                return CollectionManager<Collection>::elem(*collection_, handle_);
             }
         };
 
-        struct SlaveBasedTraits {
+        struct Traits {
             enum {
                 Dimension = Dimension_
             };
@@ -123,10 +123,8 @@ namespace moonolith {
             typedef Adapter DataType;
         };
 
-        class SlaveBasedTree : public Tree< SlaveBasedTraits > {
+        class SlaveBasedTree : public Tree< Traits > {
         public:
-
-            typedef SlaveBasedTraits Traits;
 
             static std::shared_ptr<SlaveBasedTree> New(const std::shared_ptr<Predicate> &pred)
             {
@@ -153,12 +151,12 @@ namespace moonolith {
             (*tree) += a;
         }
 
-        void add_elem(const Mesh * mesh,
+        void add_elem(const Collection * collection,
                       const Integer handle,
                       const Integer tag,
                       const double blow_up)
         {
-            (*tree) += Adapter(mesh, handle, tag, blow_up);
+            (*tree) += Adapter(collection, handle, tag, blow_up);
         }
 
         bool compute(const std::function<bool(const Storage<Adapter> &, const Adapter &)> &f)
@@ -213,29 +211,29 @@ namespace moonolith {
         }   
 
 
-        bool init_simple(const Mesh &master, const Mesh &slave, const double blow_up)
+        bool init_simple(const Collection &master, const Collection &slave, const double blow_up)
         {
-            auto master_end   = MT::elements_end(master);
-            auto master_begin = MT::elements_begin(master);
+            auto master_end   = CM::elements_end(master);
+            auto master_begin = CM::elements_begin(master);
 
             add_master_and_slave_pairing(0, 1);
 
-            tree->reserve(MT::n_elements(master) + MT::n_elements(slave));
+            tree->reserve(CM::n_elements(master) + CM::n_elements(slave));
             
             for(auto it = master_begin; it != master_end; ++it) {
-                if(MT::skip(master, it)) continue;
-                add_elem(&master, MT::handle(master, it), 0, blow_up);
+                if(CM::skip(master, it)) continue;
+
+                add_elem(&master, cm->handle(master, it), 0, blow_up);
             }
 
-            auto slave_end   = MT::elements_end(slave);
-            auto slave_begin = MT::elements_begin(slave);
+            auto slave_begin = CM::elements_begin(slave);
+            auto slave_end   = CM::elements_end(slave);
 
             for(auto it = slave_begin; it != slave_end; ++it) {
-                if(MT::skip(slave, it)) continue;
+                if(CM::skip(slave, it)) continue;
 
-                add_elem(&slave, MT::handle(slave, it), 1, blow_up);
+                add_elem(&slave, cm->handle(slave, it), 1, blow_up);
             }
-
 
             //////////////////////////////////////////////////////
             //////////////////////////////////////////////////////
@@ -265,26 +263,26 @@ namespace moonolith {
             for(Integer i = 0; i < comm.size(); ++i) {
                 const auto &out_i = outgoing[i];
                 if(out_i.empty()) continue;
-                MT::serialize(master, std::begin(out_i), std::end(out_i), send_buffers[i]);
+                cm->serialize(master, std::begin(out_i), std::end(out_i), send_buffers[i]);
             }
 
 
             const Integer n_connections = comm.i_send_recv_all(send_buffers, recv_buffers);
 
-            remote_meshes.clear();
+            remote_collectiones.clear();
 
             for(Integer i = 0; i < n_connections; ++i) {
                 Integer rank, index;
                 while (!comm.test_recv_any( &rank, &index )) {}
                 ByteInputStream &is = recv_buffers[rank];
-                auto &remote_master = *(remote_meshes[rank] = MT::build(is));
+                auto &remote_master = *(remote_collectiones[rank] = cm->build(is));
                 
                 //add remote elements to local tree
-                auto remote_master_end   = MT::elements_end(remote_master);
-                auto remote_master_begin = MT::elements_begin(remote_master);
+                auto remote_master_end   = CM::elements_end(remote_master);
+                auto remote_master_begin = CM::elements_begin(remote_master);
 
                 for(auto it = remote_master_begin; it != remote_master_end; ++it) {
-                    add_elem(&remote_master, MT::handle(remote_master, it), 0, blow_up);
+                    add_elem(&remote_master, cm->handle(remote_master, it), 0, blow_up);
                 }
             }
 
@@ -336,8 +334,8 @@ namespace moonolith {
             return n_candidates > 0;
         }
 
-        ManyMastersOneSlaveAlgorithm(Communicator &comm)
-        : comm(comm), predicate(std::make_shared<moonolith::MasterAndSlave>())
+        ManyMastersOneSlaveAlgorithm(Communicator &comm, const std::shared_ptr<CollectionManager<Collection>> &cm)
+        : comm(comm), predicate(std::make_shared<moonolith::MasterAndSlave>()), cm(cm)
         {
             tree = SlaveBasedTree::New(predicate);
         }
@@ -347,8 +345,9 @@ namespace moonolith {
         std::shared_ptr<SlaveBasedTree> tree;
         std::shared_ptr<moonolith::MasterAndSlave> predicate;
         std::shared_ptr<LookUpTable> table;
-        std::map<Integer, std::unique_ptr<Mesh>> remote_meshes;
+        std::map<Integer, std::unique_ptr<Collection>> remote_collectiones;
         std::vector< std::set<Integer> > candidates;
+        std::shared_ptr<CollectionManager<Collection>> cm;
 
         bool build_look_up_table()
         {

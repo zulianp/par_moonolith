@@ -4,7 +4,7 @@
 namespace moonolith {
 
     template<class Mesh>
-    class CollectionTraits {};
+    class CollectionManager {};
 
 }
 

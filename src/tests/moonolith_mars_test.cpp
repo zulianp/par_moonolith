@@ -741,7 +741,9 @@ namespace moonolith {
             //duplicate elements
             auto n_elems = mesh.n_elements();
             for(Integer i = 0; i < n_elems; ++i) {
-                mesh.add_elem(mesh.elem(i));
+                // mesh.elem(i).block = 1;
+                auto id = mesh.add_elem(mesh.elem(i));
+                // mesh.elem(id).block = 2;
             }
         }
 
@@ -769,8 +771,6 @@ namespace moonolith {
         algo.compute([&](const Adapter &master, const Adapter &slave) -> bool {
             auto v = isect.compute(master, slave);
 
-            // logger() << master.handle() << ", " << slave.handle() << " -> " << v << std::endl;
-
             if(v == 0.) return false;
 
             vol += v;
@@ -789,25 +789,22 @@ namespace moonolith {
     void run_mars_test()
     {   
         // //volume-to-volume
-        // run_mars_intersect_1();
-        // run_mars_intersect_2();
-        // run_mars_intersect_3();
+        run_mars_intersect_1();
+        run_mars_intersect_2();
+        run_mars_intersect_3();
         single_intersect_2();
 
-        // //surface-to-surface
-        // run_mars_surf_intersect_2();
-        // run_mars_surf_intersect_3();
+        //surface-to-surface
+        run_mars_surf_intersect_2();
+        run_mars_surf_intersect_3();
 
-        // if(Communicator().is_alone()) {
-        //     run_mars_surf_intersect_4();
-        // }
+        if(Communicator().is_alone()) {
+            run_mars_surf_intersect_4();
+        }
 
-        // //volume-to-surface
-        // run_mars_vol_2_surf_intersect_2();
-        // run_mars_vol_2_surf_intersect_3();
-
-
-
+        //volume-to-surface
+        run_mars_vol_2_surf_intersect_2();
+        run_mars_vol_2_surf_intersect_3();
     }
 
 }

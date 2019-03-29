@@ -51,7 +51,7 @@ namespace moonolith {
                 const Integer handle,
                 const Integer tag,
                 const double blow_up
-            )
+                )
             : collection_(collection), handle_(handle), tag_(tag)
             {
                 assert(collection);
@@ -142,202 +142,202 @@ namespace moonolith {
         using DataContainer = typename SingleCollectionTree::DataContainer;
 
 
-    class SerializerDeserializer {
-    public:
-        
-        SerializerDeserializer(
-               const Communicator &comm,
-               const std::shared_ptr<CollectionManager<Collection>> &cm,
-               const std::shared_ptr<const Collection> &local_collection,
-               const double blow_up)
-               : comm(comm),
-               cm(cm),
-               blow_up(blow_up),
-               local_collection(local_collection)
-               {}
+        class SerializerDeserializer {
+        public:
+            
+            SerializerDeserializer(
+             const Communicator &comm,
+             const std::shared_ptr<CollectionManager<Collection>> &cm,
+             const std::shared_ptr<const Collection> &local_collection,
+             const double blow_up)
+            : comm(comm),
+            cm(cm),
+            blow_up(blow_up),
+            local_collection(local_collection)
+            {}
 
-               Communicator comm;
-               std::shared_ptr<CollectionManager<Collection>> cm;
-               double blow_up;
-               std::shared_ptr<const Collection> local_collection;
-               std::map<long, std::shared_ptr<const Collection> > collections;
-               std::map<long, std::vector<std::shared_ptr<const Collection> > > migrated_collections;
+            Communicator comm;
+            std::shared_ptr<CollectionManager<Collection>> cm;
+            double blow_up;
+            std::shared_ptr<const Collection> local_collection;
+            std::map<long, std::shared_ptr<const Collection> > collections;
+            std::map<long, std::vector<std::shared_ptr<const Collection> > > migrated_collections;
 
-               void read(
-                   const long ownerrank,
-                   const long senderrank,
-                   bool is_forwarding, DataContainer &data,
-                   InputStream &in
-                   ) {
+            void read(
+             const long ownerrank,
+             const long senderrank,
+             bool is_forwarding, DataContainer &data,
+             InputStream &in
+             ) {
 
-                   CHECK_STREAM_READ_BEGIN("serialize_deserialize", in);
+             CHECK_STREAM_READ_BEGIN("serialize_deserialize", in);
 
-                   std::shared_ptr<const Collection> coll = cm->build(in);
+             std::shared_ptr<const Collection> coll = cm->build(in);
 
-                   if (!is_forwarding) {
-                       assert(!collections[ownerrank]);
-                       collections[ownerrank] = coll;
-                   } else {
-                       migrated_collections[ownerrank].push_back(coll);
-                   }
+             if (!is_forwarding) {
+                 assert(!collections[ownerrank]);
+                 collections[ownerrank] = coll;
+             } else {
+                 migrated_collections[ownerrank].push_back(coll);
+             }
 
-                   const Integer n_new_adapters = cm->n_elements(*coll);
-                   data.reserve(data.size() + n_new_adapters);
+             const Integer n_new_adapters = cm->n_elements(*coll);
+             data.reserve(data.size() + n_new_adapters);
 
-                   auto e_begin = cm->elements_begin(*coll);
-                   auto e_end   = cm->elements_end(*coll);
+             auto e_begin = cm->elements_begin(*coll);
+             auto e_end   = cm->elements_end(*coll);
 
                    //!!! libmesh might create problems in this context
-                   for (auto it = e_begin; it != e_end; ++it) {
-                        auto tag = cm->tag(*coll, it);
-                        
-                        data.push_back(Adapter(&(*coll), cm->handle(*coll, it), tag, blow_up));
-                   }
-
-                   CHECK_STREAM_READ_END("serialize_deserialize", in);
-               }
-
-               void write(
-                   const long ownerrank, const long recvrank,
-                   const std::vector<long>::const_iterator &begin,
-                   const std::vector<long>::const_iterator &end,
-                   const DataContainer &data,
-                   OutputStream &out) {
-
-                   CHECK_STREAM_WRITE_BEGIN("serialize_deserialize", out);
-
-                   if (ownerrank == comm.rank()) {
-                       cm->serialize(*local_collection, begin, end, out);
-                   } else {
-                       auto it = collections.find(ownerrank);
-                       assert(it != collections.end());
-                       assert(std::distance(begin, end) > 0);
-                       cm->serialize(*it->second, begin, end, out);
-                   }
-
-                   CHECK_STREAM_WRITE_END("serialize_deserialize", out);
-               }
-        };
-
-        void add_master_and_slave_pairing(const Integer master, const Integer slave)
-        {
-            predicate->add(master, slave);
-        }
-
-        void add_elem(const Adapter &a)
-        {
-            (*tree) += a;
-        }
-
-        void add_elem(const Collection * collection,
-                      const Integer handle,
-                      const Integer tag,
-                      const double blow_up)
-        {
-            (*tree) += Adapter(collection, handle, tag, blow_up);
-        }
-
-        bool compute(const std::function<bool(const Adapter &, const Adapter &)> &f)
-        {
-            SerializerDeserializer serializer_deserializer(comm, cm, local_collection, blow_up);
-
-            auto read = [&serializer_deserializer] (
-                const long ownerrank,
-                const long senderrank,
-                bool is_forwarding, DataContainer &data,
-                InputStream &in
-                ) {
-
-                serializer_deserializer.read(ownerrank, senderrank, is_forwarding, data, in);
-            };
-
-            auto write = [&serializer_deserializer] (
-                const long ownerrank, const long recvrank,
-                const std::vector<long>::const_iterator &begin,
-                const std::vector<long>::const_iterator &end,
-                const DataContainer &data,
-                OutputStream &out
-                ) {
-
-                serializer_deserializer.write(ownerrank, recvrank, begin, end, data, out);
-            };
-
-            Integer found_matches = 0, false_positives = 0;
-
-            auto fun = [&](Adapter &master, Adapter &slave) -> bool {
-                if(f(master, slave)) {
-                    found_matches++;
-                    return true;
-                } else {
-                    false_positives++;
-                    return false;
-                }
-            };
-
-            moonolith::search_and_compute(
-                comm,
-                tree,
-                predicate,
-                read,
-                write,
-                fun,
-                settings
-            );
-
-            logger() << "candidates: " << (found_matches + false_positives) << " matches: " << found_matches << " false positives: " << false_positives << std::endl;
-            return found_matches > 0;
-        }   
-
-        bool init(
-            const Collection &collection,
-            const std::vector<std::pair<int, int>> &master_slave_tags, 
-            const double blow_up)
-        {
-            for(const auto &mst : master_slave_tags) {
-                add_master_and_slave_pairing(mst.first, mst.second);
-            }
-
-            local_collection = make_ref(collection);
-
-            auto collection_end   = cm->elements_end(collection);
-            auto collection_begin = cm->elements_begin(collection);
-
-            tree->reserve(cm->n_elements(collection));
-            
-            for(auto it = collection_begin; it != collection_end; ++it) {
-                if(cm->skip(collection, it)) continue;
+             for (auto it = e_begin; it != e_end; ++it) {
+                auto tag = cm->tag(*coll, it);
                 
-                const auto tag = cm->tag(collection, it);
-                if(predicate->select(tag)) {
-                    add_elem(&collection, cm->handle(collection, it), tag, blow_up);
-                }
+                data.push_back(Adapter(&(*coll), cm->handle(*coll, it), tag, blow_up));
             }
 
-            //////////////////////////////////////////////////////
-            //////////////////////////////////////////////////////
-
-            tree->root()->bound().static_bound().enlarge(1e-8);
-            return tree->memory().n_data() > 0;
+            CHECK_STREAM_READ_END("serialize_deserialize", in);
         }
 
-        SingleCollectionOneMasterOneSlaveAlgorithm(
-            Communicator &comm,
-            const std::shared_ptr<CollectionManager<Collection>> &cm,
-            const SearchSettings &settings = SearchSettings())
-        : comm(comm), predicate(std::make_shared<moonolith::MasterAndSlave>()), cm(cm), settings(settings), blow_up(0.)
-        {
-            tree = SingleCollectionTree::New(predicate);
-        }
+        void write(
+         const long ownerrank, const long recvrank,
+         const std::vector<long>::const_iterator &begin,
+         const std::vector<long>::const_iterator &end,
+         const DataContainer &data,
+         OutputStream &out) {
 
-    private:
-        Communicator comm;
-        std::shared_ptr<SingleCollectionTree> tree;
-        std::shared_ptr<moonolith::MasterAndSlave> predicate;
-        std::shared_ptr<const Collection> local_collection;
-        std::shared_ptr<CollectionManager<Collection>> cm;
-        SearchSettings settings;
-        double blow_up;
+         CHECK_STREAM_WRITE_BEGIN("serialize_deserialize", out);
+
+         if (ownerrank == comm.rank()) {
+             cm->serialize(*local_collection, begin, end, out);
+         } else {
+             auto it = collections.find(ownerrank);
+             assert(it != collections.end());
+             assert(std::distance(begin, end) > 0);
+             cm->serialize(*it->second, begin, end, out);
+         }
+
+         CHECK_STREAM_WRITE_END("serialize_deserialize", out);
+     }
+ };
+
+ void add_master_and_slave_pairing(const Integer master, const Integer slave)
+ {
+    predicate->add(master, slave);
+}
+
+void add_elem(const Adapter &a)
+{
+    (*tree) += a;
+}
+
+void add_elem(const Collection * collection,
+  const Integer handle,
+  const Integer tag,
+  const double blow_up)
+{
+    (*tree) += Adapter(collection, handle, tag, blow_up);
+}
+
+bool compute(const std::function<bool(const Adapter &, const Adapter &)> &f)
+{
+    SerializerDeserializer serializer_deserializer(comm, cm, local_collection, blow_up);
+
+    auto read = [&serializer_deserializer] (
+        const long ownerrank,
+        const long senderrank,
+        bool is_forwarding, DataContainer &data,
+        InputStream &in
+        ) {
+
+        serializer_deserializer.read(ownerrank, senderrank, is_forwarding, data, in);
     };
+
+    auto write = [&serializer_deserializer] (
+        const long ownerrank, const long recvrank,
+        const std::vector<long>::const_iterator &begin,
+        const std::vector<long>::const_iterator &end,
+        const DataContainer &data,
+        OutputStream &out
+        ) {
+
+        serializer_deserializer.write(ownerrank, recvrank, begin, end, data, out);
+    };
+
+    Integer found_matches = 0, false_positives = 0;
+
+    auto fun = [&](Adapter &master, Adapter &slave) -> bool {
+        if(f(master, slave)) {
+            found_matches++;
+            return true;
+        } else {
+            false_positives++;
+            return false;
+        }
+    };
+
+    moonolith::search_and_compute(
+        comm,
+        tree,
+        predicate,
+        read,
+        write,
+        fun,
+        settings
+        );
+
+    logger() << "candidates: " << (found_matches + false_positives) << " matches: " << found_matches << " false positives: " << false_positives << std::endl;
+    return found_matches > 0;
+}   
+
+bool init(
+    const Collection &collection,
+    const std::vector<std::pair<int, int>> &master_slave_tags, 
+    const double blow_up)
+{
+    for(const auto &mst : master_slave_tags) {
+        add_master_and_slave_pairing(mst.first, mst.second);
+    }
+
+    local_collection = make_ref(collection);
+
+    auto collection_end   = cm->elements_end(collection);
+    auto collection_begin = cm->elements_begin(collection);
+
+    tree->reserve(cm->n_elements(collection));
+    
+    for(auto it = collection_begin; it != collection_end; ++it) {
+        if(cm->skip(collection, it)) continue;
+        
+        const auto tag = cm->tag(collection, it);
+        if(predicate->select(tag)) {
+            add_elem(&collection, cm->handle(collection, it), tag, blow_up);
+        }
+    }
+
+            //////////////////////////////////////////////////////
+            //////////////////////////////////////////////////////
+
+    tree->root()->bound().static_bound().enlarge(1e-8);
+    return tree->memory().n_data() > 0;
+}
+
+SingleCollectionOneMasterOneSlaveAlgorithm(
+    Communicator &comm,
+    const std::shared_ptr<CollectionManager<Collection>> &cm,
+    const SearchSettings &settings = SearchSettings())
+: comm(comm), predicate(std::make_shared<moonolith::MasterAndSlave>()), cm(cm), settings(settings), blow_up(0.)
+{
+    tree = SingleCollectionTree::New(predicate);
+}
+
+private:
+    Communicator comm;
+    std::shared_ptr<SingleCollectionTree> tree;
+    std::shared_ptr<moonolith::MasterAndSlave> predicate;
+    std::shared_ptr<const Collection> local_collection;
+    std::shared_ptr<CollectionManager<Collection>> cm;
+    SearchSettings settings;
+    double blow_up;
+};
 }
 
 #endif //MOONOLITH_SINGLE_COLLECTION_ONE_MASTER_ONE_SLAVE_ALGORITHM_HPP

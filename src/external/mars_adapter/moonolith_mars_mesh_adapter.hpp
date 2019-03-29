@@ -175,6 +175,9 @@ namespace moonolith {
 		using Point = typename Mesh::Point;
 		static const Integer Dim = Mesh::Dim;
 
+	//	MarsCollectionManager(const bool use_blocks = false)
+	//	: 
+
 		static const Elem &elem(const Mesh &mesh, const Integer handle) 
 		{
 			return mesh.elem(handle);
@@ -301,6 +304,8 @@ namespace moonolith {
 			//write element connectivity
 			for(auto it = begin; it != end; ++it) {
 				const auto &e = mesh.elem(*it);
+				Integer block = e.get_block();
+				os << block;
 
 				for(Integer i = 0; i < mars::n_nodes(e); ++i) {
 					auto n = e.node(i);
@@ -337,16 +342,19 @@ namespace moonolith {
 				m->add_point(p);
 			}
 
-
 			//FIXME make it so that this is surely checked in case we something else that simplices
 			std::vector<Integer> nodes(type + 1);
 
 			for(Integer i = 0; i < n_elements; ++i) {
+				Integer block = -1;
+				is >> block;
+
 				for(auto &n : nodes) {
 					is >> n;
 				}
 
-				m->add_elem(nodes);
+				auto idx = m->add_elem(nodes);
+				m->elem(idx).set_block(block);
 			}
 
 			CHECK_STREAM_READ_END("serialize", is);
@@ -454,7 +462,6 @@ namespace moonolith {
 			std::cerr << "[Error] unknown mesh type" << std::endl;
 			return;
 		}
-
 
 		poly.resize(mars::n_nodes(elem));
 

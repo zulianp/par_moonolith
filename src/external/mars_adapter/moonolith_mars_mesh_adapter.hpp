@@ -5,6 +5,7 @@
 #include "moonolith_mesh_adapter.hpp"
 #include "moonolith_polygon.hpp"
 #include "moonolith_line.hpp"
+#include "moonolith_check_stream.hpp"
 
 #include <numeric>
 #include <vector>
@@ -124,7 +125,7 @@ namespace moonolith {
 				case 1: { return moonolith::make_unique< mars::Mesh<Dim, 1> >(); }
 				case 2: { return moonolith::make_unique< mars::Mesh<Dim, 2> >(); }
 				case 3: { return moonolith::make_unique< mars::Mesh<Dim, 3> >(); }
-				case 4: { return moonolith::make_unique< mars::Mesh<Dim, 4> >(); }
+				case 4: { return moonolith::make_unique< mars::Mesh<Dim, 4> >(false); }
 				default: {assert(false); return nullptr; }
 			}
 		}
@@ -250,6 +251,9 @@ namespace moonolith {
 		template<class Iterator>
 		static void serialize(const Mesh &mesh, const Iterator &begin, const Iterator &end, OutputStream &os)
 		{
+			CHECK_STREAM_WRITE_BEGIN("serialize", os);
+
+
 			Integer n_elements = std::distance(begin, end);
 
 			os << mesh.type();
@@ -304,10 +308,15 @@ namespace moonolith {
 					os << node_index[n];
 				}
 			}
+
+			CHECK_STREAM_WRITE_END("serialize", os);
 		}
 
 		static std::unique_ptr<Mesh> build(InputStream &is)
 		{
+
+			CHECK_STREAM_READ_BEGIN("serialize", is);
+
 			Integer type, n_elements, n_nodes;
 			is >> type;
 			is >> n_elements;
@@ -340,6 +349,7 @@ namespace moonolith {
 				m->add_elem(nodes);
 			}
 
+			CHECK_STREAM_READ_END("serialize", is);
 			return m;
 		}
 

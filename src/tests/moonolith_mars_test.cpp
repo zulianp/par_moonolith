@@ -251,20 +251,20 @@ namespace moonolith {
         IntersectPolylineWithConvexPolygon2<double> isect;
     };
 
-
     template<Integer Dim, Integer ManifoldDim>
     static double mars_compute_isect_measure(
         Communicator &comm,
         const mars::Mesh<Dim, ManifoldDim> &mesh_master,
         const mars::Mesh<Dim, ManifoldDim> &mesh_slave)
     {
-        using MeshT = mars::Mesh<Dim, ManifoldDim>;
+        using MeshT          = mars::Mesh<Dim, ManifoldDim>;
+        using AlgorithmT     = moonolith::OneMasterOneSlaveAlgorithm<Dim, MeshT>;
         using IntersectDataT = moonolith::IntersectData<Dim, ManifoldDim>;
-        using Adapter = typename moonolith::ManyMastersOneSlaveAlgorithm<Dim, MeshT>::Adapter;
+        using Adapter = typename AlgorithmT::Adapter;
 
         double elapsed = MPI_Wtime();
 
-        ManyMastersOneSlaveAlgorithm<Dim, MeshT> algo(comm, moonolith::make_unique<CollectionManager<MeshT>>());
+        AlgorithmT algo(comm, moonolith::make_unique<CollectionManager<MeshT>>());
         
         algo.init_simple(
             mesh_master,
@@ -275,7 +275,6 @@ namespace moonolith {
         IntersectDataT isect;
 
         double vol = 0.;
-
 
         elapsed = MPI_Wtime() - elapsed;
         logger() << "init: " << elapsed  << std::endl;
@@ -293,6 +292,7 @@ namespace moonolith {
             return true;
         });
 
+        comm.all_reduce(&vol, 1, MPISum());
 
         elapsed = MPI_Wtime() - elapsed;
         logger() << "time(master, slave): " << elapsed  << std::endl;
@@ -341,6 +341,8 @@ namespace moonolith {
             vol += v;
             return true;
         });
+
+        comm.all_reduce(&vol, 1, MPISum());
 
         elapsed = MPI_Wtime() - elapsed;
         logger() << "time(vector<master>, slave): " << elapsed  << std::endl;

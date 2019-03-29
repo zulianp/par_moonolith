@@ -213,24 +213,24 @@ namespace moonolith {
 
         bool init_simple(const Collection &master, const Collection &slave, const double blow_up)
         {
-            auto master_end   = CM::elements_end(master);
-            auto master_begin = CM::elements_begin(master);
+            auto master_end   = cm->elements_end(master);
+            auto master_begin = cm->elements_begin(master);
 
             add_master_and_slave_pairing(0, 1);
 
-            tree->reserve(CM::n_elements(master) + CM::n_elements(slave));
+            tree->reserve(cm->n_elements(master) + cm->n_elements(slave));
             
             for(auto it = master_begin; it != master_end; ++it) {
-                if(CM::skip(master, it)) continue;
+                if(cm->skip(master, it)) continue;
 
                 add_elem(&master, cm->handle(master, it), 0, blow_up);
             }
 
-            auto slave_begin = CM::elements_begin(slave);
-            auto slave_end   = CM::elements_end(slave);
+            auto slave_begin = cm->elements_begin(slave);
+            auto slave_end   = cm->elements_end(slave);
 
             for(auto it = slave_begin; it != slave_end; ++it) {
-                if(CM::skip(slave, it)) continue;
+                if(cm->skip(slave, it)) continue;
 
                 add_elem(&slave, cm->handle(slave, it), 1, blow_up);
             }
@@ -278,8 +278,8 @@ namespace moonolith {
                 auto &remote_master = *(remote_collectiones[rank] = cm->build(is));
                 
                 //add remote elements to local tree
-                auto remote_master_end   = CM::elements_end(remote_master);
-                auto remote_master_begin = CM::elements_begin(remote_master);
+                auto remote_master_end   = cm->elements_end(remote_master);
+                auto remote_master_begin = cm->elements_begin(remote_master);
 
                 for(auto it = remote_master_begin; it != remote_master_end; ++it) {
                     add_elem(&remote_master, cm->handle(remote_master, it), 0, blow_up);

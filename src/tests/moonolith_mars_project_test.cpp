@@ -127,6 +127,7 @@ namespace moonolith {
 			return true;
 		});
 
+		comm.all_reduce(&vol, 1, MPISum());
 
 		elapsed = MPI_Wtime() - elapsed;
 		logger() << "time(master, slave): " << elapsed  << std::endl;

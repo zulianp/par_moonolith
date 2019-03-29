@@ -137,7 +137,8 @@ namespace moonolith {
 		inline bool apply(
 			const Polyhedron4 &poly1,
 			const Polyhedron4 &poly2,
-			Polyhedron4 &result, const T tol = 1e-10)
+			Polyhedron4 &result,
+			const T tol = 1e-10)
 		{
 			assert(!poly1.empty() && !poly2.empty());
 			//only for tetrahedral faces on poly1

@@ -122,7 +122,7 @@ namespace moonolith {
 
             if(isect.apply(poly_m, poly_s, poly_isect)) {
                 auto ret = isect.isect_measure();
-                // logger() << master.handle() << " -> " << slave.handle() << " " << ret << std::endl;
+                logger() << master.handle() << " -> " << slave.handle() << " " << ret << std::endl;
                 return ret;
             } else {
                 return 0.;
@@ -673,7 +673,7 @@ namespace moonolith {
 
         Communicator comm;
 
-        Integer res = 2;
+        Integer res = 1;
 
         mars::Mesh4 mesh_master(true);
         mars::Mesh<4, 3> surf_mesh_master(true);
@@ -698,7 +698,7 @@ namespace moonolith {
             mars::mark_boundary(mesh_slave);
             
             mars::Bisection<mars::Mesh4> b(mesh_slave);
-            b.uniform_refine(res*2);
+            b.uniform_refine(res*3);
             mesh_slave.clean_up();
 
             mesh_slave.update_dual_graph(true);
@@ -718,22 +718,96 @@ namespace moonolith {
         }
     }
 
+    void single_intersect_2()
+    {
+        static const Integer Dim = 2;
+        static const Integer ManifoldDim = 2;
+        using MeshT          = mars::Mesh<Dim, ManifoldDim>;
+        using AlgorithmT     = moonolith::SingleCollectionOneMasterOneSlaveAlgorithm<Dim, MeshT>;
+        using IntersectDataT = moonolith::IntersectData<Dim, ManifoldDim>;
+        using Adapter = typename AlgorithmT::Adapter;
+
+        Communicator comm;
+
+        auto res = 1;
+        MeshT mesh(true);
+
+        if(comm.rank() == 0 || comm.is_alone()) {
+            read_mesh("../src/external/mars/data/square_2.MFEM", mesh);
+            mars::Bisection<mars::Mesh2> b(mesh);
+            b.uniform_refine(res * 2);
+            mesh.clean_up();
+
+            //duplicate elements
+            auto n_elems = mesh.n_elements();
+            for(Integer i = 0; i < n_elems; ++i) {
+                mesh.add_elem(mesh.elem(i));
+            }
+        }
+
+        double elapsed = MPI_Wtime();
+
+        AlgorithmT algo(comm, moonolith::make_unique<CollectionManager<MeshT>>());
+        
+        algo.init(
+            mesh,
+            {{-1, -1}},
+            0.
+        );
+
+        IntersectDataT isect;
+
+        double vol = 0.;
+
+        elapsed = MPI_Wtime() - elapsed;
+        logger() << "init: " << elapsed  << std::endl;
+
+        ////////////////////////////////////////////////////
+        /////////////////// pair-wise method ///////////////////////
+        elapsed = MPI_Wtime();
+        
+        algo.compute([&](const Adapter &master, const Adapter &slave) -> bool {
+            auto v = isect.compute(master, slave);
+
+            // logger() << master.handle() << ", " << slave.handle() << " -> " << v << std::endl;
+
+            if(v == 0.) return false;
+
+            vol += v;
+            return true;
+        });
+
+        comm.all_reduce(&vol, 1, MPISum());
+
+        elapsed = MPI_Wtime() - elapsed;
+        logger() << "time(master, slave): " << elapsed  << std::endl;
+        logger() << "vol " << vol << std::endl;
+
+        assert(approxeq(1., vol, 1e-8));
+    }
 
     void run_mars_test()
     {   
-        //volume-to-volume
-        run_mars_intersect_1();
-        run_mars_intersect_2();
-        run_mars_intersect_3();
+        // //volume-to-volume
+        // run_mars_intersect_1();
+        // run_mars_intersect_2();
+        // run_mars_intersect_3();
+        single_intersect_2();
 
-        //surface-to-surface
-        run_mars_surf_intersect_2();
-        run_mars_surf_intersect_3();
-        run_mars_surf_intersect_4();
+        // //surface-to-surface
+        // run_mars_surf_intersect_2();
+        // run_mars_surf_intersect_3();
 
-        //volume-to-surface
-        run_mars_vol_2_surf_intersect_2();
-        run_mars_vol_2_surf_intersect_3();
+        // if(Communicator().is_alone()) {
+        //     run_mars_surf_intersect_4();
+        // }
+
+        // //volume-to-surface
+        // run_mars_vol_2_surf_intersect_2();
+        // run_mars_vol_2_surf_intersect_3();
+
+
+
     }
 
 }

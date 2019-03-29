@@ -400,31 +400,79 @@ namespace moonolith {
             return found_matches > 0;
         }   
 
+        bool init(
+            const Collection &master,
+            const Collection &slave,
+            const std::vector<std::pair<int, int>> &master_slave_tags, 
+            const double blow_up)
+        {
+            for(const auto &mst : master_slave_tags) {
+                add_master_and_slave_pairing(mst.first, mst.second);
+            }
+
+            local_collections = std::make_shared<MasterAndSlaveCollections>(cm, make_ref(master), make_ref(slave));
+
+            auto master_end   = cm->elements_end(master);
+            auto master_begin = cm->elements_begin(master);
+
+            tree->reserve(cm->n_elements(master) + cm->n_elements(slave));
+            
+            Integer idx = 0;
+            for(auto it = master_begin; it != master_end; ++it, ++idx) {
+                if(cm->skip(master, it)) continue;
+                
+                const auto tag = cm->tag(master, it);
+                if(predicate->select(tag)) {
+                    add_elem(&master, cm->handle(master, it), idx, tag, blow_up);
+                }
+
+            }
+
+            auto slave_begin = cm->elements_begin(slave);
+            auto slave_end   = cm->elements_end(slave);
+
+            auto offset = cm->n_elements(master);
+            
+            for(auto it = slave_begin; it != slave_end; ++it, ++idx) {
+                if(cm->skip(slave, it)) continue;
+
+                const auto tag = cm->tag(slave, it);
+                if(predicate->select(tag)) {
+                    add_elem(&slave, cm->handle(slave, it), idx, tag, blow_up);
+                }
+            }
+
+            //////////////////////////////////////////////////////
+            //////////////////////////////////////////////////////
+
+            tree->root()->bound().static_bound().enlarge(1e-8);
+        }
+
         bool init_simple(const Collection &master, const Collection &slave, const double blow_up)
         {
             local_collections = std::make_shared<MasterAndSlaveCollections>(cm, make_ref(master), make_ref(slave));
 
-            auto master_end   = CM::elements_end(master);
-            auto master_begin = CM::elements_begin(master);
+            auto master_end   = cm->elements_end(master);
+            auto master_begin = cm->elements_begin(master);
 
             add_master_and_slave_pairing(0, 1);
 
-            tree->reserve(CM::n_elements(master) + CM::n_elements(slave));
+            tree->reserve(cm->n_elements(master) + cm->n_elements(slave));
             
             Integer idx = 0;
             for(auto it = master_begin; it != master_end; ++it, ++idx) {
-                if(CM::skip(master, it)) continue;
+                if(cm->skip(master, it)) continue;
                 
                 add_elem(&master, cm->handle(master, it), idx, 0, blow_up);
             }
 
-            auto slave_begin = CM::elements_begin(slave);
-            auto slave_end   = CM::elements_end(slave);
+            auto slave_begin = cm->elements_begin(slave);
+            auto slave_end   = cm->elements_end(slave);
 
-            auto offset = CM::n_elements(master);
+            auto offset = cm->n_elements(master);
             
             for(auto it = slave_begin; it != slave_end; ++it, ++idx) {
-                if(CM::skip(slave, it)) continue;
+                if(cm->skip(slave, it)) continue;
 
                 add_elem(&slave, cm->handle(slave, it), idx, 1, blow_up);
             }

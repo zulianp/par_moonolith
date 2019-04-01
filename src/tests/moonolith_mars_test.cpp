@@ -117,6 +117,13 @@ namespace moonolith {
                 return 0.;
             }
 
+            auto v = m_m.point(e_m.nodes[0]) - m_s.point(e_s.nodes[0]);
+
+            //detect elements that are not in the same plane
+            if(mars::dot(v, n_s) > 1e-8) {
+                return false;
+            }
+
             make(m_m, e_m, poly_m);
             make(m_s, e_s, poly_s);
 

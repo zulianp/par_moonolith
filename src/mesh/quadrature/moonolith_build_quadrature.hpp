@@ -74,10 +74,11 @@ namespace moonolith {
 	public:
 		using Line2 	  = moonolith::Line<T, 2>;
 		using Polygon2    = moonolith::Polygon<T, 2>;
+		using Quadrature1 = moonolith::Quadrature<T, 1>;
 		using Quadrature2 = moonolith::Quadrature<T, 2>;
 
 		bool apply(
-			const Quadrature2 &ref,
+			const Quadrature1 &ref,
 			const Line2 &line,
 			const Polygon2 &poly,
 			Quadrature2 &out)
@@ -154,7 +155,7 @@ namespace moonolith {
 	template<typename T>
 	class BuildQuadrature< Polyhedron4<T> > {
 	public:
-		using Polyhedron4 = moonolith::Polyhedron<T>;
+		using Polyhedron4 = moonolith::Polyhedron4<T>;
 		using Quadrature3 = moonolith::Quadrature<T, 3>;
 		using Quadrature4 = moonolith::Quadrature<T, 4>;
 

@@ -66,12 +66,23 @@ namespace moonolith {
 	using Quadrature3 = moonolith::Quadrature<T, 3>;
 
 	template<typename T>
+	using Quadrature4 = moonolith::Quadrature<T, 4>;
+
+	template<typename T, int Dim>
 	void map(
 		const Quadrature3<T> &ref,
 		const T &scale,
-		const Polyhedron<T> &poly,
-		Quadrature3<T> &out
+		const PMesh<T, Dim> &poly,
+		Quadrature<T, Dim> &out
 	);
+
+	// template<typename T>
+	// void map(
+	// 	const Quadrature3<T> &ref,
+	// 	const T &scale,
+	// 	const Polyhedron4<T> &poly,
+	// 	Quadrature4<T> &out
+	// );
 
 	template<int Dim, typename T>
 	void map(

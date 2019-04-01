@@ -2,12 +2,13 @@
 #define MOONOLITH_MAP_QUADRATURE_IMPL_HPP
 
 #include "moonolith_map_quadrature.hpp"
+#include "moonolith_affine_transform.hpp"
 
 namespace moonolith {
 
 
-	template<typename T>
-	static Integer n_volume_elements(const Polyhedron<T> &polyhedron)
+	template<typename T, int Dim>
+	static Integer n_volume_elements(const PMesh<T, Dim> &polyhedron)
 	{	
 		Integer n_elements = polyhedron.n_elements();
 		if(n_elements == 4) return 1;
@@ -22,8 +23,12 @@ namespace moonolith {
 		return result;
 	}
 
+	template<typename T, int Dim>
+	class TetrahedronTransform {};
+
+
 	template<typename T>
-	class TetrahedronTransform final {
+	class TetrahedronTransform<T, 3> final {
 	public:
 		using Point = moonolith::Vector<T, 3>;
 
@@ -54,6 +59,71 @@ namespace moonolith {
 		Point u1;
 		Point u2;
 		Point u3;
+	};
+
+	template<typename T>
+	class TetrahedronTransform<T, 4> final {
+	public:
+		using Point  = moonolith::Vector<T, 4>;
+		using Point3 = moonolith::Vector<T, 3>;
+
+		TetrahedronTransform() {}
+
+		TetrahedronTransform(const Point &p1, const Point &p2, const Point &p3, const Point &p4)
+		: o(p1), u1(p2 - p1), u2(p3 - p1), u3(p4 - p1)
+		{
+			init_jacobian();
+		}
+
+		inline void reinit(const Point &p2, const Point &p3, const Point &p4)
+		{
+			u1 = p2 - o;
+			u2 = p3 - o;
+			u3 = p4 - o;
+
+			init_jacobian();
+		}
+
+		inline void apply(const Point3 &in, Point &out) const {
+			out.x = o.x + u1.x * in.x + u2.x * in.y + u3.x * in.z;
+			out.y = o.y + u1.y * in.x + u2.y * in.y + u3.y * in.z;
+			out.z = o.z + u1.z * in.x + u2.z * in.y + u3.z * in.z;
+			out.w = o.w + u1.w * in.x + u2.w * in.y + u3.w * in.z;
+		}
+
+		inline T volume() const {
+			return pseudo_det<T, 4, 3>(A)/24.;
+		}
+
+		Point o;
+		Point u1;
+		Point u2;
+		Point u3;
+
+		std::array<T, 4*3> A;
+
+		void init_jacobian()
+		{
+			//row 1
+			A[0] = u1.x;
+			A[1] = u2.x;
+			A[2] = u3.x;
+
+			//row 2
+			A[3] = u1.y;
+			A[4] = u2.y;
+			A[5] = u3.y;
+
+			//row 3
+			A[6] = u1.z;
+			A[7] = u2.z;
+			A[8] = u3.z;
+
+			//row 4
+			A[9]  = u1.w;
+			A[10] = u2.w;
+			A[11] = u3.w;
+		}
 	};
 
 	template<typename T, int Dim>
@@ -119,12 +189,12 @@ namespace moonolith {
 		Point u2;
 	};
 
-	template<typename T>
+	template<typename T, int Dim>
 	void map(
 		const Quadrature3<T> &ref,
 		const T &scale,
-		const Polyhedron<T> &poly,
-		Quadrature3<T> &out
+		const PMesh<T, Dim> &poly,
+		Quadrature<T, Dim> &out
 	)
 	{
 		using Point = typename Quadrature3<T>::Point;
@@ -136,7 +206,7 @@ namespace moonolith {
 
 		out.resize(total_n_quad_points);
 
-		TetrahedronTransform<T> trafo;
+		TetrahedronTransform<T, Dim> trafo;
 		trafo.o = poly.barycenter();
 
 		Integer quad_index = 0;

@@ -423,7 +423,7 @@ namespace moonolith {
 			x *= other;
 			y *= other;
 			z *= other;
-			w *= other.w;
+			w *= other;
 			return *this;
 		}
 
@@ -432,7 +432,7 @@ namespace moonolith {
 			x /= other;
 			y /= other;
 			z /= other;
-			w /= other.w;
+			w /= other;
 			return *this;
 		}
 

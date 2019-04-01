@@ -37,7 +37,6 @@ namespace moonolith {
             1e-10
         );
 
-
         double vol = 0.;
 
         elapsed = MPI_Wtime() - elapsed;
@@ -76,7 +75,6 @@ namespace moonolith {
         elapsed = MPI_Wtime() - elapsed;
         logger() << "time(master, slave): " << elapsed  << std::endl;
         logger() << "vol " << vol << std::endl;
-
         return vol;
 
     }
@@ -110,10 +108,8 @@ namespace moonolith {
 
         logger() << "n_master " << mesh_master.n_elements() << " n_slave " << mesh_slave.n_elements() << " " << std::endl;
         
-
-
         Quadrature2<double> q_ref;
-        q_ref.points = {{std::sqrt(2.), std::sqrt(2.)}};
+        q_ref.points = {{std::sqrt(2.)/2., std::sqrt(2.)/2.}};
         q_ref.weights = {1.};
         auto area = mars_compute_quad(comm, q_ref, mesh_master, mesh_slave);
 

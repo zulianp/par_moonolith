@@ -13,6 +13,9 @@
 
 namespace moonolith {
 
+	/**
+	 * @brief intersects the two shapes and builds a composite quadrature rule in global coordinates
+	 */
 	template<class Shape1, class Shape2 = Shape1>
 	class BuildQuadrature {};
 

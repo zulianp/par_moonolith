@@ -1,0 +1,12 @@
+#include "moonolith_build_quadrature.hpp"
+
+namespace moonolith {
+
+    template class BuildQuadrature<Polygon<double, 2>, Polygon<double, 2>>;
+    template class BuildQuadrature<Polygon<double, 3>, Polygon<double, 3>>;
+    template class BuildQuadrature<Polyhedron<double>, Polyhedron<double>>;
+    template class BuildQuadrature<Line<double, 2>, Polygon<double, 2>>;
+    template class BuildQuadrature<Polygon<double, 3>, Polyhedron<double>>;
+    template class BuildQuadrature<Polyhedron4<double>>;
+
+}

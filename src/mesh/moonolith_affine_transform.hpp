@@ -141,6 +141,41 @@ namespace moonolith {
 	};
 
 	template<typename T>
+	inline T det(const std::array<T, 1> &mat)
+	{
+		return mat[0];
+	}
+
+	template<typename T>
+	bool invert(const std::array<T, 1> &mat, std::array<T, 1> &mat_inv)
+	{
+		if(mat[0] == 0.) return false;
+		mat_inv[0] = 1./mat[0];
+	}
+
+	template<typename T>
+	inline T det(const std::array<T, 4> &mat)
+	{
+		return mat[0] * mat[3] - mat[2] * mat[1];
+	}
+
+	template<typename T>
+	bool invert(const std::array<T, 4> &mat, std::array<T, 4> &mat_inv, const T &det)
+	{
+		mat_inv[0] =  mat[3]/det;
+		mat_inv[1] = -mat[1]/det;
+		mat_inv[2] = -mat[2]/det;
+		mat_inv[3] =  mat[0]/det;
+		return true;
+	}
+
+	template<typename T>
+	bool invert(const std::array<T, 4> &mat, std::array<T, 4> &mat_inv)
+	{
+		return invert(mat, mat_inv, det(mat));
+	}
+
+	template<typename T>
 	bool make(
 		const moonolith::Vector<T, 2> &p0,
 		const moonolith::Vector<T, 2> &p1,
@@ -162,17 +197,14 @@ namespace moonolith {
 
 		b = p0; 
 
-		const T det = mat[0] * mat[3] - mat[2] * mat[1];
+		const T det = moonolith::det(mat);
 		assert(det > 0.);
 		
 		if(det <= 0.) {
 			return false;
 		}
 
-		mat_inv[0] =  mat[3]/det;
-		mat_inv[1] = -mat[1]/det;
-		mat_inv[2] = -mat[2]/det;
-		mat_inv[3] =  mat[0]/det;
+		invert(mat, mat_inv, det);
 
 		b_inv.x = -(mat_inv[0] * b.x + mat_inv[1] * b.y);
 		b_inv.y = -(mat_inv[2] * b.x + mat_inv[3] * b.y);
@@ -188,6 +220,33 @@ namespace moonolith {
 			   mat[0] * mat[5] * mat[7]  -
 			   mat[1] * mat[3] * mat[8]  -
 			   mat[2] * mat[4] * mat[6];
+	}
+
+	template<typename T>
+	bool invert(const std::array<T, 9> &mat, std::array<T, 9> &mat_inv, const T &det)
+	{
+		assert(det != 0.);
+		
+		if(det == 0.) {
+			return false;
+		}
+
+		mat_inv[0] = ( mat[4] * mat[8] - mat[5] * mat[7] )/det;
+		mat_inv[1] = ( mat[2] * mat[7] - mat[1] * mat[8] )/det;
+		mat_inv[2] = ( mat[1] * mat[5] - mat[2] * mat[4] )/det;
+		mat_inv[3] = ( mat[5] * mat[6] - mat[3] * mat[8] )/det;
+		mat_inv[4] = ( mat[0] * mat[8] - mat[2] * mat[6] )/det;
+		mat_inv[5] = ( mat[2] * mat[3] - mat[0] * mat[5] )/det;
+		mat_inv[6] = ( mat[3] * mat[7] - mat[4] * mat[6] )/det;
+		mat_inv[7] = ( mat[1] * mat[6] - mat[0] * mat[7] )/det;
+		mat_inv[8] = ( mat[0] * mat[4] - mat[1] * mat[3] )/det;
+		return true;
+	}
+
+	template<typename T>
+	bool invert(const std::array<T, 9> &mat, std::array<T, 9> &mat_inv)
+	{
+		return invert(mat, mat_inv, moonolith::det(mat));
 	}
 
 	template<typename T>
@@ -221,22 +280,9 @@ namespace moonolith {
 
 		b = p0;
 
-		auto det = moonolith::det(mat);		
-		assert(det > 0.);
-		
-		if(det <= 0.) {
+		if(!invert(mat, mat_inv)) {
 			return false;
 		}
-
-		mat_inv[0] = ( mat[4] * mat[8] - mat[5] * mat[7] )/det;
-		mat_inv[1] = ( mat[2] * mat[7] - mat[1] * mat[8] )/det;
-		mat_inv[2] = ( mat[1] * mat[5] - mat[2] * mat[4] )/det;
-		mat_inv[3] = ( mat[5] * mat[6] - mat[3] * mat[8] )/det;
-		mat_inv[4] = ( mat[0] * mat[8] - mat[2] * mat[6] )/det;
-		mat_inv[5] = ( mat[2] * mat[3] - mat[0] * mat[5] )/det;
-		mat_inv[6] = ( mat[3] * mat[7] - mat[4] * mat[6] )/det;
-		mat_inv[7] = ( mat[1] * mat[6] - mat[0] * mat[7] )/det;
-		mat_inv[8] = ( mat[0] * mat[4] - mat[1] * mat[3] )/det;
 
 		b_inv.x = -(mat_inv[0] * b.x + mat_inv[1] * b.y + mat_inv[2] * b.z);
 		b_inv.y = -(mat_inv[3] * b.x + mat_inv[4] * b.y + mat_inv[5] * b.z);
@@ -244,27 +290,7 @@ namespace moonolith {
 		return true;
 	}
 
-	template<typename T>
-	bool invert(const std::array<T, 9> &mat, std::array<T, 9> &mat_inv)
-	{
-		auto det = moonolith::det(mat);		
-		assert(det != 0.);
-		
-		if(det == 0.) {
-			return false;
-		}
-
-		mat_inv[0] = ( mat[4] * mat[8] - mat[5] * mat[7] )/det;
-		mat_inv[1] = ( mat[2] * mat[7] - mat[1] * mat[8] )/det;
-		mat_inv[2] = ( mat[1] * mat[5] - mat[2] * mat[4] )/det;
-		mat_inv[3] = ( mat[5] * mat[6] - mat[3] * mat[8] )/det;
-		mat_inv[4] = ( mat[0] * mat[8] - mat[2] * mat[6] )/det;
-		mat_inv[5] = ( mat[2] * mat[3] - mat[0] * mat[5] )/det;
-		mat_inv[6] = ( mat[3] * mat[7] - mat[4] * mat[6] )/det;
-		mat_inv[7] = ( mat[1] * mat[6] - mat[0] * mat[7] )/det;
-		mat_inv[8] = ( mat[0] * mat[4] - mat[1] * mat[3] )/det;
-		return true;
-	}
+	
 
 	template<typename T>
 	bool invert(const std::array<T, 16> &m, std::array<T, 16> &inv, T &det)
@@ -544,6 +570,69 @@ namespace moonolith {
 		}
 
 		mat_mat_T_mul<T, Cols, Cols, Rows>(A_inv, in, out);
+		return true;
+	}
+
+	template<typename T>
+	bool make(
+		const moonolith::Vector<T, 2> &p0,
+		const moonolith::Vector<T, 2> &p1,
+		AffineTransform<T, 1, 2> &t)
+	{
+		auto &mat = t.mat;
+		auto &mat_inv = t.mat_inv;
+		auto &b = t.b;
+		auto &b_inv = t.b_inv;
+
+		mat[0] = p1.x - p0.x;
+		mat[1] = p1.y - p0.y;
+
+		b = p0;
+
+		if(!pseudo_invert<T, 2, 1>(mat, t.mat_inv)) {
+			assert(false);
+			return false;
+		}
+
+		b_inv.x = -(mat_inv[0]  * b.x);
+		b_inv.y = -(mat_inv[1]  * b.x);
+		return true;
+	}
+
+
+	template<typename T>
+	bool make(
+		const moonolith::Vector<T, 2> &p0,
+		const moonolith::Vector<T, 2> &p1,
+		AffineTransform<T, 2, 2> &t)
+	{
+		auto &mat = t.mat;
+		auto &mat_inv = t.mat_inv;
+		auto &b = t.b;
+		auto &b_inv = t.b_inv;
+
+		auto u = p1 - p0;
+		Vector<T, 2> n(-u.y, u.x);
+		n /= length(n);
+
+		mat[0] = u.x;
+		mat[1] = n.x;
+		mat[2] = u.y;
+		mat[3] = n.y;
+
+		b = p0;
+		
+		const T det = moonolith::det(mat);
+		assert(det > 0.);
+		
+		if(det <= 0.) {
+			return false;
+		}
+
+		invert(mat, mat_inv, det);
+
+		b_inv.x = -(mat_inv[0] * b.x + mat_inv[1] * b.y);
+		b_inv.y = -(mat_inv[2] * b.x + mat_inv[3] * b.y);
 		return true;
 	}
 

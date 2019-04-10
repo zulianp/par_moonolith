@@ -22,6 +22,7 @@
 #include "moonolith_check_stream.hpp"
 #include "par_moonolith.hpp"
 #include "moonolith_predicate.hpp"
+#include "moonolith_element_adapter.hpp"
 
 #include <map>
 #include <algorithm>
@@ -37,81 +38,7 @@ namespace moonolith {
         typedef moonolith::AABBWithKDOPSpan<Dimension_, double> Bound;
         using CM = moonolith::CollectionManager<Collection>;
         using Elem = typename CM::Elem;
-
-        class Adapter : public Serializable, public Describable {
-        public:
-            using Elem = typename CollectionManager<Collection>::Elem;
-
-            const Collection * collection_;
-            Integer handle_;
-            Integer tag_;
-            Bound bound_;
-            
-            Adapter(
-                const Collection * collection,
-                const Integer handle,
-                const Integer tag,
-                const double blow_up
-                )
-            : collection_(collection), handle_(handle), tag_(tag)
-            {
-                assert(collection);
-                CM::fill_bound(*collection, handle_, bound_, blow_up);
-            }
-
-            Adapter()
-            : collection_(nullptr), handle_(-1), tag_(-1)
-            {}
-
-            const Bound &bound() const
-            {
-                return bound_;
-            }
-
-            Bound &bound()
-            {
-                return bound_;
-            }
-
-            Collection &collection()
-            {
-                assert(collection_);
-                return *collection_;
-            }
-
-            const Collection &collection() const
-            {
-                assert(collection_);
-                return *collection_;
-            }
-
-            void apply_read_write(Stream &stream) override
-            {
-                stream & handle_;
-                stream & bound_;
-            }
-
-            void describe(std::ostream &os) const override
-            {
-                bound_.describe(os);
-            }
-
-            inline Integer handle() const
-            {
-                return handle_;
-            }
-
-            inline Integer tag() const
-            {
-                return tag_;
-            }
-
-            const Elem &elem() const
-            {
-                assert(collection_);
-                return CollectionManager<Collection>::elem(*collection_, handle_);
-            }
-        };
+        using Adapter = moonolith::ElementAdapter<Bound, Collection>;
 
         struct Traits {
             enum {
@@ -165,38 +92,39 @@ namespace moonolith {
             std::map<long, std::vector<std::shared_ptr<const Collection> > > migrated_collections;
 
             void read(
-               const long ownerrank,
-               const long senderrank,
-               bool is_forwarding, DataContainer &data,
-               InputStream &in
-               ) {
+                const long ownerrank,
+                const long senderrank,
+                bool is_forwarding, DataContainer &data,
+                InputStream &in
+                ) {
 
-               CHECK_STREAM_READ_BEGIN("serialize_deserialize", in);
+                CHECK_STREAM_READ_BEGIN("serialize_deserialize", in);
 
-               std::shared_ptr<const Collection> coll = cm->build(in);
+                std::shared_ptr<const Collection> coll = cm->build(in);
 
-               if (!is_forwarding) {
-                   assert(!collections[ownerrank]);
-                   collections[ownerrank] = coll;
-               } else {
-                   migrated_collections[ownerrank].push_back(coll);
-               }
+                if (!is_forwarding) {
+                    assert(!collections[ownerrank]);
+                    collections[ownerrank] = coll;
+                } else {
+                    migrated_collections[ownerrank].push_back(coll);
+                }
 
-               const Integer n_new_adapters = cm->n_elements(*coll);
-               data.reserve(data.size() + n_new_adapters);
+                const Integer n_new_adapters = cm->n_elements(*coll);
+                data.reserve(data.size() + n_new_adapters);
 
-               auto e_begin = cm->elements_begin(*coll);
-               auto e_end   = cm->elements_end(*coll);
+                auto e_begin = cm->elements_begin(*coll);
+                auto e_end   = cm->elements_end(*coll);
 
-                   //!!! libmesh might create problems in this context
-               for (auto it = e_begin; it != e_end; ++it) {
-                auto tag = cm->tag(*coll, it);
-                
-                data.push_back(Adapter(&(*coll), cm->handle(*coll, it), tag, blow_up));
+                //!!! libmesh might create problems in this context
+                Integer idx = 0;
+                for (auto it = e_begin; it != e_end; ++it, ++idx) {
+                    auto tag = cm->tag(*coll, it);
+
+                    data.push_back(Adapter(&(*coll), cm->handle(*coll, it), idx, tag, blow_up));
+                }
+
+                CHECK_STREAM_READ_END("serialize_deserialize", in);
             }
-
-            CHECK_STREAM_READ_END("serialize_deserialize", in);
-        }
 
         void write(
            const long ownerrank, const long recvrank,
@@ -231,11 +159,12 @@ namespace moonolith {
     }
 
     void add_elem(const Collection * collection,
-      const Integer handle,
-      const Integer tag,
-      const double blow_up)
+                  const Integer element_handle,
+                  const Integer handle,
+                  const Integer tag,
+                  const double blow_up)
     {
-        (*tree) += Adapter(collection, handle, tag, blow_up);
+        (*tree) += Adapter(collection, element_handle, handle, tag, blow_up);
     }
 
     bool compute(const std::function<bool(const Adapter &, const Adapter &)> &f)
@@ -305,12 +234,13 @@ namespace moonolith {
 
         tree->reserve(cm->n_elements(collection));
         
-        for(auto it = collection_begin; it != collection_end; ++it) {
+        Integer idx = 0;
+        for(auto it = collection_begin; it != collection_end; ++it, ++idx) {
             if(cm->skip(collection, it)) continue;
             
             const auto tag = cm->tag(collection, it);
             if(predicate->select(tag)) {
-                add_elem(&collection, cm->handle(collection, it), tag, blow_up);
+                add_elem(&collection, cm->handle(collection, it), idx, tag, blow_up);
             }
         }
 

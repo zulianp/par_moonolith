@@ -17,6 +17,7 @@
 // #include "moonolith_test_trees.hpp"
 #include "moonolith_make_unique.hpp"
 #include "moonolith_polygon.hpp"
+#include "moonolith_element_adapter.hpp"
 
 #include <map>
 #include <algorithm>
@@ -32,88 +33,7 @@ namespace moonolith {
         typedef moonolith::AABBWithKDOPSpan<Dimension_, double> Bound;
         using CM = moonolith::CollectionManager<Collection>;
         using Elem = typename CM::Elem;
-
-        class Adapter : public Serializable, public Describable {
-        public:
-            using Elem = typename CollectionManager<Collection>::Elem;
-
-            const Collection * collection_;
-            Integer handle_;
-            Integer tag_;
-            Bound bound_;
-            
-            Adapter(
-                const Collection * collection,
-                const Integer handle,
-                const Integer tag,
-                const double blow_up
-            )
-            : collection_(collection), handle_(handle), tag_(tag)
-            {
-                assert(collection);
-                CM::fill_bound(*collection, handle, bound_, blow_up);
-            }
-
-            Adapter()
-            : collection_(nullptr), handle_(-1), tag_(-1)
-            {}
-
-            const Bound &bound() const
-            {
-                return bound_;
-            }
-
-            Bound &bound()
-            {
-                return bound_;
-            }
-
-            Collection &collection()
-            {
-                assert(collection_);
-                return *collection_;
-            }
-
-
-            const Collection &collection() const
-            {
-                assert(collection_);
-                return *collection_;
-            }
-
-
-            void apply_read_write(Stream &stream) override
-            {
-                stream & handle_;
-                stream & bound_;
-            }
-
-            void describe(std::ostream &os) const override
-            {
-                bound_.describe(os);
-            }
-
-            inline Integer handle() const
-            {
-                return handle_;
-            }
-
-            inline void set_handle(const Integer handle)
-            {
-                handle_ = handle;
-            }
-
-            inline Integer tag() const
-            {
-                return tag_;
-            }
-
-            const Elem &elem() const
-            {
-                assert(collection_);
-                return CollectionManager<Collection>::elem(*collection_, handle_);
-            }
-        };
+        using Adapter = moonolith::ElementAdapter<Bound, Collection>;
 
         struct Traits {
             enum {
@@ -153,12 +73,14 @@ namespace moonolith {
         }
 
         void add_elem(const Collection * collection,
-                      const Integer handle,
-                      const Integer tag,
-                      const double blow_up)
+            const Integer element_handle,
+            const Integer handle,
+            const Integer tag,
+            const double blow_up)
         {
-            (*tree) += Adapter(collection, handle, tag, blow_up);
+            (*tree) += Adapter(collection, element_handle, handle, tag, blow_up);
         }
+
 
         bool compute(const std::function<bool(const Storage<Adapter> &, const Adapter &)> &f)
         {
@@ -221,19 +143,21 @@ namespace moonolith {
 
             tree->reserve(cm->n_elements(master) + cm->n_elements(slave));
             
-            for(auto it = master_begin; it != master_end; ++it) {
+            Integer idx = 0;
+            for(auto it = master_begin; it != master_end; ++it, ++idx) {
                 if(cm->skip(master, it)) continue;
 
-                add_elem(&master, cm->handle(master, it), 0, blow_up);
+                add_elem(&master, cm->handle(master, it), idx, 0, blow_up);
             }
 
             auto slave_begin = cm->elements_begin(slave);
             auto slave_end   = cm->elements_end(slave);
 
-            for(auto it = slave_begin; it != slave_end; ++it) {
+            idx = 0;
+            for(auto it = slave_begin; it != slave_end; ++it, ++idx) {
                 if(cm->skip(slave, it)) continue;
 
-                add_elem(&slave, cm->handle(slave, it), 1, blow_up);
+                add_elem(&slave, cm->handle(slave, it), idx, 1, blow_up);
             }
 
             //////////////////////////////////////////////////////
@@ -282,8 +206,9 @@ namespace moonolith {
                 auto remote_master_end   = cm->elements_end(remote_master);
                 auto remote_master_begin = cm->elements_begin(remote_master);
 
-                for(auto it = remote_master_begin; it != remote_master_end; ++it) {
-                    add_elem(&remote_master, cm->handle(remote_master, it), 0, blow_up);
+                int idx = 0;
+                for(auto it = remote_master_begin; it != remote_master_end; ++it, ++idx) {
+                    add_elem(&remote_master, cm->handle(remote_master, it), idx, 0, blow_up);
                 }
             }
 

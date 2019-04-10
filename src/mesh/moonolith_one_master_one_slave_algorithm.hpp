@@ -20,6 +20,7 @@
 #include "moonolith_polygon.hpp"
 #include "moonolith_check_stream.hpp"
 #include "par_moonolith.hpp"
+#include "moonolith_element_adapter.hpp"
 
 #include <map>
 #include <algorithm>
@@ -35,93 +36,8 @@ namespace moonolith {
         using CM = moonolith::CollectionManager<Collection>;
         using Elem = typename CM::Elem;
 
-        class Adapter : public Serializable, public Describable {
-        public:
-            using Elem = typename CollectionManager<Collection>::Elem;
-
-            const Collection * collection_;
-            Integer element_handle_, handle_;
-            Integer tag_;
-            Bound bound_;
-            
-            Adapter(
-                const Collection * collection,
-                const Integer element_handle,
-                const Integer handle,
-                const Integer tag,
-                const double blow_up
-            )
-            : collection_(collection), element_handle_(element_handle), handle_(handle), tag_(tag)
-            {
-                assert(collection);
-                CM::fill_bound(*collection, element_handle, bound_, blow_up);
-            }
-
-            Adapter()
-            : collection_(nullptr), element_handle_(-1), tag_(-1)
-            {}
-
-            const Bound &bound() const
-            {
-                return bound_;
-            }
-
-            Bound &bound()
-            {
-                return bound_;
-            }
-
-            Collection &collection()
-            {
-                assert(collection_);
-                return *collection_;
-            }
-
-            const Collection &collection() const
-            {
-                assert(collection_);
-                return *collection_;
-            }
-
-            void apply_read_write(Stream &stream) override
-            {
-                stream & element_handle_;
-                stream & handle_;
-                stream & bound_;
-            }
-
-            void describe(std::ostream &os) const override
-            {
-                bound_.describe(os);
-            }
-
-            inline Integer element_handle() const
-            {
-                return element_handle_;
-            }
-
-            inline Integer handle() const
-            {
-                return handle_;
-            }
-
-            inline void set_element_handle(const Integer element_handle)
-            {
-                element_handle_ = element_handle;
-            }
-
-            inline Integer tag() const
-            {
-                return tag_;
-            }
-
-            const Elem &elem() const
-            {
-                assert(collection_);
-                return CollectionManager<Collection>::elem(*collection_, element_handle_);
-            }
-        };
-
+        using Adapter = moonolith::ElementAdapter<Bound, Collection>;
+        
         struct Traits {
             enum {
                 Dimension = Dimension_

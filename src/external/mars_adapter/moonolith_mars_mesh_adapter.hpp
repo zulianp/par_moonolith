@@ -175,8 +175,12 @@ namespace moonolith {
 		using Point = typename Mesh::Point;
 		static const Integer Dim = Mesh::Dim;
 
-	//	MarsCollectionManager(const bool use_blocks = false)
-	//	: 
+		template<class Adapter>
+		static void data_added(const Integer local_idx, const Adapter &a)
+		{
+			(void)local_idx;
+			(void)a;
+		}
 
 		static const Elem &elem(const Mesh &mesh, const Integer handle) 
 		{

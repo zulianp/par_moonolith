@@ -121,6 +121,7 @@ namespace moonolith {
                     auto tag = cm->tag(*coll, it);
 
                     data.push_back(Adapter(&(*coll), cm->handle(*coll, it), idx, tag, blow_up));
+                    cm->data_added(idx, data.back());
                 }
 
                 CHECK_STREAM_READ_END("serialize_deserialize", in);
@@ -153,18 +154,18 @@ namespace moonolith {
         predicate->add(master, slave);
     }
 
-    void add_elem(const Adapter &a)
+    DataHandle add_elem(const Adapter &a)
     {
-        (*tree) += a;
+        return tree->insert(a);
     }
 
-    void add_elem(const Collection * collection,
+    DataHandle add_elem(const Collection * collection,
                   const Integer element_handle,
                   const Integer handle,
                   const Integer tag,
                   const double blow_up)
     {
-        (*tree) += Adapter(collection, element_handle, handle, tag, blow_up);
+        return tree->insert(Adapter(collection, element_handle, handle, tag, blow_up));
     }
 
     bool compute(const std::function<bool(const Adapter &, const Adapter &)> &f)
@@ -240,7 +241,8 @@ namespace moonolith {
             
             const auto tag = cm->tag(collection, it);
             if(predicate->select(tag)) {
-                add_elem(&collection, cm->handle(collection, it), idx, tag, blow_up);
+                auto data_handle = add_elem(&collection, cm->handle(collection, it), idx, tag, blow_up);
+                cm->data_added(idx, (*tree)[data_handle]);
             }
         }
 

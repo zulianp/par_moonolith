@@ -185,7 +185,7 @@ namespace moonolith {
 
 		static Integer tag(const Mesh &mesh, const Integer handle)
 		{
-			return -1;
+			return mesh.elem(handle).block;
 		}
 
 		static Integer n_elements(const Mesh &mesh)

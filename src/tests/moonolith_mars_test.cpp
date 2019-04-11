@@ -734,6 +734,9 @@ namespace moonolith {
         using IntersectDataT = moonolith::IntersectData<Dim, ManifoldDim>;
         using Adapter = typename AlgorithmT::Adapter;
 
+        logger() << "--------------------------------\n";
+        logger() << "single_intersect_2" << std::endl;
+
         Communicator comm;
 
         auto res = 1;
@@ -748,9 +751,9 @@ namespace moonolith {
             //duplicate elements
             auto n_elems = mesh.n_elements();
             for(Integer i = 0; i < n_elems; ++i) {
-                // mesh.elem(i).block = 1;
+                mesh.elem(i).block = 1;
                 auto id = mesh.add_elem(mesh.elem(i));
-                // mesh.elem(id).block = 2;
+                mesh.elem(id).block = 2;
             }
         }
 
@@ -760,7 +763,7 @@ namespace moonolith {
         
         algo.init(
             mesh,
-            {{-1, -1}},
+            {{1, 2}},
             0.
         );
 

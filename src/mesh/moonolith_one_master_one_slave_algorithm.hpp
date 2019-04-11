@@ -326,7 +326,7 @@ namespace moonolith {
                 add_master_and_slave_pairing(mst.first, mst.second);
             }
 
-            local_collections = std::make_shared<MasterAndSlaveCollections>(cm, make_ref(master), make_ref(slave));
+            local_collections = std::make_shared<MasterAndSlaveCollections>(cm, moonolith::make_ref(master), moonolith::make_ref(slave));
 
             auto master_end   = cm->elements_end(master);
             auto master_begin = cm->elements_begin(master);
@@ -366,7 +366,7 @@ namespace moonolith {
 
         bool init_simple(const Collection &master, const Collection &slave, const double blow_up)
         {
-            local_collections = std::make_shared<MasterAndSlaveCollections>(cm, make_ref(master), make_ref(slave));
+            local_collections = std::make_shared<MasterAndSlaveCollections>(cm, moonolith::make_ref(master), moonolith::make_ref(slave));
 
             auto master_end   = cm->elements_end(master);
             auto master_begin = cm->elements_begin(master);

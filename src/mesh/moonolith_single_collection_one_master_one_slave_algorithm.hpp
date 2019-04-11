@@ -227,7 +227,7 @@ namespace moonolith {
             add_master_and_slave_pairing(mst.first, mst.second);
         }
 
-        local_collection = make_ref(collection);
+        local_collection = moonolith::make_ref(collection);
 
         auto collection_end   = cm->elements_end(collection);
         auto collection_begin = cm->elements_begin(collection);

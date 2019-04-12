@@ -3,6 +3,7 @@
 
 #include "moonolith_line.hpp"
 #include "moonolith_simplex_transform.hpp"
+#include "moonolith_map_quadrature.hpp"
 
 namespace moonolith {
 
@@ -87,9 +88,34 @@ namespace moonolith {
             return true;
         }
 
+        bool project_intersect_and_map_quadrature(
+            const Line2 &projected,
+            const Line2 &onto,
+            //ref-quad-rule
+            const Quadrature1<T>  &q_ref,
+            Quadrature2<T>  &projected_q,
+            Quadrature2<T>  &onto_q
+        )
+        {
+
+            if(!apply(projected,
+                     onto,
+                     result_projected_buff,
+                     result_onto_buff))
+            {
+                return false;
+            }
+
+            map(q_ref, measure(result_projected_buff)/measure(projected), result_projected_buff, projected_q);
+            map(q_ref, measure(result_onto_buff)/measure(onto),           result_onto_buff,      onto_q);
+            return true;
+        }
+
     private:
         AffineTransform<T, 2, 2> trafo;
         Line<T, 2> ref_projected, ref_onto;
+
+        Line2 result_projected_buff, result_onto_buff;
 
     };
 

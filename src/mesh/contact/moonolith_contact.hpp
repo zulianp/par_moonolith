@@ -30,11 +30,11 @@ namespace moonolith {
         using Point = moonolith::Vector<T, 3>;
 
         Polygon<T, 3> master, slave;
-        Quadrature<T, 3> q_master, q_slave;
+        Quadrature<T, 3> q_master_physical, q_slave_physical;
+        Quadrature<T, 2> q_master, q_slave;
         Quadrature<T, 2> q_rule;
 
         ProjectConvexPolygons<T> project;
-
 
         ///@brief first initialize master, slave, and q_rule, objects
         bool compute()
@@ -44,8 +44,8 @@ namespace moonolith {
                 slave,
                 //ref-quad-rule
                 q_rule,
-                q_master,
-                q_slave
+                q_master_physical,
+                q_slave_physical
             );
         }
     };
@@ -87,7 +87,6 @@ namespace moonolith {
             plane.n.x = 0.0;
             plane.n.y = 0.0;
             plane.n.z = 0.0;
-            plane.d   = 0.0;
             
             std::size_t n_tris = poly.size() - 2;
 
@@ -105,10 +104,10 @@ namespace moonolith {
                 plane.n += n;
             }
 
-            b = poly.barycenter();
+            auto len_n = length(plane.n); assert(len_n > 0.);
 
-            plane.n /= length(plane.n);
-            plane.d = dot(plane.n, b);
+            plane.n /= len_n;
+            plane.p = poly.barycenter();
         }
 
         ///@brief first initialize master, slave, andq_rule, objects
@@ -142,7 +141,7 @@ namespace moonolith {
 
                 ok_master = shape_master->intersect(ray, t_master, q_master.points[k]); assert(ok_master);
                 ok_slave  = shape_slave->intersect(ray,  t_slave,  q_slave.points[k]);  assert(ok_slave);
-                
+
                 gap[k] = std::abs(t_master) + std::abs(t_slave);
 
                 if(!ok_master || !ok_slave) {
@@ -150,8 +149,8 @@ namespace moonolith {
                     w = 0.;
                 }
 
-                q_master.weights[k] = w * project.intersect_ratio_1;
-                q_slave.weights[k]  = w * project.intersect_ratio_2;
+                q_master.weights[k] = w * project.intersection_ratio_1;
+                q_slave.weights[k]  = w * project.intersection_ratio_2;
             }
 
             return true;
@@ -159,7 +158,7 @@ namespace moonolith {
 
     private:
         //buffers
-        Vector u, v, n, b;
+        Vector u, v, n;
         Ray<T, 3> ray;
     };
 

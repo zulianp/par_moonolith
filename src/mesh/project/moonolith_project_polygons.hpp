@@ -30,7 +30,9 @@ namespace moonolith {
 		Quadrature3<T>        &plane_q
 	);
 
-
+	T intersection_ratio_1;
+	T intersection_ratio_2;
+	
 	private:
 		void map_quadrature_rule(
 			const Storage<Vector2> &q_points,
@@ -43,9 +45,8 @@ namespace moonolith {
 		);
 
 
-		T intersection_ratio_1;
-		T intersection_ratio_2;
 		
+
 	// private:
 		HouseholderTransformation<T, 3> trafo;
 		Vector3 np1;

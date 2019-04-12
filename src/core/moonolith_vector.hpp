@@ -472,6 +472,16 @@ namespace moonolith {
 		return true;
 	} 
 
+	inline static double distance(const double &left, const double &right)
+	{
+		return std::abs(left - right);
+	}
+
+	inline static float distance(const float &left, const float &right)
+	{
+		return std::abs(left - right);
+	}
+
 }
 
 #endif //<MOONOLITH_VECTOR_HPP

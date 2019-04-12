@@ -44,6 +44,11 @@ namespace moonolith {
 			Quadrature3<T>  &onto_q
 		);
 
+        inline const Vector3 &normal() const
+        {
+            return onto_normal;
+        }
+
 	private:
 		T accept_angle;
 		AffineTransform<T, 3> trafo;

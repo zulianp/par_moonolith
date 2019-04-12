@@ -58,64 +58,7 @@ namespace moonolith {
 			return 0.;
 		}
 	};
-
-
-	// template<>
-	// class ProjectData<3, 2> {
-	// public:
-
-	// 	using Polygon3 = moonolith::Polygon<double, 3>;
-
-	// 	template<class Adapter>
-	// 	double compute(Adapter &master, Adapter &slave)
-	// 	{
-	// 		auto &e_m = master.elem();
-	// 		auto &e_s = slave.elem();
-
-	// 		auto &m_m = master.collection();
-	// 		auto &m_s = slave.collection();
-
-	// 		make(m_m, e_m, poly_m);
-	// 		make(m_s, e_s, poly_s);
-
-	// 		Plane<double, 3> p;
-	// 		p.p = {1.1, 0., 0.};
-	// 		p.n = {-1,  0., 0.};
-
-	// 		if(project.project_intersect_and_map_quadrature(
-	// 			poly_m,
-	// 			poly_s,
-	// 			p,
-	// 			q_ref,
-	// 			// q_m,
-	// 			q_s)
-	// 		) {
-				
-	// 			double ret = 0.;
-	// 			for(const auto &w : q_s.weights) {
-	// 				ret += w;
-	// 			}
-
-	// 			return ret;// * moonolith::measure(poly_s);
-	// 		} else {
-	// 			return 0.;
-	// 		}
-	// 	}
-
-	// 	ProjectData()
-	// 	{
-	// 		q_ref.points = { {0., 0.} };
-	// 		q_ref.weights = { 1. };
-	// 	}
-
-	// 	Quadrature2<double> q_ref;
-	// 	Quadrature3<double> q_m, q_s;
-	// 	Polygon3 poly_m, poly_s, poly_isect;
-	// 	// ProjectConvexPolygons<double> project;
-	// 	ProjectPolygons<double> project;
-	// };
-
-
+    
 
 	template<Integer Dim, Integer ManifoldDim>
 	static double mars_compute_project_measure(

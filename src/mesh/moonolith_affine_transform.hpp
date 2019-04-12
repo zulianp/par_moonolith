@@ -3,19 +3,24 @@
 
 #include "moonolith_expanding_array.hpp"
 #include "moonolith_vector.hpp"
+#include "moonolith_transform.hpp"
 
 #include <array>
 
 namespace moonolith {
+	template<typename T, std::size_t Rows, std::size_t Cols>
+	bool pseudo_invert(const std::array<T, Rows*Cols> &in, std::array<T, Cols*Rows> &out);
+
+
 	template<typename T, int Dim, int CoDim = Dim>
-	class AffineTransform {
+	class AffineTransform final : public Transform<T, Dim, CoDim> {
 	public:
 		using Vector = moonolith::Vector<T, Dim>;
 		using CoVector = moonolith::Vector<T, CoDim>;
 		using Point = moonolith::Vector<T, Dim>;
 		using CoPoint = moonolith::Vector<T, CoDim>;
 
-		void apply(const Point &in, CoPoint &out) const
+		bool apply(const Point &in, CoPoint &out) const override
 		{
 			for(int i = 0; i < CoDim; ++i) {
 				const auto offset = i * Dim;
@@ -25,6 +30,8 @@ namespace moonolith {
 					out[i] += mat[offset + j] * in[j];
 				}
 			}
+
+            return true;
 		}
 
 		/// @brief out = A^T in
@@ -57,7 +64,7 @@ namespace moonolith {
 			}
 		}
 
-		void apply_inverse(const CoPoint &in, Point &out) const
+		bool apply_inverse(const CoPoint &in, Point &out) const override
 		{
 			for(int i = 0; i < Dim; ++i) {
 				const auto offset = i * CoDim;
@@ -67,6 +74,8 @@ namespace moonolith {
 					out[i] += mat_inv[offset + j] * in[j];
 				}
 			}
+
+            return true;
 		}
 
 	// private:
@@ -76,12 +85,12 @@ namespace moonolith {
 	};
 
 	template<typename T, int Dim>
-	class AffineTransform<T, Dim, Dim> {
+	class AffineTransform<T, Dim, Dim> : public Transform<T, Dim, Dim>{
 	public:
 		using Vector = moonolith::Vector<T, Dim>;
 		using Point = moonolith::Vector<T, Dim>;
 
-		void apply(const Point &in, Point &out) const
+		bool apply(const Point &in, Point &out) const override
 		{
 			for(int i = 0; i < Dim; ++i) {
 				const auto offset = i * Dim;
@@ -91,6 +100,8 @@ namespace moonolith {
 					out[i] += mat[offset + j] * in[j];
 				}
 			}
+
+            return true;
 		}
 
 		/// @brief out = A^T in
@@ -123,7 +134,7 @@ namespace moonolith {
 			}
 		}
 
-		void apply_inverse(const Point &in, Point &out) const
+		bool apply_inverse(const Point &in, Point &out) const override
 		{
 			for(int i = 0; i < Dim; ++i) {
 				const auto offset = i * Dim;
@@ -133,6 +144,8 @@ namespace moonolith {
 					out[i] += mat_inv[offset + j] * in[j];
 				}
 			}
+
+            return true;
 		}
 
 	// private:
@@ -151,6 +164,7 @@ namespace moonolith {
 	{
 		if(mat[0] == 0.) return false;
 		mat_inv[0] = 1./mat[0];
+		return true;
 	}
 
 	template<typename T>
@@ -290,7 +304,42 @@ namespace moonolith {
 		return true;
 	}
 
-	
+	template<typename T>
+	bool make(
+		const moonolith::Vector<T, 3> &p0,
+		const moonolith::Vector<T, 3> &p1,
+		const moonolith::Vector<T, 3> &p2,
+		AffineTransform<T, 2, 3> &t)
+	{
+		auto &mat = t.mat;
+		auto &mat_inv = t.mat_inv;
+		auto &b = t.b;
+		auto &b_inv = t.b_inv;
+
+
+		//row 0
+		mat[0] = p1.x - p0.x;
+		mat[1] = p2.x - p0.x;
+		
+		//row 1
+		mat[2] = p1.y - p0.y;
+		mat[3] = p2.y - p0.y;
+
+		//row 2
+		mat[4] = p1.z - p0.z;
+		mat[5] = p2.z - p0.z;
+
+		b = p0;
+
+		if(!pseudo_invert<T, 3, 2>(mat, t.mat_inv)) {
+			assert(false);
+			return false;
+		}
+
+		b_inv.x = -(mat_inv[0] * b.x + mat_inv[1] * b.y + mat_inv[2] * b.z);
+		b_inv.y = -(mat_inv[3] * b.x + mat_inv[4] * b.y + mat_inv[5] * b.z);
+		return true;
+	}
 
 	template<typename T>
 	bool invert(const std::array<T, 16> &m, std::array<T, 16> &inv, T &det)
@@ -594,8 +643,7 @@ namespace moonolith {
 			return false;
 		}
 
-		b_inv.x = -(mat_inv[0]  * b.x);
-		b_inv.y = -(mat_inv[1]  * b.x);
+		b_inv.x = -(mat_inv[0] * b.x + mat_inv[1] * b.y);
 		return true;
 	}
 

@@ -12,76 +12,108 @@
 #include "moonolith_intersect_polyline_with_convex_polygon.hpp"
 #include "moonolith_project_convex_polygons.hpp"
 #include "moonolith_project_polygons.hpp"
-
+#include "moonolith_contact.hpp"
 
 
 namespace moonolith {
-	template<Integer Dim, Integer ManifoldDim>
+	template<int Dim, int ManifoldDim>
 	class ProjectData {
 	public:
+        using Trafo = moonolith::AffineTransform<double, Dim-1, Dim>;
+        
+        AffineContact<double, Dim> contact;
+        std::shared_ptr<Trafo> trafo_m, trafo_s;
+
+        ProjectData()
+        {
+            trafo_m = std::make_shared<Trafo>();
+            trafo_s = std::make_shared<Trafo>(); 
+
+            contact.trafo_master = trafo_m;
+            contact.trafo_slave  = trafo_s;
+
+            contact.q_rule.points  = { { 0., 0.} };
+            contact.q_rule.weights = { 1.};
+        }
 
 		template<class Adapter>
 		double compute(Adapter &master, Adapter &slave)
 		{
+            auto &e_m = master.elem();
+            auto &e_s = slave.elem();
+
+            auto &m_m = master.collection();
+            auto &m_s = slave.collection();
+
+            make(m_m, e_m, contact.master);
+            make(m_s, e_s, contact.slave);
+
+            make_transform(m_m, e_m, *trafo_m);
+            make_transform(m_s, e_s, *trafo_s);
+
+            if(contact.compute()) {
+                return contact.q_slave.weights[0] * moonolith::measure(contact.slave);
+            }
+
 			return 0.;
 		}
 	};
 
 
-	template<>
-	class ProjectData<3, 2> {
-	public:
+	// template<>
+	// class ProjectData<3, 2> {
+	// public:
 
-		using Polygon3 = moonolith::Polygon<double, 3>;
+	// 	using Polygon3 = moonolith::Polygon<double, 3>;
 
-		template<class Adapter>
-		double compute(Adapter &master, Adapter &slave)
-		{
-			auto &e_m = master.elem();
-			auto &e_s = slave.elem();
+	// 	template<class Adapter>
+	// 	double compute(Adapter &master, Adapter &slave)
+	// 	{
+	// 		auto &e_m = master.elem();
+	// 		auto &e_s = slave.elem();
 
-			auto &m_m = master.collection();
-			auto &m_s = slave.collection();
+	// 		auto &m_m = master.collection();
+	// 		auto &m_s = slave.collection();
 
-			make(m_m, e_m, poly_m);
-			make(m_s, e_s, poly_s);
+	// 		make(m_m, e_m, poly_m);
+	// 		make(m_s, e_s, poly_s);
 
-			Plane<double, 3> p;
-			p.p = {1.1, 0., 0.};
-			p.n = {-1,  0., 0.};
+	// 		Plane<double, 3> p;
+	// 		p.p = {1.1, 0., 0.};
+	// 		p.n = {-1,  0., 0.};
 
-			if(project.project_intersect_and_map_quadrature(
-				poly_m,
-				poly_s,
-				p,
-				q_ref,
-				// q_m,
-				q_s)
-			) {
+	// 		if(project.project_intersect_and_map_quadrature(
+	// 			poly_m,
+	// 			poly_s,
+	// 			p,
+	// 			q_ref,
+	// 			// q_m,
+	// 			q_s)
+	// 		) {
 				
-				double ret = 0.;
-				for(const auto &w : q_s.weights) {
-					ret += w;
-				}
+	// 			double ret = 0.;
+	// 			for(const auto &w : q_s.weights) {
+	// 				ret += w;
+	// 			}
 
-				return ret;// * moonolith::measure(poly_s);
-			} else {
-				return 0.;
-			}
-		}
+	// 			return ret;// * moonolith::measure(poly_s);
+	// 		} else {
+	// 			return 0.;
+	// 		}
+	// 	}
 
-		ProjectData()
-		{
-			q_ref.points = { {0., 0.} };
-			q_ref.weights = { 1. };
-		}
+	// 	ProjectData()
+	// 	{
+	// 		q_ref.points = { {0., 0.} };
+	// 		q_ref.weights = { 1. };
+	// 	}
 
-		Quadrature2<double> q_ref;
-		Quadrature3<double> q_m, q_s;
-		Polygon3 poly_m, poly_s, poly_isect;
-		// ProjectConvexPolygons<double> project;
-		ProjectPolygons<double> project;
-	};
+	// 	Quadrature2<double> q_ref;
+	// 	Quadrature3<double> q_m, q_s;
+	// 	Polygon3 poly_m, poly_s, poly_isect;
+	// 	// ProjectConvexPolygons<double> project;
+	// 	ProjectPolygons<double> project;
+	// };
 
 
 
@@ -138,6 +170,8 @@ namespace moonolith {
 
 	static void run_mars_surf_intersect_3()
 	{
+
+        logger() << " project test " << std::endl;
 		Communicator comm;
 
 		Integer res = 1;

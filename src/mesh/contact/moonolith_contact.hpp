@@ -34,18 +34,21 @@ namespace moonolith {
                 assert(o.trafo_master);
                 assert(o.trafo_slave);
 
-                return o.project.project_intersect_and_map_quadrature(
+                if(!o.project.project_intersect_and_map_quadrature(
                     o.master,
                     o.slave,
                     //ref-quad-rule
                     o.q_rule,
                     o.q_master_physical,
                     o.q_slave_physical
-                );
+                )) {
+                    return false;
+                }
 
                 const auto n_qp = o.q_master_physical.n_points();
 
-                assert(n_qp == o.q_slave.n_points());
+                assert(n_qp > 0);
+                assert(n_qp == o.q_slave_physical.n_points());
                
                 o.q_master.resize(n_qp);
                 o.q_slave.resize(n_qp);
@@ -78,20 +81,24 @@ namespace moonolith {
         using Point  = moonolith::Vector<T, 2>;
         using Vector = moonolith::Vector<T, 2>;
 
+        //////////////////////////////////////////////////////////////////
+
+        //INPUT
         Line<T, 2> master, slave;
-
-        Quadrature<T, 1> q_master, q_slave;
         Quadrature<T, 1> q_rule;
-
-        Quadrature<T, 2> q_master_physical, q_slave_physical;
         std::shared_ptr<Transform<T, 1, 2>> trafo_master, trafo_slave;
 
+        //OUTPUT
+        Quadrature<T, 1> q_master, q_slave;
+        Quadrature<T, 2> q_master_physical, q_slave_physical;
         Storage<T> gap;
 
         inline const Vector &normal() const
         {
             return normal_;
         }
+
+        //////////////////////////////////////////////////////////////////
 
         bool compute()
         {
@@ -118,19 +125,24 @@ namespace moonolith {
         using Point  = moonolith::Vector<T, 3>;
         using Vector = moonolith::Vector<T, 3>;
 
-        Polygon<T, 3> master, slave;
-        Quadrature<T, 2> q_master, q_slave;
-        Quadrature<T, 2> q_rule;
+        //////////////////////////////////////////////////////////////////
 
-        Quadrature<T, 3> q_master_physical, q_slave_physical;
+        //INPUT
+        Polygon<T, 3> master, slave;
+        Quadrature<T, 2> q_rule;
         std::shared_ptr<Transform<T, 2, 3>> trafo_master, trafo_slave;
 
+        //OUTPUT
+        Quadrature<T, 2> q_master, q_slave;
+        Quadrature<T, 3> q_master_physical, q_slave_physical;
         Storage<T> gap;
 
         inline const Vector &normal() const
         {
             return project.normal();
         }
+
+        //////////////////////////////////////////////////////////////////
 
         ///@brief first initialize master, slave, and q_rule, objects
         bool compute()
@@ -191,7 +203,7 @@ namespace moonolith {
                     o.gap[k] = std::abs(t_master) + std::abs(t_slave);
 
                     if(!ok_master || !ok_slave) {
-                        //fallback
+                        //fallback (maybe normalize quad weights if this is found?)
                         w = 0.;
                     }
 
@@ -211,17 +223,24 @@ namespace moonolith {
         using Vector = moonolith::Vector<T, 2>;
         friend class private_::WarpedContactAlgorithm<T, 2>;
 
+        //////////////////////////////////////////////////////////////////
+        //INPUT
+       
         ///poly-line
         Storage<Point> master, slave;
-        Quadrature<T, 1> q_rule, q_master, q_slave;
+        Quadrature<T, 1> q_rule;
         std::shared_ptr<Shape<T, 2, 1>> shape_master, shape_slave;
 
+        //OUTPUT
+        Quadrature<T, 1> q_master, q_slave;
         Storage<T> gap;
 
         inline const Vector &normal() const
         {
             return plane.n;
         }
+
+        //////////////////////////////////////////////////////////////////
 
         ///@brief first initialize master, slave, andq_rule, objects
         bool compute()
@@ -278,16 +297,22 @@ namespace moonolith {
         using Vector = moonolith::Vector<T, 3>;
         friend class private_::WarpedContactAlgorithm<T, 3>;
 
+        //////////////////////////////////////////////////////////////////
+        //INPUT
         Polygon<T, 3> master, slave;
-        Quadrature<T, 2> q_rule, q_master, q_slave;
+        Quadrature<T, 2> q_rule;
         std::shared_ptr<Shape<T, 3, 2>> shape_master, shape_slave;
 
+        //OUTPUT
         Storage<T> gap;
+        Quadrature<T, 2> q_master, q_slave;
 
         inline const Vector &normal() const
         {
             return plane.n;
         }
+
+        //////////////////////////////////////////////////////////////////
 
         void make_plane(const Polygon<T, 3> &poly, Plane<T, 3> &plane)
         {

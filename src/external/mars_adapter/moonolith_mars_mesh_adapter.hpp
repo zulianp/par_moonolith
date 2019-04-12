@@ -6,6 +6,7 @@
 #include "moonolith_polygon.hpp"
 #include "moonolith_line.hpp"
 #include "moonolith_check_stream.hpp"
+#include "moonolith_affine_transform.hpp"
 
 #include <numeric>
 #include <vector>
@@ -575,6 +576,51 @@ namespace moonolith {
         poly.el_index[11] = 3;
 		       
 	}
+
+    inline void make_transform(
+        const mars::Mesh<3, 2> &mesh,
+        const mars::Mesh<3, 2>::Elem &elem,
+        AffineTransform<double, 2, 3> &trafo)
+    {
+        const auto &q0 = mesh.point(elem.nodes[0]);
+        const auto &q1 = mesh.point(elem.nodes[1]);
+        const auto &q2 = mesh.point(elem.nodes[2]);
+
+        Vector<double, 3> p0, p1, p2;
+
+        p0.x = q0[0];
+        p0.y = q0[1];
+        p0.z = q0[2];
+
+        p1.x = q1[0];
+        p1.y = q1[1];
+        p1.z = q1[2];
+
+        p2.x = q2[0];
+        p2.y = q2[1];
+        p2.z = q2[2];
+
+        make(p0, p1, p2, trafo);
+    }
+
+    inline void make_transform(
+        const mars::Mesh<2, 1> &mesh,
+        const mars::Mesh<2, 1>::Elem &elem,
+        AffineTransform<double, 1, 2> &trafo)
+    {
+        const auto &q0 = mesh.point(elem.nodes[0]);
+        const auto &q1 = mesh.point(elem.nodes[1]);
+
+        Vector<double, 2> p0, p1;
+
+        p0.x = q1[0];
+        p0.y = q0[1];
+
+        p1.x = q1[0];
+        p1.y = q1[1];
+
+        make(p0, p1, trafo);
+    }
 
 }
 

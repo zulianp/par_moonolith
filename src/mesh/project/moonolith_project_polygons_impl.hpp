@@ -18,6 +18,10 @@ namespace moonolith {
 		Quadrature3<T>        &plane_q
 	)
 	{
+
+		intersection_ratio_1 = 0.;
+		intersection_ratio_2 = 0.;
+
 		np1 = plane.n;
 		np1.z += 1.;
 		auto len = length(np1);
@@ -58,10 +62,15 @@ namespace moonolith {
 
 		triangulations.resize(n_islands);
 
+		T scale = 0.;
+
 		for(std::size_t k = 0; k < n_islands; ++k) {
-			if(!approxeq(result_2d[k].area(), 0., 1e-10)) {
+			const T area = result_2d[k].area();
+
+			if(!approxeq(area, 0., 1e-10)) {
 				triangulate_poly.apply(result_2d[k], triangulations[k]);
 				actual_n_islands++;
+				scale = area;
 			} else {
 				result_2d[k].clear();
 				triangulations[k].clear();
@@ -71,6 +80,9 @@ namespace moonolith {
 		if(actual_n_islands == 0) return false;
 
 		composite_q_points_2d.clear();
+
+		intersection_ratio_1 = scale/area_1;
+		intersection_ratio_2 = scale/area_2;
 		
 		map_quadrature_rule(
 			ref_q.points,

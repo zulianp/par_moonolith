@@ -42,6 +42,10 @@ namespace moonolith {
 			Storage<T>  &composite_q_weights
 		);
 
+
+		T intersection_ratio_1;
+		T intersection_ratio_2;
+		
 	// private:
 		HouseholderTransformation<T, 3> trafo;
 		Vector3 np1;

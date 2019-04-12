@@ -16,8 +16,8 @@ namespace moonolith {
 
 		virtual ~Transform() {}
 
-		virtual void apply(const Point &in, Point &out) const = 0;
-		virtual void apply_inverse(const Point &in, Point &out) const = 0;
+		virtual bool apply(const Point &in, Point &out) const = 0;
+		virtual bool apply_inverse(const Point &in, Point &out) const = 0;
 	};
 
 }

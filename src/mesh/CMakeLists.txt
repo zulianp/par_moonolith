@@ -5,6 +5,7 @@ list(APPEND MESH_MODULES
 	project
 	quadrature
 	elements
+	contact
 )
 
 find_project_files(CMAKE_CURRENT_SOURCE_DIR MESH_MODULES LOCAL_HEADERS LOCAL_SOURCES)

@@ -24,7 +24,15 @@ namespace moonolith {
         virtual bool intersect(
             const Ray<T, Dim> &ray,
             T &t,
-            ParamPoint &x_param) = 0;
+            ParamPoint &x_param)
+        {
+            return intersect(ray, t, x_param.x);
+        }
+
+        virtual bool intersect(
+            const Ray<T, Dim> &ray,
+            T &t,
+            T &x_param) = 0;
 	};
 
 }

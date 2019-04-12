@@ -114,9 +114,7 @@ namespace moonolith {
     private:
         AffineTransform<T, 2, 2> trafo;
         Line<T, 2> ref_projected, ref_onto;
-
         Line2 result_projected_buff, result_onto_buff;
-
     };
 
 }

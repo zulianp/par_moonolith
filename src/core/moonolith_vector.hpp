@@ -482,6 +482,14 @@ namespace moonolith {
 		return std::abs(left - right);
 	}
 
+	template<typename T, int Dim>
+	void fill(Vector<T, Dim> &v, const T &value)
+	{
+		for(int d = 0; d < Dim; ++d) {
+			v[d] = value;
+		}
+	}
+
 }
 
 #endif //<MOONOLITH_VECTOR_HPP

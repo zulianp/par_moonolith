@@ -99,6 +99,34 @@ namespace moonolith {
 		}
 	}
 
+	// template<int Dim, typename T>
+	// void map(
+	// 	const Quadrature<T, 1> &ref,
+	// 	const T &scale,
+	// 	const Line<T, Dim> &line,
+	// 	Quadrature<T, Dim> &out
+	// )
+	// {
+	// 	auto n_points = ref.n_points();
+	// 	out.resize(n_points);
+
+	// 	const auto &o = line.p0;
+	// 	auto v = line.p1;
+	// 	v -= line.p0;
+
+	// 	const auto rescaling = scale * length(v);
+
+	// 	for(std::size_t k = 0; k < n_points; ++k) {
+	// 		auto &pk = out.points[k];
+	// 		pk = v;
+	// 		pk *= ref.points[k];
+	// 		pk += o;
+
+	// 		out.weights[k] = ref.weights[k] * rescaling;
+	// 	}
+	// }
+
+
 	template<int Dim, typename T>
 	void map(
 		const Quadrature<T, 1> &ref,
@@ -119,7 +147,7 @@ namespace moonolith {
 		for(std::size_t k = 0; k < n_points; ++k) {
 			auto &pk = out.points[k];
 			pk = v;
-			pk *= ref.points[k];
+			pk *= ref.points[k].x;
 			pk += o;
 
 			out.weights[k] = ref.weights[k] * rescaling;

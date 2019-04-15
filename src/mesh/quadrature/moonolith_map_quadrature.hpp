@@ -36,25 +36,25 @@ namespace moonolith {
 		Storage<T>	   weights;
 	};
 
-	template<typename T>
-	class Quadrature<T, 1> {
-	public:
-		using Point = T;
+	// template<typename T>
+	// class Quadrature<T, 1> {
+	// public:
+	// 	using Point = T;
 
-		inline std::size_t n_points() const
-		{
-			return points.size();
-		}
+	// 	inline std::size_t n_points() const
+	// 	{
+	// 		return points.size();
+	// 	}
 
-		inline void resize(const std::size_t &n)
-		{
-			points.resize(n);
-			weights.resize(n);
-		}
+	// 	inline void resize(const std::size_t &n)
+	// 	{
+	// 		points.resize(n);
+	// 		weights.resize(n);
+	// 	}
 
-		Storage<Point> points;
-		Storage<T>	   weights;
-	};
+	// 	Storage<Point> points;
+	// 	Storage<T>	   weights;
+	// };
 
 	template<typename T>
 	using Quadrature1 = moonolith::Quadrature<T, 1>;

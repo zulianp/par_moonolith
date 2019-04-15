@@ -63,7 +63,10 @@ namespace moonolith {
                     o.q_slave.weights[k]  = o.q_slave_physical.weights[k];
 
                     //compute gap
-                    o.gap[k] = distance(o.q_master.points[k], o.q_slave.points[k]);
+                    o.gap[k] = distance(
+                        o.q_master_physical.points[k],
+                        o.q_slave_physical.points[k]
+                    );
                 }
 
                 return true;
@@ -229,7 +232,7 @@ namespace moonolith {
         ///poly-line
         Storage<Point> master, slave;
         Quadrature<T, 1> q_rule;
-        std::shared_ptr<Shape<T, 2, 1>> shape_master, shape_slave;
+        std::shared_ptr<Shape<T, 1, 2>> shape_master, shape_slave;
 
         //OUTPUT
         Quadrature<T, 1> q_master, q_slave;
@@ -301,7 +304,7 @@ namespace moonolith {
         //INPUT
         Polygon<T, 3> master, slave;
         Quadrature<T, 2> q_rule;
-        std::shared_ptr<Shape<T, 3, 2>> shape_master, shape_slave;
+        std::shared_ptr<Shape<T, 2, 3>> shape_master, shape_slave;
 
         //OUTPUT
         Storage<T> gap;

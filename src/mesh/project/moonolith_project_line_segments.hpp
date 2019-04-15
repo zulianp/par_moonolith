@@ -10,7 +10,21 @@ namespace moonolith {
     template<typename T>
     class ProjectLineSegments {
     public:
-        using Line2 = moonolith::Line<T, 2>;
+        using Vector2 = moonolith::Vector<T, 2>;
+        using Line2   = moonolith::Line<T, 2>;
+
+        ProjectLineSegments(const T &accept_angle = -0.5)
+        : accept_angle(accept_angle)
+        {}
+
+        static void make_normal(const Vector2 &p0, const Vector2 &p1, Vector2 &n)
+        {   
+            n = p1 - p0;
+            n /= length(n);
+            std::swap(n.x, n.y);
+            n.x = -n.x;
+            n.y = -n.y;
+        }
 
         bool apply(const Line2 &projected,
                    const Line2 &onto,
@@ -19,6 +33,13 @@ namespace moonolith {
         {
             using std::max;
             using std::min;
+
+            make_normal(onto.p0, onto.p1, onto_normal);
+            make_normal(projected.p0, projected.p1, projected_normal);
+
+            auto angle = dot(onto_normal, projected_normal);
+
+            if(angle >= accept_angle) { return false; }
 
             //////////////////////////////////////////////////////////////////////////////////////////
             //computing geometric surface projection
@@ -33,49 +54,51 @@ namespace moonolith {
 
             if(ref_projected.p0.x < ref_projected.p1.x) {
                 x_min = ref_projected.p0.x;
-                y_min = ref_projected.p1.x;
+                y_min = ref_projected.p0.y;
 
-                x_max = ref_projected.p0.y;
+                x_max = ref_projected.p1.x;
                 y_max = ref_projected.p1.y;
+
             } else {
-                x_min = ref_projected.p0.y;
+                x_min = ref_projected.p1.x;
                 y_min = ref_projected.p1.y;
 
                 x_max = ref_projected.p0.x;
-                y_max = ref_projected.p1.x;
+                y_max = ref_projected.p0.y;
             }
 
             //check if there is any intersection
-            if(x_max <= 0) {
+            if(x_max - 1e-16 <= 0) {
                 return false;
             }
 
-            if(x_min >= 1) {
+            if(x_min + 1e-16 >= 1) {
                 return false;
             }
+
+            //////////////////////////////////////////////////////////////////////////////////////////
+            //construct projected plane
+
+            projected_plane.p = ref_projected.p0;
+            make_normal(ref_projected.p0, ref_projected.p1, projected_plane.n);
 
             //////////////////////////////////////////////////////////////////////////////////////////
 
             const T x_min_isect = max(x_min, (T)0);
             const T x_max_isect = min(x_max, (T)1);
-
-            const T dx = (x_max - x_min);
-            const T dy = (y_max - y_min);
-
-            const T y_min_isect = (x_min_isect - x_min) / dx * dy + y_min;
-            const T y_max_isect = (x_max_isect - x_min) / dx * dy + y_min;
-
-            //store intersection lines
-            ref_projected.p0.x = x_min_isect;
-            ref_projected.p0.y = y_min_isect;
-            ref_projected.p1.x = x_max_isect;
-            ref_projected.p1.y = y_max_isect;
-
+ 
             ref_onto.p0.x = x_min_isect;
             ref_onto.p0.y = 0.0;
             ref_onto.p1.x = x_max_isect;
             ref_onto.p1.y = 0.0;
 
+            //////////////////////////////////////////////////////////////////////////////////////////
+            //Ray casting to master element plane
+            ref_projected.p0.x = x_min_isect;
+            ref_projected.p0.y = -projected_plane.signed_dist(ref_onto.p0) / projected_plane.n.y; 
+
+            ref_projected.p1.x = x_max_isect;
+            ref_projected.p1.y = -projected_plane.signed_dist(ref_onto.p1) / projected_plane.n.y; 
             //////////////////////////////////////////////////////////////////////////////////////////
 
             //move back to global coordinates
@@ -97,7 +120,6 @@ namespace moonolith {
             Quadrature2<T>  &onto_q
         )
         {
-
             if(!apply(projected,
                      onto,
                      result_projected_buff,
@@ -106,8 +128,8 @@ namespace moonolith {
                 return false;
             }
 
-            map(q_ref, measure(result_projected_buff)/measure(projected), result_projected_buff, projected_q);
-            map(q_ref, measure(result_onto_buff)/measure(onto),           result_onto_buff,      onto_q);
+            map(q_ref, 1./measure(projected), result_projected_buff, projected_q);
+            map(q_ref, 1./measure(onto),           result_onto_buff,      onto_q);
             return true;
         }
 
@@ -115,6 +137,9 @@ namespace moonolith {
         AffineTransform<T, 2, 2> trafo;
         Line<T, 2> ref_projected, ref_onto;
         Line2 result_projected_buff, result_onto_buff;
+        Plane<T, 2> projected_plane;
+        T accept_angle;
+        Vector2 onto_normal, projected_normal;
     };
 
 }

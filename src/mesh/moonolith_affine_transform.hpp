@@ -726,6 +726,19 @@ namespace moonolith {
 		b_inv.z = -(mat_inv[8]  * b.x + mat_inv[9]  * b.y + mat_inv[10] * b.z + mat_inv[11] * b.w);
 		return true;
 	}
+
+
+	template<typename T, int Dim>
+	T measure(const AffineTransform<T, Dim, Dim> &trafo)
+	{
+		return det(trafo.mat);
+	}
+
+	template<typename T, int Dim, int CoDim>
+	T measure(const AffineTransform<T, Dim, CoDim> &trafo)
+	{
+		return pseudo_det<T, CoDim, Dim>(trafo.mat);
+	}
 }
 
 #endif //MOONOLITH_AFFINE_TRANSFORM_HPP

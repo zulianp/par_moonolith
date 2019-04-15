@@ -5,32 +5,32 @@
 
 namespace moonolith {
 
-	template<typename T, int Dim, int ParamDim = Dim>
+	template<typename T, int Dim, int CoDim = Dim>
 	class Shape {
 	public:
+        using CoPoint = moonolith::Vector<T, Dim>;
         using Point = moonolith::Vector<T, Dim>;
-        using ParamPoint = moonolith::Vector<T, ParamDim>;
 
 		virtual ~Shape() {}
 
 		virtual bool intersect(
-			const Ray<T, Dim> &ray,
+			const Ray<T, CoDim> &ray,
 			T &t) 
         {
-            ParamPoint x_param;
+            Point x_param;
             return intersect(ray, t, x_param);
         }
 
         virtual bool intersect(
-            const Ray<T, Dim> &ray,
+            const Ray<T, CoDim> &ray,
             T &t,
-            ParamPoint &x_param)
+            Point &x_param)
         {
             return intersect(ray, t, x_param.x);
         }
 
         virtual bool intersect(
-            const Ray<T, Dim> &ray,
+            const Ray<T, CoDim> &ray,
             T &t,
             T &x_param) = 0;
 	};

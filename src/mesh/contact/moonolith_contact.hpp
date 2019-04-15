@@ -257,9 +257,9 @@ namespace moonolith {
             plane.n.y = 0.0;
             
             const std::size_t n_points = poly.size();
-            const std::size_t n_tris = n_points - 2;
+            const std::size_t n_segments = n_points - 1;
 
-            for(std::size_t i = 0; i < n_tris; ++i) {
+            for(std::size_t i = 0; i < n_segments; ++i) {
                 const auto &p1 = poly[i];
                 const auto &p2 = poly[i+1];
 

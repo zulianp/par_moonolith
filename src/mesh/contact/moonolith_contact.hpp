@@ -203,7 +203,7 @@ namespace moonolith {
                     ok_master = o.shape_master->intersect(o.ray, t_master, o.q_master.points[k]); assert(ok_master);
                     ok_slave  = o.shape_slave->intersect(o.ray,  t_slave,  o.q_slave.points[k]);  assert(ok_slave);
 
-                    o.gap[k] = std::abs(t_master) + std::abs(t_slave);
+                    o.gap[k] = std::abs(t_master - t_slave);
 
                     if(!ok_master || !ok_slave) {
                         //fallback (maybe normalize quad weights if this is found?)

@@ -80,6 +80,19 @@ namespace moonolith {
 			householder_reflection(n, trafo);
 		}
 
+		void flip(int coord)
+		{
+			trafo.resize(Dim*Dim);
+
+			std::fill(trafo.begin(), trafo.end(), 0.);
+
+			for(int i = 0; i < Dim; ++i) {
+				trafo[i * Dim + i] = 1;
+			}
+
+			trafo[coord * Dim + coord] = -1;
+		}
+
 		template<int DimIn, int DimOut>
 		inline void apply(const Vector<T, DimIn> &in, Vector<T, DimOut> &out) const
 		{

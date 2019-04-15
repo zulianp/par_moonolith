@@ -8,6 +8,8 @@
 #include "moonolith_householder.hpp"
 #include "moonolith_project_points.hpp"
 
+#include <cmath>
+
 namespace moonolith {
 
     template<typename T>
@@ -50,9 +52,13 @@ namespace moonolith {
         {
             v = plane.n;
             v.y += 1.;
-            v /= length(v);
 
-            householder_trafo.init(v);
+            if(std::abs(v.y) < 1e-10) {
+                householder_trafo.flip(1);
+            } else {
+                v /= length(v);
+                householder_trafo.init(v);
+            }
 
             project_points(
                     householder_trafo,
@@ -75,17 +81,19 @@ namespace moonolith {
 
             auto n_points_1 = ref_poly_1.size();
             for(std::size_t i = 1; i < n_points_1; ++i) {
-                min_1 = std::min(min_1, ref_poly_1[0].x);
-                max_1 = std::max(max_1, ref_poly_1[0].x);
+                min_1 = std::min(min_1, ref_poly_1[i].x);
+                max_1 = std::max(max_1, ref_poly_1[i].x);
             }
 
             auto n_points_2 = ref_poly_2.size();
             for(std::size_t i = 1; i < n_points_2; ++i) {
-                min_2 = std::min(min_2, ref_poly_2[0].x);
-                max_2 = std::max(max_2, ref_poly_2[0].x);
+                min_2 = std::min(min_2, ref_poly_2[i].x);
+                max_2 = std::max(max_2, ref_poly_2[i].x);
             }
 
             if(min_1 + tol >= max_2 || min_2 + tol >= max_1) return false;
+            if(std::abs(max_1 - min_1) < tol) return false; 
+            if(std::abs(max_2 - min_2) < tol) return false;
 
             ref_isect.resize(2);
             ref_isect[0].x = std::max(min_1, min_2);
@@ -95,6 +103,9 @@ namespace moonolith {
            
             intersection_ratio_1 = len/(max_1 - min_1);
             intersection_ratio_2 = len/(max_2 - min_2);
+
+            assert(!std::isnan(intersection_ratio_1));
+            assert(!std::isnan(intersection_ratio_2));
 
             unproject_points(householder_trafo, plane.p, ref_isect, isect);
 

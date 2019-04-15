@@ -196,6 +196,7 @@ namespace moonolith {
                 o.ray.dir = o.plane.n;
 
                 bool ok_master = false, ok_slave = false;
+                bool skipped_qp = false;
                 for(std::size_t k = 0; k < n_qp; ++k) {
                     T t_master = 0., t_slave = 0.;
                     auto w =  o.q_rule.weights[k];;
@@ -208,10 +209,17 @@ namespace moonolith {
                     if(!ok_master || !ok_slave) {
                         //fallback (maybe normalize quad weights if this is found?)
                         w = 0.;
+                        skipped_qp = true;
                     }
 
                     o.q_master.weights[k] = w * o.project.intersection_ratio_1;
                     o.q_slave.weights[k]  = w * o.project.intersection_ratio_2;
+                }
+
+
+                if(skipped_qp) {
+                    std::cerr << "[Warning] skipped_qp" << std::endl;
+                    //TODO normalize quad rule 
                 }
 
                 return true;

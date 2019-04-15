@@ -43,6 +43,21 @@ namespace moonolith {
 		return length(line.p1 - line.p0);
 	}
 
+
+	template<typename T, int Dim>
+	T measure(const Storage<Vector<T, Dim>> &poly_line)
+	{
+		T ret = 0.;
+
+		std::size_t n = poly_line.size();
+
+		for(std::size_t i = 1; i < n; ++i) {
+			ret += length(poly_line[i - 1] - poly_line[i]);
+		}
+
+		return ret;
+	}
+
 	template<typename T, int Dim>
 	bool approxeq(const Line<T, Dim> &l, const Line<T, Dim> &r, const T tol)
 	{

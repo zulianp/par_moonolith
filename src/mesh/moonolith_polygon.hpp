@@ -5,6 +5,7 @@
 #include "moonolith_vector.hpp"
 #include "moonolith_expanding_array.hpp"
 #include "moonolith_aabb.hpp"
+#include "moonolith_shape.hpp"
 
 #include <vector>
 #include <memory>
@@ -52,7 +53,7 @@ namespace moonolith {
 	}
 
 	template<typename T, int Dim>
-	class Polygon final {
+	class Polygon final : public Shape<T, 2, Dim> {
 	public:
 		using Vector = moonolith::Vector<T, Dim>;
 		using Point  = moonolith::Vector<T, Dim>;
@@ -98,6 +99,25 @@ namespace moonolith {
 			points.clear();
 			convex = true;
 		}
+
+		bool intersect(
+		    const Ray<T, Dim> &ray,
+		    T &t,
+		    moonolith::Vector<T, 2> &x_param) override
+		{
+			//TODO implement me
+			t = 0.;
+			return false;
+		}
+
+		bool intersect(
+			const Ray<T, Dim> &ray,
+			T &t) override
+        {
+            t = 0.;
+            return false;
+        }
+
 
 		Storage<Point> points;
 		bool convex;

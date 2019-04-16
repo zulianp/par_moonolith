@@ -18,8 +18,28 @@ namespace moonolith {
         using Line2  = moonolith::Line<T, 2>;
         using Point2 = moonolith::Vector<T, 2>;
         using Plane2 = moonolith::Plane<T, 2>;
+        using PolyLine = moonolith::PolyLine<T, 2>;
 
         using Point1 = moonolith::Vector<T, 1>;
+
+        bool project_intersect_and_map_quadrature(
+            const PolyLine &poly_line_1,
+            const PolyLine &poly_line_2,
+            const Plane2 &plane,
+            //ref-quad-rule
+            const Quadrature1<T>  &q_ref,
+            Quadrature2<T>  &q_plane,
+            const T tol = 1e-10
+        )
+        {
+            return project_intersect_and_map_quadrature(
+                                            poly_line_1.points,
+                                            poly_line_2.points,
+                                            plane,
+                                            q_ref,
+                                            q_plane,
+                                            tol);
+        }
 
         bool project_intersect_and_map_quadrature(
             const Storage<Point2> &poly_line_1,

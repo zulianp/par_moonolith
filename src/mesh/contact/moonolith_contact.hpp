@@ -198,9 +198,16 @@ namespace moonolith {
                 bool ok_master = false, ok_slave = false;
                 bool skipped_qp = false;
                 for(std::size_t k = 0; k < n_qp; ++k) {
-                    T t_master = 0., t_slave = 0.;
-                    auto w =  o.q_rule.weights[k];;
+                    auto w =  o.q_plane.weights[k];
+                    o.ray.o = o.q_plane.points[k];
 
+                    //initial guesses with discrete approximation
+                    T t_master_approx = 0., t_slave_approx = 0.;
+                    ok_master = o.master.intersect(o.ray, t_master_approx); assert(ok_master);
+                    ok_slave  = o.slave.intersect(o.ray,  t_slave_approx);  assert(ok_slave);
+
+                    T t_master = t_master_approx;
+                    T t_slave = t_slave_approx;
                     ok_master = o.shape_master->intersect(o.ray, t_master, o.q_master.points[k]); assert(ok_master);
                     ok_slave  = o.shape_slave->intersect(o.ray,  t_slave,  o.q_slave.points[k]);  assert(ok_slave);
 
@@ -232,13 +239,12 @@ namespace moonolith {
     public:
         using Point  = moonolith::Vector<T, 2>;
         using Vector = moonolith::Vector<T, 2>;
+        using PolyLine = moonolith::PolyLine<T, 2>;
         friend class private_::WarpedContactAlgorithm<T, 2>;
 
         //////////////////////////////////////////////////////////////////
         //INPUT
-       
-        ///poly-line
-        Storage<Point> master, slave;
+        PolyLine master, slave;
         Quadrature<T, 1> q_rule;
         std::shared_ptr<Shape<T, 1, 2>> shape_master, shape_slave;
 
@@ -258,6 +264,11 @@ namespace moonolith {
         {
             return private_::WarpedContactAlgorithm<T, 2>::compute(*this);
         }
+
+        void make_plane(const PolyLine &poly, Plane<T, 2> &plane)
+        {
+            make_plane(poly.points, plane);
+        }  
 
         void make_plane(const Storage<Point> &poly, Plane<T, 2> &plane)
         {

@@ -314,6 +314,11 @@ namespace moonolith {
 			return mpi_comm_;
 		}
 
+		inline MPI_Comm get() const
+		{
+			return mpi_comm_;
+		}
+
 		void set_mpi_comm(MPI_Comm mpi_comm_);
 
 		/**

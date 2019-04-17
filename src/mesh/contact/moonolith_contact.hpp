@@ -249,6 +249,7 @@ namespace moonolith {
         PolyLine master, slave;
         Quadrature<T, 1> q_rule;
         std::shared_ptr<Shape<T, 1, 2>> shape_master, shape_slave;
+        bool invert_plane_dir;
 
         //OUTPUT
         Quadrature<T, 1> q_master, q_slave;
@@ -260,6 +261,11 @@ namespace moonolith {
         }
 
         //////////////////////////////////////////////////////////////////
+
+        WarpedContact()
+        : invert_plane_dir(false)
+        {}
+
 
         ///@brief first initialize master, slave, andq_rule, objects
         bool compute()
@@ -304,6 +310,10 @@ namespace moonolith {
             }
 
             plane.p /= n_points;
+
+            if(invert_plane_dir) {
+                plane.n = -plane.n;
+            }
         }
 
     private:
@@ -326,6 +336,7 @@ namespace moonolith {
         Polygon<T, 3> master, slave;
         Quadrature<T, 2> q_rule;
         std::shared_ptr<Shape<T, 2, 3>> shape_master, shape_slave;
+        bool invert_plane_dir;
 
         //OUTPUT
         Storage<T> gap;
@@ -337,6 +348,11 @@ namespace moonolith {
         }
 
         //////////////////////////////////////////////////////////////////
+
+        WarpedContact()
+        : invert_plane_dir(false)
+        {}
+
 
         void make_plane(const Polygon<T, 3> &poly, Plane<T, 3> &plane)
         {
@@ -364,6 +380,10 @@ namespace moonolith {
 
             plane.n /= len_n;
             plane.p = poly.barycenter();
+
+            if(invert_plane_dir) {
+                plane.n = -plane.n;
+            }
         }
 
         ///@brief first initialize master, slave, andq_rule, objects

@@ -54,6 +54,8 @@ namespace moonolith {
                 o.q_slave.resize(n_qp);
                 o.gap.resize(n_qp);
 
+                auto n = o.normal();
+
                 bool ok_master = false, ok_slave = false;
                 for(std::size_t k = 0; k < n_qp; ++k) {
                     ok_master = o.trafo_master->apply_inverse(o.q_master_physical.points[k], o.q_master.points[k]); assert(ok_master);
@@ -63,9 +65,9 @@ namespace moonolith {
                     o.q_slave.weights[k]  = o.q_slave_physical.weights[k];
 
                     //compute gap
-                    o.gap[k] = distance(
-                        o.q_master_physical.points[k],
-                        o.q_slave_physical.points[k]
+                    o.gap[k] = dot(
+                        o.q_master_physical.points[k] - o.q_slave_physical.points[k],
+                        n
                     );
                 }
 
@@ -211,7 +213,7 @@ namespace moonolith {
                     ok_master = o.shape_master->intersect(o.ray, t_master, o.q_master.points[k]); assert(ok_master);
                     ok_slave  = o.shape_slave->intersect(o.ray,  t_slave,  o.q_slave.points[k]);  assert(ok_slave);
 
-                    o.gap[k] = std::abs(t_master - t_slave);
+                    o.gap[k] = t_master - t_slave;
 
                     if(!ok_master || !ok_slave) {
                         //fallback (maybe normalize quad weights if this is found?)

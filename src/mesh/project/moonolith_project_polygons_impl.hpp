@@ -68,6 +68,7 @@ namespace moonolith {
 			const T area = result_2d[k].area();
 
 			if(!approxeq(area, 0., 1e-10)) {
+				result_2d[k].remove_collinear_points(1e-10);
 				triangulate_poly.apply(result_2d[k], triangulations[k]);
 				actual_n_islands++;
 				scale = area;

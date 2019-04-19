@@ -176,6 +176,8 @@ namespace moonolith {
 
             static bool compute(WarpedContact<T, Dim> &o)
             {
+                o.init();
+
                 //init plane
                 o.make_plane(o.slave, o.plane);
                 o.make_plane(o.master, o.master_plane);
@@ -274,6 +276,8 @@ namespace moonolith {
         : invert_plane_dir(false)
         {}
 
+        void init() {}
+
 
         ///@brief first initialize master, slave, andq_rule, objects
         bool compute()
@@ -368,6 +372,12 @@ namespace moonolith {
         WarpedContact()
         : invert_plane_dir(false)
         {}
+
+        void init()
+        {
+            slave.remove_collinear_points(1e-10);
+            master.remove_collinear_points(1e-10);
+        }
 
 
         void make_plane(const Polygon<T, 3> &poly, Plane<T, 3> &plane)

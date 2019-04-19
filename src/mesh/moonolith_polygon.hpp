@@ -100,6 +100,8 @@ namespace moonolith {
 			convex = true;
 		}
 
+		void remove_collinear_points(const T tol);
+
 		bool intersect(
 		    const Ray<T, Dim> &ray,
 		    T &t,

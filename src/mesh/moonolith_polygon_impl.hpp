@@ -78,6 +78,61 @@ namespace moonolith {
 		return 0.5*result;
 	}
 
+
+	template<typename T, int Dim>
+	void Polygon<T, Dim>::remove_collinear_points(const T tol)
+	{
+		std::size_t n_vertices = this->size();
+		std::size_t result_n_points = n_vertices;
+
+		std::vector<bool> remove(n_vertices, false);
+		Vector u, v;
+		for(auto i = 0; i < n_vertices; ++i) {
+			auto im1 = (i == 0? n_vertices : i) - 1;
+			auto ip1 = (i + 1 == n_vertices) ? 0 : i + 1;
+
+			u = (*this)[i] - (*this)[im1];
+			v = (*this)[ip1] - (*this)[i];
+
+			u /= length(u);
+			v /= length(v);
+
+			if(approxeq(dot(u, v), 1., tol)) {
+				remove[i] = true;
+				--result_n_points;
+			}
+		}
+
+		auto range_to_fill_begin = -1;
+		bool must_shift = false;
+		
+		for(auto i = 0; i < n_vertices; ++i) {
+		    if(!remove[i] && must_shift) {
+		        assert(range_to_fill_begin > 0);
+		        
+		        const auto to   = range_to_fill_begin;
+		        const auto from = i;
+		        
+		        (*this)[to] = (*this)[from];
+		        
+		        remove[i] = true;
+		        
+		        if(!remove[++range_to_fill_begin]) {
+		            range_to_fill_begin = -1;
+		            must_shift = false;
+		        }
+		    }
+		    
+		    if(remove[i] && !must_shift) {
+		        must_shift = true;
+		        range_to_fill_begin = i;
+		    }
+		}
+
+		this->resize(result_n_points);
+		
+	}
+
 }
 
 #endif //MOONOLITH_POLYGON_IMPL_HPP

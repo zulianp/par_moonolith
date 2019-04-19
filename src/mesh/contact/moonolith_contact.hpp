@@ -178,6 +178,11 @@ namespace moonolith {
             {
                 //init plane
                 o.make_plane(o.slave, o.plane);
+                o.make_plane(o.master, o.master_plane);
+
+                if(dot(o.plane.n, o.master_plane.n) >= o.accept_angle) {
+                    return false;
+                }
 
                 //onto general plane
                 if(!o.project.project_intersect_and_map_quadrature(
@@ -205,8 +210,10 @@ namespace moonolith {
 
                     //initial guesses with discrete approximation
                     T t_master_approx = 0., t_slave_approx = 0.;
-                    ok_master = o.master.intersect(o.ray, t_master_approx); assert(ok_master);
-                    ok_slave  = o.slave.intersect(o.ray,  t_slave_approx);  assert(ok_slave);
+                    // ok_master = o.master.intersect(o.ray, t_master_approx); //assert(ok_master);
+                    // ok_slave  = o.slave.intersect(o.ray,  t_slave_approx);  //assert(ok_slave);
+
+                    o.approximate_intersect(o.ray, t_master_approx, t_slave_approx);
 
                     T t_master = t_master_approx;
                     T t_slave = t_slave_approx;
@@ -250,6 +257,7 @@ namespace moonolith {
         Quadrature<T, 1> q_rule;
         std::shared_ptr<Shape<T, 1, 2>> shape_master, shape_slave;
         bool invert_plane_dir;
+        T accept_angle = -0.5;
 
         //OUTPUT
         Quadrature<T, 1> q_master, q_slave;
@@ -316,11 +324,18 @@ namespace moonolith {
             }
         }
 
+        bool approximate_intersect(const Ray<T, 2> &ray, T &t_master_approx, T &t_slave_approx)
+        {
+            bool ok_master = master.intersect(ray, t_master_approx); //assert(ok_master);
+            bool ok_slave  = slave.intersect(ray,  t_slave_approx);  //assert(ok_slave);
+            return ok_master && ok_slave;
+        }
+
     private:
         Quadrature<T, 2> q_plane;
         Vector u, n;
         Ray<T, 2> ray;
-        Plane<T, 2> plane;
+        Plane<T, 2> plane, master_plane;
         ProjectPolyLines<T> project;
     };
 
@@ -337,6 +352,7 @@ namespace moonolith {
         Quadrature<T, 2> q_rule;
         std::shared_ptr<Shape<T, 2, 3>> shape_master, shape_slave;
         bool invert_plane_dir;
+        T accept_angle = -0.5;
 
         //OUTPUT
         Storage<T> gap;
@@ -386,6 +402,13 @@ namespace moonolith {
             }
         }
 
+        bool approximate_intersect(const Ray<T, 3> &ray, T &t_master_approx, T &t_slave_approx)
+        {
+            bool ok_master = master_plane.intersect(ray, t_master_approx); //assert(ok_master);
+            t_slave_approx = 0.;
+            return ok_master;
+        }
+
         ///@brief first initialize master, slave, andq_rule, objects
         bool compute()
         {
@@ -394,7 +417,7 @@ namespace moonolith {
 
     private:
         Quadrature<T, 3> q_plane;
-        Plane<T, 3> plane;
+        Plane<T, 3> plane, master_plane;
         ProjectPolygons<T> project;
         Vector u, v, n;
         Ray<T, 3> ray;

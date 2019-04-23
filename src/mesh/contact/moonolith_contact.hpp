@@ -197,6 +197,8 @@ namespace moonolith {
                     return false;
                 }
 
+                o.q_plane.normalize();
+
                 const std::size_t n_qp = o.q_rule.n_points();
                 o.q_master.resize(n_qp);
                 o.q_slave.resize(n_qp);
@@ -212,9 +214,6 @@ namespace moonolith {
 
                     //initial guesses with discrete approximation
                     T t_master_approx = 0., t_slave_approx = 0.;
-                    // ok_master = o.master.intersect(o.ray, t_master_approx); //assert(ok_master);
-                    // ok_slave  = o.slave.intersect(o.ray,  t_slave_approx);  //assert(ok_slave);
-
                     o.approximate_intersect(o.ray, t_master_approx, t_slave_approx);
 
                     T t_master = t_master_approx;

@@ -26,6 +26,11 @@ namespace moonolith {
 			}
 		}
 
+		inline void normalize(const T &scale = 1.0)
+		{
+			rescale_weights(1./measure(*this) * scale);
+		}
+
 		inline void resize(const std::size_t &n)
 		{
 			points.resize(n);
@@ -108,6 +113,19 @@ namespace moonolith {
 		const Storage<int> &tri,
 		Quadrature<T, Dim> &out
 	);
+
+
+	template<typename T, int Dim>
+	inline T measure(const Quadrature<T, Dim> &q)
+	{
+		T ret = 0.0;
+
+		for(auto w : q.weights) {
+			ret += w;
+		}
+
+		return ret;
+	}
 }
 
 #endif //MOONOLITH_MAP_QUADRATURE_HPP

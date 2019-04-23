@@ -84,6 +84,10 @@ namespace moonolith {
 
 		intersection_ratio_1 = scale/area_1;
 		intersection_ratio_2 = scale/area_2;
+
+		// if(intersection_ratio_1 < 0.001 || intersection_ratio_2 < 0.001) {
+		// 	return false;
+		// }
 		
 		map_quadrature_rule(
 			ref_q.points,

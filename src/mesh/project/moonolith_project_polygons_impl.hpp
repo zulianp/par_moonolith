@@ -42,10 +42,12 @@ namespace moonolith {
 
 		if(area_1 < 0) {
 			projected_1.reverse();
+			area_1 = -area_1;
 		}
 
 		if(area_2 < 0) {
 			projected_2.reverse();
+			area_2 = -area_2;
 		}
 
 		const auto n_points_1 = poly1.points.size();
@@ -71,7 +73,7 @@ namespace moonolith {
 				result_2d[k].remove_collinear_points(1e-10);
 				triangulate_poly.apply(result_2d[k], triangulations[k]);
 				actual_n_islands++;
-				scale = area;
+				scale += area;
 			} else {
 				result_2d[k].clear();
 				triangulations[k].clear();
@@ -92,7 +94,7 @@ namespace moonolith {
 		map_quadrature_rule(
 			ref_q.points,
 			ref_q.weights,
-			1.,
+			1./scale,
 			result_2d,
 			triangulations,
 			composite_q_points_2d,

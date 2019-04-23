@@ -199,7 +199,7 @@ namespace moonolith {
 
                 o.q_plane.normalize();
 
-                const std::size_t n_qp = o.q_rule.n_points();
+                const std::size_t n_qp = o.q_plane.n_points();
                 o.q_master.resize(n_qp);
                 o.q_slave.resize(n_qp);
                 o.gap.resize(n_qp);

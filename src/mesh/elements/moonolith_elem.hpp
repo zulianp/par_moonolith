@@ -118,6 +118,45 @@ namespace moonolith {
             }
         }
 
+        inline static void directional_second_derivative(
+            Elem &elem,
+            const Point &p,
+            const std::array<T, NNodes> &c,
+            std::array<T, Dim*Dim> &H)
+        {
+            std::fill(std::begin(H), std::end(H), 0.0);
+
+            std::array<T, Dim*Dim> hessian;
+
+            for(int i = 0; i < NNodes; ++i) {
+                elem.hessian(i, p, hessian);
+
+                for(int k = 0; k < Dim; ++k) {
+                    const int k_offset = k * Dim;
+                    
+                    for(int l = 0; l < Dim; ++l) {
+                        const int kl_offset = k_offset + l;
+                        H[kl_offset] += c[i] * hessian[k_offset];
+                    }
+                }
+            }
+        }
+
+        inline static void directional_second_derivative(
+            Elem &elem,
+            const Point &p,
+            const CoVector &dir,
+            std::array<T, Dim*Dim> &H)
+        {
+            std::array<T, NNodes> c;
+
+            for(int i = 0; i < NNodes; ++i) {
+                c[i] = dot(dir, elem.node(i));
+            }
+
+            directional_second_derivative(elem, p, c, H);
+        }
+
         inline static void point(
             Elem &elem,
             const Point &p,

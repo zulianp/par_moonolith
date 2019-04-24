@@ -66,6 +66,11 @@ namespace moonolith {
             return fun_.f[i](p);
         }
 
+        void hessian(const Integer i, const Point &p, std::array<T, Dim*Dim> &H)
+        {
+            std::fill(std::begin(H), std::end(H), 0.0);
+        }
+
         void grad(const Integer i, const Point &p, Vector &g) override
         {
             grad_.f[i](p, g);
@@ -144,25 +149,6 @@ namespace moonolith {
 
     private:
 
-        class Grad final {
-        public:
-            Grad()
-            {
-                f[0] = [](const Point &p, Vector &g) {
-                    g.x = -3.0 + 4.0 * p.x;
-                };
-
-                f[1] = [](const Point &p, Vector &g) {
-                    g.x = -1.0 + 4.0 * p.x;
-                };
-
-                f[2] = [](const Point &p, Vector &g) {
-                    g.x = 4.0 - 8.0 * p.x;
-                };
-            }
-
-            std::array<std::function<void (const Point &, Vector &)>, 3> f;
-        };
 
         class Fun final {
         public:
@@ -185,6 +171,51 @@ namespace moonolith {
             std::array<std::function<T (const Point &)>, 3> f;
         };
 
+        class Grad final {
+        public:
+            Grad()
+            {
+                f[0] = [](const Point &p, Vector &g) {
+                    g.x = -3.0 + 4.0 * p.x;
+                };
+
+                f[1] = [](const Point &p, Vector &g) {
+                    g.x = -1.0 + 4.0 * p.x;
+                };
+
+                f[2] = [](const Point &p, Vector &g) {
+                    g.x = 4.0 - 8.0 * p.x;
+                };
+            }
+
+            std::array<std::function<void (const Point &, Vector &)>, 3> f;
+        };
+
+        class Hessian {
+        public:
+
+            Hessian()
+            {   
+                //g.x = -3.0 + 4.0 * p.x;
+                f[0] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                    H[0] = 4.0;
+                };
+
+                //g.x = -1.0 + 4.0 * p.x;
+                f[1] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                    H[0] = 4.0;
+                };
+
+                //g.x = 4.0 - 8.0 * p.x;
+                f[2] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                    H[0] = -8.0;
+                };
+            }   
+
+            // H = [ f_xx, f_xy; f_yx, f_yy ];
+            std::array<std::function<void (const Point &, std::array<T, Dim*Dim> &)>, 3> f;
+        };
+
     public:
 
         T fun(const Integer i, const Point &p) override
@@ -195,6 +226,11 @@ namespace moonolith {
         void grad(const Integer i, const Point &p, Vector &g) override
         {
             grad_.f[i](p, g);
+        }
+
+        void hessian(const Integer i, const Point &p, std::array<T, Dim*Dim> &H)
+        {
+            hessian_.f[i](p, H);
         }
 
         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
@@ -237,6 +273,7 @@ namespace moonolith {
         std::array<CoPoint, 3> nodes_;
         const Fun  fun_;
         const Grad grad_;
+        const Hessian hessian_;
     };
 
     template<typename T, int CoDim>

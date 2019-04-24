@@ -1,0 +1,107 @@
+#ifndef MOONOLITH_ELEM_HPP
+#define MOONOLITH_ELEM_HPP
+
+#include "par_moonolith_config.hpp"
+#include "moonolith_vector.hpp"
+#include "moonolith_map_quadrature.hpp"
+
+#include <array>
+#include <functional>
+
+namespace moonolith {
+
+    template<typename T, int Dim_, int CoDim_>
+    class FE {
+    public:
+        static const int Dim = Dim_;
+        static const int CoDim = CoDim_;
+
+        virtual ~FE() {}
+
+        virtual void init(const Quadrature<T, Dim> &q)   = 0;
+        virtual T fun(const Integer i, const Integer qp) = 0;
+        virtual void grad(const Integer i, const Integer qp, Vector<T, Dim> &g) = 0;
+        virtual void jacobian(const Integer qp, std::array<T, CoDim*Dim> &J)    = 0;
+    };
+
+    template<typename T, int Dim_, int CoDim_>
+    class Elem {
+    public:
+        static const int Dim = Dim_;
+        static const int CoDim = CoDim_;
+        
+        using Vector   = moonolith::Vector<T, Dim>;
+        using CoVector = moonolith::Vector<T, CoDim>;
+        
+        using Point   = moonolith::Vector<T, Dim>;
+        using CoPoint = moonolith::Vector<T, CoDim>;
+
+        virtual T fun(const Integer i, const Point &p) = 0;
+        virtual void grad(const Integer i, const Point &p, Vector &g) = 0;
+        virtual void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) = 0;
+        virtual void affine_approx_jacobian(std::array<T, CoDim*Dim> &J)   = 0;
+        virtual void point(const Point &p, CoPoint &q) = 0;
+       
+        virtual const CoPoint &node(const Integer i) const = 0;
+        virtual CoPoint &node(const Integer i) = 0;
+
+        virtual bool is_affine() const = 0;
+    };
+
+
+    template<class Elem>
+    class IsoParametric {
+    public:
+
+        static const int Dim    = Elem::Dim;
+        static const int CoDim  = Elem::CoDim;
+        static const int NNodes = Elem::NNodes;
+
+        using T = typename Elem::T;
+
+        using Vector   = moonolith::Vector<T, Dim>;
+        using CoVector = moonolith::Vector<T, CoDim>;
+        
+        using Point   = moonolith::Vector<T, Dim>;
+        using CoPoint = moonolith::Vector<T, CoDim>;
+
+        inline static void jacobian(
+            Elem &elem,
+            const Point &p,
+            std::array<T, CoDim*Dim> &J)
+        {
+            std::fill(std::begin(J), std::end(J), 0.);
+
+            Vector g;
+            for(int k = 0; k < NNodes; ++k) {
+                elem.grad(k, p, g);
+
+                for(int i = 0; i < CoDim; ++i) {
+                    const int i_offset = i * Dim;
+
+                    for(int j = 0; j < Dim; ++j) {
+                        const int idx = i_offset + j;
+                        J[idx] += elem.node(k)[i] * g[j];
+                    }
+                }
+            }
+        }
+
+        inline static void point(
+            Elem &elem,
+            const Point &p,
+            CoPoint &q)
+        {
+            q = elem.node(0);
+            q *= elem.fun(0, p);
+
+            for(int i = 1; i < NNodes; ++i) {
+                q += elem.fun(i, p) * elem.node(i);
+            }
+        }
+
+    };
+    
+}
+
+#endif //MOONOLITH_ELEM_HPP

@@ -26,6 +26,117 @@ namespace moonolith {
     class Triangle : public Elem<T, 2, CoDim_> {};
 
     template<typename T_, int CoDim_>
+    class Triangle<T_, 1, CoDim_> final : public Elem<T_, 2, CoDim_> {
+    public:
+        static const int Order = 1;
+        static const int Dim   = 2;
+        static const int CoDim = CoDim_;
+        static const int NNodes = 3;
+
+        using T = T_;
+
+        using Vector   = moonolith::Vector<T, Dim>;
+        using CoVector = moonolith::Vector<T, CoDim>;
+
+        using Point   = moonolith::Vector<T, Dim>;
+        using CoPoint = moonolith::Vector<T, CoDim>;
+
+    private:
+
+        class Grad final {
+        public:
+            Grad()
+            {
+                f[0] = [](const Point &p, Vector &g) {
+                    g.x = -1.0;
+                    g.y = -1.0;
+                };
+
+                f[1] = [](const Point &p, Vector &g) {
+                    g.x = 1;
+                    g.y = 0.0;
+                };
+
+                f[2] = [](const Point &p, Vector &g) {
+                    g.x = 0.0;
+                    g.y = 1.0;
+                };
+            }
+
+            std::array<std::function<void (const Point &, Vector &)>, 3> f;
+        };
+
+        class Fun final {
+        public:
+
+            Fun()
+            {
+                f[0] = [](const Point &p) -> T {
+                    return 1.0  - p.x - p.y;
+                };
+
+                f[1] = [](const Point &p) -> T {
+                    return p.x;
+                };
+
+                f[2] = [](const Point &p) -> T {
+                    return p.y;
+                };
+            }
+
+            std::array<std::function<T (const Point &)>, 3> f;
+        };
+
+    public:
+
+        T fun(const Integer i, const Point &p) override
+        {
+            return fun_.f[i](p);
+        }
+
+        void grad(const Integer i, const Point &p, Vector &g) override
+        {
+            grad_.f[i](p, g);
+        }
+
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        {
+            (void)p;
+            affine_approx_jacobian(J);
+        }
+
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        {
+            Affine<Triangle>::jacobian(*this, J);
+        }
+
+        CoPoint &node(const Integer i) override
+        {
+            return nodes_[i];
+        }
+
+        const CoPoint &node(const Integer i) const override
+        {
+            return nodes_[i];
+        }
+
+        void point(const Point &p, CoPoint &q) override
+        {
+            IsoParametric<Triangle>::point(*this, p, q);
+        }
+
+        Triangle() {}
+
+        bool is_affine() const override { return true; }
+
+
+    private:
+        std::array<CoPoint, 3> nodes_;
+        const Fun  fun_;
+        const Grad grad_;
+    };
+
+    template<typename T_, int CoDim_>
     class Triangle<T_, 2, CoDim_> final : public Elem<T_, 2, CoDim_> {
     public:
         static const int Order = 2;
@@ -138,15 +249,7 @@ namespace moonolith {
 
         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
         {
-            const auto &p0 = nodes_[0];
-
-            for(int i = 0; i < CoDim; ++i) {
-                const int i_offset = i * 3;
-
-                for(int j = 1; j < 3; ++j) {
-                    J[i_offset + j] = nodes_[j][i] - p0[i];
-                }
-            }
+           Affine<Triangle>::jacobian(*this, J);
         }
 
         CoPoint &node(const Integer i) override

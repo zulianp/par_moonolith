@@ -1,0 +1,224 @@
+#ifndef MOONOLITH_ELEM_SEGMENT_HPP
+#define MOONOLITH_ELEM_SEGMENT_HPP
+
+#include "moonolith_elem.hpp"
+
+namespace moonolith {
+
+    template<typename T, int Order_, int CoDim_>
+    class Segment : public Elem<T, 1, CoDim_> {};
+
+    template<typename T_, int CoDim_>
+    class Segment<T_, 1, CoDim_> final : public Elem<T_, 1, CoDim_> {
+    public:
+        static const int Order = 1;
+        static const int Dim   = 1;
+        static const int CoDim = CoDim_;
+        static const int NNodes = 2;
+
+        using T = T_;
+
+        using Vector   = moonolith::Vector<T, Dim>;
+        using CoVector = moonolith::Vector<T, CoDim>;
+
+        using Point   = moonolith::Vector<T, Dim>;
+        using CoPoint = moonolith::Vector<T, CoDim>;
+
+    private:
+
+        class Grad final {
+        public:
+            Grad()
+            {
+                f[0] = [](const Point &p, Vector &g) {
+                    g.x = -1.0;
+                };
+
+                f[1] = [](const Point &p, Vector &g) {
+                    g.x = 1;
+                };
+            }
+
+            std::array<std::function<void (const Point &, Vector &)>, 2> f;
+        };
+
+        class Fun final {
+        public:
+
+            Fun()
+            {
+                f[0] = [](const Point &p) -> T {
+                    return 1.0  - p.x;
+                };
+
+                f[1] = [](const Point &p) -> T {
+                    return p.x;
+                };
+            }
+
+            std::array<std::function<T (const Point &)>, 2> f;
+        };
+
+    public:
+
+        T fun(const Integer i, const Point &p) override
+        {
+            return fun_.f[i](p);
+        }
+
+        void grad(const Integer i, const Point &p, Vector &g) override
+        {
+            grad_.f[i](p, g);
+        }
+
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        {
+            (void)p;
+            affine_approx_jacobian(J);
+        }
+
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        {
+            Affine<Segment>::jacobian(*this, J);
+        }
+
+        CoPoint &node(const Integer i) override
+        {
+            return nodes_[i];
+        }
+
+        const CoPoint &node(const Integer i) const override
+        {
+            return nodes_[i];
+        }
+
+        void point(const Point &p, CoPoint &q) override
+        {
+            IsoParametric<Segment>::point(*this, p, q);
+        }
+
+        Segment() {}
+
+        bool is_affine() const override { return true; }
+
+    private:
+        std::array<CoPoint, 2> nodes_;
+        const Fun  fun_;
+        const Grad grad_;
+    };
+
+    template<typename T_, int CoDim_>
+    class Segment<T_, 2, CoDim_> final : public Elem<T_, 1, CoDim_> {
+    public:
+        static const int Order = 2;
+        static const int Dim   = 1;
+        static const int CoDim = CoDim_;
+        static const int NNodes = 3;
+
+        using T = T_;
+
+        using Vector   = moonolith::Vector<T, Dim>;
+        using CoVector = moonolith::Vector<T, CoDim>;
+
+        using Point   = moonolith::Vector<T, Dim>;
+        using CoPoint = moonolith::Vector<T, CoDim>;
+
+    private:
+
+        class Grad final {
+        public:
+            Grad()
+            {
+                f[0] = [](const Point &p, Vector &g) {
+                    g.x = -3.0 + 4.0 * p.x;
+                };
+
+                f[1] = [](const Point &p, Vector &g) {
+                    g.x = 4.0 - 8.0 * p.x;
+                };
+
+                f[2] = [](const Point &p, Vector &g) {
+                    g.x = -1.0 + 4.0 * p.x;
+                };
+            }
+
+            std::array<std::function<void (const Point &, Vector &)>, 3> f;
+        };
+
+        class Fun final {
+        public:
+
+            Fun()
+            {
+                f[0] = [](const Point &p) -> T {
+                    return 1.0 - 3.0 * p.x + 2.0 * (p.x * p.x);
+                };
+
+                f[1] = [](const Point &p) -> T {
+                    return 4.0 * p.x - 4.0 * (p.x * p.x);
+                };
+
+                f[2] = [](const Point &p) -> T {
+                    return -p.x + 2.0 * (p.x * p.x);
+                };
+            }
+
+            std::array<std::function<T (const Point &)>, 3> f;
+        };
+
+    public:
+
+        T fun(const Integer i, const Point &p) override
+        {
+            return fun_.f[i](p);
+        }
+
+        void grad(const Integer i, const Point &p, Vector &g) override
+        {
+            grad_.f[i](p, g);
+        }
+
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        {
+            (void)p;
+            affine_approx_jacobian(J);
+        }
+
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        {
+            Affine<Segment>::jacobian(*this, J);
+        }
+
+        CoPoint &node(const Integer i) override
+        {
+            return nodes_[i];
+        }
+
+        const CoPoint &node(const Integer i) const override
+        {
+            return nodes_[i];
+        }
+
+        void point(const Point &p, CoPoint &q) override
+        {
+            IsoParametric<Segment>::point(*this, p, q);
+        }
+
+        Segment() : is_affine_(false) {}
+
+        bool is_affine() const override { return is_affine_; }
+
+        inline void set_affine(const bool val)
+        {
+            is_affine_ = val;
+        }
+
+    private:
+        bool is_affine_;
+        std::array<CoPoint, 3> nodes_;
+        const Fun  fun_;
+        const Grad grad_;
+    };
+}
+
+#endif //MOONOLITH_ELEM_SEGMENT_HPP

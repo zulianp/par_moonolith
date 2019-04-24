@@ -48,11 +48,42 @@ namespace moonolith {
         virtual bool is_affine() const = 0;
     };
 
+    template<class Elem>
+    class Affine {
+    public:
+
+        static const int Dim    = Elem::Dim;
+        static const int CoDim  = Elem::CoDim;
+        static const int NNodes = Elem::NNodes;
+
+        using T = typename Elem::T;
+
+        using Vector   = moonolith::Vector<T, Dim>;
+        using CoVector = moonolith::Vector<T, CoDim>;
+        
+        using Point   = moonolith::Vector<T, Dim>;
+        using CoPoint = moonolith::Vector<T, CoDim>;
+
+        inline static void jacobian(
+            Elem &elem,
+            std::array<T, CoDim*Dim> &J)
+        {
+            const auto &p0 = elem.node(0);
+
+            for(int i = 0; i < CoDim; ++i) {
+                const int i_offset = i * 3;
+
+                for(int j = 1; j < 3; ++j) {
+                    J[i_offset + j] = elem.node(j)[i] - p0[i];
+                }
+            }
+        }
+
+    };
 
     template<class Elem>
     class IsoParametric {
     public:
-
         static const int Dim    = Elem::Dim;
         static const int CoDim  = Elem::CoDim;
         static const int NNodes = Elem::NNodes;
@@ -101,7 +132,7 @@ namespace moonolith {
         }
 
     };
-    
+
 }
 
 #endif //MOONOLITH_ELEM_HPP

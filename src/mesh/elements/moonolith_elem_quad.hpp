@@ -3,14 +3,9 @@
 
 #include "moonolith_elem.hpp"
 
-#define F_MINUS(x) (1.0-x)
-#define F_PLUS(x)  (x)
-#define D_MINUS(x) (-1.0)
-#define D_PLUS(x) (1.0)
-
 namespace moonolith {
 
-    template<typename T, int Order_, int CoDim_>
+    template<typename T, int Order_, int CoDim_ = 2>
     class Quad : public Elem<T, 2, CoDim_> {};
 
     template<typename T_, int CoDim_>
@@ -35,24 +30,28 @@ namespace moonolith {
         public:
             Grad()
             {
+                //f:= (1.0 - p.x) * (1.0 - p.y)
                 f[0] = [](const Point &p, Vector &g) {
-                   g.x = D_MINUS(p.x) * F_MINUS(p.y);
-                   g.y = F_MINUS(p.x) * D_MINUS(p.y);
+                   g.x = -(1.0 - p.y);
+                   g.y = -(1.0 - p.x);
                 };
 
+                //f:= p.x * (1.0 - p.y)
                 f[1] = [](const Point &p, Vector &g) {
-                   g.x = D_PLUS(p.x) * F_MINUS(p.y);
-                   g.y = F_PLUS(p.x) * D_MINUS(p.y);
+                   g.x = (1.0 - p.x);
+                   g.y = -p.x;
                 };
 
+                //f := p.x * p.y
                 f[2] = [](const Point &p, Vector &g) {
-                    g.x = D_PLUS(p.x) * F_PLUS(p.y);
-                    g.y = F_PLUS(p.x) * D_PLUS(p.y);
+                    g.x = p.y;
+                    g.y = p.x;
                 };
 
+                //f := (1.0 - p.x) * p.y
                 f[3] = [](const Point &p, Vector &g) {
-                    g.x = D_MINUS(p.x) * F_PLUS(p.y);
-                    g.y = F_MINUS(p.x) * D_PLUS(p.y);
+                    g.x = -1.0 * p.y;
+                    g.y = (1.0 - p.x);
                 };
             }
 
@@ -65,19 +64,19 @@ namespace moonolith {
             Fun()
             {
                 f[0] = [](const Point &p) -> T {
-                    return F_MINUS(p.x) * F_MINUS(p.y);
+                    return (1.0 - p.x) * (1.0 - p.y);
                 };
 
                 f[1] = [](const Point &p) -> T {
-                    return  F_PLUS(p.x) * F_MINUS(p.y);
+                    return  p.x * (1.0 - p.y);
                 };
 
                 f[2] = [](const Point &p) -> T {
-                    return F_PLUS(p.x) * F_PLUS(p.y);
+                    return p.x * p.y;
                 };
 
                 f[3] = [](const Point &p) -> T {
-                    return F_MINUS(p.x) * F_PLUS(p.y);
+                    return (1.0 - p.x) * p.y;
                 };
             }
 
@@ -104,7 +103,13 @@ namespace moonolith {
 
         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
         {
-            Affine<Quad>::jacobian(*this, J);
+           const auto &p0 = node(0);
+
+           for(int i = 0; i < CoDim; ++i) {
+               const int i_offset = i * Dim;
+                J[i_offset]     = node(1)[i] - p0[i];
+                J[i_offset + 1] = node(3)[i] - p0[i];
+           }
         }
 
         CoPoint &node(const Integer i) override
@@ -140,8 +145,8 @@ namespace moonolith {
         using Point = typename Quad<T, 1, CoDim>::Point;
         static const int NNodes = 4;
         
-        template<int Size>
-        static void points(const std::array<Point, Size> &nodes)
+        template<std::size_t Size>
+        static void points(std::array<Point, Size> &nodes)
         {
             static_assert(Size >= 4, "size must be at least 4");
             //p0
@@ -186,45 +191,55 @@ namespace moonolith {
             Grad()
             {
                 //corners
+
+                //f:= 2.0 * (1.0 - x) * (y - 1.0) * (x + y - 0.5);
                 f[0] = [](const Point &p, Vector &g) {
-                    g.x = 0.5 * (0.5 + p.y) * (p.y - 1.0);
-                    g.y = 0.5 * (0.5 + p.x) * (1.0 - p.x);
+                    g.x = -3.0 + p.x * (4.0 - 4.0 * p.y) + 5 * p.y - 2.0 * p.y * p.y;
+                    g.y = -3.0 - 2.0 * p.x * p.x + p.x * (5.0 - 4.0 * p.y) + 4.0 * p.y;
                 };
 
+                //f := 2.0 * x * (y - 1.0) * (y - x + 0.5);
                 f[1] = [](const Point &p, Vector &g) {
-                    g.x = 0.5 * (p.y - 1.) * (p.x*p.y - 3.0/2.0 * p.x + p.y + 0.5);
-                    g.y = 0.5 * p.x * (1.0 - p.x + 0.5);
+                    g.x = -1.0 + p.x * (4.0 - 4.0 * p.y) - p.y + 2 * p.y*p.y;
+                    g.y = p.x * (-1.0 - 2.0 * p.x + 4.0 * p.y);
                 };
 
+                //f := 2.0 * x * y * (x + y - 3.0/2.0);
                 f[2] = [](const Point &p, Vector &g) {
-                    g.x = 0.5 * p.y * (-0.5 * p.x + p.x * (1.0 + p.y) - 3.0/2.0);
-                    g.y = 0.5 * p.x * (-0.5 * p.y + p.y * (1.0 + p.x) - 3.0/2.0);
+                    g.x = 2.0 * p.x * p.y + 2.0 * p.y * (-1.5 + p.x + p.y);
+                    g.y = 2.0 * p.x * (-1.5 + p.x + 2.0 * p.y);
                 };
 
+                //f:= 2.0 * y * (x - 1.0) * (x - y + 0.5);
                 f[3] = [](const Point &p, Vector &g) {
-                    g.x = 0.5 * p.y * (p.x - 1.0) * (1.0 - p.y + 0.5);
-                    g.y = 0.5 * (p.x - 1.0) * (p.x - 0.5 * p.y + p.y * (p.x - 1.0));
+                    g.x = (-1.0 + 4.0 * p.x - 2.0 * p.y) * p.y;
+                    g.y = -1.0 + 2.0 * p.x * p.x + p.x * (-1.0 - 4.0 * p.y) + 4.0 * p.y;
                 };
 
                 //edges
+
+                //f:= 4.0 * (1.0 - y) * (x - x*x)
                 f[4] = [](const Point &p, Vector &g) {
-                    g.x = 2.0 * (1.0 - p.y) * (1.0 - 2.0 * p.x);
-                    g.y = 0.0;
+                    g.x = 8.0 * (-0.5 + p.x) * (-1. + p.y);
+                    g.y = 4.0 * (-1.0 + p.x) * p.x;
                 };
 
+                //f:= 4.0 * x * (y - y*y)
                 f[5] = [](const Point &p, Vector &g) {
-                    g.x = 0.0;
-                    g.y = 2.0 * p.x * (1.0 - 2.0 * p.y);
+                    g.x = 4.0 * (p.y - p.y*p.y);
+                    g.y = 4.0 * p.x *(1.0 - 2.0 * p.y);
                 };
 
+                //f:= 4.0 * y * (x - x*x);
                 f[6] = [](const Point &p, Vector &g) {
-                    g.x = 2.0 * p.y * (1.0 - 2.0 * p.x);
-                    g.y = 0.0;
+                    g.x = 4.0 * p.y * (1.0 - 2.0 * p.x);
+                    g.y = 4.0 * (p.x - p.x*p.x);
                 };
 
-                 f[7] = [](const Point &p, Vector &g) {
-                    g.x = 2.0 * (1.0 - p.x) * (1.0 - 2.0 * p.y);
-                    g.y = 0.0;
+                //f:= 4.0 * (1.0 - x) * (y - y*y)
+                f[7] = [](const Point &p, Vector &g) {
+                    g.x = 4.0 * (-1.0 + p.y) * p.y;
+                    g.y = 8.0 * (-1.0 + p.x) * (-0.5 + p.y);
                 };
             }
 
@@ -238,36 +253,36 @@ namespace moonolith {
             {
                 //corners
                 f[0] = [](const Point &p) -> T {
-                    return 0.5 * (1.0 - p.x) * (p.y - 1.0) * (p.x + p.y - 0.5);
+                    return 2.0 * (1.0 - p.x) * (p.y - 1.0) * (p.x + p.y - 0.5);
                 };
 
                 f[1] = [](const Point &p) -> T {
-                    return 0.5 * p.x * (p.y - 1.0) * (p.y - p.x + 0.5);
+                    return 2.0 * p.x * (p.y - 1.0) * (p.y - p.x + 0.5);
                 };
 
                 f[2] = [](const Point &p) -> T {
-                    return 0.5 * p.x * p.y * (p.x + p.y - 3.0/2.0);
+                    return 2.0 * p.x * p.y * (p.x + p.y - 3.0/2.0);
                 };
 
                 f[3] = [](const Point &p) -> T {
-                    return 0.5 * p.y * (p.x - 1.0) * (p.x - p.y + 0.5);
+                    return 2.0 * p.y * (p.x - 1.0) * (p.x - p.y + 0.5);
                 };
 
                 //edges
                 f[4] = [](const Point &p) -> T {
-                    return (1.0 - p.y) * 2.0 * (p.x - p.x*p.x);
+                    return 4.0 * (1.0 - p.y) * (p.x - p.x*p.x);
                 };
 
                 f[5] = [](const Point &p) -> T {
-                    return p.x * 2.0 * (p.y - p.y*p.y);
+                    return 4.0 * p.x * (p.y - p.y*p.y);
                 };
 
                 f[6] = [](const Point &p) -> T {
-                    return p.y * 2.0 * (p.x - p.x*p.x);
+                    return 4.0 * p.y * (p.x - p.x*p.x);
                 };
 
                 f[7] = [](const Point &p) -> T {
-                    return (1.0 - p.x) * 2.0 * (p.y - p.y*p.y);
+                    return 4.0 * (1.0 - p.x) * (p.y - p.y*p.y);
                 };
 
             }
@@ -299,7 +314,13 @@ namespace moonolith {
 
         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
         {
-           Affine<Quad>::jacobian(*this, J);
+           const auto &p0 = node(0);
+
+           for(int i = 0; i < CoDim; ++i) {
+               const int i_offset = i * Dim;
+                J[i_offset]     = node(1)[i] - p0[i];
+                J[i_offset + 1] = node(3)[i] - p0[i];
+           }
         }
 
         CoPoint &node(const Integer i) override
@@ -339,12 +360,12 @@ namespace moonolith {
         using Point = typename Quad<T, 2, CoDim>::Point;
         static const int NNodes = 4;
         
-        template<int Size>
-        static void points(const std::array<Point, Size> &nodes)
+        template<std::size_t Size>
+        static void points(std::array<Point, Size> &nodes)
         {
             static_assert(Size >= 8, "size must be at least 8");
             
-            Quad<T, 1, CoDim>::points(nodes);
+            Reference<Quad<T, 1, CoDim>>::points(nodes);
             
             //p4
             nodes[4].x = 0.5;
@@ -363,14 +384,7 @@ namespace moonolith {
             nodes[7].y = 0.5;
         }
     };
-
 }
-
-//clean macros
-#undef F_MINUS
-#undef F_PLUS
-#undef D_MINUS
-#undef D_PLUS
 
 
 #endif //MOONOLITH_ELEM_QUAD_HPP

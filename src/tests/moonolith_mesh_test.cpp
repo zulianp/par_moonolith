@@ -2,6 +2,10 @@
 #include "moonolith_affine_transform.hpp"
 #include "moonolith_polygon.hpp"
 #include "moonolith_triangulate.hpp"
+#include "moonolith_elem_checker.hpp"
+#include "moonolith_elem_triangle.hpp"
+#include "moonolith_elem_quad.hpp"
+#include "moonolith_elem_segment.hpp"
 
 #include <iostream>
 
@@ -152,8 +156,22 @@ namespace moonolith {
 		assert(tri[4] == 2);
 		assert(tri[5] == 3);
 	}
-	
 
+	void test_fe()
+	{
+		bool ok = false;
+
+		//P1
+		ok = ElemChecker<Triangle<double, 1>>::check(); assert(ok);
+		ok = ElemChecker<Quad<double, 1>>::check(); 	assert(ok);
+		ok = ElemChecker<Segment<double, 1>>::check(); 	assert(ok);
+
+		//p2
+		ok = ElemChecker<Triangle<double, 2>>::check(); assert(ok);
+		ok = ElemChecker<Quad<double, 2>>::check(); 	assert(ok);
+		ok = ElemChecker<Segment<double, 2>>::check(); 	assert(ok);
+	}
+	
 	void run_mesh_test()
 	{
 		std::cout << "running mesh_test" << std::endl;
@@ -161,6 +179,7 @@ namespace moonolith {
 		test_affine_trafo_3();
 		test_affine_trafo_43();
 		test_triangulate();
+		test_fe();
 	}
 
 }

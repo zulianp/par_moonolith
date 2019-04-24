@@ -5,7 +5,7 @@
 
 namespace moonolith {
 
-    template<typename T, int Order_, int CoDim_>
+    template<typename T, int Order_, int CoDim_ = 1>
     class Segment : public Elem<T, 1, CoDim_> {};
 
     template<typename T_, int CoDim_>
@@ -114,8 +114,8 @@ namespace moonolith {
         using Point = typename Segment<T, 1, CoDim>::Point;
         static const int NNodes = 2;
         
-        template<int Size>
-        static void points(const std::array<Point, Size> &nodes)
+        template<std::size_t Size>
+        static void points(std::array<Point, Size> &nodes)
         {
             static_assert(Size >= 2, "size must be at least 2");
             //p0
@@ -153,11 +153,11 @@ namespace moonolith {
                 };
 
                 f[1] = [](const Point &p, Vector &g) {
-                    g.x = 4.0 - 8.0 * p.x;
+                    g.x = -1.0 + 4.0 * p.x;
                 };
 
                 f[2] = [](const Point &p, Vector &g) {
-                    g.x = -1.0 + 4.0 * p.x;
+                    g.x = 4.0 - 8.0 * p.x;
                 };
             }
 
@@ -174,11 +174,11 @@ namespace moonolith {
                 };
 
                 f[1] = [](const Point &p) -> T {
-                    return 4.0 * p.x - 4.0 * (p.x * p.x);
+                    return -p.x + 2.0 * (p.x * p.x);
                 };
 
                 f[2] = [](const Point &p) -> T {
-                    return -p.x + 2.0 * (p.x * p.x);
+                    return 4.0 * p.x - 4.0 * (p.x * p.x);
                 };
             }
 
@@ -245,8 +245,8 @@ namespace moonolith {
         using Point = typename Segment<T, 1, CoDim>::Point;
         static const int NNodes = 3;
         
-        template<int Size>
-        static void points(const std::array<Point, Size> &nodes)
+        template<std::size_t Size>
+        static void points(std::array<Point, Size> &nodes)
         {
             static_assert(Size >= 3, "size must be at least 3");
             //p0

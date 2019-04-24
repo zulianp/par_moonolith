@@ -71,10 +71,10 @@ namespace moonolith {
             const auto &p0 = elem.node(0);
 
             for(int i = 0; i < CoDim; ++i) {
-                const int i_offset = i * 3;
+                const int i_offset = i * Dim;
 
                 for(int j = 1; j < 3; ++j) {
-                    J[i_offset + j] = elem.node(j)[i] - p0[i];
+                    J[i_offset + j-1] = elem.node(j)[i] - p0[i];
                 }
             }
         }

@@ -245,7 +245,7 @@ namespace moonolith {
             {   
                 // g.x = -3.0 + (4.0 * p.x) + (4.0 * p.y);
                 // g.y = -3.0 + (4.0 * p.y) + (4.0 * p.x);
-                f[0] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                f[0] = [](const Point &, std::array<T, Dim*Dim> &H) {
                     H[0] = 4.0;
                     H[1] = 4.0;
                     H[2] = 4.0;
@@ -254,7 +254,7 @@ namespace moonolith {
 
                 // g.x = (4.0 * p.x) - 1.0;
                 // g.y = 0.0;
-                f[1] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                f[1] = [](const Point &, std::array<T, Dim*Dim> &H) {
                     H[0] = 4.0;
                     H[1] = 0.0;
                     H[2] = 0.0;
@@ -263,7 +263,7 @@ namespace moonolith {
 
                 // g.x = 0.0;
                 // g.y = (4.0 * p.y) - 1.0;
-                f[2] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                f[2] = [](const Point &, std::array<T, Dim*Dim> &H) {
                     H[0] = 0.0;
                     H[1] = 0.0;
                     H[2] = 0.0;
@@ -272,7 +272,7 @@ namespace moonolith {
 
                 // g.x = 4.0 - 8.0 * p.x - 4.0 * p.y;
                 // g.y = -4.0 * p.x;
-                f[3] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                f[3] = [](const Point &, std::array<T, Dim*Dim> &H) {
                     H[0] = 8.0;
                     H[1] = -4.0;
                     H[2] = -4.0;
@@ -281,7 +281,7 @@ namespace moonolith {
 
                 // g.x = (4.0 * p.y);
                 // g.y = (4.0 * p.x);
-                f[4] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                f[4] = [](const Point &, std::array<T, Dim*Dim> &H) {
                     H[0] = 0.0;
                     H[1] = 4.0;
                     H[2] = 4.0;
@@ -290,7 +290,7 @@ namespace moonolith {
 
                 // g.x = -4.0 * p.y;
                 // g.y = 4.0 - 8.0 * p.y - 4.0 * p.x;
-                f[5] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                f[5] = [](const Point &, std::array<T, Dim*Dim> &H) {
                     H[0] = 0.0;
                     H[1] = -4.0;
                     H[2] = -4.0;

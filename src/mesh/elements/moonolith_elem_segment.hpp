@@ -197,17 +197,17 @@ namespace moonolith {
             Hessian()
             {   
                 //g.x = -3.0 + 4.0 * p.x;
-                f[0] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                f[0] = [](const Point &, std::array<T, Dim*Dim> &H) {
                     H[0] = 4.0;
                 };
 
                 //g.x = -1.0 + 4.0 * p.x;
-                f[1] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                f[1] = [](const Point &, std::array<T, Dim*Dim> &H) {
                     H[0] = 4.0;
                 };
 
                 //g.x = 4.0 - 8.0 * p.x;
-                f[2] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                f[2] = [](const Point &, std::array<T, Dim*Dim> &H) {
                     H[0] = -8.0;
                 };
             }   

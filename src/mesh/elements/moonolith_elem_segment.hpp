@@ -107,6 +107,25 @@ namespace moonolith {
         const Grad grad_;
     };
 
+
+    template<typename T, int CoDim>
+    class Reference<Segment<T, 1, CoDim>> {
+    public:
+        using Point = typename Segment<T, 1, CoDim>::Point;
+        static const int NNodes = 2;
+        
+        template<int Size>
+        static void points(const std::array<Point, Size> &nodes)
+        {
+            static_assert(Size >= 2, "size must be at least 2");
+            //p0
+            nodes[0].x = 0.0;
+
+            //p1
+            nodes[1].x = 1.0;
+        }
+    };
+
     template<typename T_, int CoDim_>
     class Segment<T_, 2, CoDim_> final : public Elem<T_, 1, CoDim_> {
     public:
@@ -218,6 +237,27 @@ namespace moonolith {
         std::array<CoPoint, 3> nodes_;
         const Fun  fun_;
         const Grad grad_;
+    };
+
+    template<typename T, int CoDim>
+    class Reference<Segment<T, 2, CoDim>> {
+    public:
+        using Point = typename Segment<T, 1, CoDim>::Point;
+        static const int NNodes = 3;
+        
+        template<int Size>
+        static void points(const std::array<Point, Size> &nodes)
+        {
+            static_assert(Size >= 3, "size must be at least 3");
+            //p0
+            nodes[0].x = 0.0;
+
+            //p1
+            nodes[1].x = 1.0;
+
+            //p2
+            nodes[2].x = 0.5;
+        }
     };
 }
 

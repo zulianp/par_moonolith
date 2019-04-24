@@ -136,6 +136,31 @@ namespace moonolith {
         const Grad grad_;
     };
 
+
+    template<typename T, int CoDim>
+    class Reference<Triangle<T, 1, CoDim>> {
+    public:
+        using Point = typename Triangle<T, 1, CoDim>::Point;
+        static const int NNodes = 3;
+        
+        template<int Size>
+        static void points(const std::array<Point, Size> &nodes)
+        {
+            static_assert(Size >= 3, "size must be at least 3");
+            //p0
+            nodes[0].x = 0.0;
+            nodes[0].y = 0.0;
+
+            //p1
+            nodes[1].x = 1.0;
+            nodes[1].y = 0.0;
+
+            //p2
+            nodes[2].x = 0.0;
+            nodes[2].y = 1.0;
+        }
+    };
+
     template<typename T_, int CoDim_>
     class Triangle<T_, 2, CoDim_> final : public Elem<T_, 2, CoDim_> {
     public:
@@ -282,6 +307,36 @@ namespace moonolith {
         const Fun  fun_;
         const Grad grad_;
     };
+
+
+    template<typename T, int CoDim>
+    class Reference<Triangle<T, 2, CoDim>> {
+    public:
+        using Point = typename Triangle<T, 2, CoDim>::Point;
+        static const int NNodes = 6;
+        
+        template<int Size>
+        static void points(const std::array<Point, Size> &nodes)
+        {
+            static_assert(Size >= 6, "size must be at least 6");
+          
+             Reference<Triangle<T, 1, CoDim>>::points(nodes);
+
+             //p3
+             nodes[3].x = 0.5;
+             nodes[3].y = 0.0;
+
+             //p4
+             nodes[4].x = 0.5;
+             nodes[4].y = 0.5;
+
+             //p5
+             nodes[5].x = 0.0;
+             nodes[5].y = 0.5;
+        }
+    };
+
+
 
 }
 

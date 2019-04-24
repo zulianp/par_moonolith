@@ -133,6 +133,9 @@ namespace moonolith {
 
     };
 
+    template<class Elem>
+    class Reference {};
+
 }
 
 #endif //MOONOLITH_ELEM_HPP

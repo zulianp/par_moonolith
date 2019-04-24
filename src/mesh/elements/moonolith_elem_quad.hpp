@@ -133,6 +133,36 @@ namespace moonolith {
         const Grad grad_;
     };
 
+
+    template<typename T, int CoDim>
+    class Reference<Quad<T, 1, CoDim>> {
+    public:
+        using Point = typename Quad<T, 1, CoDim>::Point;
+        static const int NNodes = 4;
+        
+        template<int Size>
+        static void points(const std::array<Point, Size> &nodes)
+        {
+            static_assert(Size >= 4, "size must be at least 4");
+            //p0
+            nodes[0].x = 0.0;
+            nodes[0].y = 0.0;
+
+            //p1
+            nodes[1].x = 1.0;
+            nodes[1].y = 0.0;
+
+            //p2
+            nodes[2].x = 1.0;
+            nodes[2].y = 1.0;
+
+            //p3
+            nodes[3].x = 0.0;
+            nodes[3].y = 1.0;
+        }
+    };
+
+
     template<typename T_, int CoDim_>
     class Quad<T_, 2, CoDim_> final : public Elem<T_, 2, CoDim_> {
     public:
@@ -155,35 +185,47 @@ namespace moonolith {
         public:
             Grad()
             {
-                // f[0] = [](const Point &p, Vector &g) {
-                //     g.x = -D_3(p.x) + D_2(p.x) + D_B4dx(p.x, p.y);
-                //     g.y = -D_3(p.y) + D_2(p.y) + D_B4dy(p.x, p.y);
-                // };
+                //corners
+                f[0] = [](const Point &p, Vector &g) {
+                    g.x = 0.5 * (0.5 + p.y) * (p.y - 1.0);
+                    g.y = 0.5 * (0.5 + p.x) * (1.0 - p.x);
+                };
 
-                // f[1] = [](const Point &p, Vector &g) {
-                //     g.x = D_2(p.x) - 1.0;
-                //     g.y = 0.0;
-                // };
+                f[1] = [](const Point &p, Vector &g) {
+                    g.x = 0.5 * (p.y - 1.) * (p.x*p.y - 3.0/2.0 * p.x + p.y + 0.5);
+                    g.y = 0.5 * p.x * (1.0 - p.x + 0.5);
+                };
 
-                // f[2] = [](const Point &p, Vector &g) {
-                //     g.x = 0.0;
-                //     g.y = D_2(p.y) - 1.0;
-                // };
+                f[2] = [](const Point &p, Vector &g) {
+                    g.x = 0.5 * p.y * (-0.5 * p.x + p.x * (1.0 + p.y) - 3.0/2.0);
+                    g.y = 0.5 * p.x * (-0.5 * p.y + p.y * (1.0 + p.x) - 3.0/2.0);
+                };
 
-                // f[3] = [](const Point &p, Vector &g) {
-                //     g.x = D_4(p.x) - D_4XX(p.x) - D_B4dx(p.x, p.y);
-                //     g.y = D_B4dy(p.x, p.y);
-                // };
+                f[3] = [](const Point &p, Vector &g) {
+                    g.x = 0.5 * p.y * (p.x - 1.0) * (1.0 - p.y + 0.5);
+                    g.y = 0.5 * (p.x - 1.0) * (p.x - 0.5 * p.y + p.y * (p.x - 1.0));
+                };
 
-                // f[4] = [](const Point &p, Vector &g) {
-                //     g.x = D_B4dx(p.x, p.y);
-                //     g.y = D_B4dy(p.x, p.y);
-                // };
+                //edges
+                f[4] = [](const Point &p, Vector &g) {
+                    g.x = 2.0 * (1.0 - p.y) * (1.0 - 2.0 * p.x);
+                    g.y = 0.0;
+                };
 
-                // f[5] = [](const Point &p, Vector &g) {
-                //     g.x = D_B4dx(p.x, p.y);
-                //     g.y = D_4(p.y) - D_B4dy(p.x, p.y) - D_4XX(p.y);
-                // };
+                f[5] = [](const Point &p, Vector &g) {
+                    g.x = 0.0;
+                    g.y = 2.0 * p.x * (1.0 - 2.0 * p.y);
+                };
+
+                f[6] = [](const Point &p, Vector &g) {
+                    g.x = 2.0 * p.y * (1.0 - 2.0 * p.x);
+                    g.y = 0.0;
+                };
+
+                 f[7] = [](const Point &p, Vector &g) {
+                    g.x = 2.0 * (1.0 - p.x) * (1.0 - 2.0 * p.y);
+                    g.y = 0.0;
+                };
             }
 
             std::array<std::function<void (const Point &, Vector &)>, 8> f;
@@ -194,9 +236,7 @@ namespace moonolith {
 
             Fun()
             {
-
                 //corners
-
                 f[0] = [](const Point &p) -> T {
                     return 0.5 * (1.0 - p.x) * (p.y - 1.0) * (p.x + p.y - 0.5);
                 };
@@ -214,7 +254,6 @@ namespace moonolith {
                 };
 
                 //edges
-
                 f[4] = [](const Point &p) -> T {
                     return (1.0 - p.y) * 2.0 * (p.x - p.x*p.x);
                 };
@@ -292,6 +331,37 @@ namespace moonolith {
         std::array<CoPoint, 8> nodes_;
         const Fun  fun_;
         const Grad grad_;
+    };
+
+    template<typename T, int CoDim>
+    class Reference<Quad<T, 2, CoDim>> {
+    public:
+        using Point = typename Quad<T, 2, CoDim>::Point;
+        static const int NNodes = 4;
+        
+        template<int Size>
+        static void points(const std::array<Point, Size> &nodes)
+        {
+            static_assert(Size >= 8, "size must be at least 8");
+            
+            Quad<T, 1, CoDim>::points(nodes);
+            
+            //p4
+            nodes[4].x = 0.5;
+            nodes[4].y = 0.0;
+
+            //p5
+            nodes[5].x = 1.0;
+            nodes[5].y = 0.5;
+
+            //p6
+            nodes[6].x = 0.5;
+            nodes[6].y = 1.0;
+
+            //p7
+            nodes[7].x = 0.0;
+            nodes[7].y = 0.5;
+        }
     };
 
 }

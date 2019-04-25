@@ -268,8 +268,8 @@ namespace moonolith {
 		ray.o.x = 0.1;
 		ray.o.y = 0.1;
 
-		ray.dir.x = 0.2;
-		ray.dir.y = 0.2;
+		ray.dir.x = 0.4;
+		ray.dir.y = 0.4;
 		ray.dir.z = 1.;
 		ray.dir /= length(ray.dir);
 
@@ -279,8 +279,8 @@ namespace moonolith {
 		Reference<E>::points(ref_nodes);
 
 		for(int i = 0; i < E::NNodes; ++i) {
-			e.node(i).x = ref_nodes[i].x;
-			e.node(i).y = ref_nodes[i].y;
+			e.node(i).x = ref_nodes[i].x * 2.0;
+			e.node(i).y = ref_nodes[i].y * 2.0;
 		}
 
 		e.node(0).z = 1.0; 

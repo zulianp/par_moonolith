@@ -9,6 +9,13 @@ namespace moonolith {
 	class Ray {
 	public:
 		Vector<T, Dim> o, dir;
+
+        inline void make(const T t, Vector<T, Dim> &p) const
+        {
+            p = dir;
+            p *= t;
+            p += o;
+        }
 	};
 
 }

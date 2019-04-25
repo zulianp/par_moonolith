@@ -11,14 +11,16 @@ namespace moonolith {
 	template<typename T, int Dim, int CoDim = Dim>
 	class Transform {
 	public:
-		using Vector  = moonolith::Vector<T, CoDim>;
-		using CoPoint = moonolith::Vector<T, CoDim>;
-		using Point   = moonolith::Vector<T, Dim>;
+		using Vector   = moonolith::Vector<T, Dim>;
+		using CoVector = moonolith::Vector<T, CoDim>;
+
+		using CoPoint  = moonolith::Vector<T, CoDim>;
+		using Point    = moonolith::Vector<T, Dim>;
 
 		virtual ~Transform() {}
 
-		virtual bool apply(const Point &in, CoPoint &out) const = 0;
-		virtual bool apply_inverse(const CoPoint &in, Point &out) const = 0;
+		virtual bool apply(const Point &in, CoPoint &out) = 0;
+		virtual bool apply_inverse(const CoPoint &in, Point &out) = 0;
 	};
 
 	template<typename T, int CoDim>
@@ -30,16 +32,16 @@ namespace moonolith {
 
 		virtual ~Transform() {}
 
-		virtual bool apply(const Point &in, CoPoint &out) const = 0;
-		virtual bool apply_inverse(const CoPoint &in, Point &out) const = 0;
+		virtual bool apply(const Point &in, CoPoint &out) = 0;
+		virtual bool apply_inverse(const CoPoint &in, Point &out) = 0;
 
-		virtual bool apply(const T &in, CoPoint &out) const
+		virtual bool apply(const T &in, CoPoint &out)
 		{
 			Point in_p = {in};
 			return apply(in_p, out);
 		}
 
-		virtual bool apply_inverse(const CoPoint &in, T &out) const
+		virtual bool apply_inverse(const CoPoint &in, T &out)
 		{
 			Point out_p;
 			bool ok = apply_inverse(in, out_p);

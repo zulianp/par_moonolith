@@ -8,8 +8,11 @@ namespace moonolith {
 	template<typename T, int Dim, int CoDim = Dim>
 	class Shape {
 	public:
-        using CoPoint = moonolith::Vector<T, Dim>;
-        using Point = moonolith::Vector<T, Dim>;
+        using CoPoint = moonolith::Vector<T, CoDim>;
+        using Point   = moonolith::Vector<T, Dim>;
+
+        using CoVector = moonolith::Vector<T, CoDim>;
+        using Vector   = moonolith::Vector<T, Dim>;
 
 		virtual ~Shape() {}
 

@@ -181,16 +181,19 @@ namespace moonolith {
             IsoParametric<Quad>::point(*this, p, q);
         }
 
-        Quad() {}
+        Quad() : is_affine_(false) {}
 
-        bool is_affine() const override { return true; }
-
+        bool is_affine() const override { return is_affine_; }
+        void set_affine(const bool val) {
+            is_affine_ = val;
+        }
 
     private:
         std::array<CoPoint, 4> nodes_;
         const Fun  fun_;
         const Grad grad_;
         const Hessian hessian_;
+        bool is_affine_;
     };
 
 

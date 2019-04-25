@@ -20,7 +20,7 @@ namespace moonolith {
 		using Point = moonolith::Vector<T, Dim>;
 		using CoPoint = moonolith::Vector<T, CoDim>;
 
-		bool apply(const Point &in, CoPoint &out) const override
+		bool apply(const Point &in, CoPoint &out) override
 		{
 			for(int i = 0; i < CoDim; ++i) {
 				const auto offset = i * Dim;
@@ -64,7 +64,7 @@ namespace moonolith {
 			}
 		}
 
-		bool apply_inverse(const CoPoint &in, Point &out) const override
+		bool apply_inverse(const CoPoint &in, Point &out) override
 		{
 			for(int i = 0; i < Dim; ++i) {
 				const auto offset = i * CoDim;
@@ -90,7 +90,7 @@ namespace moonolith {
 		using Vector = moonolith::Vector<T, Dim>;
 		using Point = moonolith::Vector<T, Dim>;
 
-		bool apply(const Point &in, Point &out) const override
+		bool apply(const Point &in, Point &out) override
 		{
 			for(int i = 0; i < Dim; ++i) {
 				const auto offset = i * Dim;
@@ -134,7 +134,7 @@ namespace moonolith {
 			}
 		}
 
-		bool apply_inverse(const Point &in, Point &out) const override
+		bool apply_inverse(const Point &in, Point &out) override
 		{
 			for(int i = 0; i < Dim; ++i) {
 				const auto offset = i * Dim;
@@ -573,6 +573,45 @@ namespace moonolith {
 		}
 	}
 
+	template<typename T, std::size_t Rows, std::size_t Cols> 
+	void mat_vec_mul(
+		const std::array<T, Rows*Cols> &mat,
+		const Vector<T, Cols> &in,
+		 Vector<T, Rows> &out
+		)
+	{
+		for(std::size_t i = 0; i < Rows; ++i) {
+			auto offset_i = i * Cols;
+
+			auto &val = out[i];
+			val = 0.0;
+			
+			for(std::size_t j = 0; j < Cols; ++j) {
+				val += mat[offset_i + j] * in[j];
+			}
+		}
+	}
+
+	template<typename T, std::size_t Rows, std::size_t Cols> 
+	void mat_T_vec_mul(
+		const std::array<T, Rows*Cols> &mat,
+		const Vector<T, Rows> &in,
+		 Vector<T, Cols> &out
+		)
+	{
+		for(std::size_t j = 0; j < Cols; ++j) {
+			// auto offset_i = i * Cols;
+
+			auto &val = out[j];
+			val = 0.0;
+			
+			for(std::size_t i = 0; i < Rows; ++i) {
+				auto offset_i = i * Cols;
+				val += mat[offset_i + j] * in[i];
+			}
+		}
+	}
+
 
 	template<typename T, std::size_t Rows, std::size_t N, std::size_t Cols> 
 	void mat_mat_T_mul(
@@ -621,6 +660,34 @@ namespace moonolith {
 		mat_mat_T_mul<T, Cols, Cols, Rows>(A_inv, in, out);
 		return true;
 	}
+
+	template<typename T, std::size_t Rows, std::size_t Cols>
+	class PseudoInvert {
+	public:
+		bool apply(const std::array<T, Rows*Cols> &in, std::array<T, Cols*Rows> &out)
+		{
+			mat_T_mat_mul<T, Rows, Cols>(in, A);
+
+			if(!invert(A, A_inv)) {
+				return false;
+			}
+
+			mat_mat_T_mul<T, Cols, Cols, Rows>(A_inv, in, out);
+			return true;
+		}
+
+	private:
+		std::array<T, Cols * Cols> A, A_inv;
+	};
+
+	template<typename T, std::size_t N>
+	class PseudoInvert<T, N, N> {
+	public:
+		static bool apply(const std::array<T, N*N> &in, std::array<T, N*N> &out)
+		{
+			return invert(in, out);
+		}
+	};
 
 	template<typename T>
 	bool make(

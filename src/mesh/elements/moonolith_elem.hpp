@@ -118,6 +118,8 @@ namespace moonolith {
             }
         }
 
+
+        // c := dot(nodes, dir)
         inline static void directional_second_derivative(
             Elem &elem,
             const Point &p,

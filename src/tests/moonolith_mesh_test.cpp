@@ -6,6 +6,7 @@
 #include "moonolith_elem_triangle.hpp"
 #include "moonolith_elem_quad.hpp"
 #include "moonolith_elem_segment.hpp"
+#include "moonolith_elem_shape.hpp"
 
 #include <iostream>
 
@@ -171,6 +172,133 @@ namespace moonolith {
 		ok = ElemChecker<Quad<double, 2>>::check(); 	assert(ok);
 		ok = ElemChecker<Segment<double, 2>>::check(); 	assert(ok);
 	}
+
+	void test_elem_shape_simple()
+	{
+		using Point = moonolith::Vector<double, 2>;
+		using CoPoint = moonolith::Vector<double, 3>;
+		using E = moonolith::Quad<double, 1, 3>;
+
+		Ray<double, 3> ray;
+		ray.o.x = 0.0;
+		ray.o.y = 0.5;
+		ray.dir.z = 1.;
+
+		E e;
+
+		std::array<Point, E::NNodes> ref_nodes;
+		Reference<E>::points(ref_nodes);
+
+		for(int i = 0; i < E::NNodes; ++i) {
+			e.node(i).x = ref_nodes[i].x;
+			e.node(i).y = ref_nodes[i].y;
+		}
+
+		e.node(0).z = 1.0; 
+		e.node(1).z = 3.0; 
+		e.node(2).z = 1.0; 
+		e.node(3).z = 3.0; 
+
+		// e.set_affine(true);
+		ElemShape<E> shape(e, 1e-10, 100, 1e-6, true);
+
+		double t = 0.0;
+		Point x;
+		bool ok = shape.intersect(ray, t, x); assert(ok);
+		CoPoint global_x;
+
+		ray.make(t, global_x);
+		assert(approxeq(t, 2.0, 1e-7));
+
+		Point expected(0.0, 0.5);
+		assert(approxeq(expected, x, 1e-7));
+	}
+
+	void test_elem_shape()
+	{
+		using Point = moonolith::Vector<double, 2>;
+		using CoPoint = moonolith::Vector<double, 3>;
+		using E = moonolith::Triangle<double, 2, 3>;
+
+		Ray<double, 3> ray;
+		ray.o.x = 0.5;
+		ray.o.y = 0.5;
+		ray.dir.z = 1.;
+
+		E e;
+
+		std::array<Point, E::NNodes> ref_nodes;
+		Reference<E>::points(ref_nodes);
+
+		for(int i = 0; i < E::NNodes; ++i) {
+			e.node(i).x = ref_nodes[i].x;
+			e.node(i).y = ref_nodes[i].y;
+		}
+
+		e.node(0).z = 1.0; 
+		e.node(1).z = 3.0; 
+		e.node(2).z = 1.0; 
+		e.node(3).z = 2.0; 
+		e.node(4).z = 2.0; 
+		e.node(5).z = 2.0; 
+
+		// e.set_affine(true);
+		ElemShape<E> shape(e, 1e-10, 100, 1e-6, true);
+
+		double t = 0.0;
+		Point x;
+		bool ok = shape.intersect(ray, t, x); assert(ok);
+		CoPoint global_x;
+
+		ray.make(t, global_x);
+		assert(approxeq(t, 2.0, 1e-7));
+
+		Point expected(0.5, 0.5);
+		assert(approxeq(expected, x, 1e-7));
+	}
+
+
+	void test_elem_shape_difficult()
+	{
+		using Point = moonolith::Vector<double, 2>;
+		using CoPoint = moonolith::Vector<double, 3>;
+		using E = moonolith::Triangle<double, 2, 3>;
+
+		Ray<double, 3> ray;
+		ray.o.x = 0.1;
+		ray.o.y = 0.1;
+
+		ray.dir.x = 0.2;
+		ray.dir.y = 0.2;
+		ray.dir.z = 1.;
+		ray.dir /= length(ray.dir);
+
+		E e;
+
+		std::array<Point, E::NNodes> ref_nodes;
+		Reference<E>::points(ref_nodes);
+
+		for(int i = 0; i < E::NNodes; ++i) {
+			e.node(i).x = ref_nodes[i].x;
+			e.node(i).y = ref_nodes[i].y;
+		}
+
+		e.node(0).z = 1.0; 
+		e.node(1).z = 3.0; 
+		e.node(2).z = 1.0; 
+		e.node(3).z = 2.0; 
+		e.node(4).z = 2.0; 
+		e.node(5).z = 2.0; 
+
+		// e.set_affine(true);
+		ElemShape<E> shape(e, 1e-10, 100, 1e-6, true);
+
+		double t = 0.0;
+		Point x;
+		bool ok = shape.intersect(ray, t, x); assert(ok);
+		CoPoint global_x;
+		ray.make(t, global_x);
+	}
 	
 	void run_mesh_test()
 	{
@@ -180,6 +308,9 @@ namespace moonolith {
 		test_affine_trafo_43();
 		test_triangulate();
 		test_fe();
+		test_elem_shape_simple();
+		test_elem_shape();
+		test_elem_shape_difficult();
 	}
 
 }

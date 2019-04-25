@@ -26,38 +26,6 @@ namespace moonolith {
 
     private:
 
-        class Grad final {
-        public:
-            Grad()
-            {
-                //f:= (1.0 - p.x) * (1.0 - p.y)
-                f[0] = [](const Point &p, Vector &g) {
-                   g.x = -(1.0 - p.y);
-                   g.y = -(1.0 - p.x);
-                };
-
-                //f:= p.x * (1.0 - p.y)
-                f[1] = [](const Point &p, Vector &g) {
-                   g.x = (1.0 - p.x);
-                   g.y = -p.x;
-                };
-
-                //f := p.x * p.y
-                f[2] = [](const Point &p, Vector &g) {
-                    g.x = p.y;
-                    g.y = p.x;
-                };
-
-                //f := (1.0 - p.x) * p.y
-                f[3] = [](const Point &p, Vector &g) {
-                    g.x = -1.0 * p.y;
-                    g.y = (1.0 - p.x);
-                };
-            }
-
-            std::array<std::function<void (const Point &, Vector &)>, 4> f;
-        };
-
         class Fun final {
         public:
 
@@ -83,6 +51,86 @@ namespace moonolith {
             std::array<std::function<T (const Point &)>, 4> f;
         };
 
+        class Grad final {
+        public:
+            Grad()
+            {
+                //f:= (1.0 - p.x) * (1.0 - p.y)
+                f[0] = [](const Point &p, Vector &g) {
+                   g.x = p.y - 1.0;
+                   g.y = p.x - 1.0;
+                };
+
+                //f:= p.x * (1.0 - p.y)
+                f[1] = [](const Point &p, Vector &g) {
+                   g.x = 1.0 - p.y;
+                   g.y = -p.x;
+                };
+
+                //f := p.x * p.y
+                f[2] = [](const Point &p, Vector &g) {
+                    g.x = p.y;
+                    g.y = p.x;
+                };
+
+                //f := (1.0 - p.x) * p.y
+                f[3] = [](const Point &p, Vector &g) {
+                    g.x = -p.y;
+                    g.y = 1.0 - p.x;
+                };
+            }
+
+            std::array<std::function<void (const Point &, Vector &)>, 4> f;
+        };
+
+        
+        class Hessian final {
+        public:
+            Hessian()
+            {   
+                // f:= (1.0 - p.x) * (1.0 - p.y)
+                // g.x = p.y - 1.0;
+                // g.y = p.x - 1.0;
+                f[0] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                    H[0] = 0.0;
+                    H[1] = 1.0;
+                    H[2] = 1.0;
+                    H[3] = 0.0;
+                };
+
+                //f:= p.x * (1.0 - p.y)
+                // g.x = 1.0 - p.y;
+                // g.y = -p.x;
+                f[1] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                   H[0] = 0.0;
+                   H[1] = -1.0;
+                   H[2] = -1.0;
+                   H[3] = 0.0;
+                };
+
+                // g.x = p.y;
+                // g.y = p.x;
+                f[2] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                  H[0] = 0.0;
+                  H[1] = 1.0;
+                  H[2] = 1.0;
+                  H[3] = 0.0;
+                };
+
+                //f := (1.0 - p.x) * p.y
+                // g.x = -p.y;
+                // g.y =  1.0 - p.x;
+                f[3] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                   H[0] = 0.0;
+                   H[1] = -1.0;
+                   H[2] = -1.0;
+                   H[3] = 0.0;
+                };
+            }
+
+            std::array<std::function<void (const Point &, std::array<T, Dim*Dim> &)>, 4> f;
+        };
+
     public:
 
         T fun(const Integer i, const Point &p) override
@@ -94,6 +142,12 @@ namespace moonolith {
         {
             grad_.f[i](p, g);
         }
+
+        void hessian(const Integer i, const Point &p, std::array<T, Dim*Dim> &H)
+        {
+            hessian_.f[i](p, H);
+        }
+
 
         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
         {
@@ -136,6 +190,7 @@ namespace moonolith {
         std::array<CoPoint, 4> nodes_;
         const Fun  fun_;
         const Grad grad_;
+        const Hessian hessian_;
     };
 
 
@@ -185,6 +240,50 @@ namespace moonolith {
         using CoPoint = moonolith::Vector<T, CoDim>;
 
     private:
+
+        class Fun final {
+        public:
+
+            Fun()
+            {
+                //corners
+                f[0] = [](const Point &p) -> T {
+                    return 2.0 * (1.0 - p.x) * (p.y - 1.0) * (p.x + p.y - 0.5);
+                };
+
+                f[1] = [](const Point &p) -> T {
+                    return 2.0 * p.x * (p.y - 1.0) * (p.y - p.x + 0.5);
+                };
+
+                f[2] = [](const Point &p) -> T {
+                    return 2.0 * p.x * p.y * (p.x + p.y - 3.0/2.0);
+                };
+
+                f[3] = [](const Point &p) -> T {
+                    return 2.0 * p.y * (p.x - 1.0) * (p.x - p.y + 0.5);
+                };
+
+                //edges
+                f[4] = [](const Point &p) -> T {
+                    return 4.0 * (1.0 - p.y) * (p.x - p.x*p.x);
+                };
+
+                f[5] = [](const Point &p) -> T {
+                    return 4.0 * p.x * (p.y - p.y*p.y);
+                };
+
+                f[6] = [](const Point &p) -> T {
+                    return 4.0 * p.y * (p.x - p.x*p.x);
+                };
+
+                f[7] = [](const Point &p) -> T {
+                    return 4.0 * (1.0 - p.x) * (p.y - p.y*p.y);
+                };
+
+            }
+
+            std::array<std::function<T (const Point &)>, 8> f;
+        };
 
         class Grad final {
         public:
@@ -246,48 +345,104 @@ namespace moonolith {
             std::array<std::function<void (const Point &, Vector &)>, 8> f;
         };
 
-        class Fun final {
-        public:
 
-            Fun()
+
+        class Hessian final {
+        public:
+            Hessian()
             {
                 //corners
-                f[0] = [](const Point &p) -> T {
-                    return 2.0 * (1.0 - p.x) * (p.y - 1.0) * (p.x + p.y - 0.5);
+                //g.x = -3.0 + p.x * (4.0 - 4.0 * p.y) + 5.0 * p.y - 2.0 * p.y * p.y;
+                //g.y = -3.0 + p.x * (5.0 - 4.0 * p.y) + 4.0 * p.y - 2.0 * p.x * p.x;
+                f[0] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                    const auto xy = -4.0 * p.x + 5.0 - 4.0 * p.y;
+
+                    H[0] = (4.0 - 4.0 * p.y);
+                    H[1] = xy;
+                    H[2] = xy;
+                    H[3] = p.x + 4.0;
                 };
 
-                f[1] = [](const Point &p) -> T {
-                    return 2.0 * p.x * (p.y - 1.0) * (p.y - p.x + 0.5);
+                //g.x = -1.0 + p.x * (4.0 - 4.0 * p.y) - p.y + 2 * p.y*p.y;
+                //g.y = p.x * (-1.0 - 2.0 * p.x + 4.0 * p.y);
+                f[1] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                    const auto xy = 4.0 * (p.y - p.x) - 1;
+
+                    H[0] = (4.0 - 4.0 * p.y);
+                    H[1] = xy;
+                    H[2] = xy;
+                    H[3] = p.x + 4.0;
                 };
 
-                f[2] = [](const Point &p) -> T {
-                    return 2.0 * p.x * p.y * (p.x + p.y - 3.0/2.0);
+                //g.x = 2.0 * x * y + 2.0 * y * (-1.5 + x + y);
+                //g.y = 2.0 * x * (-1.5 + x + 2.0 * y);
+                f[2] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                    const auto xy = 4.0 * (p.x + p.y) - 3;
+
+                    H[0] = 4.0 * p.y;
+                    H[1] = xy;
+                    H[2] = xy;
+                    H[3] = 4.0 * p.x;
                 };
 
-                f[3] = [](const Point &p) -> T {
-                    return 2.0 * p.y * (p.x - 1.0) * (p.x - p.y + 0.5);
+                //g.x = (-1.0 + 4.0 * x - 2.0 * y) * y;
+                //g.y = -1.0 + 2.0 * x * x + x * (-1.0 - 4.0 * y) + 4.0 * y;
+                f[3] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                    const auto xy = 4.0 * (p.x - p.y) - 1;
+
+                    H[0] = 4.0 * p.y;
+                    H[1] = xy;
+                    H[2] = xy;
+                    H[3] = 4.0 - 4.0 * p.x;
                 };
 
                 //edges
-                f[4] = [](const Point &p) -> T {
-                    return 4.0 * (1.0 - p.y) * (p.x - p.x*p.x);
+                //g.x = 8.0 * (-0.5 + x) * (-1. + y);
+                //g.y = 4.0 * (-1.0 + x) * x;
+                f[4] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                    const auto xy = 8.0 * p.x - 4.0;
+
+                    H[0] = 8.0 * p.y - 8.0;
+                    H[1] = xy;
+                    H[2] = xy;
+                    H[3] = 0.0;
                 };
 
-                f[5] = [](const Point &p) -> T {
-                    return 4.0 * p.x * (p.y - p.y*p.y);
+                //g.x = 4.0 * (y - y*y);
+                //g.y = 4.0 * x * (1.0 - 2.0 * y);
+                f[5] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                    const auto xy = 4.0 - 8*p.y;
+
+                    H[0] = 0.0;
+                    H[1] = xy;
+                    H[2] = xy;
+                    H[3] = -4.0 * p.x;
                 };
 
-                f[6] = [](const Point &p) -> T {
-                    return 4.0 * p.y * (p.x - p.x*p.x);
+                //g.x = 4.0 * y * (1.0 - 2.0 * x);
+                //g.y = 4.0 * (x - x*x);
+                f[6] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                    const auto xy = 4.0 - 8*p.x;
+
+                    H[0] = -4.0 * p.y;
+                    H[1] = xy;
+                    H[2] = xy;
+                    H[3] = 0.0;
                 };
 
-                f[7] = [](const Point &p) -> T {
-                    return 4.0 * (1.0 - p.x) * (p.y - p.y*p.y);
-                };
+                //g.x = 4.0 * (-1.0 + p.y) * p.y;
+                //g.y = 8.0 * (-1.0 + p.x) * (-0.5 + p.y);
+                f[7] = [](const Point &p, std::array<T, Dim*Dim> &H) {
+                    const auto xy = 8.0 * p.y - 4.0;
 
+                    H[0] = 0.0;
+                    H[1] = xy;
+                    H[2] = xy;
+                    H[3] = 8.0 * p.x - 8.0;
+                };
             }
 
-            std::array<std::function<T (const Point &)>, 8> f;
+            std::array<std::function<void (const Point &, std::array<T, Dim*Dim> &)>, 8> f;
         };
 
     public:
@@ -300,6 +455,11 @@ namespace moonolith {
         void grad(const Integer i, const Point &p, Vector &g) override
         {
             grad_.f[i](p, g);
+        }
+
+        void hessian(const Integer i, const Point &p, std::array<T, Dim*Dim> &H)
+        {
+            hessian_.f[i](p, H);
         }
 
         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
@@ -352,6 +512,7 @@ namespace moonolith {
         std::array<CoPoint, 8> nodes_;
         const Fun  fun_;
         const Grad grad_;
+        const Hessian hessian_;
     };
 
     template<typename T, int CoDim>

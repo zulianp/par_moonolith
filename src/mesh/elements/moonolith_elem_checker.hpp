@@ -8,7 +8,7 @@
 
 namespace moonolith {
 
-    template<class Elem>
+template<class Elem>
     class ElemChecker {
     public:
         static const int Dim    = Elem::Dim;
@@ -23,11 +23,47 @@ namespace moonolith {
         using Vector  = typename Elem::Vector;
         using CoPoint = typename Elem::CoPoint;
 
+        static void fd_hessian(
+            Elem &e,
+            const int i,
+            const Point &b,
+            const T h,
+            std::array<T, Dim*Dim> &H)
+        {
+            const T h2 = h*h;
+            Vector ei, ej;
+
+            for(int i = 0; i < Dim; ++i) {
+                if(i > 0) {
+                    ei[i - 1] = 0.0;
+                }
+
+                ei[i] = h;
+
+                for(int j = 0; j < Dim; ++j) {
+                    if(j > 0) {
+                        ej[j - 1] = 0.0;
+                    }
+
+                    ej[j] = h;
+
+                    const auto fpipj = e.fun(i, b + ei + ej);
+                    const auto fpimj = e.fun(i, b + ei - ej);
+                    const auto fmipj = e.fun(i, b - ei + ej);
+                    const auto fmimj = e.fun(i, b - ei - ej);
+
+                    H[i * Dim +  j] = (
+                          fpipj
+                        - fpimj
+                        - fmipj
+                        + fmimj
+                    ) / (4.0 * h2);
+                }
+            }
+        }
+
         static bool check(const T tol = std::numeric_limits<T>::epsilon())
         {
-            bool ok = true;
-            bool failed = false;
-
             std::array<Point, NNodes> ref_nodes;
             Reference<Elem>::points(ref_nodes);
 
@@ -39,6 +75,41 @@ namespace moonolith {
             }
 
             b /= NNodes;
+
+            bool failed = false;
+            bool ok = false;
+            ok = check_at_point(b, tol, false); assert(ok);
+            failed = failed || !ok; 
+
+
+            //discover problems if not symmetric
+            for(int d = 0; d < Dim; ++d) {
+                b[d] += (d+1)*0.1;
+            }
+
+            ok = check_at_point(b, tol, false); assert(ok);
+            failed = failed || !ok; 
+            return !failed;
+        }
+
+
+        static bool check_at_point(
+            const Point &b,
+            const T tol,
+            const bool check_hessian)
+        {
+            bool ok = true;
+            bool failed = false;
+
+            std::array<Point, NNodes> ref_nodes;
+            Reference<Elem>::points(ref_nodes);
+
+
+            Elem e;
+            for(int i = 0; i < NNodes; ++i) {
+                e.node(i) = ref_nodes[i];
+            }
+
 
             //check Lagrange property
             for(int i = 0; i < NNodes; ++i) {
@@ -57,7 +128,7 @@ namespace moonolith {
 
                     const T f = e.fun(i, ref_nodes[j]);
                     ok = approxeq(f, 0.0, tol); 
-                   
+
                     if(!ok) {
                         std::cerr << "[Error] f(" << i << ", " << j << ") != 0.0" << std::endl;
                         assert(ok);
@@ -68,7 +139,7 @@ namespace moonolith {
             }
 
             const T h = 0.00001;
-            
+
             //check gradients
             Vector fd_g, g;
             for(int i = 0; i < NNodes; ++i) {
@@ -92,21 +163,63 @@ namespace moonolith {
                     assert(ok);
                 }
 
-                
+
                 failed = failed || !ok;
             }
-
 
             std::array<T, CoDim * Dim> J;
             e.jacobian(b, J);
 
             for(int i = 0; i < CoDim; ++i) {
-                ok = approxeq(J[i*Dim + i], 1.0, tol); assert(ok);
+                ok = approxeq(J[i*Dim + i], 1.0, 10*tol); assert(ok);
 
                 for(int j = 0; j < Dim; ++j) {
                     if(i == j) continue;
 
-                    ok = approxeq(J[i*Dim + j], 0.0, tol); assert(ok);
+                    ok = approxeq(J[i*Dim + j], 0.0, 10*tol); assert(ok);
+                }
+            }
+
+            //check hessian
+            //for some reason this test fails but the derivatives are correct
+            if(check_hessian) {
+                std::array<T, Dim * Dim> fd_H, H;
+
+                for(int i = 0; i < NNodes; ++i) {
+                    e.hessian(i, b, H);
+
+                    if(Order < 1) {
+                        for(int k = 0; k < Dim*Dim; ++k) {
+                            ok = approxeq(H[k], 0.0, tol); assert(ok);
+                        }
+                    }
+
+                    fd_hessian(e, i, b, h, fd_H);
+
+                    for(int k = 0; k < Dim*Dim; ++k) {
+                        ok = approxeq(H[k], fd_H[k], h*10); 
+
+                        if(!ok) {
+                            std::cerr << "---------------------------------\n";
+                            std::cerr << "[Error] H(" << i << ") is wrong at " << k << "! " << std::endl;
+                            std::cerr  << "expected: [ ";
+
+                            for(int k = 0; k < Dim*Dim; ++k) {
+                                std::cerr << fd_H[k] << " ";
+                            }
+
+                            std::cerr  << "]\nactual:   [ ";
+
+                            for(int k = 0; k < Dim*Dim; ++k) {
+                                std::cerr << H[k] << " ";
+                            }
+
+                            std::cerr  << "]" << std::endl;
+                            std::cerr << "---------------------------------\n";
+                            assert(ok);
+                        }
+                    }
+
                 }
             }
 

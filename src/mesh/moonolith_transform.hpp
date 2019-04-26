@@ -26,7 +26,9 @@ namespace moonolith {
 	template<typename T, int CoDim>
 	class Transform<T, 1, CoDim> {
 	public:
-		using Vector  = moonolith::Vector<T, CoDim>;
+		using Vector   = moonolith::Vector<T, 1>;
+		using CoVector = moonolith::Vector<T, CoDim>;
+
 		using CoPoint = moonolith::Vector<T, CoDim>;
 		using Point   = moonolith::Vector<T, 1>;
 

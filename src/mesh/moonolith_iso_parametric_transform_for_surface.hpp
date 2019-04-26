@@ -29,7 +29,7 @@ namespace moonolith {
 
         inline bool apply(const Point &in, CoPoint &out) override 
         {
-            elem_.point(in, out);
+            elem_->point(in, out);
             return true;
         }
 
@@ -50,11 +50,11 @@ namespace moonolith {
             //temp_out initialized here
             affine_apply_inverse(in, out);
 
-            if(elem_.is_affine()) {
+            if(elem_->is_affine()) {
                 return true;
             }
 
-            elem_.point(out, f_in);
+            elem_->point(out, f_in);
             g = in - f_in;
             auto len_g = length(g);
 
@@ -64,7 +64,7 @@ namespace moonolith {
 
             auto diff = 1e6;
             for(Integer i = 0; i < max_it_; ++i) {
-                elem_.point(out, f_in);
+                elem_->point(out, f_in);
                 g = in - f_in;
                 
                 this->jacobian(out, augmented_J);
@@ -116,20 +116,22 @@ namespace moonolith {
             const Integer max_it = 10000,
             const T accept_tol = 1e-6,
             const bool verbose = false)
-        : elem_(elem),
+        : elem_(&elem),
           surface_normal_(surface_normal),
           tol_(tol), max_it_(max_it), accept_tol_(accept_tol), verbose_(verbose)
         {
-            elem_.affine_approx_jacobian(J);
-            b = elem_.node(0);
-            augment_jacobian(J, surface_normal, augmented_J);
-            p_inv.apply(augmented_J, augmented_J_inv);
-            mat_vec_mul<T, CoDim, CoDim>(augmented_J_inv, b, b_inv);
-            b_inv *= -1.0;
+            init_aux();
+        }
+
+        void init(Elem &elem, const CoVector &surface_normal)
+        {
+            elem_ = &elem;
+            surface_normal_ = surface_normal;
+            init_aux();
         }
 
     private:
-        Elem &elem_;
+        Elem *elem_;
         CoVector surface_normal_;
         T tol_, accept_tol_;
         Integer max_it_;
@@ -150,7 +152,7 @@ namespace moonolith {
 
         void jacobian(const Point &p, std::array<T, CoDim*CoDim> &out)
         {
-            elem_.jacobian(p, J);
+            elem_->jacobian(p, J);
             augment_jacobian(J, surface_normal_, out);
         }
 
@@ -170,6 +172,17 @@ namespace moonolith {
 
             assert(det(out) != 0.);
         }
+
+        void init_aux()
+        {
+            elem_->affine_approx_jacobian(J);
+            b = elem_->node(0);
+            augment_jacobian(J, surface_normal_, augmented_J);
+            p_inv.apply(augmented_J, augmented_J_inv);
+            mat_vec_mul<T, CoDim, CoDim>(augmented_J_inv, b, b_inv);
+            b_inv *= -1.0;
+        }
+
     };
 
 }

@@ -36,12 +36,17 @@ namespace moonolith {
             const Integer max_it = 10000,
             const T accept_tol = 1e-6,
             const bool verbose = false)
-        : elem_(elem),
-          tol_(tol),
-          max_it_(max_it),
-          accept_tol_(accept_tol),
-          verbose_(verbose)
+        : elem_(&elem),
+        tol_(tol),
+        max_it_(max_it),
+        accept_tol_(accept_tol),
+        verbose_(verbose)
         {}
+
+        void init(Elem &elem)
+        {
+            elem_ = &elem;
+        }
 
         bool intersect(
             const Ray<T, CoDim> &ray,
@@ -60,7 +65,7 @@ namespace moonolith {
         } 
 
     private:
-        Elem &elem_; 
+        Elem *elem_; 
         std::unique_ptr<IsoParametricTransformForSurface<Elem>> transform_;
         T tol_;
         Integer max_it_;
@@ -89,7 +94,7 @@ namespace moonolith {
             const CoVector &g, 
             const Jacobian &J,
             SolutionVector &b
-        )
+            )
         {
             mat_T_vec_mul<T, CoDim, Dim>(J, g, Jtg);
 
@@ -120,15 +125,15 @@ namespace moonolith {
             }
 
             for(int i = 0; i < Elem::NNodes; ++i) {
-                c[i] = dot(g, elem_.node(i));
+                c[i] = dot(g, elem_->node(i));
             } 
 
             IsoParametric<Elem>::directional_second_derivative(
-                elem_,
+                *elem_,
                 x_param,
                 c,
                 H
-            );
+                );
 
             for(int i = 0; i < Dim; ++i) {
                 const auto offset_i_dim   = i * Dim;
@@ -155,21 +160,17 @@ namespace moonolith {
                 return true;
             }
 
-            auto nn = dot(ray.dir, ray.dir);
-
             for(Integer i = 0; i < max_it_; ++i) {
-                elem_.jacobian(x_param, J);
+                elem_->jacobian(x_param, J);
                 assemble_gradient(ray, g, J, b);
 
                 for(int d = 0; d < Dim; ++d) {
-                    x_param[d] -= b[d];
-                    // x_param[d] += b[d];
+                    x_param[d] += b[d];
                 }
 
-                t -= b[Dim];
-                // t += b[Dim];
+                t += b[Dim];
 
-                elem_.point(x_param, p);
+                elem_->point(x_param, p);
                 ray.make(t, isect);
                 g = isect - p;
 
@@ -199,9 +200,13 @@ namespace moonolith {
         {
             ray.make(t, isect);
 
-            transform_ = moonolith::make_unique< IsoParametricTransformForSurface<Elem> > (
-                elem_, ray.dir, tol_, max_it_, accept_tol_, verbose_
-            );
+            if(!transform_) {
+                transform_ = moonolith::make_unique< IsoParametricTransformForSurface<Elem> > (
+                    *elem_, ray.dir, tol_, max_it_, accept_tol_, verbose_
+                    );
+            } else {
+                transform_->init(*elem_, ray.dir);
+            }
 
             //projection on surface
             fill(x_param, 0.0);
@@ -214,6 +219,55 @@ namespace moonolith {
             ray.make(t, isect);
         }
 
+    };
+
+
+    template<class Elem>
+    class OwnedElemShape final : public Shape<typename Elem::T, Elem::Dim, Elem::CoDim> {
+    public:
+        static const int Dim = Elem::Dim;
+        static const int CoDim = Elem::CoDim;
+        using T = typename Elem::T;      
+        using super = Shape<T, Dim, CoDim>;
+        using Point   = typename super::Point;
+        using CoPoint = typename super::CoPoint;
+
+        bool intersect(
+            const Ray<T, CoDim> &ray,
+            T &t) override
+        {
+           return shape_.intersect(ray, t);
+        }
+
+        bool intersect(
+            const Ray<T, CoDim> &ray,
+            T &t,
+            Point &x_param) override
+        {
+            return shape_.intersect(ray, t, x_param);
+        } 
+
+        Elem &elem()
+        {
+            return elem_;
+        }
+
+        void init()
+        {
+            shape_.init(elem_);
+        }
+
+        OwnedElemShape(
+            const T tol = 1e-10,
+            const Integer max_it = 10000,
+            const T accept_tol = 1e-6,
+            const bool verbose = false)
+        : elem_(), shape_(elem_, tol, max_it, accept_tol, verbose)
+        {}
+
+    public:
+        Elem elem_;
+        ElemShape<Elem> shape_;
     };
 }
 

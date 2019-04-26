@@ -200,9 +200,9 @@ namespace moonolith {
 		e.node(3).z = 3.0; 
 
 		// e.set_affine(true);
-		ElemShape<E> shape(e, 1e-10, 100, 1e-6, true);
+		ElemShape<E> shape(e, 1e-10, 100, 1e-6, false);
 
-		double t = 0.0;
+		double t = 1.8;
 		Point x;
 		bool ok = shape.intersect(ray, t, x); assert(ok);
 		CoPoint global_x;
@@ -242,8 +242,8 @@ namespace moonolith {
 		e.node(4).z = 2.0; 
 		e.node(5).z = 2.0; 
 
-		// e.set_affine(true);
-		ElemShape<E> shape(e, 1e-10, 100, 1e-6, true);
+		// e.set_affine(false);
+		ElemShape<E> shape(e, 1e-10, 100, 1e-6, false);
 
 		double t = 0.0;
 		Point x;
@@ -290,8 +290,8 @@ namespace moonolith {
 		e.node(4).z = 2.0; 
 		e.node(5).z = 2.0; 
 
-		// e.set_affine(true);
-		ElemShape<E> shape(e, 1e-10, 100, 1e-6, true);
+		// e.set_affine(false);
+		ElemShape<E> shape(e, 1e-10, 100, 1e-6, false);
 
 		double t = 0.0;
 		Point x;

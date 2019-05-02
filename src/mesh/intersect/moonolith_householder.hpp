@@ -106,6 +106,13 @@ namespace moonolith {
 			}
 		}
 
+        inline const T &operator()(const int i, const int j) const
+        {
+            assert(i < Dim);
+            assert(j < Dim);
+            return trafo[i*Dim + j];
+        }
+
 	private:
 		Storage<T> trafo;
 	};

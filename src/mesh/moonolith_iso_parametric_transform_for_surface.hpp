@@ -118,7 +118,7 @@ namespace moonolith {
             const bool verbose = false)
         : elem_(&elem),
           surface_normal_(surface_normal),
-          tol_(tol), max_it_(max_it), accept_tol_(accept_tol), verbose_(verbose)
+          tol_(tol), accept_tol_(accept_tol), max_it_(max_it), verbose_(verbose)
         {
             init_aux();
         }

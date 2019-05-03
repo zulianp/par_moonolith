@@ -364,6 +364,8 @@ namespace moonolith {
         
         Paths subj, clip, solution;
         // Clipper c;
+
+        RemoveDuplicatePoints<T, Dim> remove_duplicate_points;
         
         inline bool apply(const Polygon &poly1, const Polygon &poly2, Storage<Polygon> &result, const T &tol)
         {
@@ -429,7 +431,7 @@ namespace moonolith {
             
             if(solution.empty() || solution[0].size() < 3) return false;
             
-            assert(solution.size() == 1);
+            // assert(solution.size() == 1);
             
             auto n_islands = solution.size();
             result.resize(n_islands);
@@ -449,8 +451,13 @@ namespace moonolith {
                     result[n_actual_intersection][i].x = solution[k][i].X/cut_off + min_x;
                     result[n_actual_intersection][i].y = solution[k][i].Y/cut_off + min_y;
                 }
+
+                result[n_actual_intersection].remove_collinear_points(tol);
+                remove_duplicate_points.apply(result[n_actual_intersection].points, 10.*tol);
                 
-                ++n_actual_intersection;
+                if(result[n_actual_intersection].size() >= 3) {
+                    ++n_actual_intersection;
+                }
             }
             
             //clean-up

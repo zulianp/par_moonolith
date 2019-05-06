@@ -6,6 +6,7 @@ list(APPEND MESH_MODULES
 	quadrature
 	elements
 	contact
+	smoothing
 )
 
 find_project_files(CMAKE_CURRENT_SOURCE_DIR MESH_MODULES LOCAL_HEADERS LOCAL_SOURCES)

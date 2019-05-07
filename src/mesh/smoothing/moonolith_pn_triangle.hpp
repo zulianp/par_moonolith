@@ -6,6 +6,7 @@
 
 namespace moonolith {
     
+    ///@brief from: Finite element procedures for computing normals and mean curvature on triangulated surfaces and their use for mesh refinement
     template<typename T, int Dim>
     class PNTriangle {
     public:
@@ -86,7 +87,7 @@ namespace moonolith {
             U[6] = 3.0*w*u2;
             U[7] = 3.0*v*u;
             U[8] = U[6];
-            U[9] = u*v*w;
+            U[9] = 6.0*u*v*w;
         }
     };
 }

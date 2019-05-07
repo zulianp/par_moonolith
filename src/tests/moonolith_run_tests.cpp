@@ -7,6 +7,7 @@
 #include "moonolith_mars_test.hpp"
 #include "moonolith_mars_project_test.hpp"
 #include "moonolith_mars_quadrature_test.hpp"
+#include "moonolith_smoothing_test.hpp"
 
 namespace moonolith {
 	void run_tests() {
@@ -19,5 +20,6 @@ namespace moonolith {
 		run_mars_project_test();
 		run_mars_test();
         run_mars_quadrature_test();
+        run_smoothing_test();
 	}
 }

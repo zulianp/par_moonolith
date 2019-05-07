@@ -88,6 +88,11 @@ namespace moonolith {
             ss_ << "hold on;\n";
        }
 
+       void axis_equal()
+       {
+            ss_ << "axis equal;\n";
+       }
+
         template<typename T, int Dim, std::size_t N>
         void quiver(const std::array<Vector<T, Dim>, N> &p, const std::array<Vector<T, Dim>, N> &v, const T scale = 1.)
         {

@@ -6,7 +6,7 @@
 
 namespace moonolith {
     
-    ///@brief from: Finite element procedures for computing normals and mean curvature on triangulated surfaces and their use for mesh refinement
+    ///@brief from: Curved PN Triangles, Vlachos et al.
     template<typename T, int Dim>
     class PNTriangle {
     public:
@@ -62,7 +62,7 @@ namespace moonolith {
         {
             return B;
         }
-        
+
     private:
         std::array<T, N> U;
         std::array<Point, N> B;
@@ -83,15 +83,15 @@ namespace moonolith {
             auto w2 = w * w;
             auto w3 = w2 * w;
 
-            U[0] = v3;
-            U[1] = w3;
-            U[2] = u3;
-            U[3] = 3.0*w*v2;
-            U[4] = 3.0*v*w2;
-            U[5] = 3.0*u*w2;
-            U[6] = 3.0*w*u2;
-            U[7] = 3.0*v*u;
-            U[8] = U[6];
+            U[0] = w3;
+            U[1] = u3;
+            U[2] = v3;
+            U[3] = 3.0*w2*u;
+            U[4] = 3.0*w*u2;
+            U[5] = 3.0*w2*v;
+            U[6] = 3.0*u2*v;
+            U[7] = 3.0*w*v2;
+            U[8] = 3.0*u*v2;
             U[9] = 6.0*u*v*w;
         }
     };

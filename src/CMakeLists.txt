@@ -14,6 +14,7 @@ set(MOONOLITH_MODULES
 	mpi
 	utils
 	core
+	visual
 	)
 
 FOREACH(MODULE ${MOONOLITH_MODULES})

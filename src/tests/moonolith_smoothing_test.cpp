@@ -1,5 +1,6 @@
 #include "moonolith_smoothing_test.hpp"
 #include "moonolith_pn_triangle.hpp"
+#include "moonolith_matlab_scripter.hpp"
 
 namespace moonolith {
     void run_smoothing_test()
@@ -28,6 +29,10 @@ namespace moonolith {
             Vector3(0., 0., 1.)
         };
 
+
+
+        
+
         for(auto &n : normals) {
             n /= length(n);
         }
@@ -39,6 +44,17 @@ namespace moonolith {
 
         pn_triangle.apply(p, q);
 
-        print(q);
+
+        MatlabScripter script;
+
+        script.close_all();
+        script.hold_on();
+        script.plot_polygon(points);
+        script.quiver(points, normals);
+        script.plot(pn_triangle.points(), "r*");
+
+        script.plot(q, "g*");
+        script.save("pntri.m");
+
     }
 }

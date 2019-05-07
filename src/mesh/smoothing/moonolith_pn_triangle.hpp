@@ -58,6 +58,11 @@ namespace moonolith {
             }
         }
 
+        const std::array<Point, N> &points() const
+        {
+            return B;
+        }
+        
     private:
         std::array<T, N> U;
         std::array<Point, N> B;

@@ -78,6 +78,31 @@ namespace moonolith {
 		return 0.5*result;
 	}
 
+	template<typename T, int Dim>
+	bool Polygon<T, Dim>::check_convexity()
+	{
+		std::size_t n_vertices = this->size();
+
+		if(n_vertices == 3) {
+			convex = true;
+			return true;
+		}
+
+		convex = true;
+
+		for(std::size_t i = 1; i < n_vertices; ++i) {
+			auto im1 = i - 1;
+			auto ip1 = (i + 1 == n_vertices)? 0 : (i + 1);
+			const T a = trapezoid_area(points[im1], points[i], points[ip1]);
+			if(a < 0.0) {
+				convex = false;
+				break;
+			}
+		}
+
+		return convex;
+	}
+
 
 	template<typename T, int Dim>
 	void Polygon<T, Dim>::remove_collinear_points(const T tol)
@@ -108,7 +133,7 @@ namespace moonolith {
 		
 		for(auto i = 0; i < n_vertices; ++i) {
 		    if(!remove[i] && must_shift) {
-		        assert(range_to_fill_begin > 0);
+		        assert(range_to_fill_begin >= 0);
 		        
 		        const auto to   = range_to_fill_begin;
 		        const auto from = i;

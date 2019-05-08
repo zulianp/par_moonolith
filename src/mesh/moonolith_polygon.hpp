@@ -93,6 +93,8 @@ namespace moonolith {
 
 		T area() const;
 		Point barycenter() const;
+
+		bool check_convexity();
 		
 		void clear()
 		{

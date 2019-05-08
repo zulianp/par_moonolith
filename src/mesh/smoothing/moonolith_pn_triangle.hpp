@@ -2,6 +2,7 @@
 #define MOONOLITH_PN_TRIANGLE_HPP
 
 #include "moonolith_vector.hpp"
+#include "moonolith_matlab_scripter.hpp"
 #include <array>
 
 namespace moonolith {
@@ -19,8 +20,11 @@ namespace moonolith {
             const std::array<Point, 3>  &points,
             const std::array<Vector, 3> &normals)
         {
-            static const std::size_t I[6] = {1, 0, 2, 1, 0, 2};
-            static const std::size_t J[6] = {0, 1, 1, 2, 2, 0};
+            // static const std::size_t I[6] = {1, 0, 2, 1, 0, 2};
+            // static const std::size_t J[6] = {0, 1, 1, 2, 2, 0};
+
+            static const std::size_t I[6] = {0, 1, 0, 1, 2, 2};
+            static const std::size_t J[6] = {1, 0, 2, 2, 0, 1};
 
             B[0] = points[0];
             B[1] = points[1];
@@ -95,6 +99,33 @@ namespace moonolith {
             U[9] = 6.0*u*v*w;
         }
     };
+
+    template<typename T, int Dim>
+    void write(
+      MatlabScripter &script,
+      const std::array<Vector<T, Dim>, 3> &points,
+      const std::array<Vector<T, Dim>, 3> &normals,
+      const PNTriangle<T, Dim> &tri)
+    {
+      script.hold_on();
+      script.plot_polygon(points, "g*-");
+      script.quiver(points, normals);
+      script.plot(tri.points(), "r*");
+    }
+
+    template<typename T, int Dim>
+    bool write(
+      const std::string &path,
+      const std::array<Vector<T, Dim>, 3> &points,
+      const std::array<Vector<T, Dim>, 3> &normals,
+      const PNTriangle<T, Dim> &tri)
+    {
+      MatlabScripter script;
+      script.close_all();
+      write(script, points, normals, tri);
+      script.axis_equal();
+      return script.save(path);
+    }
 }
 
 

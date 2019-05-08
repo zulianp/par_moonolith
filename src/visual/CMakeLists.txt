@@ -7,14 +7,14 @@ find_project_files(CMAKE_CURRENT_SOURCE_DIR MESH_MODULES LOCAL_HEADERS LOCAL_SOU
 
 add_library(par_moonolith_visual STATIC ${LOCAL_SOURCES})
 target_include_directories(par_moonolith_visual PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_include_directories(par_moonolith_visual PUBLIC 
+# target_include_directories(par_moonolith_visual PUBLIC 
     # ${CMAKE_CURRENT_SOURCE_DIR}/intersect
     # ${CMAKE_CURRENT_SOURCE_DIR}/project
     # ${CMAKE_CURRENT_SOURCE_DIR}/quadrature
     # ${CMAKE_CURRENT_SOURCE_DIR}/contact
     # ${CMAKE_CURRENT_SOURCE_DIR}/elements
     # ${CMAKE_CURRENT_SOURCE_DIR}/smoothing
-)
+# )
 
 target_link_libraries(par_moonolith_visual par_moonolith_utils par_moonolith_intersection moonolith_opencl)
 

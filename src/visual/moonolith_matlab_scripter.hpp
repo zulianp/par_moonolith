@@ -14,8 +14,33 @@ namespace moonolith {
         template<typename T, int Dim>
         void plot(const Vector<T, Dim> &p, const std::string &modifier = "b-")
         {
-            std::array<Vector<T, Dim>, 1> arr = {p};
-            plot(arr, modifier);
+            ss_ << "plot";
+
+            if(Dim == 3) {
+                ss_ << "3";
+            }
+
+            ss_ << "(";
+
+            for(int i = 0; i < Dim; ++i) {
+                ss_ << p[i] << ", ";
+            }
+
+            ss_ << " \'" << modifier << "\'" << ");\n";
+        }
+
+        template<typename T, int Dim>
+        void text(const Vector<T, Dim> &p, const std::string &text)
+        {
+            ss_ << "text";
+
+            ss_ << "(";
+
+            for(int i = 0; i < Dim; ++i) {
+                ss_ << p[i] << ", ";
+            }
+
+            ss_ << " \'" << text << "\'" << ");\n";
         }
 
         template<typename T, int Dim, std::size_t N>
@@ -29,7 +54,7 @@ namespace moonolith {
                 ss_ << "3";
             }
 
-             ss_ << "(";
+            ss_ << "(";
 
 
             for(int i = 0; i < Dim; ++i) {
@@ -45,53 +70,53 @@ namespace moonolith {
                 }
             } 
 
-           ss_ << ", \'" << modifier << "\'" << ");\n";
+            ss_ << ", \'" << modifier << "\'" << ");\n";
         }
 
-       template<typename T, int Dim, std::size_t N>
-       void plot_polygon(const std::array<Vector<T, Dim>, N> &p, const std::string &modifier = "b-")
-       {
-           ss_ << "\n";
+        template<typename T, int Dim, std::size_t N>
+        void plot_polygon(const std::array<Vector<T, Dim>, N> &p, const std::string &modifier = "b-")
+        {
+            ss_ << "\n";
 
-           ss_ << "plot";
+            ss_ << "plot";
 
-           if(Dim == 3) {
-               ss_ << "3";
-           }
+            if(Dim == 3) {
+                ss_ << "3";
+            }
 
             ss_ << "(";
 
 
-           for(int i = 0; i < Dim; ++i) {
-               ss_ <<  "[ ";
-               for(std::size_t k = 0; k < N; ++k) {
-                   ss_ << p[k][i] << " ";
-               }
+            for(int i = 0; i < Dim; ++i) {
+                ss_ <<  "[ ";
+                for(std::size_t k = 0; k < N; ++k) {
+                    ss_ << p[k][i] << " ";
+                }
 
-               ss_ << p[0][i] << "] ";
-               if(i + 1 < Dim) {
-                   ss_ << ",";
-               }
-           } 
+                ss_ << p[0][i] << "] ";
+                if(i + 1 < Dim) {
+                    ss_ << ",";
+                }
+            } 
 
-                ss_ << ", \'" << modifier << "\'" << ");\n";
+            ss_ << ", \'" << modifier << "\'" << ");\n";
 
-       }
+        }
 
-       void close_all()
-       {
+        void close_all()
+        {
             ss_ << "close all;\n";
-       }
+        }
 
-       void hold_on()
-       {
+        void hold_on()
+        {
             ss_ << "hold on;\n";
-       }
+        }
 
-       void axis_equal()
-       {
+        void axis_equal()
+        {
             ss_ << "axis equal;\n";
-       }
+        }
 
         template<typename T, int Dim, std::size_t N>
         void quiver(const std::array<Vector<T, Dim>, N> &p, const std::array<Vector<T, Dim>, N> &v, const T scale = 1.)
@@ -114,14 +139,14 @@ namespace moonolith {
                 ss_ <<  "],";
             }
 
-           for(int i = 0; i < Dim; ++i) {
-               ss_ <<  "[ ";
-               for(std::size_t k = 0; k < N; ++k) {
-                   ss_ << v[k][i] << " ";
-               }
+            for(int i = 0; i < Dim; ++i) {
+                ss_ <<  "[ ";
+                for(std::size_t k = 0; k < N; ++k) {
+                    ss_ << v[k][i] << " ";
+                }
 
-               ss_ <<  "],";
-           } 
+                ss_ <<  "],";
+            } 
 
             ss_ << scale << ");\n";
         }

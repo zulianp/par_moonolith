@@ -45,17 +45,22 @@ namespace moonolith {
         pn_triangle.apply(p, q);
 
 
-        MatlabScripter script;
+        // MatlabScripter script;
 
-        script.close_all();
-        script.hold_on();
-        script.plot_polygon(points);
-        script.quiver(points, normals);
-        script.plot(pn_triangle.points(), "r*");
+        // script.close_all();
+        // script.hold_on();
+        // script.plot_polygon(points);
+        // script.quiver(points, normals);
+        // script.plot(pn_triangle.points(), "r*");
 
-        script.plot(q, "g*");
-        script.axis_equal();
-        script.save("pntri.m");
+        // script.plot(q, "g*");
+        // script.axis_equal();
+        // script.save("pntri.m");
+
+        write("pntri.m",
+              points,
+              normals,
+              pn_triangle);
 
     }
 }

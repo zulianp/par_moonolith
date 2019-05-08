@@ -20,9 +20,6 @@ namespace moonolith {
             const std::array<Point, 3>  &points,
             const std::array<Vector, 3> &normals)
         {
-            // static const std::size_t I[6] = {1, 0, 2, 1, 0, 2};
-            // static const std::size_t J[6] = {0, 1, 1, 2, 2, 0};
-
             static const std::size_t I[6] = {0, 1, 0, 1, 2, 2};
             static const std::size_t J[6] = {1, 0, 2, 2, 0, 1};
 

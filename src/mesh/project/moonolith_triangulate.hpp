@@ -8,7 +8,7 @@ namespace moonolith {
 	template<typename T>
 	class TriangulatePolygon {
 	public:
-		TriangulatePolygon() : tol(1e-10) {}
+		TriangulatePolygon(const T tol = 1e-10) : tol(tol) {}
 		void apply(const Polygon<T, 2> &in_polygon, Storage<int> &result);
 
 	private:

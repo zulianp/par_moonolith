@@ -35,8 +35,8 @@ namespace moonolith {
 		auto area_1 = projected_1.area();
 		auto area_2 = projected_2.area();
 
-		if(approxeq(area_1, 0., 1e-10) || 
-		   approxeq(area_2, 0., 1e-10)) {
+		if(approxeq(area_1, 0., tol_) || 
+		   approxeq(area_2, 0., tol_)) {
 			return false;
 		} 
 
@@ -67,10 +67,11 @@ namespace moonolith {
 		T scale = 0.;
 
 		for(std::size_t k = 0; k < n_islands; ++k) {
-			const T area = result_2d[k].area();
+			// result_2d[k].remove_collinear_points(1e-8);
 
-			if(!approxeq(area, 0., 1e-10)) {
-				result_2d[k].remove_collinear_points(1e-10);
+			const T area = result_2d[k].area();
+			if(!approxeq(area, 0., 10.0 * tol_)) {
+				
 				triangulate_poly.apply(result_2d[k], triangulations[k]);
 				actual_n_islands++;
 				scale += area;

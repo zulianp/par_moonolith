@@ -453,7 +453,7 @@ namespace moonolith {
                 }
 
                 //it bugged here
-                result[n_actual_intersection].remove_collinear_points(tol);
+                result[n_actual_intersection].remove_collinear_points(10.0*tol);
 
                 if(result[n_actual_intersection].size() >= 3) {
                     remove_duplicate_points.apply(result[n_actual_intersection].points, 10.*tol);

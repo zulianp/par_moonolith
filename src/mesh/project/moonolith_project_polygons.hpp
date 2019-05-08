@@ -20,6 +20,8 @@ namespace moonolith {
 		using Vector3  = typename Polygon3::Vector;
 		using Plane3   = moonolith::Plane<T, 3>;
 
+		ProjectPolygons(const T tol = 1e-10) : tol_(tol), triangulate_poly(tol) {}
+
 	//onto general plane
 	bool project_intersect_and_map_quadrature(
 		const Polygon3 &poly1,
@@ -48,6 +50,7 @@ namespace moonolith {
 		
 
 	// private:
+		T tol_;
 		HouseholderTransformation<T, 3> trafo;
 		Vector3 np1;
 		Vector2 u, v;

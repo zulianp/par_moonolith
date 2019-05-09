@@ -26,13 +26,15 @@ namespace moonolith {
     template<typename T>
     bool TriangulatePolygon<T>::ccw(const Point2 &a, const Point2 &b, const Point2 &c)
     {
-        return (signed_triangle_area(a, b, c) > tol);
+        // return (signed_triangle_area(a, b, c) > tol);
+        return (signed_triangle_area(a, b, c) > 0.);
     }
     
     template<typename T>
     bool TriangulatePolygon<T>::cw(const Point2 &a, const Point2 &b, const Point2 &c)
     {
-        return (signed_triangle_area(a,b,c) < - tol);
+        // return (signed_triangle_area(a,b,c) < - tol);
+        return (signed_triangle_area(a,b,c) < 0.);
     }
 
     template<typename T>

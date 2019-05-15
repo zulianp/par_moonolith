@@ -56,102 +56,114 @@ namespace moonolith {
             const bool compute_grad,
             const bool compute_jacobian) 
         {   
-            auto n_qp = q.n_points();
+            n_qp_ = q.n_points();
 
             if(compute_fun) {
-                for(int i = 0; i < NNodes; ++i) {
-                    fun_[i].resize(n_qp);
+                has_fun_ = true;
 
-                    for(std::size_t k = 0; k < n_qp; ++k) {
+                for(int i = 0; i < NNodes; ++i) {
+                    fun_[i].resize(n_qp_);
+
+                    for(std::size_t k = 0; k < n_qp_; ++k) {
                         fun_[i][k] = e.fun(i, q.points[k]);
                     }
                 }
             }
 
             if(compute_grad) {
-                for(int i = 0; i < NNodes; ++i) {
-                    grad_[i].resize(n_qp);
+                has_grad_ = true;
 
-                    for(std::size_t k = 0; k < n_qp; ++k) {
+                for(int i = 0; i < NNodes; ++i) {
+                    grad_[i].resize(n_qp_);
+
+                    for(std::size_t k = 0; k < n_qp_; ++k) {
                         e.grad(i, q.points[k], grad_[i][k]);
                     }
                 }
             }
 
             if(compute_jacobian) {
-                jacobian_.resize(n_qp);
-                dx_.resize(n_qp);
+                has_jacobian_ = true;
+
+                jacobian_.resize(n_qp_);
+                dx_.resize(n_qp_);
 
                 if(e.is_affine()) {
                     e.affine_approx_jacobian(jacobian_[0]);
                     auto det_JxM = moonolith::measure(jacobian_[0]) * e.reference_measure();
 
-                    for(std::size_t k = 0; k < n_qp; ++k) {
+                    for(std::size_t k = 0; k < n_qp_; ++k) {
                         dx_[k] = det_JxM * q.weights[k];
                     }
 
-                    for(std::size_t k = 1; k < n_qp; ++k) {
+                    for(std::size_t k = 1; k < n_qp_; ++k) {
                         jacobian_[k] = jacobian_[0];
                     }
 
                 } else {
                     auto ref_M = e.reference_measure();
 
-                    for(std::size_t k = 0; k < n_qp; ++k) {
+                    for(std::size_t k = 0; k < n_qp_; ++k) {
                         e.jacobian(q.points[k], jacobian_[k]);
                         dx_[k] = ref_M * moonolith::measure(jacobian_[k]) * q.weights[k];
                     }
-                    
                 }
             }
         }
 
         inline T fun(const Integer i, const Integer qp) override 
         {
-
+            assert(has_fun());
+            return fun_[i][qp];
         }
 
         inline T dx(const Integer qp) override
         {
+            assert(has_jacobian());
            return dx_[qp];
         }
         
-        void grad(const Integer i, const Integer qp, Vector &g) override 
+        inline void grad(const Integer i, const Integer qp, Vector &g) override 
         {
-
+            assert(has_grad());
+            g = grad_[i][qp];
         }
         
-        void jacobian(const Integer qp, Jacobian &J) override 
+        inline void jacobian(const Integer qp, Jacobian &J) override 
         {
-
+            assert(has_jacobian());
+            J = jacobian_[qp];
         }
         
-        uint n_quad_points() const override 
+        inline uint n_quad_points() const override 
         {
-
+            return n_qp_;
         }
         
-        uint n_shape_functions() const override 
+        inline uint n_shape_functions() const override 
         {
-
+            return NNodes;
         }
         
-        bool has_fun() const override 
+        inline bool has_fun() const override 
         {
-
+            return has_fun_;
         }
         
-        bool has_grad() const override 
+        inline bool has_grad() const override 
         {
-
+            return has_grad_;
         }
         
-        bool has_jacobian() const override 
+        inline bool has_jacobian() const override 
         {
-
+            return has_jacobian_;
         }
 
     private:
+        std::size_t n_qp_;
+        bool has_fun_, has_grad_, has_jacobian_;
+
         std::array<Storage<T>, NNodes> fun_;
         std::array<Storage<Vector>, NNodes> grad_;
 

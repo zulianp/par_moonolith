@@ -426,7 +426,6 @@ namespace moonolith {
             std::fill(begin(values), end(values), 0.);
         }
 
-
         void describe(std::ostream &os) const
         {
             for(Integer i = 0; i < Rows; ++i) {
@@ -462,8 +461,37 @@ namespace moonolith {
             return ret;
         }
 
+        inline bool inverse(Matrix<T, Cols, Rows> &result) const
+        {
+            PseudoInvert<T, Rows, Cols> p_inv;
+            return p_inv.apply(values, result.values);
+        }
+
+        inline void mult(const Vector<T, Cols> &in, Vector<T, Rows> &out)
+        {
+            mat_vec_mul<T, Rows, Cols>(values, in, out);
+        }
+
+        inline void transpose_mult(const Vector<T, Rows> &in, Vector<T, Cols> &out)
+        {
+            mat_T_vec_mul<T, Rows, Cols>(values, in, out);
+        }
+
         std::array<T, Rows * Cols> values;
     };
+
+
+    template<typename T, int Dim>
+    T measure(const Matrix<T, Dim, Dim> &mat)
+    {
+        return det(mat.values);
+    }
+
+    template<typename T, int Dim, int CoDim>
+    T measure(const Matrix<T, Dim, CoDim> &mat)
+    {
+        return pseudo_det<T, CoDim, Dim>(mat.values);
+    }
 
 }
 

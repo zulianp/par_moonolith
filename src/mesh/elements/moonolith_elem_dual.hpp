@@ -7,6 +7,7 @@
 #include "moonolith_elem_triangle.hpp"
 #include "moonolith_elem_quad.hpp"
 
+#include "moonolith_fe.hpp"
 
 namespace moonolith {
 
@@ -249,14 +250,14 @@ namespace moonolith {
     };
 
     template<class Elem, bool NATIVE = true>
-    class Dual final : public FE<typename Elem::T, Elem::Dim, Elem::CoDim> {
+    class Dual final : public FEInterface<typename Elem::T, Elem::Dim, Elem::CoDim> {
     public:
         static const int Dim    = Elem::Dim;
         static const int CoDim  = Elem::CoDim;
         static const int NNodes = Elem::NNodes;
 
         using T        = typename Elem::T;
-        using FE       = moonolith::FE<T, Dim, CoDim>;        
+        using FE       = moonolith::FEInterface<T, Dim, CoDim>;        
 
         using Point    = typename Elem::Point;
         using Vector   = typename Elem::Vector;
@@ -279,9 +280,14 @@ namespace moonolith {
             g = grad_[i][qp];
         }
 
-        inline void jacobian(const Integer qp, std::array<T, CoDim*Dim> &J) override
+        inline void jacobian(const Integer qp, Matrix<T, CoDim, Dim> &J) override
         {
             primal_.jacobian(qp, J);
+        }
+
+        inline T dx(const Integer qp) override
+        {
+            return primal_.dx(qp);
         }
 
         void init()

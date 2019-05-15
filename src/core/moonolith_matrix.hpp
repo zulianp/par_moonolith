@@ -3,6 +3,7 @@
 
 #include "par_moonolith_config.hpp"
 #include "moonolith_vector.hpp"
+#include "moonolith_static_math.hpp"
 
 #include <cassert>
 #include <array>
@@ -426,6 +427,15 @@ namespace moonolith {
             std::fill(begin(values), end(values), 0.);
         }
 
+        inline void identity()
+        {
+            zero();
+            auto N = StaticMin<Rows, Cols>::value;
+            for(int i = 0; i < N; ++i) {
+              (*this)(i, i) = 1.0;
+          }
+      }
+
         void describe(std::ostream &os) const
         {
             for(Integer i = 0; i < Rows; ++i) {
@@ -480,7 +490,6 @@ namespace moonolith {
         std::array<T, Rows * Cols> values;
     };
 
-
     template<typename T, int Dim>
     T measure(const Matrix<T, Dim, Dim> &mat)
     {
@@ -492,7 +501,7 @@ namespace moonolith {
     {
         return pseudo_det<T, CoDim, Dim>(mat.values);
     }
-
+    
 }
 
 #endif //MOONOLITH_MATRIX_HPP

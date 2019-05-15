@@ -106,6 +106,8 @@ namespace moonolith {
 
         bool is_affine() const override { return true; }
 
+        const Fun &fun() const { return fun_; }
+
     private:
         std::array<CoPoint, 2> nodes_;
         const Fun  fun_;

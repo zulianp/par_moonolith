@@ -1,0 +1,365 @@
+#ifndef MOONOLITH_BIORTHOGONAL_ELEMENT_HPP
+#define MOONOLITH_BIORTHOGONAL_ELEMENT_HPP
+
+#include "moonolith_matrix.hpp"
+#include "moonolith_elem.hpp"
+#include "moonolith_elem_segment.hpp"
+#include "moonolith_elem_triangle.hpp"
+#include "moonolith_elem_quad.hpp"
+
+
+namespace moonolith {
+
+    template<class Elem>
+    class DualWeights {};
+
+    template<typename T, int CoDim>
+    class DualWeights<Segment<T, 1, CoDim>> {
+    public:
+        inline static void weights(Matrix<T, 2, 2> &mat)
+        {
+            mat.values[0] = 2.0;
+            mat.values[1] = -1.0;
+            mat.values[2] = -1.0;
+            mat.values[3] = 2.0;
+        }
+
+        inline static void basis_transformation(Matrix<T, 2, 2> &mat)
+        {
+           mat.identity();
+        }
+    };
+
+    template<typename T, int CoDim>
+    class DualWeights<Segment<T, 2, CoDim>> {
+    public:
+        inline static void weights(Matrix<T, 3, 3> &mat)
+        {
+            mat.values[0] = 2.7;
+            mat.values[1] = 0.9;
+            mat.values[2] = -0.45;
+
+            mat.values[3] = 0.9;
+            mat.values[4] = 2.7;
+            mat.values[5] = -0.45;
+
+            mat.values[6] = -2.6;
+            mat.values[7] = -2.6;
+            mat.values[8] = 1.9;
+        }
+
+        inline static void basis_transformation(Matrix<T, 3, 3> &mat)
+        {
+            basis_transformation(1./5., mat);
+        }
+
+        inline static void basis_transformation(const T alpha, Matrix<T, 3, 3> &mat)
+        {
+           mat.zero();
+           mat.values[0] = 1;
+           mat.values[4] = 1;
+           mat.values[2] = alpha;
+           mat.values[5] = alpha;
+           mat.values[8] = (1 - 2*alpha);
+        }
+    };
+
+    template<typename T, int CoDim>
+    class DualWeights<Triangle<T, 1, CoDim>> {
+    public:
+        inline static void weights(Matrix<T, 3, 3> &mat)
+        {
+            mat.values[0] =  2.0;
+            mat.values[1] = -1.0;
+            mat.values[2] = -1.0;
+
+            mat.values[3] = -1.0;
+            mat.values[4] =  2.0;
+            mat.values[5] = -1.0;
+
+            mat.values[6] = -1.0;
+            mat.values[7] = -1.0;
+            mat.values[8] =  2.0;
+        }
+
+        inline static void basis_transformation(Matrix<T, 3, 3> &mat)
+        {
+           mat.identity();
+        }
+    };
+
+    template<typename T, int CoDim>
+    class DualWeights<Triangle<T, 2, CoDim>> {
+    public:
+        ///@brief mat = W * T(alpha), where W is the coefficients computed on the transformed basis with alpha = 1/5 
+        inline static void weights(Matrix<T, 6, 6> &mat)
+        {
+            //hard-coded alpha 1./5.
+            mat.values[0] = 4.8;
+            mat.values[1] = 0.8;
+            mat.values[2] = 0.8;
+            mat.values[3] = -0.2;
+            mat.values[4] = 0.8;
+            mat.values[5] = -0.2;
+
+            mat.values[6] = 0.8;
+            mat.values[7] = 4.8;
+            mat.values[8] = 0.8;
+            mat.values[9] = -0.2;
+            mat.values[10] = -0.2;
+            mat.values[11] = 0.8;
+
+            mat.values[12] = 0.8;
+            mat.values[13] = 0.8;
+            mat.values[14] = 4.8;
+            mat.values[15] = 0.8;
+            mat.values[16] = -0.2;
+            mat.values[17] = -0.2;
+
+            mat.values[18] = -3.3;
+            mat.values[19] = -3.3;
+            mat.values[20] = 1.2;
+            mat.values[21] = 3.45;
+            mat.values[22] = -1.425;
+            mat.values[23] = -1.425;
+
+            mat.values[24] = 1.2;
+            mat.values[25] = -3.3;
+            mat.values[26] = -3.3;
+            mat.values[27] = -1.425;
+            mat.values[28] = 3.45;
+            mat.values[29] = -1.425;
+
+            mat.values[30] = -3.3;
+            mat.values[31] = 1.2;
+            mat.values[32] = -3.3;
+            mat.values[33] = -1.425;
+            mat.values[34] = -1.425;
+            mat.values[35] = 3.45;
+        }
+
+        inline static void basis_transformation(Matrix<T, 6, 6> &mat)
+        {
+            basis_transformation(1./5., mat);
+        }
+
+        inline static void basis_transformation(const T alpha, Matrix<T, 6, 6> &mat)
+        {
+            mat.zero();
+
+            mat.values[0] = 1;
+            mat.values[3] = alpha;
+            mat.values[5] = alpha;
+
+            mat.values[7]  = 1;
+            mat.values[9]  = alpha;
+            mat.values[10] = alpha;
+
+            mat.values[14] = 1;
+            mat.values[16] = alpha;
+            mat.values[17] = alpha;
+
+            mat.values[21] = (1 - 2*alpha);
+            mat.values[28] = (1 - 2*alpha);
+            mat.values[35] = (1 - 2*alpha);
+        }
+    };
+
+    template<typename T, int CoDim>
+    class DualWeights<Quad<T, 1, CoDim>> {
+    public:
+        inline static void weights(Matrix<T, 4, 4> &mat)
+        {
+            mat.values[0] =  4.0;
+            mat.values[1] = -2.0;
+            mat.values[2] =  1.0;
+            mat.values[3] = -2.0;
+
+            mat.values[4] = -2.0;
+            mat.values[5] =  4.0;
+            mat.values[6] = -2.0;
+            mat.values[7] =  1.0;
+
+            mat.values[8]  =  1.0;
+            mat.values[9]  = -2.0;
+            mat.values[10] =  4.0;
+            mat.values[11] = -2.0;
+
+            mat.values[12] = -2.0;
+            mat.values[13] =  1.0;
+            mat.values[14] = -2.0;
+            mat.values[15] =  4.0;
+        }
+
+        inline static void basis_transformation(Matrix<T, 4, 4> &mat)
+        {
+            mat.identity();
+        }
+    };
+
+    template<typename T, int CoDim>
+    class DualWeights<Quad<T, 2, CoDim>> {
+    public:
+
+        ///@brief mat = W * T(alpha), where W is the coefficients computed on the transformed basis with alpha = 1/5 
+        inline static void weights(Matrix<T, 8, 8> &mat)
+        {
+            mat.values = {
+                2.8,      0.1,     -0.8,      0.1,    -0.05,      0.4,      0.4,    -0.05, 
+                0.1,      2.8,      0.1,     -0.8,    -0.05,    -0.05,      0.4,      0.4, 
+                -0.8,      0.1,      2.8,      0.1,      0.4,    -0.05,    -0.05,      0.4, 
+                0.1,     -0.8,      0.1,      2.8,      0.4,      0.4,    -0.05,    -0.05, 
+                -4.2,     -4.2,      3.6,      3.6,      4.8,     -1.8,     -0.9,     -1.8, 
+                3.6,     -4.2,     -4.2,      3.6,     -1.8,      4.8,     -1.8,     -0.9, 
+                3.6,      3.6,     -4.2,     -4.2,     -0.9,     -1.8,      4.8,     -1.8, 
+                -4.2,      3.6,      3.6,     -4.2,     -1.8,     -0.9,     -1.8,      4.8
+             };
+        }
+
+        inline static void basis_transformation(Matrix<T, 8, 8> &mat)
+        {
+            basis_transformation(1./5, mat);
+        }
+
+        inline static void basis_transformation(const T alpha, Matrix<T, 8, 8> &mat)
+        {
+            mat.zero();
+
+            mat.values[0] = 1;
+            mat.values[4] = alpha;
+            mat.values[7] = alpha;
+
+            mat.values[9] = 1;
+            mat.values[12] = alpha;
+            mat.values[13] = alpha;
+
+            mat.values[18] = 1;
+            mat.values[21] = alpha;
+            mat.values[22] = alpha;
+
+            mat.values[27] = 1;
+            mat.values[30] = alpha;
+            mat.values[31] = alpha;
+
+            mat.values[36] = (1 - 2*alpha);
+            mat.values[45] = (1 - 2*alpha);
+            mat.values[54] = (1 - 2*alpha);
+            mat.values[63] = (1 - 2*alpha);
+        }
+    };
+
+    template<class Elem, bool NATIVE = true>
+    class Dual final : public FE<typename Elem::T, Elem::Dim, Elem::CoDim> {
+    public:
+        static const int Dim    = Elem::Dim;
+        static const int CoDim  = Elem::CoDim;
+        static const int NNodes = Elem::NNodes;
+
+        using T        = typename Elem::T;
+        using FE       = moonolith::FE<T, Dim, CoDim>;        
+
+        using Point    = typename Elem::Point;
+        using Vector   = typename Elem::Vector;
+        
+        using CoPoint  = typename Elem::CoPoint;
+        using CoVector = typename Elem::CoVector;
+
+        Dual(FE &primal/*, const T alpha = 1./5.*/) : primal_(primal) /*, alpha_(alpha)*/ 
+        {
+            init_weights();
+        }
+
+        inline T fun(const Integer i, const Integer qp) override
+        {
+            return fun_[i][qp];
+        }
+
+        inline void grad(const Integer i, const Integer qp, Vector &g) override
+        {
+            g = grad_[i][qp];
+        }
+
+        inline void jacobian(const Integer qp, std::array<T, CoDim*Dim> &J) override
+        {
+            primal_.jacobian(qp, J);
+        }
+
+        void init()
+        {
+            const auto n    = n_quad_points();
+            const auto n_qp = n_quad_points();
+
+            if(has_fun()) {
+                for(int i = 0; i < NNodes; ++i) {
+                    const auto offset_i = i * NNodes;
+
+                    fun_[i].resize(n);
+
+                    for(uint k = 0; k < n_qp; ++k) {
+                        fun_[i][k] = 0.;
+
+                        for(int j = 0; j < NNodes; ++j) {
+                            fun_[i][k] += w.values[offset_i + j] * primal_.fun(i, k);
+                        }
+                    }
+                }
+            }
+
+            if(has_grad()) {    
+                Vector g;
+
+                for(int i = 0; i < NNodes; ++i) {
+                    const auto offset_i = i * NNodes;
+
+                    grad_[i].resize(n);
+
+                    for(uint k = 0; k < n_qp; ++k) {
+                        moonolith::fill(grad_[i][k], 0.);
+
+                        for(int j = 0; j < NNodes; ++j) {
+                            primal_.grad(i, k, g);
+                            grad_[i][k] += w.values[offset_i + j] * g;
+                        }
+                    }
+                }
+            }
+        }
+
+        inline uint n_shape_functions() const override { return NNodes; }
+
+        inline uint n_quad_points() const override
+        {
+            return primal_.n_quad_points();
+        }
+
+        inline bool has_fun() const override
+        {
+            return primal_.has_fun();
+        }
+
+        inline bool has_grad() const override
+        {
+            return primal_.has_grad();
+        }
+
+        inline bool has_jacobian() const override
+        {
+            return primal_.has_jacobian();
+        }
+
+    private:
+        FE &primal_;
+        // T alpha_;
+        Matrix<T, NNodes, NNodes> w;
+        std::array<Storage<T>, NNodes> fun_;
+        std::array<Storage<Vector>, NNodes> grad_;
+
+        void init_weights()
+        {
+            DualWeights<Elem>::weights(w);
+        }
+    };
+
+}
+
+#endif //MOONOLITH_BIORTHOGONAL_ELEMENT_HPP

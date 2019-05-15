@@ -18,10 +18,16 @@ namespace moonolith {
 
         virtual ~FE() {}
 
-        virtual void init(const Quadrature<T, Dim> &q)   = 0;
+        // virtual void init(const Quadrature<T, Dim> &q)   = 0;
         virtual T fun(const Integer i, const Integer qp) = 0;
         virtual void grad(const Integer i, const Integer qp, Vector<T, Dim> &g) = 0;
         virtual void jacobian(const Integer qp, std::array<T, CoDim*Dim> &J)    = 0;
+        virtual uint n_quad_points() const = 0;
+        virtual uint n_shape_functions() const = 0;
+
+        virtual bool has_fun() const = 0;
+        virtual bool has_grad() const = 0;
+        virtual bool has_jacobian() const = 0;
     };
 
     template<typename T, int Dim_, int CoDim_>

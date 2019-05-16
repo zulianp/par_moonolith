@@ -131,6 +131,8 @@ namespace moonolith {
             //p1
             nodes[1].x = 1.0;
         }
+
+        static T measure() { return 1.0; }
     };
 
     template<typename T_, int CoDim_>
@@ -297,6 +299,8 @@ namespace moonolith {
             //p2
             nodes[2].x = 0.5;
         }
+
+        static T measure() { return 1.0; }
     };
 }
 

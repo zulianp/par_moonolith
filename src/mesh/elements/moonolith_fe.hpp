@@ -50,7 +50,7 @@ namespace moonolith {
        using Jacobian = moonolith::Matrix<T, CoDim, Dim>;
 
         void init(
-            const Elem &e,
+                Elem &e,
             const Quadrature<T, Dim> &q,
             const bool compute_fun,
             const bool compute_grad,
@@ -89,8 +89,8 @@ namespace moonolith {
                 dx_.resize(n_qp_);
 
                 if(e.is_affine()) {
-                    e.affine_approx_jacobian(jacobian_[0]);
-                    auto det_JxM = moonolith::measure(jacobian_[0]) * e.reference_measure();
+                    e.affine_approx_jacobian(jacobian_[0].values);
+                    auto det_JxM = moonolith::measure(jacobian_[0]) * Reference<Elem>::measure();
 
                     for(std::size_t k = 0; k < n_qp_; ++k) {
                         dx_[k] = det_JxM * q.weights[k];
@@ -101,10 +101,10 @@ namespace moonolith {
                     }
 
                 } else {
-                    auto ref_M = e.reference_measure();
+                    auto ref_M = Reference<Elem>::measure();
 
                     for(std::size_t k = 0; k < n_qp_; ++k) {
-                        e.jacobian(q.points[k], jacobian_[k]);
+                        e.jacobian(q.points[k], jacobian_[k].values);
                         dx_[k] = ref_M * moonolith::measure(jacobian_[k]) * q.weights[k];
                     }
                 }
@@ -168,7 +168,7 @@ namespace moonolith {
         std::array<Storage<Vector>, NNodes> grad_;
 
         Storage<Jacobian> jacobian_;
-        Storage<Jacobian> dx_;
+        Storage<T> dx_;
     };
 
 }

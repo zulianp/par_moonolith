@@ -385,7 +385,7 @@ namespace moonolith {
         }
     };
 
-    template<typename T,Integer Rows, Integer Cols>
+    template<typename T,int Rows, int Cols>
     class Matrix {
     public:
         Matrix() {}
@@ -396,28 +396,28 @@ namespace moonolith {
             std::copy(std::begin(values), std::end(values), std::begin(this->values));
         }
 
-        inline constexpr static Integer rows() { return Rows; }
-        inline constexpr static Integer cols() { return Cols; }
+        inline constexpr static int rows() { return Rows; }
+        inline constexpr static int cols() { return Cols; }
 
-        inline T &operator()(const Integer i, const Integer j)
+        inline T &operator()(const int i, const int j)
         {
             assert(i < Rows);
             assert(j < Cols);
             return values[i*cols() + j];
         }
 
-        inline const T &operator()(const Integer i, const Integer j) const
+        inline const T &operator()(const int i, const int j) const
         {
             assert(i < Rows);
             assert(j < Cols);
             return values[i*cols() + j];
         }
 
-        inline void col(const Integer c, const Vector<T, Rows> &v)
+        inline void col(const int c, const Vector<T, Rows> &v)
         {
             assert(c < Cols);
 
-            for(Integer d = 0; d < Rows; ++d) {
+            for(int d = 0; d < Rows; ++d) {
                 (*this)(d, c) = v(d);
             }
         }
@@ -438,8 +438,8 @@ namespace moonolith {
 
         void describe(std::ostream &os) const
         {
-            for(Integer i = 0; i < Rows; ++i) {
-                for(Integer j = 0; j < Cols; ++j) {
+            for(int i = 0; i < Rows; ++i) {
+                for(int j = 0; j < Cols; ++j) {
                     os << (*this)(i, j) << " ";
                 }
                 os << "\n";
@@ -454,15 +454,15 @@ namespace moonolith {
             return os;
         }
 
-        template<Integer OtherCols>
+        template<int OtherCols>
         inline Matrix<T, Rows, OtherCols> operator * (const Matrix<T, Cols, OtherCols> &other) const
         {
             Matrix<T, Rows, OtherCols> ret;
             ret.zero();
 
-            for(Integer i = 0; i < Rows; ++i) {
-                for(Integer j = 0; j < Cols; ++j) {
-                    for(Integer k = 0; k < OtherCols; ++k) {
+            for(int i = 0; i < Rows; ++i) {
+                for(int j = 0; j < Cols; ++j) {
+                    for(int k = 0; k < OtherCols; ++k) {
                         ret(i, k) += (*this)(i, j) * other(j, k);
                     }
                 }

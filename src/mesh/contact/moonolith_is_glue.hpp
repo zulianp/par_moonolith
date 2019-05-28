@@ -36,6 +36,11 @@ namespace moonolith {
             }
         }
 
+        inline bool empty() const
+        {
+            return is_glue_.empty();
+        }
+
     public:
         std::set<std::pair<Integer, Integer>>  is_glue_;
     };

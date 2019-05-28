@@ -1,5 +1,5 @@
-#ifndef CUTLIBPP_NTREE_WITH_TAGS_MUTATOR_FACTORY_H
-#define CUTLIBPP_NTREE_WITH_TAGS_MUTATOR_FACTORY_H 
+#ifndef MOONOLITH_NTREE_WITH_TAGS_MUTATOR_FACTORY_H
+#define MOONOLITH_NTREE_WITH_TAGS_MUTATOR_FACTORY_H 
 
 #include "moonolith_mutator_factory.hpp"
 #include "moonolith_n_tree_can_refine.hpp"

@@ -18,6 +18,7 @@
 #include "moonolith_make_unique.hpp"
 #include "moonolith_polygon.hpp"
 #include "moonolith_element_adapter.hpp"
+#include "moonolith_search_radius.hpp"
 
 #include <map>
 #include <algorithm>
@@ -136,6 +137,14 @@ namespace moonolith {
 
         bool init_simple(const Collection &master, const Collection &slave, const double blow_up)
         {
+            return init_simple(master, slave, std::make_shared<SearchRadius<double>>(blow_up));
+        }
+
+
+        bool init_simple(const Collection &master, const Collection &slave, const std::shared_ptr<SearchRadius<double>> &search_radius)
+        {
+            // search_radius_ = search_radius;
+
             auto master_end   = cm->elements_end(master);
             auto master_begin = cm->elements_begin(master);
 
@@ -147,7 +156,7 @@ namespace moonolith {
             for(auto it = master_begin; it != master_end; ++it, ++idx) {
                 if(cm->skip(master, it)) continue;
 
-                add_elem(&master, cm->handle(master, it), idx, 0, blow_up);
+                add_elem(&master, cm->handle(master, it), idx, 0, search_radius->get(0));
             }
 
             auto slave_begin = cm->elements_begin(slave);
@@ -157,7 +166,7 @@ namespace moonolith {
             for(auto it = slave_begin; it != slave_end; ++it, ++idx) {
                 if(cm->skip(slave, it)) continue;
 
-                add_elem(&slave, cm->handle(slave, it), idx, 1, blow_up);
+                add_elem(&slave, cm->handle(slave, it), idx, 1, search_radius->get(1));
             }
 
             //////////////////////////////////////////////////////
@@ -208,7 +217,7 @@ namespace moonolith {
 
                 int idx = 0;
                 for(auto it = remote_master_begin; it != remote_master_end; ++it, ++idx) {
-                    add_elem(&remote_master, cm->handle(remote_master, it), idx, 0, blow_up);
+                    add_elem(&remote_master, cm->handle(remote_master, it), idx, 0, search_radius->get(0));
                 }
             }
 

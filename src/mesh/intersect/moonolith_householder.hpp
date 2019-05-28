@@ -74,6 +74,16 @@ namespace moonolith {
 			householder_reflection(n, trafo);
 		}
 
+		void identity()
+		{
+			trafo.resize(Dim*Dim);
+			std::fill(trafo.begin(), trafo.end(), 0.);
+
+			for(int i = 0; i < Dim; ++i) {
+				(*this)(i, i) = 1.0;
+			}
+		}
+
 		void init(const Vector<T, Dim> &n)
 		{
 			trafo.resize(Dim*Dim);
@@ -112,6 +122,14 @@ namespace moonolith {
             assert(j < Dim);
             return trafo[i*Dim + j];
         }
+
+        inline T &operator()(const int i, const int j)
+        {
+            assert(i < Dim);
+            assert(j < Dim);
+            return trafo[i*Dim + j];
+        }
+
 
 	private:
 		Storage<T> trafo;

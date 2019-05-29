@@ -492,7 +492,7 @@ namespace moonolith {
 	}
 
 	template<typename T, int Dim>
-	void print(Vector<T, Dim> &v, std::ostream &os = std::cout)
+	void print(const Vector<T, Dim> &v, std::ostream &os = std::cout)
 	{
 		os << "[ ";
 		for(int d = 0; d < Dim; ++d) {

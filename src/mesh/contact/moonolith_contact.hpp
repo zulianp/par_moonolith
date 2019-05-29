@@ -92,6 +92,7 @@ namespace moonolith {
         Line<T, 2> master, slave;
         Quadrature<T, 1> q_rule;
         std::shared_ptr<Transform<T, 1, 2>> trafo_master, trafo_slave;
+        bool invert_plane_dir;
 
         //OUTPUT
         Quadrature<T, 1> q_master, q_slave;
@@ -104,6 +105,8 @@ namespace moonolith {
         }
 
         //////////////////////////////////////////////////////////////////
+
+        AffineContact() : invert_plane_dir(false) {}
 
         bool compute()
         {

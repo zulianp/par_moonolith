@@ -5,11 +5,76 @@
 #include <fstream>
 
 #include "moonolith_vector.hpp"
+#include "moonolith_polygon.hpp"
+#include "moonolith_line.hpp"
 
 namespace moonolith {
 
     class MatlabScripter {
     public:
+
+
+        template<typename T, int Dim>
+        void plot(const Line<T, Dim> &line, const std::string &modifier = "b-")
+        {
+            ss_ << "\n";
+
+            ss_ << "plot";
+
+            if(Dim == 3) {
+                ss_ << "3";
+            }
+
+            ss_ << "(";
+
+
+            for(int i = 0; i < Dim; ++i) {
+                ss_ <<  "[ ";
+
+                ss_ << line.p0[i] << " ";
+                ss_ << line.p1[i] << " ";
+
+                ss_ << "] ";
+                
+                if(i + 1 < Dim) {
+                    ss_ << ",";
+                }
+            } 
+
+            ss_ << ", \'" << modifier << "\'" << ");\n";
+        }
+
+        template<typename T, int Dim>
+        void plot(const Polygon<T, Dim> &poly, const std::string &modifier = "b-")
+        {
+            const auto &p = poly.points;
+            const auto N = poly.size();
+
+            ss_ << "\n";
+
+            ss_ << "plot";
+
+            if(Dim == 3) {
+                ss_ << "3";
+            }
+
+            ss_ << "(";
+
+
+            for(int i = 0; i < Dim; ++i) {
+                ss_ <<  "[ ";
+                for(std::size_t k = 0; k < N; ++k) {
+                    ss_ << p[k][i] << " ";
+                }
+
+                ss_ << p[0][i] << "] ";
+                if(i + 1 < Dim) {
+                    ss_ << ",";
+                }
+            } 
+
+            ss_ << ", \'" << modifier << "\'" << ");\n";
+        }
 
         template<typename T, int Dim>
         void plot(const Vector<T, Dim> &p, const std::string &modifier = "b-")
@@ -57,6 +122,38 @@ namespace moonolith {
             ss_ << "(";
 
 
+            for(int i = 0; i < Dim; ++i) {
+                ss_ <<  "[ ";
+                for(std::size_t k = 0; k < N; ++k) {
+                    ss_ << p[k][i] << " ";
+                }
+
+                ss_ <<  "]";
+
+                if(i + 1 < Dim) {
+                    ss_ << ",";
+                }
+            } 
+
+            ss_ << ", \'" << modifier << "\'" << ");\n";
+        }
+
+
+        template<typename T, int Dim>
+        void plot(const Storage<Vector<T, Dim>> &p, const std::string &modifier = "b-")
+        {
+            ss_ << "\n";
+
+            ss_ << "plot";
+
+            if(Dim == 3) {
+                ss_ << "3";
+            }
+
+            ss_ << "(";
+
+
+            std::size_t N = p.size();
             for(int i = 0; i < Dim; ++i) {
                 ss_ <<  "[ ";
                 for(std::size_t k = 0; k < N; ++k) {

@@ -16,7 +16,7 @@ target_include_directories(par_moonolith_visual PUBLIC ${CMAKE_CURRENT_SOURCE_DI
     # ${CMAKE_CURRENT_SOURCE_DIR}/smoothing
 # )
 
-target_link_libraries(par_moonolith_visual par_moonolith_utils par_moonolith_intersection moonolith_opencl)
+target_link_libraries(par_moonolith_visual par_moonolith_utils par_moonolith_intersection moonolith_opencl par_moonolith_mesh)
 
 install(TARGETS par_moonolith_visual
     RUNTIME DESTINATION bin 

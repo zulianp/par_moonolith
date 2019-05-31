@@ -55,6 +55,10 @@ namespace moonolith {
                 o.gap.resize(n_qp);
 
                 auto n = o.normal();
+               
+                if(o.invert_plane_dir) {
+                    n = -n;
+                }
 
                 bool ok_master = false, ok_slave = false;
                 for(std::size_t k = 0; k < n_qp; ++k) {
@@ -139,6 +143,7 @@ namespace moonolith {
         Polygon<T, 3> master, slave;
         Quadrature<T, 2> q_rule;
         std::shared_ptr<Transform<T, 2, 3>> trafo_master, trafo_slave;
+        bool invert_plane_dir;
 
         //OUTPUT
         Quadrature<T, 2> q_master, q_slave;
@@ -151,6 +156,8 @@ namespace moonolith {
         }
 
         //////////////////////////////////////////////////////////////////
+
+        AffineContact() : invert_plane_dir(false) {}
 
         ///@brief first initialize master, slave, and q_rule, objects
         bool compute()

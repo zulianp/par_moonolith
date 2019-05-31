@@ -56,10 +56,6 @@ namespace moonolith {
 
                 auto n = o.normal();
                
-                if(o.invert_plane_dir) {
-                    n = -n;
-                }
-
                 bool ok_master = false, ok_slave = false;
                 for(std::size_t k = 0; k < n_qp; ++k) {
                     ok_master = o.trafo_master->apply_inverse(o.q_master_physical.points[k], o.q_master.points[k]); assert(ok_master);
@@ -114,15 +110,16 @@ namespace moonolith {
 
         bool compute()
         {
-            if(!private_::AffineContactAlgorithm<T, 2>::compute(*this)) {
-                return false;
-            }
-
             normal_ = slave.p1 - slave.p0;
             std::swap(normal_.x, normal_.y);
             normal_.x = -normal_.x;
             normal_ /= length(normal_);
-            return true;
+
+            if(invert_plane_dir) {
+                normal_= -normal_;
+            }
+
+            return private_::AffineContactAlgorithm<T, 2>::compute(*this);
         }
 
     private:
@@ -162,6 +159,7 @@ namespace moonolith {
         ///@brief first initialize master, slave, and q_rule, objects
         bool compute()
         {
+            assert(!invert_plane_dir);
             return private_::AffineContactAlgorithm<T, 3>::compute(*this);
         }
 

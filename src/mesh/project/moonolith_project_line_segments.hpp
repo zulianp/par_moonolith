@@ -29,7 +29,8 @@ namespace moonolith {
         bool apply(const Line2 &projected,
                    const Line2 &onto,
                    Line2 &result_projected,
-                   Line2 &result_onto)
+                   Line2 &result_onto,
+                   const T tol = 1e-10)
         {
             using std::max;
             using std::min;
@@ -68,11 +69,15 @@ namespace moonolith {
             }
 
             //check if there is any intersection
-            if(x_max - 1e-16 <= 0) {
+            if(x_max - tol <= 0) {
                 return false;
             }
 
-            if(x_min + 1e-16 >= 1) {
+            if(x_min + tol >= 1) {
+                return false;
+            }
+
+            if(x_max <= x_min + tol) {
                 return false;
             }
 
@@ -117,13 +122,15 @@ namespace moonolith {
             //ref-quad-rule
             const Quadrature1<T>  &q_ref,
             Quadrature2<T>  &projected_q,
-            Quadrature2<T>  &onto_q
+            Quadrature2<T>  &onto_q,
+            const T tol = 1e-10
         )
         {
             if(!apply(projected,
                      onto,
                      result_projected_buff,
-                     result_onto_buff))
+                     result_onto_buff,
+                     tol))
             {
                 return false;
             }

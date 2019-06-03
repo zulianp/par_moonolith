@@ -7,6 +7,7 @@
 #include "moonolith_elem_triangle.hpp"
 #include "moonolith_elem_quad.hpp"
 #include "moonolith_elem_tetrahedron.hpp"
+#include "moonolith_elem_hexahedron.hpp"
 
 #include "moonolith_fe.hpp"
 
@@ -274,6 +275,29 @@ namespace moonolith {
             mat.values[13] = -1.0;
             mat.values[14] = -1.0;
             mat.values[15] =  4.0;
+        }
+
+        inline static void basis_transformation(Matrix<T, 4, 4> &mat)
+        {
+           mat.identity();
+        }
+    };
+
+    template<typename T, int CoDim>
+    class DualWeights<Hexahedron<T, 1, CoDim>> {
+    public:
+        inline static void weights(Matrix<T, 8, 8> &mat)
+        {
+            mat.values = {
+                8.0, -4.0, 2.0, -4.0, -4.0, 2.0, -1.0, 2.0, 
+                -4.0, 8.0, -4.0, 2.0, 2.0, -4.0, 2.0, -1.0, 
+                2.0, -4.0, 8.0, -4.0, -1.0, 2.0, -4.0, 2.0, 
+                -4.0, 2.0, -4.0, 8.0, 2.0, -1.0, 2.0, -4.0, 
+                -4.0, 2.0, -1.0, 2.0, 8.0, -4.0, 2.0, -4.0, 
+                2.0, -4.0, 2.0, -1.0, -4.0, 8.0, -4.0, 2.0, 
+                -1.0, 2.0, -4.0, 2.0, 2.0, -4.0, 8.0, -4.0, 
+                2.0, -1.0, 2.0, -4.0, -4.0, 2.0, -4.0, 8.0
+            };
         }
 
         inline static void basis_transformation(Matrix<T, 4, 4> &mat)

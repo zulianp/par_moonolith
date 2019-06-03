@@ -1,7 +1,11 @@
 #include "moonolith_elem.hpp"
-#include "moonolith_elem_triangle.hpp"
+
 #include "moonolith_elem_segment.hpp"
+#include "moonolith_elem_triangle.hpp"
 #include "moonolith_elem_tetrahedron.hpp"
+
+#include "moonolith_elem_quad.hpp"
+#include "moonolith_elem_hexahedron.hpp"
 
 namespace moonolith {
     ////////////////////////////////////
@@ -18,4 +22,12 @@ namespace moonolith {
     //P2
     template class Triangle<double, 2, 2>;
     template class Triangle<double, 2, 3>;
+    ////////////////////////////////////
+
+
+    ////////////////////////////////////
+    //Q1
+    template class Quad<double, 1, 2>;
+    template class Quad<double, 1, 3>;
+    template class Hexahedron<double, 1, 3>;
 }

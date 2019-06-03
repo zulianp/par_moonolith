@@ -300,7 +300,7 @@ namespace moonolith {
             };
         }
 
-        inline static void basis_transformation(Matrix<T, 4, 4> &mat)
+        inline static void basis_transformation(Matrix<T, 8, 8> &mat)
         {
            mat.identity();
         }

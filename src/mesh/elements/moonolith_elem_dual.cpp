@@ -7,6 +7,8 @@ namespace moonolith {
     template class Dual<Triangle<double, 1, 2>>;
     template class Dual<Triangle<double, 1, 3>>;
 
+    template class Dual<Tetrahedron<double, 1, 3>>;
+
     template class Dual<Quad<double, 1, 2>>;
     template class Dual<Quad<double, 1, 3>>;
 }

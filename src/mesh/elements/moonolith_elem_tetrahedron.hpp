@@ -147,7 +147,7 @@ namespace moonolith {
         template<std::size_t Size>
         static void points(std::array<Point, Size> &nodes)
         {
-            static_assert(Size >= 4, "size must be at least 3");
+            static_assert(Size >= NNodes, "size must be at least 4");
             //p0
             nodes[0].x = 0.0;
             nodes[0].y = 0.0;
@@ -169,6 +169,142 @@ namespace moonolith {
             nodes[3].z = 1.0;
         }
     };
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////
+
+
+    // template<typename T_, int CoDim_>
+    // class Tetrahedron<T_, 2, CoDim_> final : public Elem<T_, 3, CoDim_> {
+    // public:
+    //     static const int Order = 2;
+    //     static const int Dim   = 3;
+    //     static const int CoDim = CoDim_;
+    //     static const int NNodes = 10;
+
+    //     using T = T_;
+
+    //     using Vector   = moonolith::Vector<T, Dim>;
+    //     using CoVector = moonolith::Vector<T, CoDim>;
+
+    //     using Point   = moonolith::Vector<T, Dim>;
+    //     using CoPoint = moonolith::Vector<T, CoDim>;
+
+    // private:
+
+    //     class Grad final {
+    //     public:
+    //         Grad()
+    //         {
+    //             // f[0] = [](const Point &p, Vector &g) {
+    //             //     g.x = -1.0;
+    //             //     g.y = -1.0;
+    //             //     g.z = -1.0;
+    //             // };
+
+    //             // f[1] = [](const Point &p, Vector &g) {
+    //             //     g.x = 1;
+    //             //     g.y = 0.0;
+    //             //     g.z = 0.0;
+    //             // };
+
+    //             // f[2] = [](const Point &p, Vector &g) {
+    //             //     g.x = 0.0;
+    //             //     g.y = 1.0;
+    //             //     g.z = 0.0;
+    //             // };
+
+    //             // f[3] = [](const Point &p, Vector &g) {
+    //             //     g.x = 0.0;
+    //             //     g.y = 0.0;
+    //             //     g.z = 1.0;
+    //             // };
+    //         }
+
+    //         std::array<std::function<void (const Point &, Vector &)>, NNodes> f;
+    //     };
+
+    //     class Fun final {
+    //     public:
+
+    //         Fun()
+    //         {
+    //             // f[0] = [](const Point &p) -> T {
+    //             //     return 1.0 - p.x - p.y - p.z;
+    //             // };
+
+    //             // f[1] = [](const Point &p) -> T {
+    //             //     return p.x;
+    //             // };
+
+    //             // f[2] = [](const Point &p) -> T {
+    //             //     return p.y;
+    //             // };
+
+    //             // f[3] = [](const Point &p) -> T {
+    //             //     return p.z;
+    //             // };
+    //         }
+
+    //         std::array<std::function<T (const Point &)>, NNodes> f;
+    //     };
+
+    // public:
+
+    //     T fun(const Integer i, const Point &p) override
+    //     {
+    //         return fun_.f[i](p);
+    //     }
+
+    //     void grad(const Integer i, const Point &p, Vector &g) override
+    //     {
+    //         grad_.f[i](p, g);
+    //     }
+
+    //    void hessian(const Integer i, const Point &p, std::array<T, Dim*Dim> &H)
+    //    {
+    //        std::fill(std::begin(H), std::end(H), 0.0);
+    //    }
+
+    //     void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+    //     {
+    //         (void)p;
+    //         affine_approx_jacobian(J);
+    //     }
+
+    //     void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+    //     {
+    //         Affine<Tetrahedron>::jacobian(*this, J);
+    //     }
+
+    //     CoPoint &node(const Integer i) override
+    //     {
+    //         return nodes_[i];
+    //     }
+
+    //     const CoPoint &node(const Integer i) const override
+    //     {
+    //         return nodes_[i];
+    //     }
+
+    //     void point(const Point &p, CoPoint &q) override
+    //     {
+    //         IsoParametric<Tetrahedron>::point(*this, p, q);
+    //     }
+
+    //     Tetrahedron() : is_affine_(false) {}
+
+    //     bool is_affine() const override { return is_affine_; }
+
+
+    // private:
+    //     bool is_affine_;
+    //     std::array<CoPoint, NNodes> nodes_;
+    //     const Fun  fun_;
+    //     const Grad grad_;
+    // };
+
 
 }
 

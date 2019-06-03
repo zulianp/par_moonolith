@@ -6,6 +6,7 @@
 #include "moonolith_elem_segment.hpp"
 #include "moonolith_elem_triangle.hpp"
 #include "moonolith_elem_quad.hpp"
+#include "moonolith_elem_tetrahedron.hpp"
 
 #include "moonolith_fe.hpp"
 
@@ -70,17 +71,17 @@ namespace moonolith {
     public:
         inline static void weights(Matrix<T, 3, 3> &mat)
         {
-            mat.values[0] =  2.0;
+            mat.values[0] =  3.0;
             mat.values[1] = -1.0;
             mat.values[2] = -1.0;
 
             mat.values[3] = -1.0;
-            mat.values[4] =  2.0;
+            mat.values[4] =  3.0;
             mat.values[5] = -1.0;
 
             mat.values[6] = -1.0;
             mat.values[7] = -1.0;
-            mat.values[8] =  2.0;
+            mat.values[8] =  3.0;
         }
 
         inline static void basis_transformation(Matrix<T, 3, 3> &mat)
@@ -246,6 +247,38 @@ namespace moonolith {
             mat.values[45] = (1 - 2*alpha);
             mat.values[54] = (1 - 2*alpha);
             mat.values[63] = (1 - 2*alpha);
+        }
+    };
+
+    template<typename T, int CoDim>
+    class DualWeights<Tetrahedron<T, 1, CoDim>> {
+    public:
+        inline static void weights(Matrix<T, 4, 4> &mat)
+        {
+            mat.values[0] =  4.0;
+            mat.values[1] = -1.0;
+            mat.values[2] = -1.0;
+            mat.values[3] = -1.0;
+
+            mat.values[4] = -1.0;
+            mat.values[5] =  4.0;
+            mat.values[6] = -1.0;
+            mat.values[7] = -1.0;
+
+            mat.values[8]  = -1.0;
+            mat.values[9]  = -1.0;
+            mat.values[10] =  4.0;
+            mat.values[11] = -1.0;
+
+            mat.values[12] = -1.0;
+            mat.values[13] = -1.0;
+            mat.values[14] = -1.0;
+            mat.values[15] =  4.0;
+        }
+
+        inline static void basis_transformation(Matrix<T, 4, 4> &mat)
+        {
+           mat.identity();
         }
     };
 

@@ -13,6 +13,7 @@
 #include "moonolith_project_convex_polygons.hpp"
 #include "moonolith_project_polygons.hpp"
 #include "moonolith_contact.hpp"
+#include "moonolith_matlab_scripter.hpp"
 
 
 namespace moonolith {
@@ -111,6 +112,62 @@ namespace moonolith {
 		return vol;
 	}
 
+
+    static void run_mars_inclined_elem_test_2()
+    {
+        using Trafo = moonolith::AffineTransform<double, 1, 2>;
+
+        logger() << "run_mars_inclined_elem_test_2" << std::endl;
+        mars::Mesh<2, 1> mesh;
+        mesh.reserve(2, 4);
+
+        std::vector<Integer> elem_master{{
+            mesh.add_point({-0.25, -0.566987}),
+            mesh.add_point({-0.566987, -0.678606 })
+        }};
+
+        std::vector<Integer> elem_slave{{
+            mesh.add_point({-0.272727,   -0.5}),
+            mesh.add_point({-0.0909091 , -0.5 })
+        }};
+
+        mesh.add_elem(elem_master);
+        mesh.add_elem(elem_slave);
+
+        // mesh.describe(std::cout);
+
+        AffineContact<double, 2> contact;
+
+        std::shared_ptr<Trafo> trafo_m, trafo_s;
+
+        trafo_m = std::make_shared<Trafo>();
+        trafo_s = std::make_shared<Trafo>(); 
+
+        contact.q_rule.points  = { { 0.}, {1.} };
+        contact.q_rule.weights = { 0.5, 0.5};
+
+        make(mesh, mesh.elem(0), contact.master);
+        make(mesh, mesh.elem(1), contact.slave);
+
+        make_transform(mesh, mesh.elem(0), *trafo_m);
+        make_transform(mesh, mesh.elem(1), *trafo_s);
+
+        contact.trafo_master = trafo_m;
+        contact.trafo_slave  = trafo_s;
+
+        if(contact.compute()) {
+            // moonolith::MatlabScripter script;
+            // script.close_all();
+            // script.hold_on();
+            // script.plot(contact.master, "b.-");
+            // script.plot(contact.slave, "r.-");
+            // script.plot(contact.q_master_physical.points, "b*");
+            // script.plot(contact.q_slave_physical.points,  "r*");
+            // script.axis_equal();
+            // script.save("bug.m");
+        }
+    }
+
 	static void run_mars_surf_intersect_3()
 	{
 
@@ -172,6 +229,7 @@ namespace moonolith {
 
 	void run_mars_project_test()
 	{
+        run_mars_inclined_elem_test_2();
 		run_mars_surf_intersect_3();
 	}
 }

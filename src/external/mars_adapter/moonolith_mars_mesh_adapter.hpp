@@ -613,7 +613,7 @@ namespace moonolith {
 
         Vector<double, 2> p0, p1;
 
-        p0.x = q1[0];
+        p0.x = q0[0];
         p0.y = q0[1];
 
         p1.x = q1[0];

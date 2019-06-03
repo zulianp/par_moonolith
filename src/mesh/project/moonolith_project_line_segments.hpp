@@ -23,7 +23,6 @@ namespace moonolith {
             n /= length(n);
             std::swap(n.x, n.y);
             n.x = -n.x;
-            n.y = -n.y;
         }
 
         bool apply(const Line2 &projected,

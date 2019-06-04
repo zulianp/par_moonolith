@@ -170,10 +170,7 @@ namespace moonolith {
         }
     };
 
-
-
     /////////////////////////////////////////////////////////////////////////////////////
-
 
     template<typename T_, int CoDim_>
     class Tetrahedron<T_, 2, CoDim_> final : public Elem<T_, 3, CoDim_> {

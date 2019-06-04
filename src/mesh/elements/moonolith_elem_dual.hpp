@@ -306,7 +306,6 @@ namespace moonolith {
         }
     };
 
-
     template<typename T, int CoDim>
     class DualWeights<Tetrahedron<T, 2, CoDim>> {
     public:
@@ -336,7 +335,7 @@ namespace moonolith {
             };
         }
 
-        inline static void basis_transformation(Matrix<T, 8, 8> &mat)
+        inline static void basis_transformation(Matrix<T, 10, 10> &mat)
         {
             mat.values = {
                 1, 0, 0, 0, 0.2, 0, 0.2, 0.2, 0, 0, 

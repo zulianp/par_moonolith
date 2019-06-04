@@ -28,6 +28,7 @@ namespace moonolith {
 		const static int SURF = 4;
 		const static int TRIANGLE = 5;
 		const static int QUAD = 6;
+		const static int OCTAHEDRON = 7;
 
 		Storage<Integer> el_ptr;
 		Storage<Integer> el_index;
@@ -70,7 +71,7 @@ namespace moonolith {
 			return ret;
 		}
 
-		bool valid()
+		bool valid() const
 		{
 			auto n = el_ptr.size();
 			for(std::size_t i = 1; i < n; ++i) {

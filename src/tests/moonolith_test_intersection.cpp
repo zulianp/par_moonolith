@@ -1,6 +1,9 @@
 #include "moonolith_test_intersection.hpp"
 #include "moonolith_intersect_polyhedra.hpp"
 #include "moonolith_build_quadrature.hpp"
+#include "moonolith_matlab_scripter.hpp"
+#include "moonolith_elem_tetrahedron.hpp"
+#include "moonolith_convex_decomposition.hpp"
 
 
 #include <cmath>
@@ -316,6 +319,34 @@ namespace moonolith {
 		
 	}
 
+	void oop_convex_decomposition_test()
+	{
+		using Point = moonolith::Vector<double, 3>;
+		std::array<Point, 10> points;
+		Reference<Tetrahedron<double, 2, 2>>::points(points);
+
+		Storage<Polyhedron<double>> polys;
+		ConvexDecomposition<double, 3>::decompose_tet10(points, polys);
+
+		// MatlabScripter script;
+		// script.hold_on();
+
+		for(std::size_t i = 0; i < polys.size(); ++i) {
+			const auto &p = polys[i];
+			// script.plot(p);
+
+			auto v = moonolith::measure(p);
+			assert(v > 0.);
+			
+			if(!p.valid()) {
+				assert(false);
+			}
+		}
+
+		// script.axis_equal();
+		// script.save("convex_decomp.m");
+	}
+
 
 	void oop_intersect_convex_polyhedra_with_halfspace_test()
 	{
@@ -328,6 +359,13 @@ namespace moonolith {
 		h_poly.make(p2);
 
 		moonolith::Polyhedron<double> in = p1;
+
+		// MatlabScripter script;
+		// script.close_all();
+		// script.plot(in);
+		// script.axis_equal();
+		// script.save("poly.m");
+
 
 		for(std::size_t i = 0;
 		 i < h_poly.half_spaces.size();
@@ -535,5 +573,7 @@ namespace moonolith {
 		test_quadrature_23();
 		test_point_intersection_2();
 		test_point_intersection_3();
+
+		oop_convex_decomposition_test();
 	}
 }

@@ -7,11 +7,61 @@
 #include "moonolith_vector.hpp"
 #include "moonolith_polygon.hpp"
 #include "moonolith_line.hpp"
+#include "moonolith_polyhedron.hpp"
 
 namespace moonolith {
 
     class MatlabScripter {
     public:
+        ///@brief plots polyhedra using trimesh(TRI,X,Y,Z,C)
+        template<typename T>
+        void plot(const Polyhedron<T> &poly, const bool show_index = false) {
+            ss_ << "\n";
+
+            auto n_elems = poly.n_elements();
+            auto n_nodes = poly.n_nodes();
+
+            ss_ << "trimesh(";
+            ss_ <<  "[";
+            for(std::size_t i = 0; i < n_elems; ++i) {
+                auto e_begin = poly.el_ptr[i];
+                auto e_end   = poly.el_ptr[i+1];
+                
+                for(auto e = e_begin; e != e_end; ++e) {
+                    ss_ << " " << poly.el_index[e] + 1;
+                }
+
+                if(i + 1 < n_elems) {
+                    ss_ << ";";
+                }
+            }
+
+            ss_ <<  "], ";
+
+            for(int i = 0; i < 3; ++i) {
+                ss_ <<  "[ ";
+                for(std::size_t k = 0; k < n_nodes; ++k) {
+                    ss_ << poly.points[k][i] << " ";
+                }
+
+                ss_ << "]";
+
+                if(i + 1 < 3) {
+                    ss_ << ",";
+                }
+            } 
+
+            ss_ << ",\'FaceAlpha\', 0.4";
+
+            ss_ << ");\n";
+
+
+            if(show_index) {
+                for(std::size_t k = 0; k < n_nodes; ++k) {
+                    text(poly.points[k], std::to_string(k));
+                }
+            }
+        }
 
 
         template<typename T, int Dim>

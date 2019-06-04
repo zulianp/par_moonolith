@@ -157,7 +157,7 @@ namespace moonolith {
 
         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
         {
-            Affine<Hexahedron>::jacobian(*this, J);
+            Affine<Hexahedron>::jacobian(*this, {0, 1, 3, 4}, J);
         }
 
         CoPoint &node(const Integer i) override

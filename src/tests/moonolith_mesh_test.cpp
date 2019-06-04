@@ -7,6 +7,9 @@
 #include "moonolith_elem_quad.hpp"
 #include "moonolith_elem_segment.hpp"
 #include "moonolith_elem_shape.hpp"
+#include "moonolith_elem_tetrahedron.hpp"
+#include "moonolith_elem_hexahedron.hpp"
+
 
 #include <iostream>
 
@@ -162,15 +165,18 @@ namespace moonolith {
 	{
 		bool ok = false;
 
-		//P1
-		ok = ElemChecker<Triangle<double, 1>>::check(); assert(ok);
-		ok = ElemChecker<Quad<double, 1>>::check(); 	assert(ok);
-		ok = ElemChecker<Segment<double, 1>>::check(); 	assert(ok);
+		//First order
+		ok = ElemChecker<Segment<double, 1>>::check(); 	    assert(ok);
+		ok = ElemChecker<Triangle<double, 1>>::check(); 	assert(ok);
+		ok = ElemChecker<Quad<double, 1>>::check(); 		assert(ok);
+		ok = ElemChecker<Tetrahedron<double, 1>>::check(); 	assert(ok);
+		ok = ElemChecker<Hexahedron<double, 1>>::check(); 	assert(ok);
 
-		//p2
-		ok = ElemChecker<Triangle<double, 2>>::check(); assert(ok);
-		ok = ElemChecker<Quad<double, 2>>::check(); 	assert(ok);
-		ok = ElemChecker<Segment<double, 2>>::check(); 	assert(ok);
+		//Second order
+		ok = ElemChecker<Segment<double, 2>>::check(); 		assert(ok);
+		ok = ElemChecker<Triangle<double, 2>>::check(); 	assert(ok);
+		ok = ElemChecker<Quad<double, 2>>::check(); 		assert(ok);
+		ok = ElemChecker<Tetrahedron<double, 2>>::check(); 	assert(ok);
 	}
 
 	void test_elem_shape_simple()

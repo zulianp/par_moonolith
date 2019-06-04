@@ -60,8 +60,25 @@ namespace moonolith {
             for(int i = 0; i < CoDim; ++i) {
                 const int i_offset = i * Dim;
 
-                for(int j = 1; j < 3; ++j) {
+                for(int j = 1; j < Dim + 1; ++j) {
                     J[i_offset + j-1] = elem.node(j)[i] - p0[i];
+                }
+            }
+        }
+
+
+        inline static void jacobian(
+            Elem &elem,
+            const std::array<int, Dim+1> &node_idx,
+            std::array<T, CoDim*Dim> &J)
+        {
+            const auto &p0 = elem.node(node_idx[0]);
+
+            for(int i = 0; i < CoDim; ++i) {
+                const int i_offset = i * Dim;
+
+                for(int j = 1; j < Dim + 1; ++j) {
+                    J[i_offset + j-1] = elem.node(node_idx[j])[i] - p0[i];
                 }
             }
         }

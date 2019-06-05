@@ -227,6 +227,15 @@ namespace moonolith {
 		}
 	}
 
+
+    void mars_contact_test()
+    {
+        using MasterElem = moonolith::Triangle<double, 1, 3>;
+        using SlaveElem  = moonolith::Quad<double, 1, 3>;
+
+        ProjectionAlgorithm<MasterElem, SlaveElem> algo;
+    }
+
 	void run_mars_project_test()
 	{
         run_mars_inclined_elem_test_2();

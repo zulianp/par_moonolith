@@ -24,7 +24,7 @@ namespace moonolith {
         virtual T fun(const Integer i, const Integer qp) = 0;
         virtual void grad(const Integer i, const Integer qp, Vector<T, Dim> &g) = 0;
         virtual void jacobian(const Integer qp, Jacobian &J) = 0;
-        virtual T dx(const Integer qp);
+        virtual T dx(const Integer qp) = 0;
         virtual uint n_quad_points() const = 0;
         virtual uint n_shape_functions() const = 0;
 

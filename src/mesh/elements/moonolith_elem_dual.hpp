@@ -368,9 +368,14 @@ namespace moonolith {
         using CoPoint  = typename Elem::CoPoint;
         using CoVector = typename Elem::CoVector;
 
-        Dual(FE &primal/*, const T alpha = 1./5.*/) : primal_(primal) /*, alpha_(alpha)*/ 
+        Dual() : primal_(nullptr) /*, alpha_(alpha)*/ 
         {
             init_weights();
+        }
+
+        void init(FE &primal) {
+            primal_ = &primal;
+            init();
         }
 
         inline T fun(const Integer i, const Integer qp) override
@@ -385,12 +390,52 @@ namespace moonolith {
 
         inline void jacobian(const Integer qp, Matrix<T, CoDim, Dim> &J) override
         {
-            primal_.jacobian(qp, J);
+            assert(primal_);
+            primal_->jacobian(qp, J);
         }
 
         inline T dx(const Integer qp) override
+        {   
+            assert(primal_);
+            return primal_->dx(qp);
+        }
+
+        inline uint n_shape_functions() const override { return NNodes; }
+
+        inline uint n_quad_points() const override
         {
-            return primal_.dx(qp);
+            assert(primal_);
+            return primal_->n_quad_points();
+        }
+
+        inline bool has_fun() const override
+        {
+            assert(primal_);
+            return primal_->has_fun();
+        }
+
+        inline bool has_grad() const override
+        {
+            assert(primal_);
+            return primal_->has_grad();
+        }
+
+        inline bool has_jacobian() const override
+        {
+            assert(primal_);
+            return primal_->has_jacobian();
+        }
+
+    private:
+        FE *primal_;
+        // T alpha_;
+        Matrix<T, NNodes, NNodes> w;
+        std::array<Storage<T>, NNodes> fun_;
+        std::array<Storage<Vector>, NNodes> grad_;
+
+        void init_weights()
+        {
+            DualWeights<Elem>::weights(w);
         }
 
         void init()
@@ -408,7 +453,7 @@ namespace moonolith {
                         fun_[i][k] = 0.;
 
                         for(int j = 0; j < NNodes; ++j) {
-                            fun_[i][k] += w.values[offset_i + j] * primal_.fun(i, k);
+                            fun_[i][k] += w.values[offset_i + j] * primal_->fun(i, k);
                         }
                     }
                 }
@@ -426,46 +471,12 @@ namespace moonolith {
                         moonolith::fill(grad_[i][k], 0.);
 
                         for(int j = 0; j < NNodes; ++j) {
-                            primal_.grad(i, k, g);
+                            primal_->grad(i, k, g);
                             grad_[i][k] += w.values[offset_i + j] * g;
                         }
                     }
                 }
             }
-        }
-
-        inline uint n_shape_functions() const override { return NNodes; }
-
-        inline uint n_quad_points() const override
-        {
-            return primal_.n_quad_points();
-        }
-
-        inline bool has_fun() const override
-        {
-            return primal_.has_fun();
-        }
-
-        inline bool has_grad() const override
-        {
-            return primal_.has_grad();
-        }
-
-        inline bool has_jacobian() const override
-        {
-            return primal_.has_jacobian();
-        }
-
-    private:
-        FE &primal_;
-        // T alpha_;
-        Matrix<T, NNodes, NNodes> w;
-        std::array<Storage<T>, NNodes> fun_;
-        std::array<Storage<Vector>, NNodes> grad_;
-
-        void init_weights()
-        {
-            DualWeights<Elem>::weights(w);
         }
     };
 

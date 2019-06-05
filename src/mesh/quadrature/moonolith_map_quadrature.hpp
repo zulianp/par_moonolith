@@ -37,6 +37,11 @@ namespace moonolith {
 			weights.resize(n);
 		}
 
+		inline bool empty() const
+		{
+			return points.empty();
+		}
+
 		Storage<Point> points;
 		Storage<T>	   weights;
 	};

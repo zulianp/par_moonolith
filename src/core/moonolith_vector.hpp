@@ -4,11 +4,171 @@
 #include <cassert>
 #include <cmath>
 #include <iostream>
+#include <array>
 
 namespace moonolith {
 
-	template<typename T, int D>
-	class Vector { };
+	template<typename T, int Dim>
+	class Vector { 
+	public:
+
+		Vector()
+		{
+			std::fill(values_.begin(), values_.end(), 0.);
+		}
+
+		T operator[](const int i) const
+		{
+			assert(i < Dim);
+			return values_[i];
+		}
+
+		T &operator[](const int i)
+		{
+			assert(i < Dim);
+			return values_[i];
+		}
+
+		inline friend T dot(const Vector &left, const Vector &right)
+		{
+			T ret = 0.0;
+			for(int d = 0; d < Dim; ++d) {
+				ret += left[d] * right[d];
+			}
+
+			return ret;
+		}
+
+		inline friend T length(const Vector &left)
+		{
+			using std::sqrt;
+
+			T ret = 0.0;
+			for(int d = 0; d < Dim; ++d) {
+				ret += left[d] * left[d];
+			}
+
+			return sqrt(ret);
+		}
+
+		inline friend Vector operator+(const Vector &left, const Vector &right)
+		{
+			Vector ret;
+			for(int d = 0; d < Dim; ++d) {
+				ret[d] = left[d] + right[d];
+			}
+
+			return ret;
+		}
+
+		inline friend Vector operator-(const Vector &left, const Vector &right)
+		{
+			Vector ret;
+			for(int d = 0; d < Dim; ++d) {
+				ret[d] = left[d] - right[d];
+			}
+
+			return ret;
+		}
+
+		inline friend Vector operator*(const T &left, const Vector &right)
+		{
+			Vector ret;
+			for(int d = 0; d < Dim; ++d) {
+				ret[d] = left[d] * right[d];
+			}
+
+			return ret;
+		}
+
+		inline friend Vector operator*(const Vector &left, const T &right)
+		{
+			Vector ret;
+			for(int d = 0; d < Dim; ++d) {
+				ret[d] = left[d] * right;
+			}
+
+			return ret;
+		}
+
+		inline friend Vector operator/(const Vector &left, const T &right)
+		{
+			Vector ret;
+			for(int d = 0; d < Dim; ++d) {
+				ret[d] = left[d] / right;
+			}
+
+			return ret;
+		}
+
+		//in-place
+		inline Vector & operator+=(const Vector &other)
+		{
+			for(int d = 0; d < Dim; ++d) {
+				(*this)[d] += other[d];
+			}
+
+			return *this;
+		}
+
+		inline Vector & operator-=(const Vector &other)
+		{
+			for(int d = 0; d < Dim; ++d) {
+				(*this)[d] -= other[d];
+			}
+
+			return *this;
+		}
+
+		inline Vector & operator*=(const T &other)
+		{
+			for(int d = 0; d < Dim; ++d) {
+				(*this)[d] *= other[d];
+			}
+
+			return *this;
+		}
+
+		inline Vector & operator/=(const T &other)
+		{
+			for(int d = 0; d < Dim; ++d) {
+				(*this)[d] /= other[d];
+			}
+
+			return *this;
+		}
+
+		inline friend Vector operator-(const Vector &other)
+		{
+			Vector ret;
+			for(int d = 0; d < Dim; ++d) {
+				ret[d] = -other[d];
+			}
+
+			return ret;
+		}
+
+		inline friend T distance(const Vector &left, const Vector &right)
+		{
+			using std::sqrt;
+
+			T ret = 0.0;
+			for(int d = 0; d < Dim; ++d) {
+				const T v = left[d] - left[d];
+				ret += v * v;
+			}
+
+			return sqrt(ret);
+		}
+
+		inline friend Vector normalize(const Vector &v)
+		{
+			return v * (1.0/length(v));
+		}
+
+	private:
+		std::array<T, Dim> values_;
+	};
 
 
 	template<typename T>

@@ -4,6 +4,7 @@
 #include "par_moonolith_config.hpp"
 #include "moonolith_vector.hpp"
 #include "moonolith_map_quadrature.hpp"
+#include "moonolith_affine_transform.hpp"
 
 #include <array>
 #include <functional>
@@ -32,6 +33,7 @@ namespace moonolith {
         virtual CoPoint &node(const Integer i) = 0;
 
         virtual bool is_affine() const = 0;
+        virtual int n_nodes() const = 0;
         // virtual T reference_measure() const = 0;
     };
 
@@ -83,7 +85,19 @@ namespace moonolith {
             }
         }
 
+        inline static void make(Elem &elem, AffineTransform<T, Dim, CoDim> &trafo)
+        {
+            elem.affine_approx_jacobian(trafo.mat);
+            trafo.b = elem.node(0);
+            init_inverse(trafo);
+        }
     };
+
+    template<class Elem>
+    inline void make_transform(Elem &elem, AffineTransform<typename Elem::T, Elem::Dim, Elem::CoDim> &trafo)
+    {
+        Affine<Elem>::make(elem, trafo);
+    }
 
     template<class Elem>
     class IsoParametric {
@@ -121,8 +135,7 @@ namespace moonolith {
                 }
             }
         }
-
-
+        
         // c := dot(nodes, dir)
         inline static void directional_second_derivative(
             Elem &elem,
@@ -180,6 +193,34 @@ namespace moonolith {
 
     template<class Elem>
     class Reference {};
+
+    template<class Elem>
+    class MakePolygon {};
+
+    template<class Elem>
+    inline void make(const Elem &elem, Polygon<typename Elem::T, Elem::CoDim> &poly) {
+        MakePolygon<Elem>::apply(elem, poly);
+    }
+
+    template<class ElemT>
+    class InvertOrientation {
+    public:
+        template<typename T, int CoDim>
+        inline static void apply(Elem<T, 2, CoDim> &elem)
+        {
+            const auto n_nodes = elem.n_nodes();
+            for(int i = 0; i < n_nodes/2; ++i) {
+                auto i_other = n_nodes - 1 - i;
+                std::swap(elem.node(i), elem.node(i_other));
+            } 
+        }
+    };
+
+    template<class Elem>
+    inline void invert_orientation(Elem &elem)
+    {
+        InvertOrientation<Elem>::apply(elem);
+    }
 
 }
 

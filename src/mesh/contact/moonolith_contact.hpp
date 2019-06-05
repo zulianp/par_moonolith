@@ -60,9 +60,9 @@ namespace moonolith {
             const bool is_affine = master.is_affine() && slave.is_affine();
 
             if(is_affine) {
-                assemble_affine(master, slave);
+                return assemble_affine(master, slave);
             } else {
-                assemble_warped(master, slave);
+                return assemble_warped(master, slave);
             }
         }
 
@@ -122,6 +122,7 @@ namespace moonolith {
         {
             assert(!warped_.q_rule.empty());
             //TODO
+            return false;
         }
 
         void assemble(MasterElem &master,
@@ -153,7 +154,7 @@ namespace moonolith {
         }
 
         template<class TrialFE, class TestFE, class Matrix>
-        void assemble_mass_matrix(TrialFE &trial, TestFE &test, Matrix &mat)
+        static void assemble_mass_matrix(TrialFE &trial, TestFE &test, Matrix &mat)
         {
             assert(trial.n_shape_functions() == mat.cols());
             assert(test.n_shape_functions()  == mat.rows());
@@ -171,7 +172,7 @@ namespace moonolith {
         }
 
         template<class QValues, class TestFE, class Vector>
-        void assemble_function(QValues &q_values, TestFE &test, Vector &vec)
+        static void assemble_function(QValues &q_values, TestFE &test, Vector &vec)
         {
             assert(test.n_shape_functions()  == vec.size());
             assert(test.n_quad_points() == q_values.size());
@@ -186,10 +187,10 @@ namespace moonolith {
             }
         }
 
-        template<class QValues, class TestFE, class Vector>
-        void assemble_constant_vector_function(const CoVector &v, TestFE &test, Vector &vec)
+        template<class TestFE, class Vector>
+        static void assemble_constant_vector_function(const CoVector &v, TestFE &test, Vector &vec)
         {
-            assert(test.n_shape_functions()  == vec.size());
+            assert(test.n_shape_functions() * v.size() == vec.size() );
 
             const int n_qps  = test.n_quad_points();
             const int n_funs = test.n_shape_functions();
@@ -200,7 +201,7 @@ namespace moonolith {
 
                 for(int k = 0; k < n_qps; ++k) {
                     for(int d = 0; d < dim; ++d) {
-                        vec[offset_i + d] += test.fun(i, k) * v(d) * test.dx(k);
+                        vec[offset_i + d] += test.fun(i, k) * v[d] * test.dx(k);
                     }
                 }
             }
@@ -211,7 +212,7 @@ namespace moonolith {
             return coupling_mat_;
         }
 
-        inline const Matrix<T, NSlaveNodes, NSlaveNodes>  &mass_mat() const
+        inline const Matrix<T, NSlaveNodes, NSlaveNodes> &mass_mat() const
         {
             return mass_mat_;
         }

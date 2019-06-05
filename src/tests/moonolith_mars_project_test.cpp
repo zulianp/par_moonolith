@@ -233,12 +233,37 @@ namespace moonolith {
         using MasterElem = moonolith::Triangle<double, 1, 3>;
         using SlaveElem  = moonolith::Quad<double, 1, 3>;
 
+        Quadrature2<double> q_rule;
+        q_rule.points  = { { 0., 0.} };
+        q_rule.weights = { 1.};
+
+        MasterElem master;
+        SlaveElem slave;
+
+        master.make_reference();
+        slave.make_reference();
+
         ProjectionAlgorithm<MasterElem, SlaveElem> algo;
+
+        algo.set_quadrature_affine(q_rule);
+
+        if(algo.assemble(master, slave)) {
+            assert(false);
+        } 
+
+
+        invert_orientation(slave);
+
+        if(!algo.assemble(master, slave)) {
+            assert(false);
+        } 
+
     }
 
 	void run_mars_project_test()
 	{
         run_mars_inclined_elem_test_2();
 		run_mars_surf_intersect_3();
+        mars_contact_test();
 	}
 }

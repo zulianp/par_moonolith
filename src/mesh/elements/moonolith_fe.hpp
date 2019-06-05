@@ -56,6 +56,8 @@ namespace moonolith {
             const bool compute_grad,
             const bool compute_jacobian) 
         {   
+            clear();
+
             n_qp_ = q.n_points();
 
             if(compute_fun) {
@@ -158,6 +160,18 @@ namespace moonolith {
         inline bool has_jacobian() const override 
         {
             return has_jacobian_;
+        }
+
+        void clear()
+        {
+            n_qp_ = 0;
+            has_fun_ = false;
+            has_grad_ = false;
+            has_jacobian_ = false;
+        }
+
+        FE() {
+            clear();
         }
 
     private:

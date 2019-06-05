@@ -82,7 +82,6 @@ namespace moonolith {
 
             std::array<std::function<void (const Point &, Vector &)>, 4> f;
         };
-
         
         class Hessian final {
         public:
@@ -130,6 +129,7 @@ namespace moonolith {
 
             std::array<std::function<void (const Point &, std::array<T, Dim*Dim> &)>, 4> f;
         };
+
 
     public:
 
@@ -184,9 +184,18 @@ namespace moonolith {
         Quad() : is_affine_(false) {}
 
         bool is_affine() const override { return is_affine_; }
+       
         void set_affine(const bool val) {
             is_affine_ = val;
         }
+
+        inline void make_reference()
+        {
+            Reference<Quad>::points(nodes_);
+            set_affine(true);
+        }
+
+        inline int n_nodes() const override { return NNodes; }
 
     private:
         std::array<CoPoint, 4> nodes_;
@@ -200,10 +209,10 @@ namespace moonolith {
     template<typename T, int CoDim>
     class Reference<Quad<T, 1, CoDim>> {
     public:
-        using Point = typename Quad<T, 1, CoDim>::Point;
+        // using Point = typename Quad<T, 1, CoDim>::Point;
         static const int NNodes = 4;
         
-        template<std::size_t Size>
+        template<class Point, std::size_t Size>
         static void points(std::array<Point, Size> &nodes)
         {
             static_assert(Size >= 4, "size must be at least 4");
@@ -223,6 +232,8 @@ namespace moonolith {
             nodes[3].x = 0.0;
             nodes[3].y = 1.0;
         }
+
+        inline static T measure() { return 1.0; }
     };
 
 
@@ -347,8 +358,6 @@ namespace moonolith {
 
             std::array<std::function<void (const Point &, Vector &)>, 8> f;
         };
-
-
 
         class Hessian final {
         public:
@@ -510,6 +519,14 @@ namespace moonolith {
             is_affine_ = val;
         }
 
+        inline int n_nodes() const override { return NNodes; }
+
+        inline void make_reference()
+        {
+            Reference<Quad>::points(nodes_);
+            set_affine(true);
+        }
+
     private:
         bool is_affine_;
         std::array<CoPoint, 8> nodes_;
@@ -521,10 +538,10 @@ namespace moonolith {
     template<typename T, int CoDim>
     class Reference<Quad<T, 2, CoDim>> {
     public:
-        using Point = typename Quad<T, 2, CoDim>::Point;
+        // using Point = typename Quad<T, 2, CoDim>::Point;
         static const int NNodes = 4;
         
-        template<std::size_t Size>
+        template<class Point, std::size_t Size>
         static void points(std::array<Point, Size> &nodes)
         {
             static_assert(Size >= 8, "size must be at least 8");
@@ -546,6 +563,44 @@ namespace moonolith {
             //p7
             nodes[7].x = 0.0;
             nodes[7].y = 0.5;
+        }
+
+        inline constexpr static T measure() { return 1.0; }
+    };
+
+    template<typename T, int CoDim>
+    class MakePolygon<Quad<T, 1, CoDim>> {
+    public:
+        static void apply(const Quad<T, 1, CoDim> &elem, Polygon<T, CoDim> &poly) {
+            poly.resize(4);
+
+            for(int i = 0; i < 4; ++i) {
+                poly[i] = elem.node(i);
+            }   
+        }
+    };
+
+    template<typename T, int CoDim>
+    class MakePolygon<Quad<T, 2, CoDim>> {
+    public:
+        template<class Elem>
+        static void apply(const Quad<T, 2, CoDim> &elem, Polygon<T, CoDim> &poly) {
+
+            if(elem.is_affine()) {
+                poly.resize(4);
+
+                for(int i = 0; i < 4; ++i) {
+                    poly[i] = elem.node(i);
+                }  
+            } else {
+                poly.resize(8);
+
+                for(int i = 0; i < 4; ++i) {
+                    const auto i2 = i * 2;
+                    poly[i2]   = elem.node(i);
+                    poly[i2+1] = elem.node(4 + i);
+                }  
+            }
         }
     };
 }

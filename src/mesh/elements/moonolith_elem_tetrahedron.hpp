@@ -130,6 +130,8 @@ namespace moonolith {
 
         bool is_affine() const override { return true; }
 
+        inline int n_nodes() const override { return NNodes; }
+
 
     private:
         std::array<CoPoint, 4> nodes_;
@@ -388,6 +390,7 @@ namespace moonolith {
 
         bool is_affine() const override { return is_affine_; }
 
+        inline int n_nodes() const override { return NNodes; }
 
     private:
         bool is_affine_;

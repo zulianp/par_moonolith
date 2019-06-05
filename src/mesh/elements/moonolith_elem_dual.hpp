@@ -465,13 +465,13 @@ namespace moonolith {
                 for(int i = 0; i < NNodes; ++i) {
                     const auto offset_i = i * NNodes;
 
-                    grad_[i].resize(n);
+                    grad_[i].resize(n_qp);
 
                     for(uint k = 0; k < n_qp; ++k) {
                         moonolith::fill(grad_[i][k], 0.);
 
                         for(int j = 0; j < NNodes; ++j) {
-                            primal_->grad(i, k, g);
+                            primal_->grad(j, k, g);
                             grad_[i][k] += w.values[offset_i + j] * g;
                         }
                     }

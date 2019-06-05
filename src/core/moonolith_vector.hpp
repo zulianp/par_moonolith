@@ -12,6 +12,12 @@ namespace moonolith {
 	class Vector { 
 	public:
 
+		enum {
+			n_dims = Dim
+		};
+
+		inline static constexpr int size() { return Dim; }
+
 		Vector()
 		{
 			std::fill(values_.begin(), values_.end(), 0.);
@@ -166,6 +172,13 @@ namespace moonolith {
 			return v * (1.0/length(v));
 		}
 
+		inline void set(const T value)
+		{
+			std::fill(values_.begin(), values_.end(), value);
+		}
+
+		inline void zero() { set(0.0); }
+
 	private:
 		std::array<T, Dim> values_;
 	};
@@ -179,6 +192,8 @@ namespace moonolith {
 		enum {
 			n_dims = 1
 		};
+
+		inline static constexpr int size() { return 1; }
 
 		inline Vector(const T x = 0.0)
 		: x(x)
@@ -270,6 +285,13 @@ namespace moonolith {
 		{
 			return v * (1.0/length(v));
 		}
+
+		inline void set(const T value)
+		{
+			x = value;
+		}
+
+		inline void zero() { set(0.0); }
 	};
 
 	template<typename T>
@@ -280,6 +302,8 @@ namespace moonolith {
 		enum {
 			n_dims = 2
 		};
+
+		inline static constexpr int size() { return 2; }
 
 		inline Vector(const T x = 0.0, const T y = 0.0)
 		: x(x), y(y)
@@ -376,6 +400,14 @@ namespace moonolith {
 		{
 			return v * (1.0/length(v));
 		}
+
+		inline void set(const T value)
+		{
+			x = value;
+			y = value;
+		}
+
+		inline void zero() { set(0.0); }
 	};
 
 	template<typename T>
@@ -386,6 +418,8 @@ namespace moonolith {
 		enum {
 			n_dims = 3
 		};
+
+		inline static constexpr int size() { return 3; }
 
 		Vector(const T x = 0.0, const T y = 0.0, const T z = 0.0)
 		: x(x), y(y), z(z)
@@ -493,6 +527,15 @@ namespace moonolith {
 		{
 			return v * (1.0/length(v));
 		}
+
+		inline void set(const T value)
+		{
+			x = value;
+			y = value;
+			z = value;
+		}
+
+		inline void zero() { set(0.0); }
 	};
 
 
@@ -507,6 +550,8 @@ namespace moonolith {
 		enum {
 			n_dims = 4
 		};
+
+		inline static constexpr int size() { return 4; }
 
 		Vector(const T x = 0.0, const T y = 0.0, const T z = 0.0, const T w = 0.0)
 		: x(x), y(y), z(z), w(w)
@@ -618,6 +663,16 @@ namespace moonolith {
 		{
 			return v * (1.0/length(v));
 		}
+
+		inline void set(const T value)
+		{
+			x = value;
+			y = value;
+			z = value;
+			w = value;
+		}
+
+		inline void zero() { set(0.0); }
 	};
 
 	template<typename T, int Dim>
@@ -644,11 +699,9 @@ namespace moonolith {
 	}
 
 	template<typename T, int Dim>
-	void fill(Vector<T, Dim> &v, const T &value)
+	inline void fill(Vector<T, Dim> &v, const T &value)
 	{
-		for(int d = 0; d < Dim; ++d) {
-			v[d] = value;
-		}
+		v.set(value);
 	}
 
 	template<typename T, int Dim>

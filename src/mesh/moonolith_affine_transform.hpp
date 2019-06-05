@@ -418,6 +418,14 @@ namespace moonolith {
 		return true;
 	}
 
+	template<typename T, int Dim, int CoDim>
+	void init_inverse(AffineTransform<T, Dim, CoDim> &t)
+	{
+		PseudoInvert<T, CoDim, Dim>().apply(t.mat, t.mat_inv);
+		mat_vec_mul<T, Dim, CoDim>(t.mat_inv, t.b, t.b_inv);
+		t.b_inv = -t.b_inv;
+	}
+
 	template<typename T, int Dim>
 	T measure(const AffineTransform<T, Dim, Dim> &trafo)
 	{

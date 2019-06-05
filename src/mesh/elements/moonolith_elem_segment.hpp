@@ -106,6 +106,8 @@ namespace moonolith {
 
         bool is_affine() const override { return true; }
 
+        inline int n_nodes() const override { return NNodes; }
+
         const Fun &fun() const { return fun_; }
 
     private:
@@ -271,6 +273,8 @@ namespace moonolith {
         {
             is_affine_ = val;
         }
+
+        inline int n_nodes() const override { return NNodes; }
 
     private:
         bool is_affine_;

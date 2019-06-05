@@ -117,6 +117,12 @@ namespace moonolith {
 
         bool is_affine() const override { return true; }
 
+        inline int n_nodes() const override { return NNodes; }
+
+        inline void make_reference()
+        {
+            Reference<Triangle>::points(nodes_);
+        }
 
     private:
         std::array<CoPoint, 3> nodes_;
@@ -128,10 +134,10 @@ namespace moonolith {
     template<typename T, int CoDim>
     class Reference<Triangle<T, 1, CoDim>> {
     public:
-        using Point = typename Triangle<T, 1, CoDim>::Point;
+        // using Point = typename Triangle<T, 1, CoDim>::Point;
         static const int NNodes = 3;
         
-        template<std::size_t Size>
+        template<class Point, std::size_t Size>
         static void points(std::array<Point, Size> &nodes)
         {
             static_assert(Size >= 3, "size must be at least 3");
@@ -147,6 +153,8 @@ namespace moonolith {
             nodes[2].x = 0.0;
             nodes[2].y = 1.0;
         }
+
+        inline static T measure() { return 0.5; }
     };
 
     template<typename T_, int CoDim_>
@@ -359,6 +367,14 @@ namespace moonolith {
             is_affine_ = val;
         }
 
+        inline int n_nodes() const override { return NNodes; }
+
+        inline void make_reference()
+        {
+            Reference<Triangle>::points(nodes_);
+            set_affine(true);
+        }
+
     private:
         bool is_affine_;
         std::array<CoPoint, 6> nodes_;
@@ -371,10 +387,10 @@ namespace moonolith {
     template<typename T, int CoDim>
     class Reference<Triangle<T, 2, CoDim>> {
     public:
-        using Point = typename Triangle<T, 2, CoDim>::Point;
+        // using Point = typename Triangle<T, 2, CoDim>::Point;
         static const int NNodes = 6;
         
-        template<std::size_t Size>
+        template<class Point, std::size_t Size>
         static void points(std::array<Point, Size> &nodes)
         {
             static_assert(Size >= 6, "size must be at least 6");
@@ -392,6 +408,46 @@ namespace moonolith {
              //p5
              nodes[5].x = 0.0;
              nodes[5].y = 0.5;
+        }
+
+        inline static T measure() { return 0.5; }
+    };
+
+
+    template<typename T, int CoDim>
+    class MakePolygon<Triangle<T, 1, CoDim>> {
+    public:
+        static void apply(const Triangle<T, 1, CoDim> &elem, Polygon<T, CoDim> &poly) {
+            poly.resize(3);
+
+            for(int i = 0; i < 3; ++i) {
+                poly[i] = elem.node(i);
+            }   
+        }
+    };
+
+
+    template<typename T, int CoDim>
+    class MakePolygon<Triangle<T, 2, CoDim>> {
+    public:
+        template<class Elem>
+        static void apply(const Triangle<T, 2, CoDim> &elem, Polygon<T, CoDim> &poly) {
+
+            if(elem.is_affine()) {
+                poly.resize(3);
+
+                for(int i = 0; i < 3; ++i) {
+                    poly[i] = elem.node(i);
+                }  
+            } else {
+                poly.resize(6);
+
+                for(int i = 0; i < 3; ++i) {
+                    const auto i2 = i * 2;
+                    poly[i2]   = elem.node(i);
+                    poly[i2+1] = elem.node(3 + i);
+                }  
+            }
         }
     };
 

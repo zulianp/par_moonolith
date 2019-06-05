@@ -24,7 +24,7 @@ namespace moonolith {
     class Contact {}; 
 
     template<class MasterElem, class SlaveElem>
-    class ProjectionAlgorithm : public Contact<typename SlaveElem::T, SlaveElem::Dim> {
+    class ContactMortar : public Contact<typename SlaveElem::T, SlaveElem::Dim>, public Describable {
     public:
         using T = typename SlaveElem::T;
         static const int Dim          = SlaveElem::Dim;
@@ -37,7 +37,7 @@ namespace moonolith {
         using Vector      = moonolith::Vector<T, Dim>;
         using CoVector    = moonolith::Vector<T, CoDim>;
 
-        ProjectionAlgorithm(const bool invert_plane_dir = false)
+        ContactMortar(const bool invert_plane_dir = false)
         : projection_area_(0.)
         {
             trafo_master = std::make_shared<AffineTrafo>();
@@ -173,6 +173,9 @@ namespace moonolith {
 
             assemble_function(gap, dual_fe_, gap_vec_);
             assemble_constant_vector_function(normal, dual_fe_, normal_vec_);
+
+            projection_area_ += mass_mat_.sum();
+            assert(projection_area_ > 0.0);
         }
 
         template<class TrialFE, class TestFE, class Matrix>
@@ -182,6 +185,8 @@ namespace moonolith {
             assert(test.n_shape_functions()  == mat.rows());
 
             const int n_qps = test.n_quad_points();
+
+            assert(n_qps > 0);
 
             for(int i = 0; i < mat.rows(); ++i) {
                 for(int j = 0; j < mat.cols(); ++j) {
@@ -202,6 +207,8 @@ namespace moonolith {
             const int n_qps  = test.n_quad_points();
             const int n_funs = test.n_shape_functions();
 
+            assert(n_qps > 0);
+
             for(int i = 0; i < n_funs; ++i) {
                 for(int k = 0; k < n_qps; ++k) {
                     vec[i] += test.fun(i, k) * q_values[k] * test.dx(k);
@@ -217,6 +224,8 @@ namespace moonolith {
             const int n_qps  = test.n_quad_points();
             const int n_funs = test.n_shape_functions();
             const int dim = v.size();
+
+            assert(n_qps > 0);
 
             for(int i = 0; i < n_funs; ++i) {
                 const auto offset_i = i * dim;
@@ -252,6 +261,11 @@ namespace moonolith {
         inline const T &projection_area() const
         {
             return projection_area_;
+        }
+
+        inline void describe(std::ostream &os) const
+        {
+            os << "projection_area: " << projection_area_ << std::endl;
         }
 
     private:

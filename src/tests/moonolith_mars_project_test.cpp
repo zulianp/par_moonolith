@@ -227,15 +227,15 @@ namespace moonolith {
 		}
 	}
 
-
     void mars_contact_test()
     {
         using MasterElem = moonolith::Triangle<double, 1, 3>;
         using SlaveElem  = moonolith::Quad<double, 1, 3>;
 
+        //dummy quad rule
         Quadrature2<double> q_rule;
-        q_rule.points  = { { 0., 0.} };
-        q_rule.weights = { 1.};
+        q_rule.points  = { { 0., 0.}, {1.0, 0.0}, {0.0, 1.0} };
+        q_rule.weights = { 1./3., 1./3., 1./3.};
 
         MasterElem master;
         SlaveElem slave;
@@ -243,7 +243,7 @@ namespace moonolith {
         master.make_reference();
         slave.make_reference();
         
-        ProjectionAlgorithm<MasterElem, SlaveElem> algo;
+        ContactMortar<MasterElem, SlaveElem> algo;
         algo.set_quadrature_affine(q_rule);
         algo.set_quadrature_warped(q_rule);
 
@@ -264,12 +264,17 @@ namespace moonolith {
         if(!algo.assemble(master, slave)) {
             assert(false);
         } 
+        assert(approxeq(0.5, algo.projection_area(), 1e-5));
 
         slave.set_affine(false);
         
+        algo.clear();
         if(!algo.assemble(master, slave)) {
             assert(false);
         } 
+
+        assert(approxeq(0.5, algo.projection_area(), 1e-5));
+        // algo.describe(logger());
     }
 
 	void run_mars_project_test()

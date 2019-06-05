@@ -55,7 +55,7 @@ namespace moonolith {
             Fun()
             {
                 f[0] = [](const Point &p) -> T {
-                    return 1.0  - p.x - p.y;
+                    return 1.0 - p.x - p.y;
                 };
 
                 f[1] = [](const Point &p) -> T {

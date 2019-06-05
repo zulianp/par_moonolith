@@ -59,6 +59,7 @@ namespace moonolith {
             clear();
 
             n_qp_ = q.n_points();
+            assert(n_qp_ > 0);
 
             if(compute_fun) {
                 has_fun_ = true;
@@ -68,18 +69,6 @@ namespace moonolith {
 
                     for(std::size_t k = 0; k < n_qp_; ++k) {
                         fun_[i][k] = e.fun(i, q.points[k]);
-                    }
-                }
-            }
-
-            if(compute_grad) {
-                has_grad_ = true;
-
-                for(int i = 0; i < NNodes; ++i) {
-                    grad_[i].resize(n_qp_);
-
-                    for(std::size_t k = 0; k < n_qp_; ++k) {
-                        e.grad(i, q.points[k], grad_[i][k]);
                     }
                 }
             }
@@ -94,6 +83,8 @@ namespace moonolith {
                     e.affine_approx_jacobian(jacobian_[0].values);
                     auto det_JxM = moonolith::measure(jacobian_[0]) * Reference<Elem>::measure();
 
+                    assert(det_JxM > 0.0);
+
                     for(std::size_t k = 0; k < n_qp_; ++k) {
                         dx_[k] = det_JxM * q.weights[k];
                     }
@@ -107,7 +98,25 @@ namespace moonolith {
 
                     for(std::size_t k = 0; k < n_qp_; ++k) {
                         e.jacobian(q.points[k], jacobian_[k].values);
-                        dx_[k] = ref_M * moonolith::measure(jacobian_[k]) * q.weights[k];
+                        auto det_JxM = ref_M * moonolith::measure(jacobian_[k]);
+
+                        assert(det_JxM > 0.0);
+
+                        dx_[k] = det_JxM * q.weights[k];
+                    }
+                }
+            }
+
+            if(compute_grad) {
+                assert(false && "make global transformation using inv Jacobian");
+
+                has_grad_ = true;
+
+                for(int i = 0; i < NNodes; ++i) {
+                    grad_[i].resize(n_qp_);
+
+                    for(std::size_t k = 0; k < n_qp_; ++k) {
+                        e.grad(i, q.points[k], grad_[i][k]);
                     }
                 }
             }

@@ -399,6 +399,16 @@ namespace moonolith {
         inline constexpr static int rows() { return Rows; }
         inline constexpr static int cols() { return Cols; }
 
+        inline T sum() const
+        {
+          T ret = 0.0;
+          for(const auto &v : values) {
+            ret += v;
+          }
+
+          return ret;
+        }
+
         inline T &operator()(const int i, const int j)
         {
             assert(i < Rows);
@@ -490,16 +500,16 @@ namespace moonolith {
         std::array<T, Rows * Cols> values;
     };
 
-    template<typename T, int Dim>
-    T measure(const Matrix<T, Dim, Dim> &mat)
+    template<typename T, int N>
+    T measure(const Matrix<T, N, N> &mat)
     {
         return det(mat.values);
     }
 
-    template<typename T, int Dim, int CoDim>
-    T measure(const Matrix<T, Dim, CoDim> &mat)
+    template<typename T, int Rows, int Cols>
+    T measure(const Matrix<T, Rows, Cols> &mat)
     {
-        return pseudo_det<T, CoDim, Dim>(mat.values);
+        return pseudo_det<T, Rows, Cols>(mat.values);
     }
     
 }

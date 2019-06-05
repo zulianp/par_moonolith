@@ -50,7 +50,7 @@ namespace moonolith {
        using Jacobian = moonolith::Matrix<T, CoDim, Dim>;
 
         void init(
-                Elem &e,
+            Elem &e,
             const Quadrature<T, Dim> &q,
             const bool compute_fun,
             const bool compute_grad,

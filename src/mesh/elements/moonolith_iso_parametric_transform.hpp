@@ -6,6 +6,7 @@
 #include "par_moonolith_config.hpp"
 
 #include <iostream>
+#include <memory>
 
 namespace moonolith {
 
@@ -127,6 +128,20 @@ namespace moonolith {
         Vector b_inv;
     };
 
+    template<class Elem>
+    inline void make_transform(
+        Elem &elem,
+        std::shared_ptr< Transform<typename Elem::T, Elem::Dim, Elem::CoDim> > &trafo)
+    {
+        if(elem.is_affine()) {
+            auto affine_trafo = std::make_shared<AffineTransform<typename Elem::T, Elem::Dim, Elem::CoDim>>();
+            make_transform(elem, *affine_trafo);
+
+            trafo = affine_trafo;
+        } else {
+            trafo = std::make_shared< IsoParametricTransform<Elem> >(elem);
+        }
+    }
 }
 
 #endif //MOONOLITH_ISO_PARAMETRIC_TRANSFORM_HPP

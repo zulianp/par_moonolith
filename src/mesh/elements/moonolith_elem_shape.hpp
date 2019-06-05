@@ -221,6 +221,12 @@ namespace moonolith {
 
     };
 
+    template<class Elem>
+    std::unique_ptr< ElemShape<Elem> > make_shape(Elem &elem)
+    {
+        return moonolith::make_unique<ElemShape<Elem>>(elem);
+    }
+
 
     template<class Elem>
     class OwnedElemShape final : public Shape<typename Elem::T, Elem::Dim, Elem::CoDim> {

@@ -242,22 +242,34 @@ namespace moonolith {
 
         master.make_reference();
         slave.make_reference();
-
+        
         ProjectionAlgorithm<MasterElem, SlaveElem> algo;
-
         algo.set_quadrature_affine(q_rule);
+        algo.set_quadrature_warped(q_rule);
 
         if(algo.assemble(master, slave)) {
             assert(false);
         } 
 
+        slave.set_affine(false);
+
+        if(algo.assemble(master, slave)) {
+            assert(false);
+        } 
 
         invert_orientation(slave);
+
+        slave.set_affine(true);
 
         if(!algo.assemble(master, slave)) {
             assert(false);
         } 
 
+        slave.set_affine(false);
+        
+        if(!algo.assemble(master, slave)) {
+            assert(false);
+        } 
     }
 
 	void run_mars_project_test()

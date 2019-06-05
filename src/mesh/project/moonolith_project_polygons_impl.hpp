@@ -18,16 +18,18 @@ namespace moonolith {
 		Quadrature3<T>        &plane_q
 	)
 	{
-
 		intersection_ratio_1 = 0.;
 		intersection_ratio_2 = 0.;
 
-		np1 = plane.n;
-		np1.z += 1.;
-		auto len = length(np1);
-		np1 /= len;
-
-		trafo.init(np1);
+		if(plane.n.z == -1.0) {
+			trafo.identity();
+		} else {
+			np1 = plane.n;
+			np1.z += 1.;
+			auto len = length(np1);
+			np1 /= len;
+			trafo.init(np1);
+		}
 
 		project_points(trafo, plane.p, poly1.points, projected_1.points);
 		project_points(trafo, plane.p, poly2.points, projected_2.points);

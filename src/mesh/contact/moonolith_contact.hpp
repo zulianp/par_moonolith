@@ -5,6 +5,7 @@
 #include "moonolith_project_polygons.hpp"
 #include "moonolith_project_convex_polygons.hpp"
 #include "moonolith_transform.hpp"
+#include "moonolith_iso_parametric_transform.hpp"
 #include "moonolith_shape.hpp"
 #include "moonolith_project_line_segments.hpp"
 #include "moonolith_project_polylines.hpp"
@@ -12,6 +13,7 @@
 #include "moonolith_warped_contact.hpp"
 #include "moonolith_fe.hpp"
 #include "moonolith_elem_dual.hpp"
+#include "moonolith_elem_shape.hpp"
 
 #include <memory>
 
@@ -121,8 +123,28 @@ namespace moonolith {
         )
         {
             assert(!warped_.q_rule.empty());
-            //TODO
-            return false;
+
+            make(master, warped_.master);
+            make(slave,  warped_.slave);
+
+            warped_.shape_master = make_shape(master);
+            warped_.shape_slave  = make_shape(slave);
+                        
+            if(warped_.compute()) {
+                
+                assemble(
+                         master,
+                         slave,
+                         warped_.q_master,
+                         warped_.q_slave,
+                         warped_.normal(),
+                         warped_.gap
+                         );
+
+                return true;
+            } else {
+                return false;
+            }
         }
 
         void assemble(MasterElem &master,

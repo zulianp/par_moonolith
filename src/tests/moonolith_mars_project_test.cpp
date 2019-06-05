@@ -244,6 +244,8 @@ namespace moonolith {
         slave.make_reference();
         
         ContactMortar<MasterElem, SlaveElem> algo;
+
+        //always initialize both rules
         algo.set_quadrature_affine(q_rule);
         algo.set_quadrature_warped(q_rule);
 

@@ -120,7 +120,7 @@ namespace moonolith {
     //polyhedral domain of integration
     template<typename T>
     class BuildQuadratureAlgo<T, 3, 3, 3> final
-    : public BuildQuadratureNonConvex<T, 3, 3> {};
+    : public BuildQuadratureNonAffine<T, 3, 3> {};
 
     //mixed manifold dimensions
     template<typename T>

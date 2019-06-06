@@ -309,9 +309,9 @@ namespace moonolith {
 	}
 
 
-	void test_l2_transfer()
+	void test_l2_transfer_2()
 	{
-		logger() << "test_l2_transfer " << std::endl;
+		logger() << "test_l2_transfer_2 " << std::endl;
 
 		using MasterElem = moonolith::Triangle<double, 1>;
 		using SlaveElem  = moonolith::Quad<double, 1>;
@@ -339,6 +339,38 @@ namespace moonolith {
 
 		assert(approxeq(0.5, algo.intersection_area(), 1e-5));
 	}
+
+
+	void test_l2_transfer_3()
+	{
+		logger() << "test_l2_transfer_3 " << std::endl;
+
+		using MasterElem = moonolith::Tetrahedron<double, 2>;
+		using SlaveElem  = moonolith::Tetrahedron<double, 1>;
+
+		//dummy quad rule
+		Quadrature3<double> q_rule;
+		q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
+		q_rule.weights = { 1./4., 1./4., 1./4., 1./4.};
+
+		MasterElem master;
+		SlaveElem slave;
+
+		master.make_reference();
+		slave.make_reference();
+		
+		L2Transfer<MasterElem, SlaveElem> algo;
+
+		//always initialize both rules
+		algo.set_quadrature(q_rule);
+		// algo.set_quadrature_warped(q_rule);
+
+		if(!algo.assemble(master, slave)) {
+		    assert(false);
+		} 
+
+		assert(approxeq(1./6., algo.intersection_area(), 1e-5));
+	}
 	
 	void run_mesh_test()
 	{
@@ -351,7 +383,8 @@ namespace moonolith {
 		test_elem_shape_simple();
 		test_elem_shape();
 		test_elem_shape_difficult();
-		test_l2_transfer();
+		test_l2_transfer_2();
+		test_l2_transfer_3();
 	}
 
 }

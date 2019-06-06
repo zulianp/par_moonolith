@@ -10,11 +10,11 @@
 namespace moonolith {
 
     template<typename T, int Dim, int CoDim>
-    class BuildQuadratureNonConvex {};
+    class BuildQuadratureNonAffine {};
 
     ///@brief template method for building quadrature on physical element and mapping it to the reference element.
     template<typename T>
-    class BuildQuadratureNonConvex<T, 3, 3> {
+    class BuildQuadratureNonAffine<T, 3, 3> {
     public:
         //INPUT
         Quadrature<T, 3> q_rule;
@@ -74,7 +74,7 @@ namespace moonolith {
             slave.clear();
         }
 
-        BuildQuadratureNonConvex<T, 3, 3>()  {}
+        BuildQuadratureNonAffine<T, 3, 3>()  {}
 
     private:
         ConvexDecomposition<T, 3> convexify;
@@ -85,7 +85,7 @@ namespace moonolith {
             const Storage<Polyhedron<T>> &poly2)
         {
             const auto n1 = poly1.size();
-            const auto n2 = poly1.size();
+            const auto n2 = poly2.size();
 
             q_physical.resize(n1*n2);
 

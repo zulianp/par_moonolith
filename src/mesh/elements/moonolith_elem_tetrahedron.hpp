@@ -135,6 +135,12 @@ namespace moonolith {
 
         const std::array<CoPoint, NNodes> &nodes() const { return nodes_; }
 
+        inline void make_reference()
+        {
+            Reference<Tetrahedron>::points(nodes_);
+        }
+
+
 
     private:
         std::array<CoPoint, 4> nodes_;
@@ -416,6 +422,11 @@ namespace moonolith {
         inline int n_nodes() const override { return NNodes; }
 
         const std::array<CoPoint, NNodes> &nodes() const { return nodes_; }
+
+        inline void make_reference()
+        {
+            Reference<Tetrahedron>::points(nodes_);
+        }
 
     private:
         bool is_affine_;

@@ -42,6 +42,28 @@ namespace moonolith {
 		out.resize(total_n_quad_points);
 
 		TetrahedronTransform<T, Dim> trafo;
+
+		if(n_sub_elements == 1) {
+			assert(poly.n_nodes() == 4);
+
+			const Integer v1 = poly.el_index[0];
+			const Integer v2 = poly.el_index[1];
+			const Integer v3 = poly.el_index[2];
+
+			trafo.o = poly.points[0];
+			trafo.reinit(poly.points[v1], poly.points[v2], poly.points[v3]);
+
+			const auto rescaling = scale * trafo.volume();
+
+			for(Integer i = 0; i < n_ref_points; ++i) {
+				out.weights[i] = rescaling * ref.weights[i]; 
+				trafo.apply(ref.points[i], out.points[i]);
+			}
+
+			return;
+		}
+
+		
 		trafo.o = poly.barycenter();
 
 		Integer quad_index = 0;

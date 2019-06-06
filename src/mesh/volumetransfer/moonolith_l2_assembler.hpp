@@ -206,13 +206,11 @@ namespace moonolith {
             if(is_affine) {
                 return assemble_affine(master, slave);
             } else {
-                assert(false && "implement warped version");
-                // return assemble_warped(master, slave);
+                return assemble_warped(master, slave);
             }
 
             return false;
         }
-
 
         bool assemble_affine(
             MasterElem &master,
@@ -239,6 +237,15 @@ namespace moonolith {
             } else {
                 return false;
             }
+        }
+
+        bool assemble_warped(
+            MasterElem &master,
+            SlaveElem  &slave
+        )
+        {
+            assert(false && "implement warped version");
+            return false;
         }
 
         void assemble(MasterElem &master,
@@ -269,7 +276,6 @@ namespace moonolith {
 
             affine_.trafo_master = trafo_master;
             affine_.trafo_slave  = trafo_slave;
-
         }
 
         inline void clear() {

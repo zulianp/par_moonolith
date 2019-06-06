@@ -358,6 +358,8 @@ namespace moonolith {
 
 		master.make_reference();
 		slave.make_reference();
+
+		// master.set_affine(true);
 		
 		L2Transfer<MasterElem, SlaveElem> algo;
 
@@ -368,6 +370,8 @@ namespace moonolith {
 		if(!algo.assemble(master, slave)) {
 		    assert(false);
 		} 
+
+		algo.describe(logger());
 
 		assert(approxeq(1./6., algo.intersection_area(), 1e-5));
 	}

@@ -417,7 +417,11 @@ namespace moonolith {
 
         Tetrahedron() : is_affine_(false) {}
 
-        bool is_affine() const override { return is_affine_; }
+        inline bool is_affine() const override { return is_affine_; }
+        
+        inline void set_affine(const bool val) {
+            is_affine_ = val;
+        }
 
         inline int n_nodes() const override { return NNodes; }
 

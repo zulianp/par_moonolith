@@ -155,7 +155,7 @@ namespace moonolith {
     };
 
     template<class MasterElem, class SlaveElem>
-    class L2Transfer : public Transfer<typename SlaveElem::T, SlaveElem::CoDim> {
+    class L2Transfer : public Transfer<typename SlaveElem::T, SlaveElem::CoDim>, public Describable {
     public:
         using T = typename SlaveElem::T;
 
@@ -303,6 +303,15 @@ namespace moonolith {
         inline T intersection_area() const
         {
             return intersection_area_;
+        }
+
+        void describe(std::ostream &os) const override
+        {
+            os << "master:            " << measure(algo_.master)    << std::endl;
+            os << "slave:             " << measure(algo_.slave)     << std::endl;
+            os << "q_master:          " << measure(algo_.q_master)  << std::endl;
+            os << "q_slave:           " << measure(algo_.q_slave)   << std::endl; 
+            os << "intersection_area: " << intersection_area_       << std::endl;
         }
 
     private:

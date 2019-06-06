@@ -5,9 +5,10 @@
 
 namespace moonolith {
 
-    template<typename T>
     class Keast {
     public:
+
+        template<typename T>
         static bool get(const Integer order, Quadrature<T, 3> &q)
         {
             switch(order) {

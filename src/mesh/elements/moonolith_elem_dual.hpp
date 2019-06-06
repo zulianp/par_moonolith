@@ -443,7 +443,7 @@ namespace moonolith {
                         fun_[i][k] = 0.;
 
                         for(int j = 0; j < NNodes; ++j) {
-                            fun_[i][k] += w.values[offset_i + j] * primal_->fun(i, k);
+                            fun_[i][k] += w.values[offset_i + j] * primal_->fun(j, k);
                         }
                     }
                 }

@@ -315,14 +315,15 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_2 " << std::endl;
 
-		using MasterElem  = moonolith::Quad<double, 1>;
-		using SlaveElem = moonolith::Triangle<double, 1>;
+		using MasterElem = moonolith::Quad<double, 1>;
+		using SlaveElem  = moonolith::Triangle<double, 1>;
 		
 
 		//dummy quad rule
 		Quadrature2<double> q_rule;
-		q_rule.points  = { { 0., 0.}, {1.0, 0.0}, {0.0, 1.0} };
-		q_rule.weights = { 1./3., 1./3., 1./3.};
+		// q_rule.points  = { { 0., 0.}, {1.0, 0.0}, {0.0, 1.0} };
+		// q_rule.weights = { 1./3., 1./3., 1./3.};
+		Gauss::get(6, q_rule);
 
 		MasterElem master;
 		SlaveElem slave;
@@ -350,27 +351,22 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_3 " << std::endl;
 
-		using MasterElem = moonolith::Tetrahedron<double, 2>;
+		using MasterElem = moonolith::Tetrahedron<double, 1>;
 		using SlaveElem  = moonolith::Tetrahedron<double, 1>;
 
-		//dummy quad rule
 		Quadrature3<double> q_rule;
-		// Keast<double>::get(6, q_rule);
-		Gauss<double>::get(6, q_rule);
+		Gauss::get(6, q_rule);
+		// q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
+		// q_rule.weights = { 1./4., 1./4., 1./4., 1./4. };
 
 		MasterElem master;
 		SlaveElem slave;
 
 		master.make_reference();
 		slave.make_reference();
-
-		// master.set_affine(true);
 		
 		L2Transfer<MasterElem, SlaveElem> algo;
-
-		//always initialize both rules
 		algo.set_quadrature(q_rule);
-		// algo.set_quadrature_warped(q_rule);
 
 		if(!algo.assemble(master, slave)) {
 		    assert(false);

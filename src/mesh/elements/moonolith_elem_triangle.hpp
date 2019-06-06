@@ -430,7 +430,6 @@ namespace moonolith {
     template<typename T, int CoDim>
     class MakePolygon<Triangle<T, 2, CoDim>> {
     public:
-        template<class Elem>
         static void apply(const Triangle<T, 2, CoDim> &elem, Polygon<T, CoDim> &poly) {
 
             if(elem.is_affine()) {

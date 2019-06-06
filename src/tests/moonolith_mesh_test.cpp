@@ -1,4 +1,6 @@
 #include "moonolith_mesh_test.hpp"
+
+#include "moonolith_stream_utils.hpp"
 #include "moonolith_affine_transform.hpp"
 #include "moonolith_polygon.hpp"
 #include "moonolith_triangulate.hpp"
@@ -9,7 +11,7 @@
 #include "moonolith_elem_shape.hpp"
 #include "moonolith_elem_tetrahedron.hpp"
 #include "moonolith_elem_hexahedron.hpp"
-
+#include "moonolith_l2_assembler.hpp"
 
 #include <iostream>
 
@@ -305,6 +307,38 @@ namespace moonolith {
 		CoPoint global_x;
 		ray.make(t, global_x);
 	}
+
+
+	void test_l2_transfer()
+	{
+		logger() << "test_l2_transfer " << std::endl;
+
+		using MasterElem = moonolith::Triangle<double, 1>;
+		using SlaveElem  = moonolith::Quad<double, 1>;
+
+		//dummy quad rule
+		Quadrature2<double> q_rule;
+		q_rule.points  = { { 0., 0.}, {1.0, 0.0}, {0.0, 1.0} };
+		q_rule.weights = { 1./3., 1./3., 1./3.};
+
+		MasterElem master;
+		SlaveElem slave;
+
+		master.make_reference();
+		slave.make_reference();
+		
+		L2Transfer<MasterElem, SlaveElem> algo;
+
+		//always initialize both rules
+		algo.set_quadrature_affine(q_rule);
+		// algo.set_quadrature_warped(q_rule);
+
+		if(!algo.assemble(master, slave)) {
+		    assert(false);
+		} 
+
+		assert(approxeq(0.5, algo.intersection_area(), 1e-5));
+	}
 	
 	void run_mesh_test()
 	{
@@ -317,6 +351,7 @@ namespace moonolith {
 		test_elem_shape_simple();
 		test_elem_shape();
 		test_elem_shape_difficult();
+		test_l2_transfer();
 	}
 
 }

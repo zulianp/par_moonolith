@@ -19,6 +19,7 @@
 #include "moonolith_assembly.hpp"
 
 #include <string>
+#include <memory>
 
 namespace moonolith {
 
@@ -61,15 +62,21 @@ namespace moonolith {
                 return false;
             }
 
-            auto n_qp = q_physical.n_points();
+            const auto n_qp = q_physical.n_points();
 
             q_master.resize(n_qp);
             q_slave.resize(n_qp);
+
+            const auto vol_master = measure(master);
+            const auto vol_slave  = measure(slave);
 
             bool ok_master = true, ok_slave = true, ok = true;
             for(std::size_t k = 0; k < n_qp; ++k) {
                 ok_master = trafo_master->apply_inverse(q_physical.point(k), q_master.point(k)); assert(ok_master);
                 ok_slave  = trafo_slave->apply_inverse(q_physical.point(k), q_slave.point(k)); assert(ok_slave);
+
+                q_master.weights[k] = q_physical.weights[k]/vol_master;
+                q_slave.weights[k]  = q_physical.weights[k]/vol_slave;
 
                 if(!ok_master || !ok_slave) {
                     ok = false;
@@ -164,8 +171,8 @@ namespace moonolith {
         static const int NSlaveNodes  = SlaveElem::NNodes;
 
         // using Shape       = moonolith::Shape<T, Dim, CoDim>;
-        using CoVector    = moonolith::Vector<T, CoDim>;
-        using AffineAlgo  = moonolith::BuildQuadratureAffine<T, CoDim, MasterDim, SlaveDim>;
+        using CoVector          = moonolith::Vector<T, CoDim>;
+        using AffineAlgo        = moonolith::BuildQuadratureAffine<T, CoDim, MasterDim, SlaveDim>;
         using MasterAffineTrafo = moonolith::AffineTransform<T, SlaveDim, CoDim>;
         using SlaveAffineTrafo  = moonolith::AffineTransform<T, MasterDim, CoDim>;
 
@@ -267,6 +274,11 @@ namespace moonolith {
 
         inline void clear() {
             intersection_area_ = 0.0;
+        }
+
+        inline T intersection_area() const
+        {
+            return intersection_area_;
         }
 
     private:

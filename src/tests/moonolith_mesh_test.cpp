@@ -12,6 +12,7 @@
 #include "moonolith_elem_tetrahedron.hpp"
 #include "moonolith_elem_hexahedron.hpp"
 #include "moonolith_l2_assembler.hpp"
+#include "moonolith_keast_quadrature_rule.hpp"
 
 #include <iostream>
 
@@ -313,8 +314,9 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_2 " << std::endl;
 
-		using MasterElem = moonolith::Triangle<double, 1>;
-		using SlaveElem  = moonolith::Quad<double, 1>;
+		using MasterElem  = moonolith::Quad<double, 1>;
+		using SlaveElem = moonolith::Triangle<double, 1>;
+		
 
 		//dummy quad rule
 		Quadrature2<double> q_rule;
@@ -337,6 +339,8 @@ namespace moonolith {
 		    assert(false);
 		} 
 
+		algo.mass_mat().describe(logger());
+
 		assert(approxeq(0.5, algo.intersection_area(), 1e-5));
 	}
 
@@ -350,8 +354,10 @@ namespace moonolith {
 
 		//dummy quad rule
 		Quadrature3<double> q_rule;
-		q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
-		q_rule.weights = { 1./4., 1./4., 1./4., 1./4.};
+		// q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
+		// q_rule.weights = { 1./4., 1./4., 1./4., 1./4.};
+
+		Keast<double>::get(6, q_rule);
 
 		MasterElem master;
 		SlaveElem slave;
@@ -372,6 +378,7 @@ namespace moonolith {
 		} 
 
 		algo.describe(logger());
+		algo.mass_mat().describe(logger());
 
 		assert(approxeq(1./6., algo.intersection_area(), 1e-5));
 	}

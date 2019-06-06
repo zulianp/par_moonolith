@@ -42,6 +42,18 @@ namespace moonolith {
 			return points.empty();
 		}
 
+		inline Point &point(const std::size_t i)
+		{
+			assert(i < n_points());
+			return points[i];
+		}
+
+		inline const Point &point(const std::size_t i) const
+		{
+			assert(i < n_points());
+			return points[i];
+		}
+
 		Storage<Point> points;
 		Storage<T>	   weights;
 	};

@@ -20,11 +20,15 @@
 namespace moonolith {
 
     //TODO
-    template<typename T, int Dim>
-    class Contact {}; 
+    template<typename T, int CoDim>
+    class Contact {
+    public:
+        virtual ~Contact() {}
+
+    }; 
 
     template<class MasterElem, class SlaveElem>
-    class ContactMortar : public Contact<typename SlaveElem::T, SlaveElem::Dim>, public Describable {
+    class ContactMortar final : public Contact<typename SlaveElem::T, SlaveElem::CoDim>, public Describable {
     public:
         using T = typename SlaveElem::T;
         static const int Dim          = SlaveElem::Dim;

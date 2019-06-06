@@ -99,6 +99,34 @@ namespace moonolith {
 		IntersectPolylineWithConvexPolygon2<T> intersect;
 	};
 
+
+	template<typename T>
+	class BuildQuadrature< Polygon<T, 2>, Line<T, 2> >  {
+	public:
+		using Line2 	  = moonolith::Line<T, 2>;
+		using Polygon2    = moonolith::Polygon<T, 2>;
+		using Quadrature1 = moonolith::Quadrature<T, 1>;
+		using Quadrature2 = moonolith::Quadrature<T, 2>;
+
+		bool apply(
+			const Quadrature1 &ref,
+			const Polygon2 &poly,
+			const Line2 &line,
+			Quadrature2 &out)
+		{
+			if(!intersect.apply(line, poly, isect)) {
+				return false;
+			}
+
+			map(ref, 1., isect, out);
+			return true;
+		}
+
+	private:
+		Line2 isect;
+		IntersectPolylineWithConvexPolygon2<T> intersect;
+	};
+
 	template<typename T>
 	class BuildQuadrature< Polyhedron<T> >  {
 	public:
@@ -154,9 +182,38 @@ namespace moonolith {
 		IntersectPolygonWithHPolyhedron<T> intersect;
 	};
 
+	template<typename T>
+	class BuildQuadrature< Polyhedron<T>, Polygon<T, 3> >  {
+	public:
+		using Polyhedron  = moonolith::Polyhedron<T>;
+		using Quadrature2 = moonolith::Quadrature<T, 2>;
+		using Quadrature3 = moonolith::Quadrature<T, 3>;
+		using Polygon3    = moonolith::Polygon<T, 3>;
+		using HPolyhedron = moonolith::HPolytope<T, 3>;
+
+		bool apply(
+			const Quadrature2 &ref,
+			const Polyhedron &poly2,
+			const Polygon3 &poly1,
+			Quadrature3 &out)
+		{
+			hpoly.make(poly2);
+			if(!intersect.apply(poly1, hpoly, isect)) {
+				return false;
+			}
+
+			map(ref, 1., isect, out);
+			return true;
+		}
+
+	private:
+		Polygon3 isect;
+		HPolyhedron hpoly;
+		IntersectPolygonWithHPolyhedron<T> intersect;
+	};
 
 	template<typename T>
-	class BuildQuadrature< Polyhedron4<T> > {
+	class BuildQuadrature< Polyhedron4<T>, Polyhedron4<T> > {
 	public:
 		using Polyhedron4 = moonolith::Polyhedron4<T>;
 		using Quadrature3 = moonolith::Quadrature<T, 3>;

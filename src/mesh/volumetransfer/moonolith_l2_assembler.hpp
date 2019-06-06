@@ -16,6 +16,7 @@
 #include "moonolith_elem_shape.hpp"
 #include "moonolith_build_quadrature.hpp"
 #include "moonolith_polygon.hpp"
+#include "moonolith_assembly.hpp"
 
 #include <string>
 
@@ -198,6 +199,7 @@ namespace moonolith {
             if(is_affine) {
                 return assemble_affine(master, slave);
             } else {
+                assert(false && "implement warped version");
                 // return assemble_warped(master, slave);
             }
 
@@ -237,7 +239,20 @@ namespace moonolith {
                       const Quadrature<T, MasterDim> &q_master,
                       const Quadrature<T, SlaveDim> &q_slave)
         {
+            coupling_mat_.zero();
+            mass_mat_.zero();
 
+            master_fe_.init(master, q_master, true, false, false);
+            slave_fe_.init(slave,   q_slave,  true, false, true);
+            dual_fe_.init(slave_fe_);
+
+            assemble_mass_matrix(master_fe_, slave_fe_, coupling_mat_);
+
+            //FIXME use trafo_fe_
+            assemble_mass_matrix(slave_fe_,  dual_fe_,  mass_mat_);
+
+            intersection_area_ += mass_mat_.sum();
+            assert(intersection_area_ > 0.0);
         }
 
         L2Transfer()

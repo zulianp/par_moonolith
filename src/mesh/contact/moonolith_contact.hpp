@@ -14,6 +14,8 @@
 #include "moonolith_fe.hpp"
 #include "moonolith_elem_dual.hpp"
 #include "moonolith_elem_shape.hpp"
+#include "moonolith_assembly.hpp"
+
 
 #include <memory>
 
@@ -180,26 +182,6 @@ namespace moonolith {
 
             projection_area_ += mass_mat_.sum();
             assert(projection_area_ > 0.0);
-        }
-
-        template<class TrialFE, class TestFE, class Matrix>
-        static void assemble_mass_matrix(TrialFE &trial, TestFE &test, Matrix &mat)
-        {
-            assert(trial.n_shape_functions() == mat.cols());
-            assert(test.n_shape_functions()  == mat.rows());
-
-            const int n_qps = test.n_quad_points();
-
-            assert(n_qps > 0);
-
-            for(int i = 0; i < mat.rows(); ++i) {
-                for(int j = 0; j < mat.cols(); ++j) {
-
-                    for(int k = 0; k < n_qps; ++k) {
-                        mat(i, j) += test.fun(i, k) * trial.fun(j, k) * test.dx(k);
-                    }
-                }
-            }
         }
 
         template<class QValues, class TestFE, class Vector>

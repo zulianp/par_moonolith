@@ -416,6 +416,18 @@ namespace moonolith {
 
 	}
 
+	template<typename T>
+	T measure(const Storage<Polyhedron<T>> &polyhedra)
+	{
+		T ret = 0.0;
+		for(const auto &p : polyhedra) {
+			ret += measure(p);
+		}
+
+
+		return ret;
+	}
+
 }
 
 #endif //MOONOLITH_POLYHEDRON_HPP

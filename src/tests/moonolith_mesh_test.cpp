@@ -13,6 +13,7 @@
 #include "moonolith_elem_hexahedron.hpp"
 #include "moonolith_l2_assembler.hpp"
 #include "moonolith_keast_quadrature_rule.hpp"
+#include "moonolith_gauss_quadrature_rule.hpp"
 
 #include <iostream>
 
@@ -354,10 +355,8 @@ namespace moonolith {
 
 		//dummy quad rule
 		Quadrature3<double> q_rule;
-		// q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
-		// q_rule.weights = { 1./4., 1./4., 1./4., 1./4.};
-
-		Keast<double>::get(6, q_rule);
+		// Keast<double>::get(6, q_rule);
+		Gauss<double>::get(6, q_rule);
 
 		MasterElem master;
 		SlaveElem slave;

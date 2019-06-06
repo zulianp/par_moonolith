@@ -583,7 +583,6 @@ namespace moonolith {
     template<typename T, int CoDim>
     class MakePolygon<Quad<T, 2, CoDim>> {
     public:
-        template<class Elem>
         static void apply(const Quad<T, 2, CoDim> &elem, Polygon<T, CoDim> &poly) {
 
             if(elem.is_affine()) {

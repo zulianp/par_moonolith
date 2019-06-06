@@ -11,9 +11,11 @@
 
 namespace moonolith {
 
-    template<typename T, int Dim_, int CoDim_>
+    template<typename T_, int Dim_, int CoDim_>
     class Elem {
     public:
+        using T = T_;
+
         static const int Dim = Dim_;
         static const int CoDim = CoDim_;
         
@@ -199,7 +201,23 @@ namespace moonolith {
 
     template<class Elem>
     inline void make(const Elem &elem, Polygon<typename Elem::T, Elem::CoDim> &poly) {
+        static_assert(Elem::Dim == 2, "only for area elements");
         MakePolygon<Elem>::apply(elem, poly);
+    }
+
+    template<class Elem>
+    class MakePolyhedron {};
+
+    template<class Elem>
+    inline void make(const Elem &elem, Polyhedron<typename Elem::T> &poly) {
+        static_assert(Elem::Dim == 3, "only for volumetric elements");
+        MakePolyhedron<Elem>::apply(elem, poly);
+    }
+
+    template<class Elem>
+    inline void make(const Elem &elem, Storage<Polyhedron<typename Elem::T>> &poly) {
+        static_assert(Elem::Dim == 3, "only for volumetric elements");
+        MakePolyhedron<Elem>::apply(elem, poly);
     }
 
     template<class ElemT>

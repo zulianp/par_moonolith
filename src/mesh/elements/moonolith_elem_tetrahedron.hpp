@@ -2,6 +2,7 @@
 #define MOONOLITH_ELEM_TETRAHEDRON_HPP
 
 #include "moonolith_elem.hpp"
+#include "moonolith_convex_decomposition.hpp"
 
 namespace moonolith {
 
@@ -132,6 +133,8 @@ namespace moonolith {
 
         inline int n_nodes() const override { return NNodes; }
 
+        const std::array<CoPoint, NNodes> &nodes() const { return nodes_; }
+
 
     private:
         std::array<CoPoint, 4> nodes_;
@@ -169,6 +172,26 @@ namespace moonolith {
             nodes[3].x = 0.0;
             nodes[3].y = 0.0;
             nodes[3].z = 1.0;
+        }
+
+        static T measure() 
+        {
+            return 1./6.;
+        }
+    };
+
+    template<typename T, int CoDim>
+    class MakePolyhedron< Tetrahedron<T, 1, CoDim> > {
+    public:
+        static void apply(const Tetrahedron<T, 1, CoDim> &elem, Polyhedron<T> &poly)
+        {
+            ConvexDecomposition<T, CoDim>::make_tet(elem.nodes(), 0, 1, 2, 3, poly);
+        }
+
+        static void apply(const Tetrahedron<T, 1, CoDim> &elem, Storage<Polyhedron<T>> &poly)
+        {
+            poly.resize(1);
+            apply(elem, poly[0]);
         }
     };
 
@@ -392,6 +415,8 @@ namespace moonolith {
 
         inline int n_nodes() const override { return NNodes; }
 
+        const std::array<CoPoint, NNodes> &nodes() const { return nodes_; }
+
     private:
         bool is_affine_;
         std::array<CoPoint, NNodes> nodes_;
@@ -443,8 +468,26 @@ namespace moonolith {
             nodes[9].y = 0.5;
             nodes[9].z = 0.5;
         }
+
+        static T measure() 
+        {
+            return 1./6.;
+        }
     };
 
+    template<typename T, int CoDim>
+    class MakePolyhedron< Tetrahedron<T, 2, CoDim> > {
+    public:
+        static void apply(const Tetrahedron<T, 2, CoDim> &elem, Storage<Polyhedron<T>> &poly)
+        {
+            if(elem.is_affine()) {
+                poly.resize(1);
+                ConvexDecomposition<T, CoDim>::make_tet(elem.nodes(), 0, 1, 2, 3, poly[0]);
+            } else {
+                ConvexDecomposition<T, CoDim>::decompose_tet10(elem.nodes(), poly);
+            }
+        }
+    };
 
 }
 

@@ -7,6 +7,7 @@
 #include "moonolith_intersect_lines.hpp"
 #include "moonolith_intersect_polyhedra.hpp"
 #include "moonolith_intersect_polygon_with_h_polyhedron.hpp"
+#include "moonolith_intersect_polygons_impl.hpp"
 
 //FIXME
 #include "moonolith_map_quadrature_impl.hpp"
@@ -67,9 +68,8 @@ namespace moonolith {
 				}
 
 				map(ref, 1., isect_convex, out);
-				
+
 			} else {
-				assert(false);
 
 				if(!intersect_polygons.apply(poly1, poly2, isect)) {
 					return false;

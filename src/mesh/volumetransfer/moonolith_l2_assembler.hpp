@@ -9,14 +9,16 @@
 #include "moonolith_shape.hpp"
 #include "moonolith_project_line_segments.hpp"
 #include "moonolith_project_polylines.hpp"
-#include "moonolith_affine_contact.hpp"
-#include "moonolith_warped_contact.hpp"
 #include "moonolith_fe.hpp"
 #include "moonolith_elem_dual.hpp"
 #include "moonolith_elem_shape.hpp"
 #include "moonolith_build_quadrature.hpp"
 #include "moonolith_polygon.hpp"
 #include "moonolith_assembly.hpp"
+#include "moonolith_build_quadrature_non_convex.hpp"
+
+#include "moonolith_elem_tetrahedron.hpp"
+#include "moonolith_elem_hexahedron.hpp"
 
 #include <string>
 #include <memory>
@@ -24,7 +26,7 @@
 namespace moonolith {
 
     template<typename T, int CoDim, int MasterDim = CoDim, int SlaveDim = CoDim>
-    class BuildQuadratureAffine {};
+    class BuildQuadratureAlgo {};
 
     ///@brief template method for building quadrature on physical element and mapping it to the reference element
     template<
@@ -34,7 +36,7 @@ namespace moonolith {
         class QPhysical,
         class MasterTransform_,
         class SlaveTransform_ = MasterTransform_>
-    class BuildQuadratureAffineInReference {
+    class BuildQuadratureBase {
     public:
         using MasterTransform = MasterTransform_;
         using SlaveTransform  = SlaveTransform_;
@@ -51,7 +53,7 @@ namespace moonolith {
         QReference q_master;
         QReference q_slave;
 
-        virtual ~BuildQuadratureAffineInReference() {}
+        virtual ~BuildQuadratureBase() {}
 
         bool compute()
         {
@@ -93,8 +95,8 @@ namespace moonolith {
 
     //line domain of integration
     template<typename T, int CoDim>
-    class BuildQuadratureAffine<T, CoDim, 1, 1> final
-    : public BuildQuadratureAffineInReference<
+    class BuildQuadratureAlgo<T, CoDim, 1, 1> final
+    : public BuildQuadratureBase<
         Line<T, CoDim>,
         Line<T, CoDim>,
         Quadrature<T, 1>,
@@ -105,8 +107,8 @@ namespace moonolith {
 
     //polygonal domain of integration
     template<typename T, int CoDim>
-    class BuildQuadratureAffine<T, CoDim, 2, 2> final
-    : public BuildQuadratureAffineInReference<
+    class BuildQuadratureAlgo<T, CoDim, 2, 2> final
+    : public BuildQuadratureBase<
         Polygon<T, CoDim>,
         Polygon<T, CoDim>,
         Quadrature<T, 2>,
@@ -117,20 +119,13 @@ namespace moonolith {
 
     //polyhedral domain of integration
     template<typename T>
-    class BuildQuadratureAffine<T, 3, 3, 3> final
-    : public BuildQuadratureAffineInReference<
-        Polyhedron<T>,
-        Polyhedron<T>,
-        Quadrature<T, 3>,
-        Quadrature<T, 3>,
-        Transform<T, 3, 3>
-        >
-    {};
+    class BuildQuadratureAlgo<T, 3, 3, 3> final
+    : public BuildQuadratureNonConvex<T, 3, 3> {};
 
     //mixed manifold dimensions
     template<typename T>
-    class BuildQuadratureAffine<T, 3, 3, 2> final
-    : public BuildQuadratureAffineInReference<
+    class BuildQuadratureAlgo<T, 3, 3, 2> final
+    : public BuildQuadratureBase<
         Polyhedron<T>,
         Polygon<T, 3>,
         Quadrature<T, 2>,
@@ -141,8 +136,8 @@ namespace moonolith {
     {};
 
     template<typename T>
-    class BuildQuadratureAffine<T, 2, 2, 1> final
-    : public BuildQuadratureAffineInReference<
+    class BuildQuadratureAlgo<T, 2, 2, 1> final
+    : public BuildQuadratureBase<
         Polygon<T, 2>,
         Line<T, 2>,
         Quadrature<T, 1>,
@@ -170,31 +165,20 @@ namespace moonolith {
         static const int NMasterNodes = MasterElem::NNodes;
         static const int NSlaveNodes  = SlaveElem::NNodes;
 
-        // using Shape       = moonolith::Shape<T, Dim, CoDim>;
         using CoVector          = moonolith::Vector<T, CoDim>;
-        using AffineAlgo        = moonolith::BuildQuadratureAffine<T, CoDim, MasterDim, SlaveDim>;
+        using Algo              = moonolith::BuildQuadratureAlgo<T, CoDim, MasterDim, SlaveDim>;
         using MasterAffineTrafo = moonolith::AffineTransform<T, SlaveDim, CoDim>;
         using SlaveAffineTrafo  = moonolith::AffineTransform<T, MasterDim, CoDim>;
 
-        void set_quadrature_affine(const Quadrature<T, SlaveDim> &q_rule)
+        void set_quadrature(const Quadrature<T, SlaveDim> &q_rule)
         {
-            affine_.q_rule = q_rule;
+            algo_.q_rule = q_rule;
         }
 
-        void set_quadrature_affine(Quadrature<T, SlaveDim> &&q_rule)
+        void set_quadrature(Quadrature<T, SlaveDim> &&q_rule)
         {
-            affine_.q_rule = std::move(q_rule);
+            algo_.q_rule = std::move(q_rule);
         }
-
-        // void set_quadrature_warped(const Quadrature<T, Dim> &q_rule)
-        // {
-        //     warped_.q_rule = q_rule;
-        // }
-
-        // void set_quadrature_warped(Quadrature<T, Dim> &&q_rule)
-        // {
-        //     warped_.q_rule = std::move(q_rule);
-        // }
 
         bool assemble(
             MasterElem &master,
@@ -217,20 +201,23 @@ namespace moonolith {
             SlaveElem  &slave
         )
         {
-            assert(!affine_.q_rule.empty());
+            assert(!algo_.q_rule.empty());
 
-            make(master, affine_.master);
-            make(slave,  affine_.slave);
+            make(master, algo_.master);
+            make(slave,  algo_.slave);
 
             make_transform(master, *trafo_master);
             make_transform(slave,  *trafo_slave);
 
-            if(affine_.compute()) {
+            algo_.trafo_master = trafo_master;
+            algo_.trafo_slave  = trafo_slave;
+
+            if(algo_.compute()) {
                 assemble(
                          master,
                          slave,
-                         affine_.q_master,
-                         affine_.q_slave
+                         algo_.q_master,
+                         algo_.q_slave
                         );
 
                 return true;
@@ -244,8 +231,30 @@ namespace moonolith {
             SlaveElem  &slave
         )
         {
-            assert(false && "implement warped version");
-            return false;
+            assert(!algo_.q_rule.empty());
+
+            make(master, algo_.master);
+            make(slave,  algo_.slave);
+
+            //polymorphic transformation
+            make_transform(master, iso_trafo_master);
+            make_transform(slave,  iso_trafo_slave);
+
+            algo_.trafo_master = iso_trafo_master;
+            algo_.trafo_slave  = iso_trafo_slave;
+
+            if(algo_.compute()) {
+                assemble(
+                         master,
+                         slave,
+                         algo_.q_master,
+                         algo_.q_slave
+                        );
+
+                return true;
+            } else {
+                return false;
+            }
         }
 
         void assemble(MasterElem &master,
@@ -274,12 +283,21 @@ namespace moonolith {
             trafo_master = std::make_shared<MasterAffineTrafo>();
             trafo_slave  = std::make_shared<SlaveAffineTrafo>();
 
-            affine_.trafo_master = trafo_master;
-            affine_.trafo_slave  = trafo_slave;
+          
         }
 
         inline void clear() {
             intersection_area_ = 0.0;
+        }
+
+        inline const Matrix<T, NSlaveNodes, NMasterNodes> &coupling_mat() const
+        {
+            return coupling_mat_;
+        }
+
+        inline const Matrix<T, NSlaveNodes, NSlaveNodes> &mass_mat() const
+        {
+            return mass_mat_;
         }
 
         inline T intersection_area() const
@@ -288,7 +306,7 @@ namespace moonolith {
         }
 
     private:
-        AffineAlgo affine_;
+        Algo algo_;
         T intersection_area_;
 
         FE<MasterElem>  master_fe_;
@@ -299,7 +317,10 @@ namespace moonolith {
         Matrix<T, NSlaveNodes, NSlaveNodes>  mass_mat_;
 
         std::shared_ptr<MasterAffineTrafo> trafo_master;
-        std::shared_ptr<SlaveAffineTrafo> trafo_slave;
+        std::shared_ptr<SlaveAffineTrafo>  trafo_slave;
+
+        std::shared_ptr<Transform<T, MasterDim, CoDim>>  iso_trafo_master;
+        std::shared_ptr<Transform<T, SlaveDim, CoDim>>   iso_trafo_slave;
     };
 
 }

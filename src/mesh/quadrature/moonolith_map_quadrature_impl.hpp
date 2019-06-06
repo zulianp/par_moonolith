@@ -99,6 +99,49 @@ namespace moonolith {
 		}
 	}
 
+
+	template<int Dim, typename T>
+	void map(
+		const Quadrature2<T> &ref,
+		const T &scale,
+		const Storage<Polygon<T, Dim>> &poly,
+		Quadrature<T, Dim> &out
+	)
+	{
+		const auto n_ref_points  = ref.n_points();
+		auto n_triangles = 0;
+		auto n_quad_points = 0;
+
+		for(const auto &p : poly) {
+			const auto n = p.size();
+			n_triangles += n - 2;
+			n_quad_points += (n - 2) * n_ref_points;
+		} 
+
+		TriangleTransform<T, Dim> trafo;
+
+		out.resize(n_quad_points);
+		std::size_t quad_index = 0;
+
+		for(const auto &p : poly) {
+			const auto n_nodes = p.size();
+			trafo.o = p[0];
+			
+			for(std::size_t i = 2; i < n_nodes; ++i) {
+				trafo.reinit(p[i-1], p[i]);
+
+				const auto rescaling = trafo.volume() * scale;
+				assert(rescaling > 0.);
+				
+				for(std::size_t k = 0; k < n_ref_points; ++k, ++quad_index) {
+					trafo.apply(ref.points[k], out.points[quad_index]);
+					out.weights[quad_index] = ref.weights[k] * rescaling;
+				}
+			}
+		}
+
+	}
+
 	// template<int Dim, typename T>
 	// void map(
 	// 	const Quadrature<T, 1> &ref,

@@ -59,17 +59,37 @@ namespace moonolith {
 			const Polygon &poly2,
 			Quadrature &out)
 		{
-			if(!intersect_polygons.apply(poly1, poly2, isect)) {
-				return false;
+			const bool is_convex = poly1.convex && poly2.convex;
+
+			if(is_convex) {
+				if(!intersect_convex_polygons.apply(poly1, poly2, isect_convex)) {
+					return false;
+				}
+
+				map(ref, 1., isect_convex, out);
+				
+			} else {
+				assert(false);
+
+				if(!intersect_polygons.apply(poly1, poly2, isect)) {
+					return false;
+				}
+
+				map(ref, 1., isect, out);
 			}
 
-			map(ref, 1., isect, out);
 			return true;
 		}
 
 	private:
-		Polygon isect;
-		IntersectConvexPolygons<T, Dim> intersect_polygons;
+		//convex
+		Polygon isect_convex;
+		IntersectConvexPolygons<T, Dim> intersect_convex_polygons;
+		
+		//non-convex
+		IntersectPolygons<T, Dim> intersect_polygons;
+		Storage<Polygon> isect;
+
 	};
 
 	template<typename T>

@@ -116,6 +116,14 @@ namespace moonolith {
 
 	template<int Dim, typename T>
 	void map(
+		const Quadrature2<T> &ref,
+		const T &scale,
+		const Storage<Polygon<T, Dim>> &poly,
+		Quadrature<T, Dim> &out
+	);
+
+	template<int Dim, typename T>
+	void map(
 		const Quadrature<T, 1> &ref,
 		const T &scale,
 		const Line<T, Dim> &poly,

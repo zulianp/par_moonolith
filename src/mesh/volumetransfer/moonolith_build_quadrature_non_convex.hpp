@@ -9,10 +9,34 @@
 
 namespace moonolith {
 
+    template<typename T, int Dim, int CoDim>
+    class BuildQuadratureNonConvex {};
+
+
+    template<typename T>
+    class BuildQuadratureNonConvex<T, 2, 2> {
+    public:
+        //INPUT
+        Quadrature<T, 2> q_rule;
+
+        // Use these if the polyhedron is convex
+        Polygon<T, 2> master;
+        Polygon<T, 2> slave;
+
+        std::shared_ptr<Transform<T, 2, 2>> trafo_master;
+        std::shared_ptr<Transform<T, 2, 2>> trafo_slave;
+
+        //OUTPUT
+        Storage<Quadrature<T, 2>> q_physical;
+        Quadrature<T, 2> q_master;
+        Quadrature<T, 2> q_slave;
+
+    };
+
     ///@brief template method for building quadrature on physical element and mapping it to the reference element.
     /// Call clear before each use of compute
     template<typename T>
-    class BuildQuadratureNonConvexPolyhedra {
+    class BuildQuadratureNonConvex<T, 3, 3> {
     public:
         //INPUT
         Quadrature<T, 3> q_rule;
@@ -98,7 +122,7 @@ namespace moonolith {
             slave_convex.clear();
         }
 
-        BuildQuadratureNonConvexPolyhedra()  {}
+        BuildQuadratureNonConvex<T, 3, 3>()  {}
 
     private:
         ConvexDecomposition<T, 3> convexify;

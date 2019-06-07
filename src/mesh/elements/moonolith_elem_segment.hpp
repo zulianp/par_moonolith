@@ -110,6 +110,11 @@ namespace moonolith {
 
         const Fun &fun() const { return fun_; }
 
+        void make_reference()
+        {
+            Reference<Segment>::points(nodes_);
+        }
+
     private:
         std::array<CoPoint, 2> nodes_;
         const Fun  fun_;
@@ -120,13 +125,12 @@ namespace moonolith {
     template<typename T, int CoDim>
     class Reference<Segment<T, 1, CoDim>> {
     public:
-        using Point = typename Segment<T, 1, CoDim>::Point;
         static const int NNodes = 2;
         
-        template<std::size_t Size>
+        template<class Point, std::size_t Size>
         static void points(std::array<Point, Size> &nodes)
         {
-            static_assert(Size >= 2, "size must be at least 2");
+            static_assert(Size >= NNodes, "size must be at least 2");
             //p0
             nodes[0].x = 0.0;
 
@@ -276,6 +280,12 @@ namespace moonolith {
 
         inline int n_nodes() const override { return NNodes; }
 
+        void make_reference()
+        {
+            Reference<Segment>::points(nodes_);
+            set_affine(true);
+        }
+
     private:
         bool is_affine_;
         std::array<CoPoint, 3> nodes_;
@@ -287,13 +297,12 @@ namespace moonolith {
     template<typename T, int CoDim>
     class Reference<Segment<T, 2, CoDim>> {
     public:
-        using Point = typename Segment<T, 1, CoDim>::Point;
         static const int NNodes = 3;
         
-        template<std::size_t Size>
+        template<class Point, std::size_t Size>
         static void points(std::array<Point, Size> &nodes)
         {
-            static_assert(Size >= 3, "size must be at least 3");
+            static_assert(Size >= NNodes, "size must be at least 3");
             //p0
             nodes[0].x = 0.0;
 

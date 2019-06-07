@@ -377,6 +377,73 @@ namespace moonolith {
 
 		assert(approxeq(1./6., algo.intersection_area(), 1e-5));
 	}
+
+	void test_l2_transfer_vol2surf2()
+	{
+		logger() << "test_l2_transfer_vol2surf2 " << std::endl;
+
+		using MasterElem = moonolith::Triangle<double, 2>;
+		using SlaveElem  = moonolith::Segment<double, 2, 2>;
+
+		Quadrature1<double> q_rule;
+		Gauss::get(6, q_rule);
+		// q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
+		// q_rule.weights = { 1./4., 1./4., 1./4., 1./4. };
+
+		MasterElem master;
+		SlaveElem slave;
+
+		master.make_reference();
+		slave.make_reference();
+
+		// master.set_affine(false);
+		
+		L2Transfer<MasterElem, SlaveElem> algo;
+		algo.set_quadrature(q_rule);
+
+		if(!algo.assemble(master, slave)) {
+		    assert(false);
+		} 
+
+		algo.describe(logger());
+		algo.mass_mat().describe(logger());
+
+		assert(approxeq(1., algo.intersection_area(), 1e-5));
+	}
+
+
+	void test_l2_transfer_vol2surf3()
+	{
+		logger() << "test_l2_transfer_vol2surf3 " << std::endl;
+
+		using MasterElem = moonolith::Tetrahedron<double, 2>;
+		using SlaveElem  = moonolith::Triangle<double, 2, 3>;
+
+		Quadrature2<double> q_rule;
+		Gauss::get(6, q_rule);
+		// q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
+		// q_rule.weights = { 1./4., 1./4., 1./4., 1./4. };
+
+		MasterElem master;
+		SlaveElem slave;
+
+		master.make_reference();
+		slave.make_reference();
+
+		// master.set_affine(false);
+		
+		L2Transfer<MasterElem, SlaveElem> algo;
+		algo.set_quadrature(q_rule);
+
+		if(!algo.assemble(master, slave)) {
+		    assert(false);
+		} 
+
+		algo.describe(logger());
+		algo.mass_mat().describe(logger());
+
+		assert(approxeq(1./2., algo.intersection_area(), 1e-5));
+	}
 	
 	void run_mesh_test()
 	{
@@ -391,6 +458,8 @@ namespace moonolith {
 		test_elem_shape_difficult();
 		test_l2_transfer_2();
 		test_l2_transfer_3();
+		test_l2_transfer_vol2surf2();
+		test_l2_transfer_vol2surf3();
 	}
 
 }

@@ -33,7 +33,8 @@ namespace moonolith {
     template<
         class MasterGeom,
         class SlaveGeom,
-        class QReference,
+        class QReferenceMaster,
+        class QReferenceSlave,
         class QPhysical,
         class MasterTransform_,
         class SlaveTransform_ = MasterTransform_>
@@ -45,14 +46,14 @@ namespace moonolith {
         //INPUT
         MasterGeom master;
         SlaveGeom slave;
-        QReference q_rule;
+        QReferenceSlave q_rule;
         std::shared_ptr<MasterTransform> trafo_master;
         std::shared_ptr<SlaveTransform>  trafo_slave;
 
         //OUTPUT
         QPhysical  q_physical;
-        QReference q_master;
-        QReference q_slave;
+        QReferenceMaster q_master;
+        QReferenceSlave q_slave;
 
         virtual ~BuildQuadratureBase() {}
 
@@ -101,6 +102,7 @@ namespace moonolith {
         Line<T, CoDim>,
         Line<T, CoDim>,
         Quadrature<T, 1>,
+        Quadrature<T, 1>,
         Quadrature<T, CoDim>,
         Transform<T, 1, CoDim>
         >
@@ -112,6 +114,7 @@ namespace moonolith {
     : public BuildQuadratureBase<
         Polygon<T, CoDim>,
         Polygon<T, CoDim>,
+        Quadrature<T, 2>,
         Quadrature<T, 2>,
         Quadrature<T, CoDim>,
         Transform<T, 2, CoDim>
@@ -129,6 +132,7 @@ namespace moonolith {
     : public BuildQuadratureBase<
         Polyhedron<T>,
         Polygon<T, 3>,
+        Quadrature<T, 3>,
         Quadrature<T, 2>,
         Quadrature<T, 3>,
         Transform<T, 3, 3>,
@@ -141,6 +145,7 @@ namespace moonolith {
     : public BuildQuadratureBase<
         Polygon<T, 2>,
         Line<T, 2>,
+        Quadrature<T, 2>,
         Quadrature<T, 1>,
         Quadrature<T, 2>,
         Transform<T, 2, 2>,
@@ -168,8 +173,8 @@ namespace moonolith {
 
         using CoVector          = moonolith::Vector<T, CoDim>;
         using Algo              = moonolith::BuildQuadratureAlgo<T, CoDim, MasterDim, SlaveDim>;
-        using MasterAffineTrafo = moonolith::AffineTransform<T, SlaveDim, CoDim>;
-        using SlaveAffineTrafo  = moonolith::AffineTransform<T, MasterDim, CoDim>;
+        using MasterAffineTrafo = moonolith::AffineTransform<T, MasterDim, CoDim>;
+        using SlaveAffineTrafo  = moonolith::AffineTransform<T, SlaveDim, CoDim>;
 
         void set_quadrature(const Quadrature<T, SlaveDim> &q_rule)
         {

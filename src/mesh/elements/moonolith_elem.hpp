@@ -200,6 +200,33 @@ namespace moonolith {
     class MakePolygon {};
 
     template<class Elem>
+    inline void make(const Elem &elem, Line<typename Elem::T, Elem::CoDim> &poly) {
+        static_assert(Elem::Dim == 1, "only for line elements");
+        poly.p0 = elem.node(0);
+        poly.p1 = elem.node(1);
+    }
+
+    template<class Elem>
+    inline void make(const Elem &elem, Storage<typename Elem::CoPoint> &poly) {
+        //FIXME make class for this
+        static_assert(Elem::Dim == 1, "only for line elements");
+        static_assert(Elem::NNodes <= 3, "TODO missing cases");
+
+        if(Elem::NNodes == 2 || elem.is_affine()) { 
+            poly.resize(2);
+            poly[0] = elem.node(0);
+            poly[1] = elem.node(1);
+        } else if(Elem::NNodes == 3) {
+            poly.resize(3);
+            poly[0] = elem.node(0);
+            poly[1] = elem.node(2);
+            poly[2] = elem.node(1);
+        } else {
+            assert(false);
+        }
+    }
+
+    template<class Elem>
     inline void make(const Elem &elem, Polygon<typename Elem::T, Elem::CoDim> &poly) {
         static_assert(Elem::Dim == 2, "only for area elements");
         MakePolygon<Elem>::apply(elem, poly);

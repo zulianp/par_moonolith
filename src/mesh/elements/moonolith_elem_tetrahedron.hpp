@@ -430,6 +430,7 @@ namespace moonolith {
         inline void make_reference()
         {
             Reference<Tetrahedron>::points(nodes_);
+            set_affine(true);
         }
 
     private:
@@ -493,6 +494,12 @@ namespace moonolith {
     template<typename T, int CoDim>
     class MakePolyhedron< Tetrahedron<T, 2, CoDim> > {
     public:
+        static void apply(const Tetrahedron<T, 2, CoDim> &elem, Polyhedron<T> &poly)
+        {
+            assert(elem.is_affine());
+            ConvexDecomposition<T, CoDim>::make_tet(elem.nodes(), 0, 1, 2, 3, poly);
+        }
+
         static void apply(const Tetrahedron<T, 2, CoDim> &elem, Storage<Polyhedron<T>> &poly)
         {
             if(elem.is_affine()) {

@@ -315,8 +315,8 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_2 " << std::endl;
 
-		using MasterElem = moonolith::Quad<double, 1>;
-		using SlaveElem  = moonolith::Triangle<double, 1>;
+		using MasterElem = moonolith::Quad<double, 2>;
+		using SlaveElem  = moonolith::Triangle<double, 2>;
 		
 
 		//dummy quad rule
@@ -351,8 +351,8 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_3 " << std::endl;
 
-		using MasterElem = moonolith::Tetrahedron<double, 1>;
-		using SlaveElem  = moonolith::Tetrahedron<double, 1>;
+		using MasterElem = moonolith::Tetrahedron<double, 2>;
+		using SlaveElem  = moonolith::Tetrahedron<double, 2>;
 
 		Quadrature3<double> q_rule;
 		Gauss::get(6, q_rule);

@@ -222,11 +222,71 @@ namespace moonolith {
     };
 
     template<class Elem>
-    std::unique_ptr< ElemShape<Elem> > make_shape(Elem &elem)
-    {
-        return moonolith::make_unique<ElemShape<Elem>>(elem);
-    }
+    class MakeShape {
+    public:
+        inline static std::unique_ptr< ElemShape<Elem> > apply(Elem &elem)
+        {
+            return moonolith::make_unique<ElemShape<Elem>>(elem);
+        }
+    };
 
+    template<typename T, int CoDim>
+    class MakeShape< Elem<T, 1, CoDim> > {
+    public:
+        inline static std::unique_ptr<Shape<T, 1, CoDim>> apply(Elem<T, 1, CoDim> &elem)
+        {
+            switch(elem.type()) {
+                case EDGE2: {
+                    auto e_ptr = dynamic_cast< Segment<T, 1, CoDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Segment<T, 1, CoDim>> >(*e_ptr);
+                }
+                case EDGE3: {
+                    auto e_ptr = dynamic_cast< Segment<T, 2, CoDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Segment<T, 2, CoDim>> >(*e_ptr);
+                }
+                default: {
+                    assert(false && "implement me");
+                    return nullptr;
+                }
+            }
+        }
+    };
+
+    template<typename T, int CoDim>
+    class MakeShape< Elem<T, 2, CoDim> > {
+    public:
+        inline static std::unique_ptr< Shape<T, 2, CoDim> > apply(Elem<T, 2, CoDim> &elem)
+        {
+            switch(elem.type()) {
+                case TRI3: {
+                    auto e_ptr = dynamic_cast< Triangle<T, 1, CoDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Triangle<T, 1, CoDim>> >(*e_ptr);
+                }
+                case TRI6: {
+                    auto e_ptr = dynamic_cast< Triangle<T, 2, CoDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Triangle<T, 2, CoDim>> >(*e_ptr);
+                }
+                case QUAD4: {
+                    auto e_ptr = dynamic_cast< Quad<T, 1, CoDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Quad<T, 1, CoDim>> >(*e_ptr);
+                }
+                case QUAD8: {
+                    auto e_ptr = dynamic_cast< Quad<T, 2, CoDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Quad<T, 2, CoDim>> >(*e_ptr);
+                }
+                default: {
+                    assert(false && "implement me");
+                    return nullptr;
+                }
+            }
+        }
+    };
+
+    template<class Elem>
+    auto make_shape(Elem &elem) -> decltype( MakeShape<Elem>::apply(elem) )
+    {
+        return MakeShape<Elem>::apply(elem);
+    }
 
     template<class Elem>
     class OwnedElemShape final : public Shape<typename Elem::T, Elem::Dim, Elem::CoDim> {

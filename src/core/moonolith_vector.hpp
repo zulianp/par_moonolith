@@ -6,6 +6,8 @@
 #include <iostream>
 #include <array>
 
+#include "moonolith_expanding_array.hpp"
+
 namespace moonolith {
 
 	template<typename T, int Dim>
@@ -709,12 +711,257 @@ namespace moonolith {
 	template<typename T, int Dim>
 	void print(const Vector<T, Dim> &v, std::ostream &os = std::cout)
 	{
+		const auto n = v.size();
 		os << "[ ";
-		for(int d = 0; d < Dim; ++d) {
+		for(int d = 0; d < n; ++d) {
 			os << v[d] << " ";
 		}
 		os << "]\n";
 	}
+
+
+	//////////////////////////////////////////////////////////////////////////////////////
+
+	template<typename T>
+	class Vector<T, -1> { 
+	public:
+
+		inline int size() const { return values_.size(); }
+
+		Vector()
+		{
+			std::fill(values_.begin(), values_.end(), 0.);
+		}
+
+		T operator[](const int i) const
+		{
+			assert(i < size());
+			return values_[i];
+		}
+
+		T &operator[](const int i)
+		{
+			assert(i < size());
+
+			return values_[i];
+		}
+
+		inline friend T dot(const Vector &left, const Vector &right)
+		{
+			const auto n = left.size();
+			assert(n == right.size());
+
+			T ret = 0.0;
+			for(int d = 0; d < n; ++d) {
+				ret += left[d] * right[d];
+			}
+
+			return ret;
+		}
+
+		inline friend T length(const Vector &left)
+		{
+			using std::sqrt;
+
+			const auto n = left.size();
+
+			T ret = 0.0;
+			for(int d = 0; d < n; ++d) {
+				ret += left[d] * left[d];
+			}
+
+			return sqrt(ret);
+		}
+
+		inline friend Vector operator+(const Vector &left, const Vector &right)
+		{
+			const auto n = left.size();
+			assert(n == right.size());
+
+
+
+			Vector ret;
+			ret.resize(n);
+
+			for(int d = 0; d < n; ++d) {
+				ret[d] = left[d] + right[d];
+			}
+
+			return ret;
+		}
+
+		inline friend Vector operator-(const Vector &left, const Vector &right)
+		{
+			const auto n = left.size();
+			assert(n == right.size());
+
+			Vector ret;
+			ret.resize(n);
+
+			for(int d = 0; d < n; ++d) {
+				ret[d] = left[d] - right[d];
+			}
+
+			return ret;
+		}
+
+		inline friend Vector operator*(const T &left, const Vector &right)
+		{
+			const auto n = left.size();
+			assert(n == right.size());
+
+			Vector ret;
+			ret.resize(n);
+
+			for(int d = 0; d < n; ++d) {
+				ret[d] = left[d] * right[d];
+			}
+
+			return ret;
+		}
+
+		inline friend Vector operator*(const Vector &left, const T &right)
+		{
+			const auto n = left.size();
+			assert(n == right.size());
+
+			Vector ret;
+			ret.resize(n);
+
+			for(int d = 0; d < n; ++d) {
+				ret[d] = left[d] * right;
+			}
+
+			return ret;
+		}
+
+		inline friend Vector operator/(const Vector &left, const T &right)
+		{
+			const auto n = left.size();
+			assert(n == right.size());
+
+			Vector ret;
+			ret.resize(n);
+
+			for(int d = 0; d < n; ++d) {
+				ret[d] = left[d] / right;
+			}
+
+			return ret;
+		}
+
+		//in-place
+		inline Vector & operator+=(const Vector &other)
+		{
+			const auto n = size();
+
+			for(int d = 0; d < n; ++d) {
+				(*this)[d] += other[d];
+			}
+
+			return *this;
+		}
+
+		inline Vector & operator-=(const Vector &other)
+		{
+			const auto n = size();
+
+			for(int d = 0; d < n; ++d) {
+				(*this)[d] -= other[d];
+			}
+
+			return *this;
+		}
+
+		inline Vector & operator*=(const T &other)
+		{
+			const auto n = size();
+
+			for(int d = 0; d < n; ++d) {
+				(*this)[d] *= other[d];
+			}
+
+			return *this;
+		}
+
+		inline Vector & operator/=(const T &other)
+		{
+			const auto n = size();
+
+			for(int d = 0; d < n; ++d) {
+				(*this)[d] /= other[d];
+			}
+
+			return *this;
+		}
+
+		inline friend Vector operator-(const Vector &other)
+		{
+			const auto n = other.size();
+
+			Vector ret;
+			for(int d = 0; d < n; ++d) {
+				ret[d] = -other[d];
+			}
+
+			return ret;
+		}
+
+		inline friend T distance(const Vector &left, const Vector &right)
+		{
+			using std::sqrt;
+
+			const auto n = left.size();
+			assert(n == right.size());
+
+			T ret = 0.0;
+			for(int d = 0; d < n; ++d) {
+				const T v = left[d] - left[d];
+				ret += v * v;
+			}
+
+			return sqrt(ret);
+		}
+
+		inline friend Vector normalize(const Vector &v)
+		{
+			return v * (1.0/length(v));
+		}
+
+		inline void set(const T value)
+		{
+			std::fill(values_.begin(), values_.end(), value);
+		}
+
+		inline void resize(const int n)
+		{
+			values_.resize(n);
+		}
+
+		inline void zero() { set(0.0); }
+
+	private:
+		Storage<T> values_;
+	};	
+
+
+	template<typename T, int N>
+	class Resize< Vector<T, N> > {
+	public:
+	    void static apply(const Vector<T, N> &, const int n)
+	    {
+	        assert(n == N);
+	    }
+	};
+
+	template<typename T>
+	class Resize< Vector<T, -1> > {
+	public:
+	    void static apply(Vector<T, -1> &v, const int n)
+	    {
+	    	v.resize(n);
+	    }
+	};
 
 }
 

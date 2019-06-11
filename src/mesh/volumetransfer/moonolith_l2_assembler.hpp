@@ -268,9 +268,6 @@ namespace moonolith {
                       const Quadrature<T, MasterDim> &q_master,
                       const Quadrature<T, SlaveDim> &q_slave)
         {
-            coupling_mat_.zero();
-            mass_mat_.zero();
-
             master_fe_.init(master, q_master, true, false, false);
             slave_fe_.init(slave,   q_slave,  true, false, true);
             dual_fe_.init(slave_fe_);

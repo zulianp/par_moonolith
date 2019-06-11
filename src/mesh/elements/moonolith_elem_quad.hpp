@@ -588,6 +588,15 @@ namespace moonolith {
                 poly[i] = elem.node(i);
             }   
         }
+
+        template<class Any>
+        static void apply(const Elem<T, 2, CoDim> &e, Any &poly)
+        {
+            auto e_ptr = dynamic_cast<const Quad<T, 1, CoDim> *>(&e); assert(e_ptr);
+            if(e_ptr) {
+                apply(*e_ptr, poly);
+            }
+        }
     };
 
     template<typename T, int CoDim>
@@ -611,6 +620,16 @@ namespace moonolith {
                 }  
             }
         }
+
+        template<class Any>
+        static void apply(const Elem<T, 2, CoDim> &e, Any &poly)
+        {
+            auto e_ptr = dynamic_cast<const Quad<T, 2, CoDim> *>(&e); assert(e_ptr);
+            if(e_ptr) {
+                apply(*e_ptr, poly);
+            }
+        }
+
     };
 }
 

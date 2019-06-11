@@ -373,8 +373,8 @@ namespace moonolith {
 		    assert(false);
 		} 
 
-		algo.describe(logger());
-		algo.mass_mat().describe(logger());
+		// algo.describe(logger());
+		// algo.mass_mat().describe(logger());
 
 		assert(approxeq(1./6., algo.intersection_area(), 1e-5));
 	}
@@ -406,8 +406,8 @@ namespace moonolith {
 		    assert(false);
 		} 
 
-		algo.describe(logger());
-		algo.mass_mat().describe(logger());
+		// algo.describe(logger());
+		// algo.mass_mat().describe(logger());
 
 		assert(approxeq(1., algo.intersection_area(), 1e-5));
 	}
@@ -440,15 +440,87 @@ namespace moonolith {
 		    assert(false);
 		} 
 
-		algo.describe(logger());
-		algo.mass_mat().describe(logger());
+		// algo.describe(logger());
+		// algo.mass_mat().describe(logger());
+
+		assert(approxeq(1./2., algo.intersection_area(), 1e-5));
+	}
+
+
+	void test_l2_transfer_vol2surf2_polymorphic()
+	{
+		logger() << "test_l2_transfer_vol2surf2_polymorphic " << std::endl;
+
+		using MasterElem = moonolith::Triangle<double, 2>;
+		using SlaveElem  = moonolith::Segment<double, 2, 2>;
+		using PolymorphicElemMaster = moonolith::Elem<double, 2, 2>;
+		using PolymorphicElemSlave  = moonolith::Elem<double, 1, 2>;
+
+		Quadrature1<double> q_rule;
+		Gauss::get(6, q_rule);
+		// q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
+		// q_rule.weights = { 1./4., 1./4., 1./4., 1./4. };
+
+		MasterElem master;
+		SlaveElem slave;
+
+		master.make_reference();
+		slave.make_reference();
+
+		// master.set_affine(false);
+		
+		L2Transfer<PolymorphicElemMaster, PolymorphicElemSlave> algo;
+		algo.set_quadrature(q_rule);
+
+		if(!algo.assemble(master, slave)) {
+		    assert(false);
+		} 
+
+		// algo.describe(logger());
+		// algo.mass_mat().describe(logger());
+
+		assert(approxeq(1., algo.intersection_area(), 1e-5));
+	}
+
+
+	void test_l2_transfer_vol2surf3_polymorphic()
+	{
+		logger() << "test_l2_transfer_vol2surf3_polymorphic " << std::endl;
+
+		using MasterElem = moonolith::Tetrahedron<double, 2>;
+		using SlaveElem  = moonolith::Triangle<double, 2, 3>;
+		using PolymorphicElemMaster = moonolith::Elem<double, 3, 3>;
+		using PolymorphicElemSlave  = moonolith::Elem<double, 2, 3>;
+
+		Quadrature2<double> q_rule;
+		Gauss::get(6, q_rule);
+		// q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
+		// q_rule.weights = { 1./4., 1./4., 1./4., 1./4. };
+
+		MasterElem master;
+		SlaveElem slave;
+
+		master.make_reference();
+		slave.make_reference();
+
+		// master.set_affine(false);
+		
+		L2Transfer<PolymorphicElemMaster, PolymorphicElemSlave> algo;
+		algo.set_quadrature(q_rule);
+
+		if(!algo.assemble(master, slave)) {
+		    assert(false);
+		} 
+
+		// algo.describe(logger());
+		// algo.mass_mat().describe(logger());
 
 		assert(approxeq(1./2., algo.intersection_area(), 1e-5));
 	}
 
 	void test_l2_transfer_hex_to_tet()
 	{
-		logger() << "test_l2_transfer_vol2surf3 " << std::endl;
+		logger() << "test_l2_transfer_hex_to_tet " << std::endl;
 
 		using MasterElem = moonolith::Hexahedron<double, 2>;
 		using SlaveElem  = moonolith::Tetrahedron<double, 2>;
@@ -473,15 +545,15 @@ namespace moonolith {
 		    assert(false);
 		} 
 
-		algo.describe(logger());
-		algo.mass_mat().describe(logger());
+		// algo.describe(logger());
+		// algo.mass_mat().describe(logger());
 
 		assert(approxeq(1./6., algo.intersection_area(), 1e-5));
 	}
 
 	void test_l2_transfer_polymorphic()
 	{
-		logger() << "test_l2_transfer_vol2surf3 " << std::endl;
+		logger() << "test_l2_transfer_polymorphic " << std::endl;
 
 		using MasterElem      = moonolith::Hexahedron<double, 2>;
 		using SlaveElem       = moonolith::Tetrahedron<double, 2>;
@@ -507,8 +579,8 @@ namespace moonolith {
 		    assert(false);
 		} 
 
-		algo.describe(logger());
-		algo.mass_mat().describe(logger());
+		// algo.describe(logger());
+		// algo.mass_mat().describe(logger());
 
 		assert(approxeq(1./6., algo.intersection_area(), 1e-5));
 	}
@@ -530,6 +602,8 @@ namespace moonolith {
 		test_l2_transfer_vol2surf3();
 		test_l2_transfer_hex_to_tet();
 		test_l2_transfer_polymorphic();
+		test_l2_transfer_vol2surf2_polymorphic();
+		test_l2_transfer_vol2surf3_polymorphic();
 	}
 
 }

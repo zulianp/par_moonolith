@@ -10,6 +10,7 @@ namespace moonolith {
     static void assemble_mass_matrix(TrialFE &trial, TestFE &test, Matrix &mat)
     {
         Resize<Matrix>::apply(mat, test.n_shape_functions(), trial.n_shape_functions());
+        mat.zero();
 
         assert(trial.n_shape_functions() == mat.cols());
         assert(test.n_shape_functions()  == mat.rows());

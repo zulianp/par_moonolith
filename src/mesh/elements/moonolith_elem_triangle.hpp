@@ -423,7 +423,6 @@ namespace moonolith {
         inline static T measure() { return 0.5; }
     };
 
-
     template<typename T, int CoDim>
     class MakePolygon<Triangle<T, 1, CoDim>> {
     public:
@@ -433,6 +432,15 @@ namespace moonolith {
             for(int i = 0; i < 3; ++i) {
                 poly[i] = elem.node(i);
             }   
+        }
+
+        template<class Any>
+        static void apply(const Elem<T, 2, CoDim> &e, Any &poly)
+        {
+            auto e_ptr = dynamic_cast<const Triangle<T, 1, CoDim> *>(&e); assert(e_ptr);
+            if(e_ptr) {
+                apply(*e_ptr, poly);
+            }
         }
     };
 
@@ -455,6 +463,15 @@ namespace moonolith {
                     poly[i2]   = elem.node(i);
                     poly[i2+1] = elem.node(3 + i);
                 }  
+            }
+        }
+
+        template<class Any>
+        static void apply(const Elem<T, 2, CoDim> &e, Any &poly)
+        {
+            auto e_ptr = dynamic_cast<const Triangle<T, 2, CoDim> *>(&e); assert(e_ptr);
+            if(e_ptr) {
+                apply(*e_ptr, poly);
             }
         }
     };

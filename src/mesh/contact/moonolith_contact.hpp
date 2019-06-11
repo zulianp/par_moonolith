@@ -13,6 +13,7 @@
 #include "moonolith_warped_contact.hpp"
 #include "moonolith_fe.hpp"
 #include "moonolith_elem_dual.hpp"
+#include "moonolith_transformed_fe.hpp"
 #include "moonolith_elem_shape.hpp"
 #include "moonolith_assembly.hpp"
 
@@ -26,7 +27,6 @@ namespace moonolith {
     class Contact {
     public:
         virtual ~Contact() {}
-
     }; 
 
     template<class MasterElem, class SlaveElem>
@@ -42,6 +42,7 @@ namespace moonolith {
         using Shape       = moonolith::Shape<T, Dim, CoDim>;
         using Vector      = moonolith::Vector<T, Dim>;
         using CoVector    = moonolith::Vector<T, CoDim>;
+        using NormalVec   = moonolith::Vector<T, StaticMax<NSlaveNodes * CoDim, -1>::value>;
 
         ContactMortar(const bool invert_plane_dir = false)
         : projection_area_(0.)
@@ -161,21 +162,14 @@ namespace moonolith {
                       const Storage<T> &gap
                       )
         {
-            coupling_mat_.zero();
-            mass_mat_.zero();
-            gap_vec_.zero();
-            normal_vec_.zero();
-
             master_fe_.init(master, q_master, true, false, false);
             slave_fe_.init(slave,   q_slave,  true, false, true);
 
             dual_fe_.init(slave_fe_);
-            //trafo_fe_.init(slave_fe_);
+            trafo_fe_.init(slave_fe_);
 
             assemble_mass_matrix(master_fe_, slave_fe_, coupling_mat_);
-
-            //FIXME use trafo_fe_
-            assemble_mass_matrix(slave_fe_,  dual_fe_,  mass_mat_);
+            assemble_mass_matrix(trafo_fe_,  dual_fe_,  mass_mat_);
 
             assemble_function(gap, dual_fe_, gap_vec_);
             assemble_constant_vector_function(normal, dual_fe_, normal_vec_);
@@ -187,6 +181,9 @@ namespace moonolith {
         template<class QValues, class TestFE, class Vector>
         static void assemble_function(QValues &q_values, TestFE &test, Vector &vec)
         {
+            Resize<Vector>::apply(vec, test.n_shape_functions());
+            vec.zero();
+
             assert(test.n_shape_functions()  == vec.size());
             assert(test.n_quad_points() == q_values.size());
 
@@ -205,6 +202,9 @@ namespace moonolith {
         template<class TestFE, class Vector>
         static void assemble_constant_vector_function(const CoVector &v, TestFE &test, Vector &vec)
         {
+            Resize<Vector>::apply(vec, test.n_shape_functions() * v.size());
+            vec.zero();
+
             assert(test.n_shape_functions() * v.size() == vec.size() );
 
             const int n_qps  = test.n_quad_points();
@@ -239,7 +239,7 @@ namespace moonolith {
             return gap_vec_;
         }
 
-        inline const moonolith::Vector<T, NSlaveNodes * CoDim> &normal_vec() const
+        inline const NormalVec &normal_vec() const
         {
             return normal_vec_;
         }
@@ -261,11 +261,12 @@ namespace moonolith {
         FE<MasterElem>  master_fe_;
         FE<SlaveElem>   slave_fe_;
         Dual<SlaveElem> dual_fe_;
+        TransformedFE<SlaveElem> trafo_fe_;
 
         Matrix<T, NSlaveNodes, NMasterNodes> coupling_mat_;
         Matrix<T, NSlaveNodes, NSlaveNodes>  mass_mat_;
         moonolith::Vector<T, NSlaveNodes> gap_vec_;
-        moonolith::Vector<T, NSlaveNodes * CoDim> normal_vec_;
+        NormalVec normal_vec_;
         T projection_area_;
 
         //buffers

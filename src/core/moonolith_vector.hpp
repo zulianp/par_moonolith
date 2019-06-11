@@ -12,6 +12,8 @@ namespace moonolith {
 	class Vector { 
 	public:
 
+		static_assert(Dim > 0, "vector size must be positive");
+
 		enum {
 			n_dims = Dim
 		};

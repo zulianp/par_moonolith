@@ -342,6 +342,22 @@ namespace moonolith {
         }
     };
 
+    template<typename T, int Dim, int CoDim>
+    class DualWeights<Elem<T, Dim, CoDim>> {
+    public:
+        inline static void weights(Matrix<T, -1, -1> &mat)
+        {
+            assert(false && "implement me");
+            mat.values = {};
+        }
+
+        inline static void basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            assert(false && "implement me");
+            mat.values = {};
+        }
+    };
+
     template<class Elem, bool NATIVE = true>
     class Dual final : public FEInterface<typename Elem::T, Elem::Dim, Elem::CoDim> {
     public:
@@ -357,6 +373,9 @@ namespace moonolith {
         
         using CoPoint  = typename Elem::CoPoint;
         using CoVector = typename Elem::CoVector;
+
+        template<typename E>
+        using Array = typename StorageTraits<E, NNodes>::Type;
 
         Dual() : primal_(nullptr) /*, alpha_(alpha)*/ 
         {
@@ -390,7 +409,7 @@ namespace moonolith {
             return primal_->dx(qp);
         }
 
-        inline uint n_shape_functions() const override { return NNodes; }
+        inline uint n_shape_functions() const override { return fun_.size(); }
 
         inline uint n_quad_points() const override
         {
@@ -420,16 +439,25 @@ namespace moonolith {
         FE *primal_;
         // T alpha_;
         Matrix<T, NNodes, NNodes> w;
-        std::array<Storage<T>, NNodes> fun_;
-        std::array<Storage<Vector>, NNodes> grad_;
+        Array<Storage<T>> fun_;
+        Array<Storage<Vector>> grad_;
 
         void init_weights()
         {
             DualWeights<Elem>::weights(w);
         }
 
+        inline void set_sizes(const int n_funs)
+        {
+            Resize< Array<Storage<T>> >::apply(fun_, n_funs);
+            Resize< Array<Storage<Vector>> >::apply(grad_, n_funs);
+        }
+
         void init()
         {
+            assert(primal_);
+            set_sizes(primal_->n_shape_functions());
+
             const auto n    = n_quad_points();
             const auto n_qp = n_quad_points();
 

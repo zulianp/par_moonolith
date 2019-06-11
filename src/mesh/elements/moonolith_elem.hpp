@@ -17,6 +17,9 @@ namespace moonolith {
     public:
         using T = T_;
 
+        //dyanmic number of nodes
+        static const int NNodes = -1;
+
         static const int Dim = Dim_;
         static const int CoDim = CoDim_;
         
@@ -197,6 +200,15 @@ namespace moonolith {
     template<class Elem>
     class Reference {};
 
+    template<typename T, int Dim, int CoDim>
+    class Reference< Elem<T, Dim, CoDim> > {
+    public:
+        static T measure() {
+            assert(false && "implement me");
+            return 0.0;
+        }
+    };
+
     template<class Elem>
     class MakePolygon {};
 
@@ -247,6 +259,16 @@ namespace moonolith {
         static_assert(Elem::Dim == 3, "only for volumetric elements");
         MakePolyhedron<Elem>::apply(elem, poly);
     }
+
+    template<typename T, int Dim, int CoDim>
+    class MakePolyhedron<Elem<T, Dim, CoDim>> {
+    public:
+        template<class Any>
+        static void apply(const Elem<T, Dim, CoDim> &e, Any &poly)
+        {
+            assert(false && "implement me");
+        }
+    };
 
     template<class ElemT>
     class InvertOrientation {

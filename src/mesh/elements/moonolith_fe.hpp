@@ -49,6 +49,9 @@ namespace moonolith {
 
        using Jacobian = moonolith::Matrix<T, CoDim, Dim>;
 
+       template<typename E>
+       using Array = typename StorageTraits<E, NNodes>::Type;
+
         void init(
             Elem &e,
             const Quadrature<T, Dim> &q,
@@ -57,6 +60,7 @@ namespace moonolith {
             const bool compute_jacobian) 
         {   
             clear();
+            set_sizes(e.n_nodes());
 
             n_qp_ = q.n_points();
             assert(n_qp_ > 0);
@@ -64,7 +68,7 @@ namespace moonolith {
             if(compute_fun) {
                 has_fun_ = true;
 
-                for(int i = 0; i < NNodes; ++i) {
+                for(int i = 0; i < n_shape_functions(); ++i) {
                     fun_[i].resize(n_qp_);
 
                     for(std::size_t k = 0; k < n_qp_; ++k) {
@@ -153,7 +157,7 @@ namespace moonolith {
         
         inline uint n_shape_functions() const override 
         {
-            return NNodes;
+            return fun_.size();
         }
         
         inline bool has_fun() const override 
@@ -187,11 +191,17 @@ namespace moonolith {
         std::size_t n_qp_;
         bool has_fun_, has_grad_, has_jacobian_;
 
-        std::array<Storage<T>, NNodes> fun_;
-        std::array<Storage<Vector>, NNodes> grad_;
+        Array<Storage<T>> fun_;
+        Array<Storage<Vector>> grad_;
 
         Storage<Jacobian> jacobian_;
         Storage<T> dx_;
+
+        inline void set_sizes(const int n_funs)
+        {
+            Resize< Array<Storage<T>> >::apply(fun_, n_funs);
+            Resize< Array<Storage<Vector>> >::apply(grad_, n_funs);
+        }
     };
 
 }

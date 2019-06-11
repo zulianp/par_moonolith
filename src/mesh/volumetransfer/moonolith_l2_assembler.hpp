@@ -287,8 +287,6 @@ namespace moonolith {
         : intersection_area_(0) {
             trafo_master = std::make_shared<MasterAffineTrafo>();
             trafo_slave  = std::make_shared<SlaveAffineTrafo>();
-
-          
         }
 
         inline void clear() {

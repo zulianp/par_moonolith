@@ -126,6 +126,36 @@ namespace moonolith {
 	template<typename T>
 	using Storage = ExpandingArray<T>;
 	// using Storage = std::vector<T>;
+
+	template<typename T, int N>
+	class StorageTraits {
+	public:
+		using Type = std::array<T, N>;
+	};
+
+	template<typename T>
+	class StorageTraits<T, -1> {
+	public:
+		using Type = moonolith::Storage<T>;
+	};
+
+	template<class S>
+	class Resize {
+	public:
+		inline static void apply(S &s, const std::size_t n)
+		{
+			s.resize(n);
+		}
+	};
+
+	template<typename T, std::size_t N>
+	class Resize< std::array<T, N> > {
+	public:
+		inline static void apply(const std::array<T, N> &, const std::size_t n)
+		{
+			assert(N == n);
+		}
+	};
 }
 
 #endif //MOONOLITH_EXPANDING_ARRAY_HPP

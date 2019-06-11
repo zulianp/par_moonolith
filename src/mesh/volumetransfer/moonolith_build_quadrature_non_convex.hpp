@@ -77,7 +77,7 @@ namespace moonolith {
         BuildQuadratureNonAffine<T, 3, 3>()  {}
 
     private:
-        ConvexDecomposition<T, 3> convexify;
+        // ConvexDecomposition<T, 3> convexify;
         BuildQuadrature<Polyhedron<T>> build_q;
 
         bool compute_q_for_non_convex(

@@ -265,6 +265,11 @@ namespace moonolith {
             ss_ << "axis equal;\n";
         }
 
+        void wait_for_button_press()
+        {
+            ss_ << "waitforbuttonpress;\n";
+        }
+
         template<typename T, int Dim, std::size_t N>
         void quiver(const std::array<Vector<T, Dim>, N> &p, const std::array<Vector<T, Dim>, N> &v, const T scale = 1.)
         {

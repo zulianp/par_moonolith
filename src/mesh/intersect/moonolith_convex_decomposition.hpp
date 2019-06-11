@@ -154,6 +154,102 @@ namespace moonolith {
 
             poly.type = moonolith::Polyhedron<T>::TET;
         }
+        
+        static void decompose_hex27(const std::array<Point, 27> &points, Storage<Polyhedron<T>> &poly)
+        {
+            //8 hexes
+            poly.resize(8);
+            //0,0,0
+            make_hex(points, 0, 8, 20, 11, 12, 21, 26, 24, poly[0]);
+
+            //1, 0, 0
+            make_hex(points, 8, 1, 9, 20, 21, 13, 22, 26, poly[1]);
+
+            //0, 1, 0
+            make_hex(points, 11, 20, 10, 3, 24, 26, 23, 15, poly[2]);
+
+            //1, 1, 0
+            make_hex(points, 20, 9, 2, 10, 26, 22, 14, 23, poly[3]);
+
+            //0, 0, 1
+            make_hex(points, 12, 21, 26, 24, 4, 16, 25, 19, poly[4]);
+
+            //1, 0, 1
+            make_hex(points, 21, 13, 22, 26, 16, 5, 17, 25, poly[5]);
+
+            //0, 1, 1
+            make_hex(points, 24, 26, 23, 15, 19, 25, 18, 7, poly[6]);
+
+            //1, 1, 1
+            make_hex(points, 26, 22, 14, 23, 25, 17, 6, 18, poly[7]);
+        }
+
+        template<class ArrayType>
+        static void make_hex(
+            const ArrayType &points,
+            const Integer i0,
+            const Integer i1,
+            const Integer i2,
+            const Integer i3,
+            const Integer i4,
+            const Integer i5,
+            const Integer i6,
+            const Integer i7,
+            Polyhedron<T> &poly)
+        {
+            poly.el_ptr.resize(6 + 1);
+            poly.el_index.resize(24);
+            poly.points.resize(8);
+
+            poly.el_ptr[0] = 0;
+            poly.el_ptr[1] = 4;
+            poly.el_ptr[2] = 8;
+            poly.el_ptr[3] = 12;
+            poly.el_ptr[4] = 16;
+            poly.el_ptr[5] = 20;
+            poly.el_ptr[6] = 24;
+
+            poly.points[0] = points[i0];
+            poly.points[1] = points[i1];
+            poly.points[2] = points[i2];
+            poly.points[3] = points[i3];
+            poly.points[4] = points[i4];
+            poly.points[5] = points[i5];
+            poly.points[6] = points[i6];
+            poly.points[7] = points[i7];
+
+            poly.el_index[0] = 0;
+            poly.el_index[1] = 1;
+            poly.el_index[2] = 5;
+            poly.el_index[3] = 4;
+
+            poly.el_index[4] = 1;
+            poly.el_index[5] = 2;
+            poly.el_index[6] = 6;
+            poly.el_index[7] = 5;
+
+            poly.el_index[8]  = 3;
+            poly.el_index[9]  = 7;
+            poly.el_index[10] = 6;
+            poly.el_index[11] = 2;
+
+            poly.el_index[12] = 0;
+            poly.el_index[13] = 4;
+            poly.el_index[14] = 7;
+            poly.el_index[15] = 3;
+
+            poly.el_index[16] = 2;
+            poly.el_index[17] = 1;
+            poly.el_index[18] = 0;
+            poly.el_index[19] = 3;
+
+            poly.el_index[20] = 6;
+            poly.el_index[21] = 7;
+            poly.el_index[22] = 4;
+            poly.el_index[23] = 5;
+
+            poly.type = moonolith::Polyhedron<T>::HEX;
+        }
 
     };
 }

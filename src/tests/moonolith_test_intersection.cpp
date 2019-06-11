@@ -3,7 +3,9 @@
 #include "moonolith_build_quadrature.hpp"
 #include "moonolith_matlab_scripter.hpp"
 #include "moonolith_elem_tetrahedron.hpp"
+#include "moonolith_elem_hexahedron.hpp"
 #include "moonolith_convex_decomposition.hpp"
+
 
 
 #include <cmath>
@@ -319,21 +321,15 @@ namespace moonolith {
 		
 	}
 
-	void oop_convex_decomposition_test()
+	void test_convex_aux(Storage<Polyhedron<double>> &polys)
 	{
-		using Point = moonolith::Vector<double, 3>;
-		std::array<Point, 10> points;
-		Reference<Tetrahedron<double, 2, 2>>::points(points);
-
-		Storage<Polyhedron<double>> polys;
-		ConvexDecomposition<double, 3>::decompose_tet10(points, polys);
-
 		// MatlabScripter script;
-		// script.hold_on();
-
+		// script.close_all();
 		for(std::size_t i = 0; i < polys.size(); ++i) {
 			const auto &p = polys[i];
 			// script.plot(p);
+			// script.axis_equal();
+			// script.wait_for_button_press();
 
 			auto v = moonolith::measure(p);
 			assert(v > 0.);
@@ -343,10 +339,38 @@ namespace moonolith {
 			}
 		}
 
-		// script.axis_equal();
 		// script.save("convex_decomp.m");
 	}
 
+	void oop_convex_decomposition_test()
+	{
+		using Point = moonolith::Vector<double, 3>;
+		std::array<Point, 10> points;
+		Reference<Tetrahedron<double, 2>>::points(points);
+
+		Storage<Polyhedron<double>> polys;
+		ConvexDecomposition<double, 3>::decompose_tet10(points, polys);
+		test_convex_aux(polys);
+	}
+
+	void oop_convex_decomposition_hex_test()
+	{
+		Hexahedron<double, 1> hex1;
+		hex1.make_reference();
+
+		Polyhedron<double> poly1;
+		make(hex1, poly1);
+
+		assert( poly1.valid() );
+
+		using Point = moonolith::Vector<double, 3>;
+		std::array<Point, 27> points;
+		Reference<Hexahedron<double, 2>>::points(points);
+
+		Storage<Polyhedron<double>> polys;
+		ConvexDecomposition<double, 3>::decompose_hex27(points, polys);
+		test_convex_aux(polys);
+	}
 
 	void oop_intersect_convex_polyhedra_with_halfspace_test()
 	{
@@ -574,6 +598,7 @@ namespace moonolith {
 		test_point_intersection_2();
 		test_point_intersection_3();
 
-		oop_convex_decomposition_test();
+		// oop_convex_decomposition_test();
+		oop_convex_decomposition_hex_test();
 	}
 }

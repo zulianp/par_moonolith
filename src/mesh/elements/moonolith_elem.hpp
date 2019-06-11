@@ -5,6 +5,7 @@
 #include "moonolith_vector.hpp"
 #include "moonolith_map_quadrature.hpp"
 #include "moonolith_affine_transform.hpp"
+#include "moonolith_expanding_array.hpp"
 
 #include <array>
 #include <functional>

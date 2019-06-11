@@ -182,6 +182,18 @@ namespace moonolith {
 
         inline int n_nodes() const override { return NNodes; }
 
+        const std::array<CoPoint, NNodes> &nodes() const { return nodes_; }
+
+        inline void set_affine(const bool val) {
+            is_affine_ = val;
+        }
+
+        inline void make_reference()
+        {
+            Reference<Hexahedron>::points(nodes_);
+            set_affine(true);
+        }
+
     private:
         bool is_affine_;
         std::array<CoPoint, NNodes> nodes_;
@@ -189,6 +201,26 @@ namespace moonolith {
         const Grad grad_;
     };
 
+    template<typename T, int CoDim>
+    class MakePolyhedron< Hexahedron<T, 1, CoDim> > {
+    public:
+        static void apply(const Hexahedron<T, 1, CoDim> &elem, Polyhedron<T> &poly)
+        {
+            assert(elem.is_affine());
+            ConvexDecomposition<T, CoDim>::make_hex(elem.nodes(), 0, 1, 2, 3, 4, 5, 6, 7, poly);
+        }
+
+        static void apply(const Hexahedron<T, 2, CoDim> &elem, Storage<Polyhedron<T>> &poly)
+        {
+            if(elem.is_affine()) {
+                poly.resize(1);
+                apply(elem, poly[0]);
+            } else {
+                // ConvexDecomposition<T, CoDim>::split_hex8(elem.nodes(), poly);
+                assert(false && "implement me");
+            }
+        }
+    };
 
     template<typename T, int CoDim>
     class Reference<Hexahedron<T, 1, CoDim>> {
@@ -247,6 +279,8 @@ namespace moonolith {
             nodes[7].y = 1.0;
             nodes[7].z = 1.0;
         }
+
+        static T measure() { return 1.0; }
     };
 
 
@@ -615,8 +649,6 @@ namespace moonolith {
             std::array<std::function<void (const Point &, Vector &)>, NNodes> f;
         };
 
-        
-
     public:
 
         T fun(const Integer i, const Point &p) override
@@ -666,13 +698,24 @@ namespace moonolith {
 
         inline int n_nodes() const override { return NNodes; }
 
+        const std::array<CoPoint, NNodes> &nodes() const { return nodes_; }
+
+        inline void set_affine(const bool val) {
+            is_affine_ = val;
+        }
+
+        inline void make_reference()
+        {
+            Reference<Hexahedron>::points(nodes_);
+            set_affine(true);
+        }
+
     private:
         bool is_affine_;
         std::array<CoPoint, NNodes> nodes_;
         const Fun  fun_;
         const Grad grad_;
     };
-
 
     template<typename T, int CoDim>
     class Reference<Hexahedron<T, 2, CoDim>> {
@@ -795,9 +838,29 @@ namespace moonolith {
             nodes[26].y = 0.5;
             nodes[26].z = 0.5;
         }
+
+        static T measure() { return 1.0; }
     };
 
+    template<typename T, int CoDim>
+    class MakePolyhedron< Hexahedron<T, 2, CoDim> > {
+    public:
+        static void apply(const Hexahedron<T, 2, CoDim> &elem, Polyhedron<T> &poly)
+        {
+            assert(elem.is_affine());
+            ConvexDecomposition<T, CoDim>::make_hex(elem.nodes(), 0, 1, 2, 3, 4, 5, 6, 7, poly);
+        }
 
+        static void apply(const Hexahedron<T, 2, CoDim> &elem, Storage<Polyhedron<T>> &poly)
+        {
+            if(elem.is_affine()) {
+                poly.resize(1);
+                apply(elem, poly[0]);
+            } else {
+                ConvexDecomposition<T, CoDim>::decompose_hex27(elem.nodes(), poly);
+            }
+        }
+    };
 }
 
 #endif //MOONOLITH_ELEM_HEXAHEDRON_HPP

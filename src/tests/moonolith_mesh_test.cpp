@@ -181,6 +181,7 @@ namespace moonolith {
 		ok = ElemChecker<Triangle<double, 2>>::check(); 	assert(ok);
 		ok = ElemChecker<Quad<double, 2>>::check(); 		assert(ok);
 		ok = ElemChecker<Tetrahedron<double, 2>>::check(); 	assert(ok);
+		ok = ElemChecker<Hexahedron<double, 2>>::check(); 	assert(ok);
 	}
 
 	void test_elem_shape_simple()

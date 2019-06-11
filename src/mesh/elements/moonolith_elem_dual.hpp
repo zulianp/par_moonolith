@@ -32,7 +32,6 @@ namespace moonolith {
            mat.identity();
         }
 
-
         inline static void weights(Matrix<T, -1, -1> &mat)
         {
             Matrix<T, 2, 2> mat_buff;
@@ -81,7 +80,6 @@ namespace moonolith {
            mat.values[8] = (1 - 2*alpha);
         }
 
-
         inline static void weights(Matrix<T, -1, -1> &mat)
         {
             Matrix<T, 3, 3> mat_buff;
@@ -119,7 +117,6 @@ namespace moonolith {
         {
            mat.identity();
         }
-
 
         inline static void weights(Matrix<T, -1, -1> &mat)
         {
@@ -323,7 +320,6 @@ namespace moonolith {
             mat.values[54] = (1 - 2*alpha);
             mat.values[63] = (1 - 2*alpha);
         }
-
 
         inline static void weights(Matrix<T, -1, -1> &mat)
         {
@@ -663,6 +659,50 @@ namespace moonolith {
             init();
         }
 
+        void reinit()
+        {
+            assert(primal_ && "init has to be called at least once");
+            
+            const auto n     = n_quad_points();
+            const auto n_qp  = n_quad_points();
+            const auto n_fun = n_shape_functions();
+
+            if(has_fun()) {
+                for(int i = 0; i < n_fun; ++i) {
+                    const auto offset_i = i * n_fun;
+
+                    fun_[i].resize(n);
+
+                    for(uint k = 0; k < n_qp; ++k) {
+                        fun_[i][k] = 0.;
+
+                        for(int j = 0; j < n_fun; ++j) {
+                            fun_[i][k] += w.values[offset_i + j] * primal_->fun(j, k);
+                        }
+                    }
+                }
+            }
+
+            if(has_grad()) {    
+                Vector g;
+
+                for(int i = 0; i < n_fun; ++i) {
+                    const auto offset_i = i * n_fun;
+
+                    grad_[i].resize(n_qp);
+
+                    for(uint k = 0; k < n_qp; ++k) {
+                        moonolith::fill(grad_[i][k], 0.);
+
+                        for(int j = 0; j < n_fun; ++j) {
+                            primal_->grad(j, k, g);
+                            grad_[i][k] += w.values[offset_i + j] * g;
+                        }
+                    }
+                }
+            }
+        }
+
         inline T fun(const Integer i, const Integer qp) override
         {
             return fun_[i][qp];
@@ -748,44 +788,7 @@ namespace moonolith {
                 init_weights_with_type();
             }
 
-            const auto n     = n_quad_points();
-            const auto n_qp  = n_quad_points();
-            const auto n_fun = n_shape_functions();
-
-            if(has_fun()) {
-                for(int i = 0; i < n_fun; ++i) {
-                    const auto offset_i = i * n_fun;
-
-                    fun_[i].resize(n);
-
-                    for(uint k = 0; k < n_qp; ++k) {
-                        fun_[i][k] = 0.;
-
-                        for(int j = 0; j < n_fun; ++j) {
-                            fun_[i][k] += w.values[offset_i + j] * primal_->fun(j, k);
-                        }
-                    }
-                }
-            }
-
-            if(has_grad()) {    
-                Vector g;
-
-                for(int i = 0; i < n_fun; ++i) {
-                    const auto offset_i = i * n_fun;
-
-                    grad_[i].resize(n_qp);
-
-                    for(uint k = 0; k < n_qp; ++k) {
-                        moonolith::fill(grad_[i][k], 0.);
-
-                        for(int j = 0; j < n_fun; ++j) {
-                            primal_->grad(j, k, g);
-                            grad_[i][k] += w.values[offset_i + j] * g;
-                        }
-                    }
-                }
-            }
+           reinit();
         }
     };
 

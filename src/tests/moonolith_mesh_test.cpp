@@ -483,8 +483,8 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_vol2surf3 " << std::endl;
 
-		using MasterElem = moonolith::Hexahedron<double, 2>;
-		using SlaveElem  = moonolith::Tetrahedron<double, 2>;
+		using MasterElem      = moonolith::Hexahedron<double, 2>;
+		using SlaveElem       = moonolith::Tetrahedron<double, 2>;
 		using PolymorphicElem = moonolith::Elem<double, 3, 3>;
 
 		Quadrature3<double> q_rule;
@@ -529,7 +529,7 @@ namespace moonolith {
 		test_l2_transfer_vol2surf2();
 		test_l2_transfer_vol2surf3();
 		test_l2_transfer_hex_to_tet();
-		// test_l2_transfer_polymorphic();
+		test_l2_transfer_polymorphic();
 	}
 
 }

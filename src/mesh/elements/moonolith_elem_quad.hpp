@@ -197,6 +197,11 @@ namespace moonolith {
 
         inline int n_nodes() const override { return NNodes; }
 
+        inline ElemType type() const override
+        {
+            return QUAD4;
+        }
+
     private:
         std::array<CoPoint, 4> nodes_;
         const Fun  fun_;
@@ -525,6 +530,11 @@ namespace moonolith {
         {
             Reference<Quad>::points(nodes_);
             set_affine(true);
+        }
+
+        inline ElemType type() const override
+        {
+            return QUAD8;
         }
 
     private:

@@ -542,6 +542,12 @@ namespace moonolith {
 
         inline int rows() const { return rows_; }
         inline int cols() const { return cols_; }
+        inline void resize(const int rows, const int cols)
+        {
+            set_rows(rows);
+            set_cols(cols);
+            values.resize(rows * cols);
+        }
 
         inline T sum() const
         {
@@ -634,6 +640,14 @@ namespace moonolith {
             return ret;
         }
 
+        template<class OtherMatrix>
+        inline Matrix &operator=(const OtherMatrix &other)
+        {
+              resize(other.rows(), other.cols());
+              std::copy(other.values.begin(), other.values.end(), this->values.begin());
+              return *this;
+        }
+
         inline bool inverse(Matrix &result) const
         {
             // PseudoInvert<T, -1, -1> p_inv;
@@ -665,6 +679,24 @@ namespace moonolith {
         Storage<T> values;
     };
 
+    template<typename T, int Rows, int Cols>
+    class Resize< Matrix<T, Rows, Cols> > {
+    public:
+        void static apply(const Matrix<T, Rows, Cols> &, const int rows, const int cols)
+        {
+            assert(rows == Rows);
+            assert(cols == Cols);
+        }
+    };
+
+    template<typename T>
+    class Resize< Matrix<T, -1, -1> > {
+    public:
+        void static apply(Matrix<T, -1, -1> &mat, const int rows, const int cols)
+        {
+            mat.resize(rows, cols);
+        }
+    };
 
     // template<typename T>
     // class PseudoInvert<T, -1, -1> {

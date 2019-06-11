@@ -140,7 +140,10 @@ namespace moonolith {
             Reference<Tetrahedron>::points(nodes_);
         }
 
-
+        inline ElemType type() const override
+        {
+            return TET4;
+        }
 
     private:
         std::array<CoPoint, 4> nodes_;
@@ -198,6 +201,15 @@ namespace moonolith {
         {
             poly.resize(1);
             apply(elem, poly[0]);
+        }
+
+        template<class Any>
+        static void apply(const Elem<T, 3, CoDim> &e, Any &poly)
+        {
+            auto e_ptr = dynamic_cast<const Tetrahedron<T, 1, CoDim> *>(&e); assert(e_ptr);
+            if(e_ptr) {
+                apply(*e_ptr, poly);
+            }
         }
     };
 
@@ -433,6 +445,11 @@ namespace moonolith {
             set_affine(true);
         }
 
+        inline ElemType type() const override
+        {
+            return TET10;
+        }
+
     private:
         bool is_affine_;
         std::array<CoPoint, NNodes> nodes_;
@@ -507,6 +524,15 @@ namespace moonolith {
                 ConvexDecomposition<T, CoDim>::make_tet(elem.nodes(), 0, 1, 2, 3, poly[0]);
             } else {
                 ConvexDecomposition<T, CoDim>::decompose_tet10(elem.nodes(), poly);
+            }
+        }
+
+        template<class Any>
+        static void apply(const Elem<T, 3, CoDim> &e, Any &poly)
+        {
+            auto e_ptr = dynamic_cast<const Tetrahedron<T, 2, CoDim> *>(&e); assert(e_ptr);
+            if(e_ptr) {
+                apply(*e_ptr, poly);
             }
         }
     };

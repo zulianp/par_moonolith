@@ -31,6 +31,21 @@ namespace moonolith {
         {
            mat.identity();
         }
+
+
+        inline static void weights(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 2, 2> mat_buff;
+            weights(mat_buff);
+            mat = mat_buff;
+        }
+
+        inline static void basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 2, 2> mat_buff;
+            basis_transformation(mat_buff);
+            mat = mat_buff;
+        }
     };
 
     template<typename T, int CoDim>
@@ -65,6 +80,21 @@ namespace moonolith {
            mat.values[5] = alpha;
            mat.values[8] = (1 - 2*alpha);
         }
+
+
+        inline static void weights(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 3, 3> mat_buff;
+            weights(mat_buff);
+            mat = mat_buff;
+        }
+
+        inline static void basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 3, 3> mat_buff;
+            basis_transformation(mat_buff);
+            mat = mat_buff;
+        }
     };
 
     template<typename T, int CoDim>
@@ -88,6 +118,21 @@ namespace moonolith {
         inline static void basis_transformation(Matrix<T, 3, 3> &mat)
         {
            mat.identity();
+        }
+
+
+        inline static void weights(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 3, 3> mat_buff;
+            weights(mat_buff);
+            mat = mat_buff;
+        }
+
+        inline static void basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 3, 3> mat_buff;
+            basis_transformation(mat_buff);
+            mat = mat_buff;
         }
     };
 
@@ -166,6 +211,20 @@ namespace moonolith {
             mat.values[28] = (1 - 2*alpha);
             mat.values[35] = (1 - 2*alpha);
         }
+
+        inline static void weights(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 6, 6> mat_buff;
+            weights(mat_buff);
+            mat = mat_buff;
+        }
+
+        inline static void basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 6, 6> mat_buff;
+            basis_transformation(mat_buff);
+            mat = mat_buff;
+        }
     };
 
     template<typename T, int CoDim>
@@ -197,6 +256,21 @@ namespace moonolith {
         inline static void basis_transformation(Matrix<T, 4, 4> &mat)
         {
             mat.identity();
+        }
+
+
+        inline static void weights(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 4, 4> mat_buff;
+            weights(mat_buff);
+            mat = mat_buff;
+        }
+
+        inline static void basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 4, 4> mat_buff;
+            basis_transformation(mat_buff);
+            mat = mat_buff;
         }
     };
 
@@ -249,6 +323,21 @@ namespace moonolith {
             mat.values[54] = (1 - 2*alpha);
             mat.values[63] = (1 - 2*alpha);
         }
+
+
+        inline static void weights(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 8, 8> mat_buff;
+            weights(mat_buff);
+            mat = mat_buff;
+        }
+
+        inline static void basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 8, 8> mat_buff;
+            basis_transformation(mat_buff);
+            mat = mat_buff;
+        }
     };
 
     template<typename T, int CoDim>
@@ -281,6 +370,20 @@ namespace moonolith {
         {
            mat.identity();
         }
+
+        inline static void weights(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 4, 4> mat_buff;
+            weights(mat_buff);
+            mat = mat_buff;
+        }
+
+        inline static void basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 4, 4> mat_buff;
+            basis_transformation(mat_buff);
+            mat = mat_buff;
+        }
     };
 
     template<typename T, int CoDim>
@@ -303,6 +406,21 @@ namespace moonolith {
         inline static void basis_transformation(Matrix<T, 8, 8> &mat)
         {
            mat.identity();
+        }
+
+
+        inline static void weights(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 8, 8> mat_buff;
+            weights(mat_buff);
+            mat = mat_buff;
+        }
+
+        inline static void basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 8, 8> mat_buff;
+            basis_transformation(mat_buff);
+            mat = mat_buff;
         }
     };
 
@@ -340,6 +458,20 @@ namespace moonolith {
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.6
             };
         }
+
+        inline static void weights(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 10, 10> mat_buff;
+            weights(mat_buff);
+            mat = mat_buff;
+        }
+
+        inline static void basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 10, 10> mat_buff;
+            basis_transformation(mat_buff);
+            mat = mat_buff;
+        }
     };
 
     template<typename T, int Dim, int CoDim>
@@ -355,6 +487,148 @@ namespace moonolith {
         {
             assert(false && "implement me");
             mat.values = {};
+        }
+    };
+
+    template<class Elem>
+    class DualWeightsWithType {
+    public:
+        inline static void weights(const FEType &, Matrix<typename Elem::T, Elem::NNodes, Elem::NNodes> &mat)
+        {
+            DualWeights<Elem>::weights(mat);
+        }
+
+        inline static void basis_transformation(const FEType &, Matrix<typename Elem::T, Elem::NNodes, Elem::NNodes> &mat)
+        {
+            DualWeights<Elem>::basis_transformation(mat);
+        }
+    };
+
+    template<typename T, int Dim, int CoDim>
+    class DualWeightsWithType<Elem<T, Dim, CoDim>> {
+    public:
+        inline static void weights(const FEType &type, Matrix<T, -1, -1> &mat)
+        {
+            switch(type) {
+                case EDGE2:
+                {
+                    DualWeights<Segment<T, 1, CoDim>>::weights(mat);
+                    break;
+                }
+                case EDGE3:
+                {
+                    DualWeights<Segment<T, 2, CoDim>>::weights(mat);
+                    break;
+                }
+                case TRI3:
+                {
+                    DualWeights<Triangle<T, 1, CoDim>>::weights(mat);
+                    break;
+                }
+                case TRI6:
+                {
+                    DualWeights<Triangle<T, 2, CoDim>>::weights(mat);
+                    break;
+                }
+                case QUAD4:
+                {
+                    DualWeights<Quad<T, 1, CoDim>>::weights(mat);
+                    break;
+                }
+                case QUAD8:
+                {
+                    DualWeights<Quad<T, 2, CoDim>>::weights(mat);
+                    break;
+                }
+                case TET4:
+                {
+                    DualWeights<Tetrahedron<T, 1, CoDim>>::weights(mat);
+                    break;
+                }
+                case TET10:
+                {
+                    DualWeights<Tetrahedron<T, 2, CoDim>>::weights(mat);
+                    break;
+                }
+                case HEX8:
+                {
+                    DualWeights<Hexahedron<T, 1, CoDim>>::weights(mat);
+                    break;
+                }
+                case HEX27:
+                {
+                    assert(false && "implement me");
+                    // DualWeights<Hexahedron<T, 2, CoDim>>::weights(mat);
+                    break;
+                }
+                default:
+                {
+                    assert(false && "implement me");
+                    break;
+                }
+            }
+        }
+
+        inline static void basis_transformation(const FEType &type, Matrix<T, -1, -1> &mat)
+        {
+            switch(type) {
+                case EDGE2:
+                {
+                    DualWeights<Segment<T, 1, CoDim>>::basis_transformation(mat);
+                    break;
+                }
+                case EDGE3:
+                {
+                    DualWeights<Segment<T, 2, CoDim>>::basis_transformation(mat);
+                    break;
+                }
+                case TRI3:
+                {
+                    DualWeights<Triangle<T, 1, CoDim>>::basis_transformation(mat);
+                    break;
+                }
+                case TRI6:
+                {
+                    DualWeights<Triangle<T, 2, CoDim>>::basis_transformation(mat);
+                    break;
+                }
+                case QUAD4:
+                {
+                    DualWeights<Quad<T, 1, CoDim>>::basis_transformation(mat);
+                    break;
+                }
+                case QUAD8:
+                {
+                    DualWeights<Quad<T, 2, CoDim>>::basis_transformation(mat);
+                    break;
+                }
+                case TET4:
+                {
+                    DualWeights<Tetrahedron<T, 1, CoDim>>::basis_transformation(mat);
+                    break;
+                }
+                case TET10:
+                {
+                    DualWeights<Tetrahedron<T, 2, CoDim>>::basis_transformation(mat);
+                    break;
+                }
+                case HEX8:
+                {
+                    DualWeights<Hexahedron<T, 1, CoDim>>::basis_transformation(mat);
+                    break;
+                }
+                case HEX27:
+                {
+                    assert(false && "implement me");
+                    // DualWeights<Hexahedron<T, 2, CoDim>>::basis_transformation(mat);
+                    break;
+                }
+                default:
+                {
+                    assert(false && "implement me");
+                    break;
+                }
+            }
         }
     };
 
@@ -379,7 +653,9 @@ namespace moonolith {
 
         Dual() : primal_(nullptr) /*, alpha_(alpha)*/ 
         {
-            init_weights();
+            if(NNodes > 0) {
+                init_weights();
+            }
         }
 
         void init(FE &primal) {
@@ -435,6 +711,11 @@ namespace moonolith {
             return primal_->has_jacobian();
         }
 
+        inline FEType type() const override {
+            assert(primal_);
+            return primal_->type();
+        }
+
     private:
         FE *primal_;
         // T alpha_;
@@ -445,6 +726,11 @@ namespace moonolith {
         void init_weights()
         {
             DualWeights<Elem>::weights(w);
+        }
+
+        void init_weights_with_type()
+        {
+            DualWeightsWithType<Elem>::weights(type(), w);
         }
 
         inline void set_sizes(const int n_funs)
@@ -458,19 +744,24 @@ namespace moonolith {
             assert(primal_);
             set_sizes(primal_->n_shape_functions());
 
-            const auto n    = n_quad_points();
-            const auto n_qp = n_quad_points();
+            if(NNodes <= 0) {
+                init_weights_with_type();
+            }
+
+            const auto n     = n_quad_points();
+            const auto n_qp  = n_quad_points();
+            const auto n_fun = n_shape_functions();
 
             if(has_fun()) {
-                for(int i = 0; i < NNodes; ++i) {
-                    const auto offset_i = i * NNodes;
+                for(int i = 0; i < n_fun; ++i) {
+                    const auto offset_i = i * n_fun;
 
                     fun_[i].resize(n);
 
                     for(uint k = 0; k < n_qp; ++k) {
                         fun_[i][k] = 0.;
 
-                        for(int j = 0; j < NNodes; ++j) {
+                        for(int j = 0; j < n_fun; ++j) {
                             fun_[i][k] += w.values[offset_i + j] * primal_->fun(j, k);
                         }
                     }
@@ -480,15 +771,15 @@ namespace moonolith {
             if(has_grad()) {    
                 Vector g;
 
-                for(int i = 0; i < NNodes; ++i) {
-                    const auto offset_i = i * NNodes;
+                for(int i = 0; i < n_fun; ++i) {
+                    const auto offset_i = i * n_fun;
 
                     grad_[i].resize(n_qp);
 
                     for(uint k = 0; k < n_qp; ++k) {
                         moonolith::fill(grad_[i][k], 0.);
 
-                        for(int j = 0; j < NNodes; ++j) {
+                        for(int j = 0; j < n_fun; ++j) {
                             primal_->grad(j, k, g);
                             grad_[i][k] += w.values[offset_i + j] * g;
                         }

@@ -5,6 +5,7 @@
 #include "moonolith_vector.hpp"
 #include "moonolith_matrix.hpp"
 #include "moonolith_elem.hpp"
+#include "moonolith_elem_polymorphic.hpp"
 
 #include <array>
 
@@ -31,6 +32,8 @@ namespace moonolith {
         virtual bool has_fun() const = 0;
         virtual bool has_grad() const = 0;
         virtual bool has_jacobian() const = 0;
+
+        virtual FEType type() const = 0;
     };
 
     template<class Elem>
@@ -61,14 +64,18 @@ namespace moonolith {
         {   
             clear();
             set_sizes(e.n_nodes());
+            type_ = e.type();
 
             n_qp_ = q.n_points();
             assert(n_qp_ > 0);
 
+            const auto n_funs = n_shape_functions();
+            assert(n_funs > 0);
+
             if(compute_fun) {
                 has_fun_ = true;
 
-                for(int i = 0; i < n_shape_functions(); ++i) {
+                for(int i = 0; i < n_funs; ++i) {
                     fun_[i].resize(n_qp_);
 
                     for(std::size_t k = 0; k < n_qp_; ++k) {
@@ -85,7 +92,7 @@ namespace moonolith {
 
                 if(e.is_affine()) {
                     e.affine_approx_jacobian(jacobian_[0].values);
-                    auto det_JxM = moonolith::measure(jacobian_[0]) * Reference<Elem>::measure();
+                    auto det_JxM = moonolith::measure(jacobian_[0]) * ReferenceWithType<Elem>::measure(type());
 
                     assert(det_JxM > 0.0);
 
@@ -98,7 +105,7 @@ namespace moonolith {
                     }
 
                 } else {
-                    auto ref_M = Reference<Elem>::measure();
+                    auto ref_M = ReferenceWithType<Elem>::measure(type());
 
                     for(std::size_t k = 0; k < n_qp_; ++k) {
                         e.jacobian(q.points[k], jacobian_[k].values);
@@ -175,6 +182,11 @@ namespace moonolith {
             return has_jacobian_;
         }
 
+        inline FEType type() const override 
+        {
+            return type_;
+        }
+
         void clear()
         {
             n_qp_ = 0;
@@ -190,6 +202,7 @@ namespace moonolith {
     private:
         std::size_t n_qp_;
         bool has_fun_, has_grad_, has_jacobian_;
+        FEType type_;
 
         Array<Storage<T>> fun_;
         Array<Storage<Vector>> grad_;

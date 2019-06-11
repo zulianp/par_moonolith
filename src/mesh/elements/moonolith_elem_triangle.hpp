@@ -124,6 +124,11 @@ namespace moonolith {
             Reference<Triangle>::points(nodes_);
         }
 
+        inline ElemType type() const override
+        {
+            return TRI3;
+        }
+
     private:
         std::array<CoPoint, 3> nodes_;
         const Fun  fun_;
@@ -375,6 +380,11 @@ namespace moonolith {
             set_affine(true);
         }
 
+        inline ElemType type() const override
+        {
+            return TRI6;
+        }
+
     private:
         bool is_affine_;
         std::array<CoPoint, 6> nodes_;
@@ -425,7 +435,6 @@ namespace moonolith {
             }   
         }
     };
-
 
     template<typename T, int CoDim>
     class MakePolygon<Triangle<T, 2, CoDim>> {

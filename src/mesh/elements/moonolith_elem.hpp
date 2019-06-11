@@ -6,6 +6,8 @@
 #include "moonolith_map_quadrature.hpp"
 #include "moonolith_affine_transform.hpp"
 #include "moonolith_expanding_array.hpp"
+#include "moonolith_elem_type.hpp"
+
 
 #include <array>
 #include <functional>
@@ -40,6 +42,7 @@ namespace moonolith {
 
         virtual bool is_affine() const = 0;
         virtual int n_nodes() const = 0;
+        virtual ElemType type() const = 0;
         // virtual T reference_measure() const = 0;
     };
 
@@ -210,6 +213,47 @@ namespace moonolith {
     };
 
     template<class Elem>
+    class ReferenceWithType {
+    public:
+        static typename Elem::T measure(const ElemType type) {
+            return Reference<Elem>::measure();
+        }
+    };
+
+    template<typename T, int Dim, int CoDim>
+    class ReferenceWithType< Elem<T, Dim, CoDim> > {
+    public:
+        static T measure(const ElemType type) {
+            switch(type) {
+                case TRI3:
+                case TRI6:
+                {
+                    return 0.5;
+                }
+                case TET4:
+                case TET10:
+                {
+                    return 1.0/6.0;
+                }
+                case EDGE2:
+                case EDGE3:
+                case QUAD4:
+                case QUAD8:
+                case HEX8:
+                case HEX27:
+                {
+                    return 1.0;
+                }
+                default:
+                {
+                    assert(false && "implement me");
+                    return 1.0;
+                }
+            }
+        }
+    };
+
+    template<class Elem>
     class MakePolygon {};
 
     template<class Elem>
@@ -259,16 +303,6 @@ namespace moonolith {
         static_assert(Elem::Dim == 3, "only for volumetric elements");
         MakePolyhedron<Elem>::apply(elem, poly);
     }
-
-    template<typename T, int Dim, int CoDim>
-    class MakePolyhedron<Elem<T, Dim, CoDim>> {
-    public:
-        template<class Any>
-        static void apply(const Elem<T, Dim, CoDim> &e, Any &poly)
-        {
-            assert(false && "implement me");
-        }
-    };
 
     template<class ElemT>
     class InvertOrientation {

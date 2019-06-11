@@ -115,6 +115,11 @@ namespace moonolith {
             Reference<Segment>::points(nodes_);
         }
 
+        inline ElemType type() const override
+        {
+            return EDGE2;
+        }
+
     private:
         std::array<CoPoint, 2> nodes_;
         const Fun  fun_;
@@ -284,6 +289,11 @@ namespace moonolith {
         {
             Reference<Segment>::points(nodes_);
             set_affine(true);
+        }
+
+        inline ElemType type() const override
+        {
+            return EDGE3;
         }
 
     private:

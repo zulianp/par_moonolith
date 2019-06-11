@@ -2,12 +2,15 @@
 #define MOONOLITH_ASSEMBLY_HPP
 
 #include <cassert>
+#include "moonolith_expanding_array.hpp"
 
 namespace moonolith {
 
     template<class TrialFE, class TestFE, class Matrix>
     static void assemble_mass_matrix(TrialFE &trial, TestFE &test, Matrix &mat)
     {
+        Resize<Matrix>::apply(mat, test.n_shape_functions(), trial.n_shape_functions());
+
         assert(trial.n_shape_functions() == mat.cols());
         assert(test.n_shape_functions()  == mat.rows());
 

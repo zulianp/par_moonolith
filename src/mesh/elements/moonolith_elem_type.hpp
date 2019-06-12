@@ -13,7 +13,9 @@ namespace moonolith {
         TET4  = 6,
         TET10 = 10,
         HEX8  = 11,
-        HEX27 = 12
+        HEX27 = 12,
+        HEX1 = 13,
+        TET1 = 14
     };
 
     using FEType = moonolith::ElemType;

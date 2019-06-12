@@ -27,6 +27,11 @@ namespace moonolith {
                     MakePolyhedron< Tetrahedron<T, 2, CoDim> >::apply(e, poly);
                     break;
                 }
+                case TET1:
+                {
+                    MakePolyhedron< Tetrahedron<T, 0, CoDim> >::apply(e, poly);
+                    break;
+                }
                 case HEX8:
                 {
                     MakePolyhedron< Hexahedron<T, 1, CoDim> >::apply(e, poly);
@@ -35,6 +40,11 @@ namespace moonolith {
                 case HEX27:
                 {
                     MakePolyhedron< Hexahedron<T, 2, CoDim> >::apply(e, poly);
+                    break;
+                }
+                case HEX1:
+                {
+                    MakePolyhedron< Hexahedron<T, 0, CoDim> >::apply(e, poly);
                     break;
                 }
                 default:

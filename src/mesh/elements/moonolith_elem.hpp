@@ -75,23 +75,90 @@ namespace moonolith {
                     J[i_offset + j-1] = elem.node(j)[i] - p0[i];
                 }
             }
+
+            // jacobian(elem.nodes(), J);
         }
 
+        template<class CoPointT>
+        inline static void jacobian(
+            const std::array<CoPointT, Dim + 1> &points,
+            std::array<T, CoDim*Dim> &J)
+        {
+            const auto &p0 = points[0];
+
+            for(int i = 0; i < CoDim; ++i) {
+                const int i_offset = i * Dim;
+
+                for(int j = 1; j < Dim + 1; ++j) {
+                    J[i_offset + j-1] = points[j][i] - p0[i];
+                }
+            }
+
+            // jacobian(elem.nodes(), J);
+        }
+
+        template<class CoPointT, std::size_t Size>
+        inline static void jacobian(
+            const std::array<CoPointT, Size> &points,
+            const std::array<int, Dim+1> &node_idx,
+            std::array<T, CoDim*Dim> &J)
+        {
+            const auto &p0 = points[node_idx[0]];
+
+            for(int i = 0; i < CoDim; ++i) {
+                const int i_offset = i * Dim;
+
+                for(int j = 1; j < Dim + 1; ++j) {
+                    J[i_offset + j-1] = points[node_idx[j]][i] - p0[i];
+                }
+            }
+        }
+
+        template<class CoPointT, class PointT, std::size_t Size>
+        inline static void point(
+            const std::array<CoPointT, Size> &points,
+            const PointT &in,
+            CoPointT &out)
+        {
+            const auto &p0 = points[0];
+            out = p0;
+
+            for(int i = 0; i < Dim; ++i) {
+                out += in[i] * (points[i+1] - p0);
+            }
+        }
+
+        template<class CoPointT, class PointT, std::size_t Size>
+        inline static void point(
+            const std::array<CoPointT, Size> &points,
+            const std::array<int, Dim+1> &node_idx,
+            const PointT &in,
+            CoPointT &out)
+        {
+            const auto &p0 = points[node_idx[0]];
+            out = p0;
+
+            for(int i = 0; i < Dim; ++i) {
+                out += in[i] * (points[node_idx[i+1]] - p0);
+            }
+        }
 
         inline static void jacobian(
             Elem &elem,
             const std::array<int, Dim+1> &node_idx,
             std::array<T, CoDim*Dim> &J)
         {
-            const auto &p0 = elem.node(node_idx[0]);
+            // const auto &p0 = elem.node(node_idx[0]);
 
-            for(int i = 0; i < CoDim; ++i) {
-                const int i_offset = i * Dim;
+            // for(int i = 0; i < CoDim; ++i) {
+            //     const int i_offset = i * Dim;
 
-                for(int j = 1; j < Dim + 1; ++j) {
-                    J[i_offset + j-1] = elem.node(node_idx[j])[i] - p0[i];
-                }
-            }
+            //     for(int j = 1; j < Dim + 1; ++j) {
+            //         J[i_offset + j-1] = elem.node(node_idx[j])[i] - p0[i];
+            //     }
+            // }
+
+            jacobian(elem.nodes(), node_idx, J);
         }
 
         inline static void make(Elem &elem, AffineTransform<T, Dim, CoDim> &trafo)
@@ -232,6 +299,7 @@ namespace moonolith {
                 }
                 case TET4:
                 case TET10:
+                case TET1:
                 {
                     return 1.0/6.0;
                 }
@@ -241,6 +309,7 @@ namespace moonolith {
                 case QUAD8:
                 case HEX8:
                 case HEX27:
+                case HEX1:
                 {
                     return 1.0;
                 }

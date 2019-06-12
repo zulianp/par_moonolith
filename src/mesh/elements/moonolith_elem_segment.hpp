@@ -107,6 +107,7 @@ namespace moonolith {
         bool is_affine() const override { return true; }
 
         inline int n_nodes() const override { return NNodes; }
+        const std::array<CoPoint, 2> &nodes() const { return nodes_; }
 
         const Fun &fun() const { return fun_; }
 
@@ -284,6 +285,7 @@ namespace moonolith {
         }
 
         inline int n_nodes() const override { return NNodes; }
+        const std::array<CoPoint, NNodes> &nodes() const { return nodes_; }
 
         void make_reference()
         {
@@ -298,7 +300,7 @@ namespace moonolith {
 
     private:
         bool is_affine_;
-        std::array<CoPoint, 3> nodes_;
+        std::array<CoPoint, NNodes> nodes_;
         const Fun  fun_;
         const Grad grad_;
         const Hessian hessian_;

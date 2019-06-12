@@ -551,6 +551,39 @@ namespace moonolith {
 		assert(approxeq(1./6., algo.intersection_area(), 1e-5));
 	}
 
+	void test_l2_transfer_p0()
+	{
+		logger() << "test_l2_transfer_p0 " << std::endl;
+
+		using MasterElem = moonolith::Hexahedron<double, 0>;
+		using SlaveElem  = moonolith::Tetrahedron<double, 0>;
+
+		Quadrature3<double> q_rule;
+		Gauss::get(6, q_rule);
+		// q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
+		// q_rule.weights = { 1./4., 1./4., 1./4., 1./4. };
+
+		MasterElem master;
+		SlaveElem slave;
+
+		master.make_reference();
+		slave.make_reference();
+
+		// master.set_affine(false);
+		
+		L2Transfer<MasterElem, SlaveElem> algo;
+		algo.set_quadrature(q_rule);
+
+		if(!algo.assemble(master, slave)) {
+		    assert(false);
+		} 
+
+		// algo.describe(logger());
+		// algo.mass_mat().describe(logger());
+
+		assert(approxeq(1./6., algo.intersection_area(), 1e-5));
+	}
+
 	void test_l2_transfer_polymorphic()
 	{
 		logger() << "test_l2_transfer_polymorphic " << std::endl;
@@ -604,6 +637,7 @@ namespace moonolith {
 		test_l2_transfer_polymorphic();
 		test_l2_transfer_vol2surf2_polymorphic();
 		test_l2_transfer_vol2surf3_polymorphic();
+		test_l2_transfer_p0();
 	}
 
 }

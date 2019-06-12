@@ -382,6 +382,38 @@ namespace moonolith {
         }
     };
 
+    template<typename T>
+    class ConstantElemDualWeights {
+    public:
+        inline static void weights(Matrix<T, 1, 1> &mat)
+        {
+           mat.values[0] = 1.0;
+        }
+
+        inline static void basis_transformation(Matrix<T, 1, 1> &mat)
+        {
+            mat.values[0] = 1.0;
+        }
+
+        inline static void weights(Matrix<T, -1, -1> &mat)
+        {
+           mat.resize(1, 1);
+           mat.values[0] = 1.0;
+        }
+
+        inline static void basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            mat.resize(1, 1);
+            mat.values[0] = 1.0;
+        }
+    };
+
+    template<typename T, int CoDim>
+    class DualWeights<Hexahedron<T, 0, CoDim>> : public ConstantElemDualWeights<T> {};
+    
+    template<typename T, int CoDim>
+    class DualWeights<Tetrahedron<T, 0, CoDim>> : public ConstantElemDualWeights<T> {};
+
     template<typename T, int CoDim>
     class DualWeights<Hexahedron<T, 1, CoDim>> {
     public:
@@ -557,6 +589,11 @@ namespace moonolith {
                     // DualWeights<Hexahedron<T, 2, CoDim>>::weights(mat);
                     break;
                 }
+                case HEX1:
+                {
+                    DualWeights<Hexahedron<T, 0, CoDim>>::weights(mat);
+                    break;
+                }
                 default:
                 {
                     assert(false && "implement me");
@@ -608,6 +645,11 @@ namespace moonolith {
                     DualWeights<Tetrahedron<T, 2, CoDim>>::basis_transformation(mat);
                     break;
                 }
+                case TET1:
+                {
+                    DualWeights<Tetrahedron<T, 0, CoDim>>::basis_transformation(mat);
+                    break;
+                }
                 case HEX8:
                 {
                     DualWeights<Hexahedron<T, 1, CoDim>>::basis_transformation(mat);
@@ -617,6 +659,11 @@ namespace moonolith {
                 {
                     assert(false && "implement me");
                     // DualWeights<Hexahedron<T, 2, CoDim>>::basis_transformation(mat);
+                    break;
+                }
+                case HEX1:
+                {
+                    DualWeights<Hexahedron<T, 0, CoDim>>::basis_transformation(mat);
                     break;
                 }
                 default:

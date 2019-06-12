@@ -294,6 +294,7 @@ namespace moonolith {
             switch(type) {
                 case TRI3:
                 case TRI6:
+                case TRI1:
                 {
                     return 0.5;
                 }
@@ -305,6 +306,7 @@ namespace moonolith {
                 }
                 case EDGE2:
                 case EDGE3:
+                case QUAD1:
                 case QUAD4:
                 case QUAD8:
                 case HEX8:

@@ -9,6 +9,149 @@ namespace moonolith {
     class Segment : public Elem<T, 1, CoDim_> {};
 
     template<typename T_, int CoDim_>
+    class Segment<T_, 0, CoDim_> final : public Elem<T_, 1, CoDim_> {
+    public:
+        static const int Order = 1;
+        static const int Dim   = 1;
+        static const int CoDim = CoDim_;
+        static const int NNodes = 1;
+
+        using T = T_;
+
+        using Vector   = moonolith::Vector<T, Dim>;
+        using CoVector = moonolith::Vector<T, CoDim>;
+
+        using Point   = moonolith::Vector<T, Dim>;
+        using CoPoint = moonolith::Vector<T, CoDim>;
+
+    private:
+
+        class Grad final {
+        public:
+            Grad()
+            {
+                f[0] = [](const Point &, Vector &g) {
+                    g.x = 0.0;
+                };
+            }
+
+            std::array<std::function<void (const Point &, Vector &)>, NNodes> f;
+        };
+
+        class Fun final {
+        public:
+
+            Fun()
+            {
+                f[0] = [](const Point &) -> T {
+                    return 1.0;
+                };
+            }
+
+            std::array<std::function<T (const Point &)>, NNodes> f;
+        };
+
+    public:
+
+        T fun(const Integer i, const Point &p) override
+        {
+            return fun_.f[i](p);
+        }
+
+        void hessian(const Integer i, const Point &p, std::array<T, Dim*Dim> &H)
+        {
+            std::fill(std::begin(H), std::end(H), 0.0);
+        }
+
+        void grad(const Integer i, const Point &p, Vector &g) override
+        {
+            grad_.f[i](p, g);
+        }
+
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        {
+            (void)p;
+            affine_approx_jacobian(J);
+        }
+
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        {
+            Affine<Segment>::jacobian(points_, J);
+        }
+
+        CoPoint &node(const Integer i) override
+        {
+            return nodes_[i];
+        }
+
+        const CoPoint &node(const Integer i) const override
+        {
+            return nodes_[i];
+        }
+
+        void point(const Point &p, CoPoint &q) override
+        {
+            Affine<Segment>::point(points_, p, q);
+        }
+
+        Segment() {}
+
+        bool is_affine() const override { return true; }
+
+        inline int n_nodes() const override { return NNodes; }
+        const std::array<CoPoint, NNodes> &nodes() const { return nodes_; }
+        
+        inline const std::array<CoPoint, 2> &points() const
+        {
+            return points_;
+        }
+
+        const Fun &fun() const { return fun_; }
+
+        void make_reference()
+        {
+            Reference<Segment>::points(nodes_);
+            Reference<Segment<T, 1, CoDim>>::points(points_);
+        }
+
+        inline ElemType type() const override
+        {
+            return EDGE1;
+        }
+
+    private:
+        std::array<CoPoint, NNodes> nodes_;
+        std::array<CoPoint, 2> points_;
+        const Fun  fun_;
+        const Grad grad_;
+    };
+
+
+    template<typename T, int CoDim>
+    class Reference<Segment<T, 0, CoDim>> {
+    public:
+        static const int NNodes = 1;
+        
+        template<class Point, std::size_t Size>
+        static void points(std::array<Point, Size> &nodes)
+        {
+            static_assert(Size >= NNodes, "size must be at least 1");
+            //p0
+            nodes[0].x = 0.5;
+        }
+
+        static T measure() { return 1.0; }
+    };
+
+    template<typename T, int CoDim>
+    inline void make(const Segment<T, 0, CoDim> &elem, Line<T, CoDim> &poly) {
+        poly.p0 = elem.points()[0];
+        poly.p1 = elem.points()[1];
+    }
+
+    //////////////////////////////////////////////////////////////////////////////////////////
+
+    template<typename T_, int CoDim_>
     class Segment<T_, 1, CoDim_> final : public Elem<T_, 1, CoDim_> {
     public:
         static const int Order = 1;
@@ -146,6 +289,8 @@ namespace moonolith {
 
         static T measure() { return 1.0; }
     };
+
+    //////////////////////////////////////////////////////////////////////////////////////////
 
     template<typename T_, int CoDim_>
     class Segment<T_, 2, CoDim_> final : public Elem<T_, 1, CoDim_> {

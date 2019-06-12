@@ -63,6 +63,11 @@ namespace moonolith {
         static void apply(const Elem<T, 2, CoDim> &e, Any &poly)
         {
             switch(e.type()) {
+                case TRI1:
+                {
+                    MakePolygon< Triangle<T, 0, CoDim> >::apply(e, poly);
+                    break;
+                }
                 case TRI3:
                 {
                     MakePolygon< Triangle<T, 1, CoDim> >::apply(e, poly);
@@ -71,6 +76,11 @@ namespace moonolith {
                 case TRI6:
                 {
                     MakePolygon< Triangle<T, 2, CoDim> >::apply(e, poly);
+                    break;
+                }
+                case QUAD1:
+                {
+                    MakePolygon< Quad<T, 0, CoDim> >::apply(e, poly);
                     break;
                 }
                 case QUAD4:

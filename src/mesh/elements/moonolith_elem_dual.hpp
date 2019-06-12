@@ -415,6 +415,15 @@ namespace moonolith {
     class DualWeights<Tetrahedron<T, 0, CoDim>> : public ConstantElemDualWeights<T> {};
 
     template<typename T, int CoDim>
+    class DualWeights<Quad<T, 0, CoDim>> : public ConstantElemDualWeights<T> {};
+
+    template<typename T, int CoDim>
+    class DualWeights<Triangle<T, 0, CoDim>> : public ConstantElemDualWeights<T> {};
+
+    template<typename T, int CoDim>
+    class DualWeights<Segment<T, 0, CoDim>> : public ConstantElemDualWeights<T> {};
+
+    template<typename T, int CoDim>
     class DualWeights<Hexahedron<T, 1, CoDim>> {
     public:
         inline static void weights(Matrix<T, 8, 8> &mat)
@@ -507,13 +516,13 @@ namespace moonolith {
     public:
         inline static void weights(Matrix<T, -1, -1> &mat)
         {
-            assert(false && "implement me");
+            assert(false && "It should never come here");
             mat.values = {};
         }
 
         inline static void basis_transformation(Matrix<T, -1, -1> &mat)
         {
-            assert(false && "implement me");
+            assert(false && "It should never come here");
             mat.values = {};
         }
     };
@@ -538,6 +547,11 @@ namespace moonolith {
         inline static void weights(const FEType &type, Matrix<T, -1, -1> &mat)
         {
             switch(type) {
+                case EDGE1:
+                {
+                    DualWeights<Segment<T, 0, CoDim>>::weights(mat);
+                    break;
+                }
                 case EDGE2:
                 {
                     DualWeights<Segment<T, 1, CoDim>>::weights(mat);
@@ -546,6 +560,11 @@ namespace moonolith {
                 case EDGE3:
                 {
                     DualWeights<Segment<T, 2, CoDim>>::weights(mat);
+                    break;
+                }
+                case TRI1:
+                {
+                    DualWeights<Triangle<T, 0, CoDim>>::weights(mat);
                     break;
                 }
                 case TRI3:
@@ -605,6 +624,11 @@ namespace moonolith {
         inline static void basis_transformation(const FEType &type, Matrix<T, -1, -1> &mat)
         {
             switch(type) {
+                case EDGE1:
+                {
+                    DualWeights<Segment<T, 0, CoDim>>::weights(mat);
+                    break;
+                }
                 case EDGE2:
                 {
                     DualWeights<Segment<T, 1, CoDim>>::basis_transformation(mat);
@@ -615,6 +639,11 @@ namespace moonolith {
                     DualWeights<Segment<T, 2, CoDim>>::basis_transformation(mat);
                     break;
                 }
+                case TRI1:
+                {
+                    DualWeights<Triangle<T, 0, CoDim>>::basis_transformation(mat);
+                    break;
+                }
                 case TRI3:
                 {
                     DualWeights<Triangle<T, 1, CoDim>>::basis_transformation(mat);
@@ -623,6 +652,11 @@ namespace moonolith {
                 case TRI6:
                 {
                     DualWeights<Triangle<T, 2, CoDim>>::basis_transformation(mat);
+                    break;
+                }
+                case QUAD1:
+                {
+                    DualWeights<Quad<T, 0, CoDim>>::basis_transformation(mat);
                     break;
                 }
                 case QUAD4:

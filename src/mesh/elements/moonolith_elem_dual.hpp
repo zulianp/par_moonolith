@@ -744,12 +744,12 @@ namespace moonolith {
         {
             assert(primal_ && "init has to be called at least once");
             
-            const auto n     = n_quad_points();
-            const auto n_qp  = n_quad_points();
-            const auto n_fun = n_shape_functions();
+            const uint n     = n_quad_points();
+            const uint n_qp  = n_quad_points();
+            const uint n_fun = n_shape_functions();
 
             if(has_fun()) {
-                for(int i = 0; i < n_fun; ++i) {
+                for(uint i = 0; i < n_fun; ++i) {
                     const auto offset_i = i * n_fun;
 
                     fun_[i].resize(n);
@@ -757,7 +757,7 @@ namespace moonolith {
                     for(uint k = 0; k < n_qp; ++k) {
                         fun_[i][k] = 0.;
 
-                        for(int j = 0; j < n_fun; ++j) {
+                        for(uint j = 0; j < n_fun; ++j) {
                             fun_[i][k] += w.values[offset_i + j] * primal_->fun(j, k);
                         }
                     }
@@ -767,7 +767,7 @@ namespace moonolith {
             if(has_grad()) {    
                 Vector g;
 
-                for(int i = 0; i < n_fun; ++i) {
+                for(uint i = 0; i < n_fun; ++i) {
                     const auto offset_i = i * n_fun;
 
                     grad_[i].resize(n_qp);
@@ -775,7 +775,7 @@ namespace moonolith {
                     for(uint k = 0; k < n_qp; ++k) {
                         moonolith::fill(grad_[i][k], 0.);
 
-                        for(int j = 0; j < n_fun; ++j) {
+                        for(uint j = 0; j < n_fun; ++j) {
                             primal_->grad(j, k, g);
                             grad_[i][k] += w.values[offset_i + j] * g;
                         }

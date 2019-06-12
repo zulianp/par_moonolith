@@ -8,6 +8,10 @@
 #include "moonolith_check_stream.hpp"
 #include "moonolith_affine_transform.hpp"
 
+#include "moonolith_elem_segment.hpp"
+#include "moonolith_elem_triangle.hpp"
+#include "moonolith_elem_tetrahedron.hpp"
+
 #include <numeric>
 #include <vector>
 
@@ -518,6 +522,7 @@ namespace moonolith {
 		       
 	}
 
+	
 	inline void make(const mars::Mesh3 &mesh, const mars::Mesh3::Elem &elem, Polyhedron<double> &poly)
 	{
 		make_aux(mesh, elem, poly);
@@ -622,6 +627,32 @@ namespace moonolith {
         make(p0, p1, trafo);
     }
 
+    inline void make(const mars::Mesh1 &mesh, const mars::Mesh1::Elem &elem, Segment<double, 1, 1> &poly)
+    {
+    	for(Integer i = 0; i < mars::n_nodes(elem); ++i) {
+    		const  auto &p = mesh.point(elem.nodes[i]);
+    		poly.node(i).x = p[0];
+    	}
+    }
+
+    inline void make(const mars::Mesh2 &mesh, const mars::Mesh2::Elem &elem, Triangle<double, 1, 2> &poly)
+    {
+    	for(Integer i = 0; i < mars::n_nodes(elem); ++i) {
+    		const  auto &p = mesh.point(elem.nodes[i]);
+    		poly.node(i).x = p[0];
+    		poly.node(i).y = p[1];
+    	}
+    }
+
+    inline void make(const mars::Mesh3 &mesh, const mars::Mesh3::Elem &elem, Tetrahedron<double, 1, 3> &poly)
+    {
+    	for(Integer i = 0; i < mars::n_nodes(elem); ++i) {
+    		const  auto &p = mesh.point(elem.nodes[i]);
+    		poly.node(i).x = p[0];
+    		poly.node(i).y = p[1];
+    		poly.node(i).z = p[2];
+    	}
+    }
 }
 
 #endif //MOONOLITH_MARS_MESH_ADAPTER_HPP

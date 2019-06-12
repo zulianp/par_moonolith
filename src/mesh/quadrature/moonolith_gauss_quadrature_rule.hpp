@@ -8,7 +8,7 @@ namespace moonolith {
     class Gauss {
     public:
 
-template<typename T>
+        template<typename T>
         static bool get(const Integer order, Quadrature1<T> &q)
         {
             switch(order) {
@@ -56,7 +56,22 @@ template<typename T>
         static bool get(const Integer order, Quadrature2<T> &q)
         {
             switch(order) {
-                case 6: {
+                case 2:
+                {
+                    q.points = {
+                        {0.5, 0.5},
+                        {0.5, 0.0},
+                        {0.0, 0.5},
+                        {1.0/6.0, 1.0/6.0},
+                        {1.0/6.0, 2.0/3.0},
+                        {2.0/3.0, 1.0/6.0}
+                    };
+
+                    q.weights = {  1.0/30.0, 1.0/30.0, 1.0/30.0, 0.3, 0.3, 0.3 };
+                    return true;
+                }
+                case 6:
+                {
                     q.points = {
                              { 0.063089014491502228340331602870819, 0.063089014491502228340331602870819 },
                              { 0.063089014491502228340331602870819, 0.87382197101699554331933679425836 },
@@ -100,6 +115,22 @@ template<typename T>
         static bool get(const Integer order, Quadrature3<T> &q)
         {
             switch(order) {
+                case 2: 
+                {
+                    q.points = {
+                        {0.0,0.0,0.0},
+                        {1.0,0.0,0.0},
+                        {0.0,1.0,0.0},
+                        {0.0,0.0,1.0},
+                        {0.333333333333,0.333333333333,0.0},
+                        {0.333333333333,0.0,0.333333333333},
+                        {0.0, 0.333333333333, 0.333333333333},
+                        {0.333333333333, 0.333333333333, 0.333333333333}
+                    };
+
+                    q.weights = { 0.025, 0.025, 0.025, 0.025, 0.225, 0.225, 0.225, 0.225 };
+                    return true;
+                }
                 case 6: {
                     
                     q.points = {

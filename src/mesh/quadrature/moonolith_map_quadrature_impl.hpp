@@ -16,14 +16,13 @@ namespace moonolith {
 		Integer result = 0;
 		for(Integer e = 0; e < n_elements; ++e) {
 			const Integer begin = polyhedron.el_ptr[e];
-			const Integer end 	 = polyhedron.el_ptr[e + 1];
+			const Integer end 	= polyhedron.el_ptr[e + 1];
 			result += (end - begin) - 2; 
 		}
 
 		return result;
 	}
-
-
+	
 	template<typename T, int Dim>
 	void map(
 		const Quadrature3<T> &ref,
@@ -59,7 +58,7 @@ namespace moonolith {
 				poly.points[v3]
 			);
 
-			const auto rescaling = scale * trafo.volume();
+			const auto rescaling = scale * std::abs(trafo.volume());
 			assert(rescaling > 0.);
 
 			for(Integer i = 0; i < n_ref_points; ++i) {

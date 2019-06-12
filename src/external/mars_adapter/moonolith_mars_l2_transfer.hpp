@@ -55,7 +55,7 @@ namespace moonolith {
         using QuadratureT = typename Converter::QuadratureType;
         using L2TransferT = moonolith::L2Transfer<Elem, Elem>;
         
-        class LocalAssembler {
+        class Assembler {
         public:
 
             inline bool operator()(const Adapter &master, const Adapter &slave)
@@ -70,21 +70,42 @@ namespace moonolith {
                 make(m_s, e_s, slave_elem);
 
                 if(algo.assemble(master_elem, slave_elem)) {
+                    uint n_nodes_master = mars::n_nodes(e_m);
+                    uint n_nodes_slave  = mars::n_nodes(e_s);
+                    
+                    const auto &B_e = algo.coupling_matrix();
+                    const auto &D_e = algo.mass_matrix();
+
+                    //FIXME use a dof-map instead
+                    for(uint i = 0; i < n_nodes_slave; ++i) {
+                        for(uint j = 0; j < n_nodes_master; ++j) {
+                            B.add(e_s.nodes[i], e_m.nodes[j], B_e(i, j));
+                        }
+
+                        for(uint j = 0; j < n_nodes_slave; ++j) {
+                            D.add(e_s.nodes[i], e_s.nodes[j], D_e(i, j));
+                        }
+                    }
+
                     return true;
                 } else {
                     return false;
                 }
             }
 
-            LocalAssembler()
+            Assembler(Communicator &comm)
+            : B(comm), D(comm), Q(comm)
             {
-                Gauss::get(2, q_rule);
+                //FIXME
+                Gauss::get(Elem::Order + Elem::Order, q_rule);
                 algo.set_quadrature(q_rule);
             }
 
             QuadratureT q_rule;
             L2TransferT algo;
             Elem master_elem, slave_elem;
+
+            SparseMatrix<double> B, D, Q;
         };
 
         MarsMeshTransfer(Communicator &comm) : comm(comm) {}
@@ -110,7 +131,7 @@ namespace moonolith {
             /////////////////// pair-wise method ///////////////////////
             elapsed = MPI_Wtime();
             
-            LocalAssembler assembler;
+            Assembler assembler(comm);
             algo.compute([&](const Adapter &master, const Adapter &slave) -> bool {
                 if(assembler(master, slave)) {
                     return true;
@@ -119,13 +140,16 @@ namespace moonolith {
                 return false;
             });
 
-            double vol = assembler.algo.intersection_area();
-            
+            double vol = assembler.algo.intersection_measure();
+
             comm.all_reduce(&vol, 1, MPISum());
+
+            double sum_mat_B = assembler.B.sum();
+            double sum_mat_D = assembler.D.sum();
 
             elapsed = MPI_Wtime() - elapsed;
             logger() << "time MarsMeshTransfer::assemble: " << elapsed  << std::endl;
-            logger() << "vol " << vol << std::endl;
+            logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
             return vol > 0.0;
         }
 

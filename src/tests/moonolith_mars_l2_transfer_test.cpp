@@ -58,9 +58,9 @@ namespace moonolith {
 
         Communicator comm;
 
-        Integer base = 2;
-        Integer n_ref_master = 7;
-        Integer n_ref_slave  = 8;
+        Integer base = 1;
+        Integer n_ref_master = 5;
+        Integer n_ref_slave  = 6;
         
         mars::Mesh3 mesh_master;
 

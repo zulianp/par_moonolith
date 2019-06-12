@@ -342,9 +342,9 @@ namespace moonolith {
 		    assert(false);
 		} 
 
-		algo.mass_mat().describe(logger());
+		algo.mass_matrix().describe(logger());
 
-		assert(approxeq(0.5, algo.intersection_area(), 1e-5));
+		assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
 	}
 
 
@@ -374,9 +374,9 @@ namespace moonolith {
 		} 
 
 		// algo.describe(logger());
-		// algo.mass_mat().describe(logger());
+		// algo.mass_matrix().describe(logger());
 
-		assert(approxeq(1./6., algo.intersection_area(), 1e-5));
+		assert(approxeq(1./6., algo.intersection_measure(), 1e-5));
 	}
 
 	void test_l2_transfer_vol2surf2()
@@ -407,9 +407,9 @@ namespace moonolith {
 		} 
 
 		// algo.describe(logger());
-		// algo.mass_mat().describe(logger());
+		// algo.mass_matrix().describe(logger());
 
-		assert(approxeq(1., algo.intersection_area(), 1e-5));
+		assert(approxeq(1., algo.intersection_measure(), 1e-5));
 	}
 
 
@@ -441,9 +441,9 @@ namespace moonolith {
 		} 
 
 		// algo.describe(logger());
-		// algo.mass_mat().describe(logger());
+		// algo.mass_matrix().describe(logger());
 
-		assert(approxeq(1./2., algo.intersection_area(), 1e-5));
+		assert(approxeq(1./2., algo.intersection_measure(), 1e-5));
 	}
 
 
@@ -477,9 +477,9 @@ namespace moonolith {
 		} 
 
 		// algo.describe(logger());
-		// algo.mass_mat().describe(logger());
+		// algo.mass_matrix().describe(logger());
 
-		assert(approxeq(1., algo.intersection_area(), 1e-5));
+		assert(approxeq(1., algo.intersection_measure(), 1e-5));
 	}
 
 
@@ -513,9 +513,9 @@ namespace moonolith {
 		} 
 
 		// algo.describe(logger());
-		// algo.mass_mat().describe(logger());
+		// algo.mass_matrix().describe(logger());
 
-		assert(approxeq(1./2., algo.intersection_area(), 1e-5));
+		assert(approxeq(1./2., algo.intersection_measure(), 1e-5));
 	}
 
 	void test_l2_transfer_hex_to_tet()
@@ -546,9 +546,9 @@ namespace moonolith {
 		} 
 
 		// algo.describe(logger());
-		// algo.mass_mat().describe(logger());
+		// algo.mass_matrix().describe(logger());
 
-		assert(approxeq(1./6., algo.intersection_area(), 1e-5));
+		assert(approxeq(1./6., algo.intersection_measure(), 1e-5));
 	}
 
 	void test_l2_transfer_p0_2D()
@@ -579,9 +579,9 @@ namespace moonolith {
 		} 
 
 		// algo.describe(logger());
-		// algo.mass_mat().describe(logger());
+		// algo.mass_matrix().describe(logger());
 
-		assert(approxeq(1./2., algo.intersection_area(), 1e-5));
+		assert(approxeq(1./2., algo.intersection_measure(), 1e-5));
 	}
 
 	void test_l2_transfer_p0()
@@ -612,9 +612,9 @@ namespace moonolith {
 		} 
 
 		// algo.describe(logger());
-		// algo.mass_mat().describe(logger());
+		// algo.mass_matrix().describe(logger());
 
-		assert(approxeq(1./6., algo.intersection_area(), 1e-5));
+		assert(approxeq(1./6., algo.intersection_measure(), 1e-5));
 	}
 
 	void test_l2_transfer_polymorphic()
@@ -646,9 +646,9 @@ namespace moonolith {
 		} 
 
 		// algo.describe(logger());
-		// algo.mass_mat().describe(logger());
+		// algo.mass_matrix().describe(logger());
 
-		assert(approxeq(1./6., algo.intersection_area(), 1e-5));
+		assert(approxeq(1./6., algo.intersection_measure(), 1e-5));
 	}
 	
 	void run_mesh_test()

@@ -276,33 +276,33 @@ namespace moonolith {
             assemble_mass_matrix(master_fe_, slave_fe_, coupling_mat_);
             assemble_mass_matrix(trafo_fe_,  dual_fe_,  mass_mat_);
 
-            intersection_area_ += mass_mat_.sum();
-            assert(intersection_area_ > 0.0);
+            intersection_measure_ += mass_mat_.sum();
+            assert(intersection_measure_ > 0.0);
         }
 
         L2Transfer()
-        : intersection_area_(0) {
+        : intersection_measure_(0) {
             trafo_master = std::make_shared<MasterAffineTrafo>();
             trafo_slave  = std::make_shared<SlaveAffineTrafo>();
         }
 
         inline void clear() {
-            intersection_area_ = 0.0;
+            intersection_measure_ = 0.0;
         }
 
-        inline const Matrix<T, NSlaveNodes, NMasterNodes> &coupling_mat() const
+        inline const Matrix<T, NSlaveNodes, NMasterNodes> &coupling_matrix() const
         {
             return coupling_mat_;
         }
 
-        inline const Matrix<T, NSlaveNodes, NSlaveNodes> &mass_mat() const
+        inline const Matrix<T, NSlaveNodes, NSlaveNodes> &mass_matrix() const
         {
             return mass_mat_;
         }
 
-        inline T intersection_area() const
+        inline T intersection_measure() const
         {
-            return intersection_area_;
+            return intersection_measure_;
         }
 
         void describe(std::ostream &os) const override
@@ -311,12 +311,12 @@ namespace moonolith {
             os << "slave:             " << measure(algo_.slave)     << std::endl;
             os << "q_master:          " << measure(algo_.q_master)  << std::endl;
             os << "q_slave:           " << measure(algo_.q_slave)   << std::endl; 
-            os << "intersection_area: " << intersection_area_       << std::endl;
+            os << "intersection_measure: " << intersection_measure_       << std::endl;
         }
 
     private:
         Algo algo_;
-        T intersection_area_;
+        T intersection_measure_;
 
         FE<MasterElem>  master_fe_;
         FE<SlaveElem>   slave_fe_;

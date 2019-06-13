@@ -53,6 +53,10 @@ namespace moonolith {
         comm.barrier();
     }
 
+
+    static const int N_MASTER = 30;
+    static const int N_SLAVE  = 40;
+
     static void run_mars_l2_transfer_3()
     {
         logger() << "--------------------------------\n";
@@ -60,14 +64,12 @@ namespace moonolith {
 
         Communicator comm;
 
-        Integer base = 1;
-        Integer n_ref_master = 5;
-        Integer n_ref_slave  = 6;
+       Integer n_master = N_MASTER;
+       Integer n_slave  = N_SLAVE;
         
         mars::Mesh3 mesh_master;
 
         if(comm.rank() == 0 || comm.is_alone()) {
-            auto n_master = base * n_ref_master;
             mars::generation::generate_cube(mesh_master, n_master, n_master, n_master);
             mars::write_mesh("mesh_m", mesh_master);
         }
@@ -75,7 +77,6 @@ namespace moonolith {
         mars::Mesh3 mesh_slave;
 
         if(comm.rank() == 1 || comm.is_alone()) {
-            auto n_slave = base * n_ref_slave;
             mars::generation::generate_cube(mesh_slave, n_slave, n_slave, n_slave);
             mars::write_mesh("mesh_s", mesh_slave);
         }
@@ -101,8 +102,19 @@ namespace moonolith {
 
         std::vector<Integer> partitioning(mesh.n_elements(), 0);
 
-        for(Integer i = 0; i < mesh.n_elements(); ++i) {
-            partitioning[i] = i % n_parts;
+        Integer n_local_elements = mesh.n_elements()/n_parts;
+
+        for(Integer i = 0; i < n_parts; ++i) {
+            Integer begin = i * n_local_elements;
+            Integer end   = begin + n_local_elements;
+
+           if(i == n_parts - 1) {
+                end = mesh.n_elements();
+            }
+
+            for(Integer k = begin; k < end; ++k) {
+                partitioning[k] = i;
+            }
         }
 
         parallel_mesh.init(mesh, partitioning);
@@ -115,15 +127,15 @@ namespace moonolith {
 
         Communicator comm;
 
-        Integer n_master = 5;
-        Integer n_slave  = 6;
+        Integer n_master = N_MASTER;
+        Integer n_slave  = N_SLAVE;
         
         ParMesh3 mesh_master(comm.get());
-
 
         mars::Mesh3 mesh;
         mars::generation::generate_cube(mesh, n_master, n_master, n_master);
         partition_mesh(mesh, mesh_master);
+        
         mars::write_mesh(
             "mesh_m" + std::to_string(comm.rank()),
             mesh_master.get_serial_mesh()
@@ -134,6 +146,7 @@ namespace moonolith {
         mesh.clear();
         mars::generation::generate_cube(mesh, n_slave, n_slave, n_slave);
         partition_mesh(mesh, mesh_slave);
+        
         mars::write_mesh(
             "mesh_s" + std::to_string(comm.rank()),
             mesh_slave.get_serial_mesh()
@@ -154,7 +167,6 @@ namespace moonolith {
         }
 
         comm.barrier();
-
     }
 
     void run_mars_l2_transfer_test()

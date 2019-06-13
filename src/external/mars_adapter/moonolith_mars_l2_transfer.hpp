@@ -82,7 +82,6 @@ namespace moonolith {
                     const auto &B_e = algo.coupling_matrix();
                     const auto &D_e = algo.mass_matrix();
 
-                    //FIXME use a dof-map instead
                     for(uint i = 0; i < n_nodes_slave; ++i) {
                         for(uint j = 0; j < n_nodes_master; ++j) {
                             B.add(e_s.nodes[i], e_m.nodes[j], B_e(i, j));
@@ -102,7 +101,6 @@ namespace moonolith {
             MeshAssembler(Communicator &comm)
             : B(comm), D(comm), Q(comm)
             {
-                //FIXME
                 Gauss::get(Elem::Order + Elem::Order, q_rule);
                 algo.set_quadrature(q_rule);
             }
@@ -110,7 +108,6 @@ namespace moonolith {
             QuadratureT q_rule;
             L2TransferT algo;
             Elem master_elem, slave_elem;
-
             SparseMatrix<double> B, D, Q;
         };
 

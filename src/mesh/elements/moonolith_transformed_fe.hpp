@@ -133,6 +133,11 @@ namespace moonolith {
             return primal_->type();
         }
 
+        inline const Matrix<T, NNodes, NNodes> &transformation() const
+        {
+            return w;
+        }
+
     private:
         FE *primal_;
         // T alpha_;

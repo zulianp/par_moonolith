@@ -300,6 +300,11 @@ namespace moonolith {
             return mass_mat_;
         }
 
+        inline const Matrix<T, NSlaveNodes, NSlaveNodes> &transformation() const
+        {
+            return trafo_fe_.transformation();
+        }
+
         inline T intersection_measure() const
         {
             return intersection_measure_;

@@ -42,12 +42,15 @@ namespace moonolith {
     };
 
     ////////////////////////////////////////////////////////////
-
+    ///@brief assembles tranfer operator T = Q D^{-1} B
     template<Integer Dim, Integer ManifoldDim>
     class MarsMeshTransfer {
     public:
         using MeshT      = mars::Mesh<Dim, ManifoldDim>;
+        // using MeshT      = mars::IMesh<Dim>;
         using SpaceT     = moonolith::FunctionSpace<MeshT>;
+
+        using MarsElemT      = typename MeshT::Elem; 
 
         using MeshAlgorithmT  = moonolith::OneMasterOneSlaveAlgorithm<Dim, MeshT>;
         using SpaceAlgorithmT = moonolith::OneMasterOneSlaveAlgorithm<Dim, SpaceT>;
@@ -55,7 +58,7 @@ namespace moonolith {
         using MeshElemAdapter    = typename MeshAlgorithmT::Adapter;
         using SpaceElemAdapter   = typename SpaceAlgorithmT::Adapter;
 
-        using Converter = MarsMoonolithConverter<mars::Simplex<Dim, ManifoldDim>>;
+        using Converter = MarsMoonolithConverter<MarsElemT>;
 
         using Elem = typename Converter::ElemType;
         using QuadratureT = typename Converter::QuadratureType;
@@ -81,6 +84,7 @@ namespace moonolith {
                     
                     const auto &B_e = algo.coupling_matrix();
                     const auto &D_e = algo.mass_matrix();
+                    const auto &Q_e = algo.transformation();
 
                     for(uint i = 0; i < n_nodes_slave; ++i) {
                         for(uint j = 0; j < n_nodes_master; ++j) {
@@ -89,6 +93,12 @@ namespace moonolith {
 
                         for(uint j = 0; j < n_nodes_slave; ++j) {
                             D.add(e_s.nodes[i], e_s.nodes[j], D_e(i, j));
+
+                            auto Q_val = Q_e(i, j);
+
+                            if(std::abs(Q_val) > 1e-15) {
+                                Q.set(e_s.nodes[i], e_s.nodes[j], Q_val);
+                            }
                         }
                     }
 
@@ -134,6 +144,7 @@ namespace moonolith {
                     
                     const auto &B_e = algo.coupling_matrix();
                     const auto &D_e = algo.mass_matrix();
+                    const auto &Q_e = algo.transformation();
 
                     for(uint i = 0; i < n_nodes_slave; ++i) {
                         for(uint j = 0; j < n_nodes_master; ++j) {
@@ -142,6 +153,12 @@ namespace moonolith {
 
                         for(uint j = 0; j < n_nodes_slave; ++j) {
                             D.add(dof_s[i], dof_s[j], D_e(i, j));
+
+                            auto Q_val = Q_e(i, j);
+
+                            if(std::abs(Q_val) > 1e-15) {
+                                Q.set(dof_s[i], dof_s[j], Q_val);
+                            }
                         }
                     }
 
@@ -210,8 +227,6 @@ namespace moonolith {
             logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
             return vol > 0.0;
         }
-
-
 
         bool assemble(
             const SpaceT &mesh_master,

@@ -1,6 +1,8 @@
 #include "moonolith_mars_l2_transfer_test.hpp"
 #include "moonolith_mars_l2_transfer.hpp"
 #include "generation/mars_mesh_generation.hpp"
+#include "mars_par_mesh.hpp"
+#include "moonolith_mars_function_space_adapter.hpp"
 
 #include <cassert>
 
@@ -90,9 +92,75 @@ namespace moonolith {
         comm.barrier();
     }
 
+    using ParMesh3 = mars::ParMesh<3, 3>;
+
+    void partition_mesh(mars::Mesh3 &mesh, ParMesh3 &parallel_mesh)
+    {
+        //Bad partioning
+        Integer n_parts = parallel_mesh.comm().size();
+
+        std::vector<Integer> partitioning(mesh.n_elements(), 0);
+
+        for(Integer i = 0; i < mesh.n_elements(); ++i) {
+            partitioning[i] = i % n_parts;
+        }
+
+        parallel_mesh.init(mesh, partitioning);
+    }
+
+    void run_mars_l2_transfer_function_space_test()
+    {
+        logger() << "--------------------------------\n";
+        logger() << "run_mars_l2_transfer_function_space_test" << std::endl;
+
+        Communicator comm;
+
+        Integer n_master = 5;
+        Integer n_slave  = 6;
+        
+        ParMesh3 mesh_master(comm.get());
+
+
+        mars::Mesh3 mesh;
+        mars::generation::generate_cube(mesh, n_master, n_master, n_master);
+        partition_mesh(mesh, mesh_master);
+        mars::write_mesh(
+            "mesh_m" + std::to_string(comm.rank()),
+            mesh_master.get_serial_mesh()
+        );
+
+        ParMesh3 mesh_slave(comm.get());
+
+        mesh.clear();
+        mars::generation::generate_cube(mesh, n_slave, n_slave, n_slave);
+        partition_mesh(mesh, mesh_slave);
+        mars::write_mesh(
+            "mesh_s" + std::to_string(comm.rank()),
+            mesh_slave.get_serial_mesh()
+        );
+
+        ////////////////////////////////////////////////////////////////
+
+        auto space_master = make_function_space(mesh_master);
+        auto space_slave  = make_function_space(mesh_slave);
+
+        comm.barrier();
+
+        logger() << "n_master " << mesh_master.n_local_elements() << " n_slave " << mesh_slave.n_local_elements() << " " << std::endl;
+
+        MarsMeshTransfer<3, 3> transfer(comm);
+        if(!transfer.assemble(*space_master, *space_slave)) {
+            assert(false);
+        }
+
+        comm.barrier();
+
+    }
+
     void run_mars_l2_transfer_test()
     {
         run_mars_l2_transfer_2();
         run_mars_l2_transfer_3();
+        run_mars_l2_transfer_function_space_test();
     }
 }

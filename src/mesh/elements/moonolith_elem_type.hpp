@@ -18,7 +18,8 @@ namespace moonolith {
         TET1  = 14,
         TRI1  = 15,
         QUAD1 = 16,
-        EDGE1 = 17
+        EDGE1 = 17,
+        INVALID
     };
 
     using FEType = moonolith::ElemType;

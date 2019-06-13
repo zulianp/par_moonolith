@@ -14,6 +14,8 @@
 #include "moonolith_project_polygons.hpp"
 #include "moonolith_contact.hpp"
 #include "moonolith_matlab_scripter.hpp"
+#include "mars_extract_surface.hpp"
+#include "moonolith_mars_function_space_adapter.hpp"
 
 
 namespace moonolith {
@@ -190,7 +192,7 @@ namespace moonolith {
 			mars::write_mesh("mesh_m", mesh_master);
 
 			mesh_master.update_dual_graph(true);
-			extract_surface(mesh_master, surf_mesh_master);
+			mars::extract_surface(mesh_master, surf_mesh_master);
 		}
 
 		mars::Mesh3 mesh_slave(true);
@@ -208,7 +210,7 @@ namespace moonolith {
 
 			mesh_slave.update_dual_graph(true);
 			
-			extract_surface(mesh_slave, surf_mesh_slave);
+			mars::extract_surface(mesh_slave, surf_mesh_slave);
 
 			// surf_mesh_slave.describe(logger());
 		}

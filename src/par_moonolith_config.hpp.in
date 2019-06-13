@@ -3,6 +3,7 @@
 
 
 #cmakedefine MOONOLITH_PROFILING_ENABLED
+// #define WITH_MPI
 
 namespace moonolith {
 	typedef double Real;

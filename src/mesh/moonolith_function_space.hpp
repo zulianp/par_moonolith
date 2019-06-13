@@ -1,0 +1,186 @@
+#ifndef MOONOLITH_FUNCTION_SPACE_HPP
+#define MOONOLITH_FUNCTION_SPACE_HPP
+
+#include "moonolith_expanding_array.hpp"
+#include "moonolith_output_stream.hpp"
+#include "moonolith_input_stream.hpp"
+#include "moonolith_elem_type.hpp"
+#include "moonolith_make_unique.hpp"
+
+#include <memory>
+
+namespace moonolith {
+
+    class DofMap {
+    public:
+
+        class Dofs final : public Serializable {
+        public:
+            Integer global_idx;
+            Integer block;
+            Storage<Integer> dofs;
+            FEType type;
+
+            Dofs() : global_idx(-1), block(-1) {}
+
+            inline void read(InputStream &is) override
+            {
+                is >> global_idx;
+                is >> block;
+
+                int type_int;
+
+                is >> type_int;
+                type = moonolith::FEType(type_int);
+
+                ////////////////////////////////////
+
+                Integer n;
+                is >> n;
+                dofs.resize(n);
+
+                for(auto &d : dofs) {
+                    is >> d;
+                }
+            }
+
+            inline void write(OutputStream &os) const override
+            {
+                os << global_idx;
+                os << block;
+
+                const int type_int = type;
+                os << type_int;
+
+                ///////////////////////////////////
+                
+                const Integer n = dofs.size();
+                os << n;
+
+                for(const auto &d : dofs) {
+                    os << d;
+                }
+            }
+        };
+
+        inline Storage<Integer> &dofs(const Integer &idx)
+        {
+            return element_dofs_[idx].dofs;
+        } 
+
+        inline const Storage<Integer> &dofs(const Integer &idx) const
+        {
+            return element_dofs_[idx].dofs;
+        } 
+
+        inline FEType &type(const Integer &idx)
+        {
+            return element_dofs_[idx].type;
+        } 
+
+        inline const FEType &type(const Integer &idx) const
+        {
+            return element_dofs_[idx].type;
+        } 
+
+        inline Integer &global_idx(const Integer &idx)
+        {
+            return element_dofs_[idx].global_idx;
+        } 
+
+        inline const Integer &global_idx(const Integer &idx) const
+        {
+            return element_dofs_[idx].global_idx;
+        } 
+
+        inline Integer &block(const Integer &idx)
+        {
+            return element_dofs_[idx].block;
+        } 
+
+        inline const Integer &block(const Integer &idx) const
+        {
+            return element_dofs_[idx].block;
+        } 
+
+
+        inline const Dofs &dof_object(const Integer &idx) const
+        {
+            return element_dofs_[idx];
+        } 
+
+        inline Dofs &dof_object(const Integer &idx)
+        {
+            return element_dofs_[idx];
+        } 
+
+
+        template<class Iterator>
+        void serialize(const Iterator &begin, const Iterator &end, OutputStream &os) const {
+            std::size_t n = std::distance(begin, end);
+            os << n;
+            
+            for(auto it = begin; it != end; ++it) {
+                os << element_dofs_[*it];
+            }
+        }
+
+        void build(InputStream &is) {
+            std::size_t n;
+            is >> n;
+
+            element_dofs_.resize(n);
+
+            for(std::size_t i = 0; i < n; ++i) {
+                is >> element_dofs_[i];
+            }
+        }
+
+        void resize(const std::size_t &n_local_dofs)
+        {
+            element_dofs_.resize(n_local_dofs);
+        }
+
+    public:
+        Storage<Dofs> element_dofs_;
+    };
+
+    template<class Mesh_>
+    class FunctionSpace {
+    public:
+        using Mesh = Mesh_;
+
+        virtual ~FunctionSpace() {}
+
+        inline DofMap &dof_map()
+        {
+            return dof_map_;
+        }
+
+        inline const DofMap &dof_map() const
+        {
+            return dof_map_;
+        }
+
+        FunctionSpace(const std::shared_ptr<Mesh> &mesh) : mesh_(mesh) {}
+        FunctionSpace(Mesh &mesh) : mesh_(moonolith::make_ref(mesh)) {}
+
+        inline const Mesh &mesh() const
+        {
+            assert(mesh_);
+            return *mesh_;
+        }
+
+        void set_mesh(const std::shared_ptr<Mesh> &mesh)
+        {
+            mesh_ = mesh;
+        }
+
+    private:
+        std::shared_ptr<Mesh> mesh_;
+        DofMap dof_map_;
+    };
+
+}
+
+#endif //MOONOLITH_FUNCTION_SPACE_HPP

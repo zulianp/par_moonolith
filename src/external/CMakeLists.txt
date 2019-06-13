@@ -16,12 +16,14 @@ if(MARS_DIR)
 		mars_adapter
 	)
 
-	file(WRITE mars/mars_config.hpp "//FIXME\n")
+
+	file(WRITE mars/mars_config.hpp "//FIXME\n#define WITH_MPI\n")
 
 	find_project_files(CMAKE_CURRENT_SOURCE_DIR EXTERNAL_MODULES LOCAL_HEADERS LOCAL_SOURCES)
 
 	add_library(par_moonolith_external STATIC ${LOCAL_SOURCES})
 	target_include_directories(par_moonolith_external PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+	
 	
 	target_include_directories(par_moonolith_external PUBLIC 
 		${CMAKE_CURRENT_SOURCE_DIR}/mars

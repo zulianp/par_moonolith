@@ -4,6 +4,9 @@
 #include "moonolith_make_unique.hpp"
 #include "moonolith_shape.hpp"
 #include "moonolith_elem.hpp"
+#include "moonolith_elem_segment.hpp"
+#include "moonolith_elem_triangle.hpp"
+#include "moonolith_elem_quad.hpp"
 #include "moonolith_iso_parametric_transform_for_surface.hpp"
 
 #include <iostream>

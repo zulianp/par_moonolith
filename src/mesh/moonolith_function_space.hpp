@@ -141,6 +141,11 @@ namespace moonolith {
             element_dofs_.resize(n_local_dofs);
         }
 
+        inline std::size_t n_elements() const
+        {
+            return element_dofs_.size();
+        }
+
     public:
         Storage<Dofs> element_dofs_;
     };

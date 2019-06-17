@@ -27,6 +27,16 @@ namespace moonolith {
 			return data_[i];
 		}
 
+		inline Ref at(const std::size_t i) {
+			assert(i < size_);
+			return data_[i];
+		}
+
+		inline ConstRef at(const std::size_t i) const {
+			assert(i < size_);
+			return data_[i];
+		}
+
 		inline void resize(const std::size_t n)
 		{
 			if(n > data_.size()) {

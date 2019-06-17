@@ -11,57 +11,75 @@
 
 namespace moonolith {
 
+    class Dofs final : public Serializable {
+    public:
+        Integer global_idx;
+        Integer element_dof;
+        Integer block;
+        Storage<Integer> dofs;
+        FEType type;
+
+        Dofs() : global_idx(-1), element_dof(-1), block(-1) {}
+
+        inline bool empty() const
+        {
+            return dofs.empty();
+        }
+
+        inline void read(InputStream &is) override
+        {
+            is >> global_idx;
+            is >> element_dof;
+            is >> block;
+
+            int type_int;
+
+            is >> type_int;
+            type = moonolith::FEType(type_int);
+
+            ////////////////////////////////////
+
+            Integer n;
+            is >> n;
+            dofs.resize(n);
+
+            for(auto &d : dofs) {
+                is >> d;
+            }
+        }
+
+        inline void write(OutputStream &os) const override
+        {
+            os << global_idx;
+            os << element_dof;
+            os << block;
+
+            const int type_int = type;
+            os << type_int;
+
+            ///////////////////////////////////
+            
+            const Integer n = dofs.size();
+            os << n;
+
+            for(const auto &d : dofs) {
+                os << d;
+            }
+        }
+    };
+
     class DofMap {
     public:
 
-        class Dofs final : public Serializable {
-        public:
-            Integer global_idx;
-            Integer block;
-            Storage<Integer> dofs;
-            FEType type;
+        inline Storage<Dofs> &dofs() 
+        {
+            return element_dofs_;
+        }
 
-            Dofs() : global_idx(-1), block(-1) {}
-
-            inline void read(InputStream &is) override
-            {
-                is >> global_idx;
-                is >> block;
-
-                int type_int;
-
-                is >> type_int;
-                type = moonolith::FEType(type_int);
-
-                ////////////////////////////////////
-
-                Integer n;
-                is >> n;
-                dofs.resize(n);
-
-                for(auto &d : dofs) {
-                    is >> d;
-                }
-            }
-
-            inline void write(OutputStream &os) const override
-            {
-                os << global_idx;
-                os << block;
-
-                const int type_int = type;
-                os << type_int;
-
-                ///////////////////////////////////
-                
-                const Integer n = dofs.size();
-                os << n;
-
-                for(const auto &d : dofs) {
-                    os << d;
-                }
-            }
-        };
+        inline const Storage<Dofs> &dofs() const
+        {
+            return element_dofs_;
+        }
 
         inline Storage<Integer> &dofs(const Integer &idx)
         {

@@ -12,6 +12,12 @@ namespace moonolith {
         static bool get(const Integer order, Quadrature1<T> &q)
         {
             switch(order) {
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
                 case 6: {
                     q.points = {
                         0.009219682876640489244124410106451250612735748291015625000000,
@@ -56,6 +62,8 @@ namespace moonolith {
         static bool get(const Integer order, Quadrature2<T> &q)
         {
             switch(order) {
+                case 0:
+                case 1:
                 case 2:
                 {
                     q.points = {
@@ -70,6 +78,9 @@ namespace moonolith {
                     q.weights = {  1.0/30.0, 1.0/30.0, 1.0/30.0, 0.3, 0.3, 0.3 };
                     return true;
                 }
+                case 3:
+                case 4:
+                case 5:
                 case 6:
                 {
                     q.points = {
@@ -115,6 +126,8 @@ namespace moonolith {
         static bool get(const Integer order, Quadrature3<T> &q)
         {
             switch(order) {
+                case 0:
+                case 1:
                 case 2: 
                 {
                     q.points = {
@@ -131,6 +144,9 @@ namespace moonolith {
                     q.weights = { 0.025, 0.025, 0.025, 0.025, 0.225, 0.225, 0.225, 0.225 };
                     return true;
                 }
+                case 3:
+                case 4:
+                case 5:
                 case 6: {
                     
                     q.points = {

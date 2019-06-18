@@ -2,6 +2,7 @@
 #define MOONOLITH_ONE_MASTER_ONE_SLAVE_ALGORITHM_HPP
 
 #include "moonolith_communicator.hpp"
+#include "moonolith_data_handle.hpp"
 #include "moonolith_collection_traits.hpp"
 #include "moonolith_tree.hpp"
 #include "moonolith_n_tree_mutator_factory.hpp"
@@ -209,7 +210,9 @@ namespace moonolith {
                            auto e_end   = CM::elements_end(*s);
 
                            //!!! libmesh might create problems in this context
-                           for (auto it = e_begin; it != e_end; ++it) {
+
+                           Integer sub_idx = 0;
+                           for (auto it = e_begin; it != e_end; ++it, ++idx, ++sub_idx) {
                                 auto tag = cm->tag(*s, it);
                                 
                                 //auto mode just return -1
@@ -217,7 +220,8 @@ namespace moonolith {
                                     tag = space_num;
                                 }
 
-                                data.push_back(Adapter(&(*s), cm->handle(*s, it), idx++, tag, search_radius.get(tag)));
+                                data.push_back(Adapter(&(*s), cm->handle(*s, it), idx, tag, search_radius.get(tag)));
+                                cm->data_added(sub_idx, data.back());
                            }
                        }
 
@@ -254,18 +258,18 @@ namespace moonolith {
             predicate->add(master, slave);
         }
 
-        void add_elem(const Adapter &a)
+        DataHandle add_elem(const Adapter &a)
         {
-            (*tree) += a;
+            return tree->insert(a);
         }
 
-        void add_elem(const Collection * collection,
+        DataHandle add_elem(const Collection * collection,
                       const Integer element_handle,
                       const Integer handle,
                       const Integer tag,
                       const double blow_up)
         {
-            (*tree) += Adapter(collection, element_handle, handle, tag, blow_up);
+            return tree->insert(Adapter(collection, element_handle, handle, tag, blow_up));
         }
 
         bool compute(const std::function<bool(const Adapter &, const Adapter &)> &f)
@@ -353,7 +357,8 @@ namespace moonolith {
                 
                 const auto tag = cm->tag(master, it);
                 if(predicate->select(tag)) {
-                    add_elem(&master, cm->handle(master, it), idx, tag, search_radius_->get(tag));
+                    auto data_handle = add_elem(&master, cm->handle(master, it), idx, tag, search_radius_->get(tag));
+                    cm->data_added(idx, (*tree)[data_handle]);
                 }
 
             }
@@ -363,12 +368,14 @@ namespace moonolith {
 
             auto offset = cm->n_elements(master);
             
-            for(auto it = slave_begin; it != slave_end; ++it, ++idx) {
+            Integer slave_idx = 0;
+            for(auto it = slave_begin; it != slave_end; ++it, ++idx, ++slave_idx) {
                 if(cm->skip(slave, it)) continue;
 
                 const auto tag = cm->tag(slave, it);
                 if(predicate->select(tag)) {
-                    add_elem(&slave, cm->handle(slave, it), idx, tag, search_radius_->get(tag));
+                    auto data_handle = add_elem(&slave, cm->handle(slave, it), idx, tag, search_radius_->get(tag));
+                    cm->data_added(slave_idx, (*tree)[data_handle]);
                 }
             }
 
@@ -400,18 +407,21 @@ namespace moonolith {
             for(auto it = master_begin; it != master_end; ++it, ++idx) {
                 if(cm->skip(master, it)) continue;
                 
-                add_elem(&master, cm->handle(master, it), idx, 0, search_radius_->get(0));
+                auto data_handle = add_elem(&master, cm->handle(master, it), idx, 0, search_radius_->get(0));
+                cm->data_added(idx, (*tree)[data_handle]);
             }
 
             auto slave_begin = cm->elements_begin(slave);
             auto slave_end   = cm->elements_end(slave);
 
             auto offset = cm->n_elements(master);
-            
-            for(auto it = slave_begin; it != slave_end; ++it, ++idx) {
+              
+            Integer slave_idx = 0;
+            for(auto it = slave_begin; it != slave_end; ++it, ++idx, ++slave_idx) {
                 if(cm->skip(slave, it)) continue;
 
-                add_elem(&slave, cm->handle(slave, it), idx, 1, search_radius_->get(1));
+                auto data_handle = add_elem(&slave, cm->handle(slave, it), idx, 1, search_radius_->get(1));
+                cm->data_added(slave_idx, (*tree)[data_handle]);
             }
 
             //////////////////////////////////////////////////////

@@ -136,6 +136,28 @@ namespace moonolith {
         partition_mesh(mesh, parallel_mesh);
     }
 
+
+    void concatenate_mesh(mars::Mesh3 &mesh1, mars::Mesh3 &mesh2, mars::Mesh3 &mesh3, ParMesh3 &parallel_mesh)
+    {
+        for(Integer i = 0; i < mesh1.n_elements(); ++i) {
+            mesh1.elem(i).block = 1;
+        }
+
+        for(Integer i = 0; i < mesh2.n_elements(); ++i) {
+            mesh2.elem(i).block = 2;
+        }
+
+        for(Integer i = 0; i < mesh3.n_elements(); ++i) {
+            mesh3.elem(i).block = 3;
+        }
+
+        mars::Mesh3 mesh = mesh1;
+        mesh += mesh2;
+        mesh += mesh3;
+
+        partition_mesh(mesh, parallel_mesh);
+    }
+
     void run_mars_l2_transfer_function_space_test()
     {
         logger() << "--------------------------------\n";
@@ -193,18 +215,22 @@ namespace moonolith {
 
         Communicator comm;
 
-        Integer n_master = N_MASTER;
-        Integer n_slave  = N_SLAVE;
+        Integer n1 = N_MASTER;
+        Integer n2 = N_SLAVE;
+        Integer n3 = n1 + n2;
         
         ParMesh3 mesh(comm.get());
 
-        mars::Mesh3 mesh_master;
-        mars::generation::generate_cube(mesh_master, n_master, n_master, n_master);
+        mars::Mesh3 mesh1;
+        mars::generation::generate_cube(mesh1, n1, n1, n1);
         
-        mars::Mesh3 mesh_slave(comm.get());
-        mars::generation::generate_cube(mesh_slave, n_slave, n_slave, n_slave);
+        mars::Mesh3 mesh2(comm.get());
+        mars::generation::generate_cube(mesh2, n2, n2, n2);
+
+        mars::Mesh3 mesh3(comm.get());
+        mars::generation::generate_cube(mesh3, n3, n3, n3);
         
-        concatenate_mesh(mesh_master, mesh_slave, mesh);
+        concatenate_mesh(mesh1, mesh2, mesh3, mesh);
 
         ////////////////////////////////////////////////////////////////
 
@@ -215,7 +241,7 @@ namespace moonolith {
         logger() << "n_elements " << mesh.n_local_elements() << std::endl;
 
         MarsMeshTransfer<3, 3> transfer(comm);
-        if(!transfer.assemble({{1, 2}}, *space)) {
+        if(!transfer.assemble({{1, 2}, {1, 3}}, *space)) {
             assert(false);
         }
 

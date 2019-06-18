@@ -90,6 +90,8 @@ namespace moonolith {
                     const auto &D_e = algo.mass_matrix();
                     const auto &Q_e = algo.transformation();
 
+
+
                     for(uint i = 0; i < n_nodes_slave; ++i) {
                         for(uint j = 0; j < n_nodes_master; ++j) {
                             B.add(e_s.nodes[i], e_m.nodes[j], B_e(i, j));
@@ -149,6 +151,8 @@ namespace moonolith {
                     const auto &B_e = algo.coupling_matrix();
                     const auto &D_e = algo.mass_matrix();
                     const auto &Q_e = algo.transformation();
+
+                    // D_e.describe(std::cout);
 
                     for(uint i = 0; i < n_nodes_slave; ++i) {
                         for(uint j = 0; j < n_nodes_master; ++j) {

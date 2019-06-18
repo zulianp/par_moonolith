@@ -413,6 +413,17 @@ namespace moonolith {
           return ret;
         }
 
+        inline void sum_cols(Vector<T, Rows> &v) const
+        {
+            get_col(0, v);
+
+            for(int i = 0; i < Rows; ++i) {
+                for(int j = 1; j < Cols; ++j) {
+                    v[i] += (*this)(i, j);
+                }
+            }
+        }
+
         inline T &operator()(const int i, const int j)
         {
             assert(i < Rows);
@@ -433,6 +444,15 @@ namespace moonolith {
 
             for(int d = 0; d < Rows; ++d) {
                 (*this)(d, c) = v(d);
+            }
+        }
+
+        inline void get_col(const int c, Vector<T, Rows> &v) const
+        {
+            assert(c < Cols);
+
+            for(int d = 0; d < Rows; ++d) {
+                v[d] = (*this)(d, c);
             }
         }
 
@@ -697,6 +717,17 @@ namespace moonolith {
             mat.resize(rows, cols);
         }
     };
+
+    template<typename T, int N>
+    void make_transpose(Matrix<T, N, N> &mat)
+    {
+        using std::swap;
+        for(int i = 0; i < N; ++i) {
+            for(int j = i + 1; j < N; ++j) {
+                swap(mat(i, j), mat(j, i));
+            }
+        }
+    }
 
     // template<typename T>
     // class PseudoInvert<T, -1, -1> {

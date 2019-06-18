@@ -215,9 +215,14 @@ namespace moonolith {
 
         Communicator comm;
 
-        Integer n1 = N_MASTER;
-        Integer n2 = N_SLAVE;
-        Integer n3 = n1 + n2;
+        // Integer n1 = N_MASTER;
+        // Integer n2 = N_SLAVE;
+        // Integer n3 = n1 + n2;
+
+
+        Integer n1 = 2;
+        Integer n2 = 2;
+        Integer n3 = 2;
         
         ParMesh3 mesh(comm.get());
 
@@ -250,9 +255,9 @@ namespace moonolith {
 
     void run_mars_l2_transfer_test()
     {
-        // run_mars_l2_transfer_2();
-        // run_mars_l2_transfer_3();
-        //run_mars_l2_transfer_function_space_test();
+        run_mars_l2_transfer_2();
+        run_mars_l2_transfer_3();
+        run_mars_l2_transfer_function_space_test();
         run_mars_l2_transfer_function_space_test_with_concatenate_mesh();
     }
 }

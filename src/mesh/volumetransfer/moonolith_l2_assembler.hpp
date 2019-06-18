@@ -273,8 +273,10 @@ namespace moonolith {
             dual_fe_.init(slave_fe_);
             trafo_fe_.init(slave_fe_);
 
-            assemble_mass_matrix(master_fe_, slave_fe_, coupling_mat_);
+            assemble_mass_matrix(master_fe_, dual_fe_, coupling_mat_);
             assemble_mass_matrix(trafo_fe_,  dual_fe_,  mass_mat_);
+
+            trafo_ = trafo_fe_.transformation();
 
             intersection_measure_ += mass_mat_.sum();
             assert(intersection_measure_ > 0.0);
@@ -302,7 +304,7 @@ namespace moonolith {
 
         inline const Matrix<T, NSlaveNodes, NSlaveNodes> &transformation() const
         {
-            return trafo_fe_.transformation();
+            return trafo_;
         }
 
         inline T intersection_measure() const
@@ -330,6 +332,7 @@ namespace moonolith {
 
         Matrix<T, NSlaveNodes, NMasterNodes> coupling_mat_;
         Matrix<T, NSlaveNodes, NSlaveNodes>  mass_mat_;
+        Matrix<T, NSlaveNodes, NSlaveNodes>  trafo_;
 
         std::shared_ptr<MasterAffineTrafo> trafo_master;
         std::shared_ptr<SlaveAffineTrafo>  trafo_slave;

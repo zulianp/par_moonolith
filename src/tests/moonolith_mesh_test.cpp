@@ -14,6 +14,7 @@
 #include "moonolith_l2_assembler.hpp"
 #include "moonolith_keast_quadrature_rule.hpp"
 #include "moonolith_gauss_quadrature_rule.hpp"
+#include "moonolith_dual_elem_checker.hpp"
 
 #include <iostream>
 
@@ -183,6 +184,26 @@ namespace moonolith {
 		ok = ElemChecker<Tetrahedron<double, 2>>::check(); 	assert(ok);
 		ok = ElemChecker<Hexahedron<double, 2>>::check(); 	assert(ok);
 	}
+
+	void test_dual_fe()
+	{
+		bool ok = false;
+
+		//First order
+		ok = DualElemChecker<Segment<double, 1>>::check(); 	    assert(ok);
+		ok = DualElemChecker<Triangle<double, 1>>::check(); 	assert(ok);
+		// ok = DualElemChecker<Quad<double, 1>>::check(); 		assert(ok);
+		ok = DualElemChecker<Tetrahedron<double, 1>>::check(); 	assert(ok);
+		// ok = DualElemChecker<Hexahedron<double, 1>>::check(); 	assert(ok);
+
+		//Second order
+		ok = DualElemChecker<Segment<double, 2>>::check(); 		assert(ok);
+		ok = DualElemChecker<Triangle<double, 2>>::check(); 	assert(ok);
+		// ok = DualElemChecker<Quad<double, 2>>::check(); 		assert(ok);
+		ok = DualElemChecker<Tetrahedron<double, 2>>::check(); 	assert(ok);
+		// ok = DualElemChecker<Hexahedron<double, 2>>::check(); 	assert(ok);
+	}
+
 
 	void test_elem_shape_simple()
 	{
@@ -672,6 +693,7 @@ namespace moonolith {
 		test_l2_transfer_vol2surf3_polymorphic();
 		test_l2_transfer_p0();
 		test_l2_transfer_p0_2D();
+		test_dual_fe();
 	}
 
 }

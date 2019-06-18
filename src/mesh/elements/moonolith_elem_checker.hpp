@@ -8,7 +8,7 @@
 
 namespace moonolith {
 
-template<class Elem>
+    template<class Elem>
     class ElemChecker {
     public:
         static const int Dim    = Elem::Dim;

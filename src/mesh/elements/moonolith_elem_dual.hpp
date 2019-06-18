@@ -140,47 +140,14 @@ namespace moonolith {
         inline static void weights(Matrix<T, 6, 6> &mat)
         {
             //hard-coded alpha 1./5.
-            mat.values[0] = 4.8;
-            mat.values[1] = 0.8;
-            mat.values[2] = 0.8;
-            mat.values[3] = -0.2;
-            mat.values[4] = 0.8;
-            mat.values[5] = -0.2;
-
-            mat.values[6] = 0.8;
-            mat.values[7] = 4.8;
-            mat.values[8] = 0.8;
-            mat.values[9] = -0.2;
-            mat.values[10] = -0.2;
-            mat.values[11] = 0.8;
-
-            mat.values[12] = 0.8;
-            mat.values[13] = 0.8;
-            mat.values[14] = 4.8;
-            mat.values[15] = 0.8;
-            mat.values[16] = -0.2;
-            mat.values[17] = -0.2;
-
-            mat.values[18] = -3.3;
-            mat.values[19] = -3.3;
-            mat.values[20] = 1.2;
-            mat.values[21] = 3.45;
-            mat.values[22] = -1.425;
-            mat.values[23] = -1.425;
-
-            mat.values[24] = 1.2;
-            mat.values[25] = -3.3;
-            mat.values[26] = -3.3;
-            mat.values[27] = -1.425;
-            mat.values[28] = 3.45;
-            mat.values[29] = -1.425;
-
-            mat.values[30] = -3.3;
-            mat.values[31] = 1.2;
-            mat.values[32] = -3.3;
-            mat.values[33] = -1.425;
-            mat.values[34] = -1.425;
-            mat.values[35] = 3.45;
+            mat.values = {
+                4.8, 0.8, 0.8, -0.2, 0.8, -0.2, 
+                0.8, 4.8, 0.8, -0.2, -0.2, 0.8, 
+                0.8, 0.8, 4.8, 0.8, -0.2, -0.2, 
+                -3.3, -3.3, 1.2, 3.45, -1.425, -1.425, 
+                1.2, -3.3, -3.3, -1.425, 3.45, -1.425, 
+                -3.3, 1.2, -3.3, -1.425, -1.425, 3.45
+            };
         }
 
         inline static void basis_transformation(Matrix<T, 6, 6> &mat)
@@ -207,6 +174,8 @@ namespace moonolith {
             mat.values[21] = (1 - 2*alpha);
             mat.values[28] = (1 - 2*alpha);
             mat.values[35] = (1 - 2*alpha);
+
+            // make_transpose(mat);
         }
 
         inline static void weights(Matrix<T, -1, -1> &mat)
@@ -248,6 +217,8 @@ namespace moonolith {
             mat.values[13] =  1.0;
             mat.values[14] = -2.0;
             mat.values[15] =  4.0;
+
+            // make_transpose(mat);
         }
 
         inline static void basis_transformation(Matrix<T, 4, 4> &mat)
@@ -319,6 +290,8 @@ namespace moonolith {
             mat.values[45] = (1 - 2*alpha);
             mat.values[54] = (1 - 2*alpha);
             mat.values[63] = (1 - 2*alpha);
+
+            // make_transpose(mat);
         }
 
         inline static void weights(Matrix<T, -1, -1> &mat)
@@ -494,6 +467,8 @@ namespace moonolith {
                 0, 0, 0, 0, 0, 0, 0, 0, 0.6, 0, 
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.6
             };
+
+            // make_transpose(mat);
         }
 
         inline static void weights(Matrix<T, -1, -1> &mat)

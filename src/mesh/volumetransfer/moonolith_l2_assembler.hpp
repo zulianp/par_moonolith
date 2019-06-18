@@ -277,6 +277,8 @@ namespace moonolith {
             assemble_mass_matrix(trafo_fe_,  dual_fe_,  mass_mat_);
 
             trafo_ = trafo_fe_.transformation();
+            //!!! The global transformation needs the transpose of the basis transform
+            make_transpose(trafo_);
 
             intersection_measure_ += mass_mat_.sum();
             assert(intersection_measure_ > 0.0);

@@ -12,6 +12,9 @@
 #include "moonolith_gauss_quadrature_rule.hpp"
 #include "moonolith_mars_function_space_adapter.hpp"
 
+#include <vector>
+#include <tuple>
+
 namespace moonolith {
 
     template<class MarsElem>
@@ -50,13 +53,14 @@ namespace moonolith {
         // using MeshT      = mars::IMesh<Dim>;
         using SpaceT     = moonolith::FunctionSpace<MeshT>;
 
-        using MarsElemT      = typename MeshT::Elem; 
+        using MarsElemT             = typename MeshT::Elem; 
+        using MeshAlgorithmT        = moonolith::OneMasterOneSlaveAlgorithm<Dim, MeshT>;
+        using SpaceAlgorithmT       = moonolith::OneMasterOneSlaveAlgorithm<Dim, SpaceT>;
+        using SingleSpaceAlgorithmT = moonolith::SingleCollectionOneMasterOneSlaveAlgorithm<Dim, SpaceT>;
 
-        using MeshAlgorithmT  = moonolith::OneMasterOneSlaveAlgorithm<Dim, MeshT>;
-        using SpaceAlgorithmT = moonolith::OneMasterOneSlaveAlgorithm<Dim, SpaceT>;
-
-        using MeshElemAdapter    = typename MeshAlgorithmT::Adapter;
-        using SpaceElemAdapter   = typename SpaceAlgorithmT::Adapter;
+        using MeshElemAdapter         = typename MeshAlgorithmT::Adapter;
+        using SpaceElemAdapter        = typename SpaceAlgorithmT::Adapter;
+        using SingleSpaceElemAdapter  = typename SingleSpaceAlgorithmT::Adapter;
 
         using Converter = MarsMoonolithConverter<MarsElemT>;
 
@@ -239,6 +243,51 @@ namespace moonolith {
             algo.init_simple(
                 mesh_master,
                 mesh_slave,
+                0.0
+            );
+
+            elapsed = MPI_Wtime() - elapsed;
+            logger() << "init: " << elapsed  << std::endl;
+
+            ////////////////////////////////////////////////////
+            /////////////////// pair-wise method ///////////////////////
+            elapsed = MPI_Wtime();
+            
+            SpaceAssembler assembler(comm);
+            algo.compute([&](const SpaceElemAdapter &master, const SpaceElemAdapter &slave) -> bool {
+                if(assembler(master, slave)) {
+                    return true;
+                }
+
+                return false;
+            });
+
+            double vol = assembler.algo.intersection_measure();
+
+            comm.all_reduce(&vol, 1, MPISum());
+
+            double sum_mat_B = assembler.B.sum();
+            double sum_mat_D = assembler.D.sum();
+
+            elapsed = MPI_Wtime() - elapsed;
+            logger() << "time MarsMeshTransfer::assemble: " << elapsed  << std::endl;
+            logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+            return vol > 0.0;
+        }
+
+
+        bool assemble(
+            const std::vector<std::pair<int, int>> &tags,
+            const SpaceT &space
+            )
+        {
+            double elapsed = MPI_Wtime();
+
+            SingleSpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>());
+            
+            algo.init(
+                space,
+                tags,
                 0.0
             );
 

@@ -54,8 +54,8 @@ namespace moonolith {
     }
 
 
-    static const int N_MASTER = 30;
-    static const int N_SLAVE  = 40;
+    static const int N_MASTER = 3;
+    static const int N_SLAVE  = 4;
 
     static void run_mars_l2_transfer_3()
     {
@@ -120,6 +120,22 @@ namespace moonolith {
         parallel_mesh.init(mesh, partitioning);
     }
 
+    void concatenate_mesh(mars::Mesh3 &master_mesh, mars::Mesh3 &slave_mesh, ParMesh3 &parallel_mesh)
+    {
+        for(Integer i = 0; i < master_mesh.n_elements(); ++i) {
+            master_mesh.elem(i).block = 1;
+        }
+
+        for(Integer i = 0; i < slave_mesh.n_elements(); ++i) {
+            slave_mesh.elem(i).block = 2;
+        }
+
+        mars::Mesh3 mesh = master_mesh;
+        mesh += slave_mesh;
+
+        partition_mesh(mesh, parallel_mesh);
+    }
+
     void run_mars_l2_transfer_function_space_test()
     {
         logger() << "--------------------------------\n";
@@ -169,10 +185,48 @@ namespace moonolith {
         comm.barrier();
     }
 
+
+    void run_mars_l2_transfer_function_space_test_with_concatenate_mesh()
+    {
+        logger() << "--------------------------------\n";
+        logger() << "run_mars_l2_transfer_function_space_test_with_concatenate_mesh" << std::endl;
+
+        Communicator comm;
+
+        Integer n_master = N_MASTER;
+        Integer n_slave  = N_SLAVE;
+        
+        ParMesh3 mesh(comm.get());
+
+        mars::Mesh3 mesh_master;
+        mars::generation::generate_cube(mesh_master, n_master, n_master, n_master);
+        
+        mars::Mesh3 mesh_slave(comm.get());
+        mars::generation::generate_cube(mesh_slave, n_slave, n_slave, n_slave);
+        
+        concatenate_mesh(mesh_master, mesh_slave, mesh);
+
+        ////////////////////////////////////////////////////////////////
+
+        auto space = make_function_space(mesh);
+
+        comm.barrier();
+
+        logger() << "n_elements " << mesh.n_local_elements() << std::endl;
+
+        MarsMeshTransfer<3, 3> transfer(comm);
+        if(!transfer.assemble({{1, 2}}, *space)) {
+            assert(false);
+        }
+
+        comm.barrier();
+    }
+
     void run_mars_l2_transfer_test()
     {
-        run_mars_l2_transfer_2();
-        run_mars_l2_transfer_3();
-        run_mars_l2_transfer_function_space_test();
+        // run_mars_l2_transfer_2();
+        // run_mars_l2_transfer_3();
+        //run_mars_l2_transfer_function_space_test();
+        run_mars_l2_transfer_function_space_test_with_concatenate_mesh();
     }
 }

@@ -809,9 +809,9 @@ namespace moonolith {
         run_mars_surf_intersect_2();
         run_mars_surf_intersect_3();
 
-        if(Communicator().is_alone()) {
+        // if(Communicator().is_alone()) {
             run_mars_surf_intersect_4();
-        }
+        // }
 
         //volume-to-surface
         run_mars_vol_2_surf_intersect_2();

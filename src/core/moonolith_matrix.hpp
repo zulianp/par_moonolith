@@ -729,6 +729,18 @@ namespace moonolith {
         }
     }
 
+    template<typename T>
+    void make_transpose(Matrix<T, -1, -1> &mat)
+    {
+        assert(mat.rows() == mat.cols());
+        using std::swap;
+        for(int i = 0; i < mat.rows(); ++i) {
+            for(int j = i + 1; j < mat.cols(); ++j) {
+                swap(mat(i, j), mat(j, i));
+            }
+        }
+    }
+
     // template<typename T>
     // class PseudoInvert<T, -1, -1> {
     // public:

@@ -1,4 +1,5 @@
 #include "moonolith_build_quadrature.hpp"
+#include "moonolith_map_quadrature_impl.hpp"
 
 namespace moonolith {
 

@@ -7,10 +7,7 @@
 #include "moonolith_intersect_lines.hpp"
 #include "moonolith_intersect_polyhedra.hpp"
 #include "moonolith_intersect_polygon_with_h_polyhedron.hpp"
-#include "moonolith_intersect_polygons_impl.hpp"
-
-//FIXME
-#include "moonolith_map_quadrature_impl.hpp"
+#include "moonolith_intersect_polygons.hpp"
 
 namespace moonolith {
 

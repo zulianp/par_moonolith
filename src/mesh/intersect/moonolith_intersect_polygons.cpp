@@ -3,6 +3,7 @@
 namespace moonolith {
 
 	template class IntersectPolygons<double, 2>;
+	template class IntersectPolygons<double, 3>;
 	template class IntersectConvexPolygons<double, 2>;
 	template class IntersectConvexPolygons<double, 3>;
 	template class RemoveDuplicatePoints<double, 2>;

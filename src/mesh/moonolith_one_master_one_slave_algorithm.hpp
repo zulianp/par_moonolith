@@ -383,6 +383,7 @@ namespace moonolith {
             //////////////////////////////////////////////////////
 
             tree->root()->bound().static_bound().enlarge(1e-8);
+            return true;
         }
 
         bool init_simple(const Collection &master, const Collection &slave, const double blow_up)
@@ -428,7 +429,7 @@ namespace moonolith {
             //////////////////////////////////////////////////////
 
             tree->root()->bound().static_bound().enlarge(1e-8);
-            return false;
+            return true;
         }
 
         OneMasterOneSlaveAlgorithm(

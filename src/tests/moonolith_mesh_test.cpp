@@ -15,6 +15,7 @@
 #include "moonolith_keast_quadrature_rule.hpp"
 #include "moonolith_gauss_quadrature_rule.hpp"
 #include "moonolith_dual_elem_checker.hpp"
+#include "moonolith_contact.hpp"
 
 #include <iostream>
 
@@ -671,6 +672,112 @@ namespace moonolith {
 
 		assert(approxeq(1./6., algo.intersection_measure(), 1e-5));
 	}
+
+	void contact_test()
+	{
+	    using MasterElem = moonolith::Triangle<double, 1, 3>;
+	    using SlaveElem  = moonolith::Quad<double, 1, 3>;
+
+	    //dummy quad rule
+	    Quadrature2<double> q_rule;
+	    q_rule.points  = { { 0., 0.}, {1.0, 0.0}, {0.0, 1.0} };
+	    q_rule.weights = { 1./3., 1./3., 1./3.};
+
+	    MasterElem master;
+	    SlaveElem slave;
+
+	    master.make_reference();
+	    slave.make_reference();
+	    
+	    ContactMortar<MasterElem, SlaveElem> algo;
+
+	    //always initialize both rules
+	    algo.set_quadrature_affine(q_rule);
+	    algo.set_quadrature_warped(q_rule);
+
+	    if(algo.assemble(master, slave)) {
+	        assert(false);
+	    } 
+
+	    slave.set_affine(false);
+
+	    if(algo.assemble(master, slave)) {
+	        assert(false);
+	    } 
+
+	    invert_orientation(slave);
+
+	    slave.set_affine(true);
+
+	    if(!algo.assemble(master, slave)) {
+	        assert(false);
+	    } 
+	    assert(approxeq(0.5, algo.projection_area(), 1e-5));
+
+	    slave.set_affine(false);
+	    
+	    algo.clear();
+	    if(!algo.assemble(master, slave)) {
+	        assert(false);
+	    } 
+
+	    assert(approxeq(0.5, algo.projection_area(), 1e-5));
+	    // algo.describe(logger());
+	}
+
+	void contact_polymorphic_test()
+	{
+	    using MasterElem = moonolith::Triangle<double, 1, 3>;
+	    using SlaveElem  = moonolith::Quad<double, 1, 3>;
+
+	    using PolymorphicElem = moonolith::Elem<double, 2, 3>;
+
+	    //dummy quad rule
+	    Quadrature2<double> q_rule;
+	    q_rule.points  = { { 0., 0.}, {1.0, 0.0}, {0.0, 1.0} };
+	    q_rule.weights = { 1./3., 1./3., 1./3.};
+
+	    MasterElem master;
+	    SlaveElem slave;
+
+	    master.make_reference();
+	    slave.make_reference();
+	    
+	    ContactMortar<PolymorphicElem, PolymorphicElem> algo;
+
+	    //always initialize both rules
+	    algo.set_quadrature_affine(q_rule);
+	    algo.set_quadrature_warped(q_rule);
+
+	    if(algo.assemble(master, slave)) {
+	        assert(false);
+	    } 
+
+	    slave.set_affine(false);
+
+	    if(algo.assemble(master, slave)) {
+	        assert(false);
+	    } 
+
+	    invert_orientation(slave);
+
+	    slave.set_affine(true);
+
+	    if(!algo.assemble(master, slave)) {
+	        assert(false);
+	    } 
+	    assert(approxeq(0.5, algo.projection_area(), 1e-5));
+
+	    slave.set_affine(false);
+	    
+	    algo.clear();
+	    if(!algo.assemble(master, slave)) {
+	        assert(false);
+	    } 
+
+	    assert(approxeq(0.5, algo.projection_area(), 1e-5));
+	    // algo.describe(logger());
+	}
 	
 	void run_mesh_test()
 	{
@@ -694,6 +801,8 @@ namespace moonolith {
 		test_l2_transfer_p0();
 		test_l2_transfer_p0_2D();
 		test_dual_fe();
+		contact_test();
+		contact_polymorphic_test();
 	}
 
 }

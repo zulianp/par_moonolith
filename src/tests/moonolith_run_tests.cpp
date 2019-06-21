@@ -5,6 +5,7 @@
 #include "moonolith_test_intersection.hpp"
 #include "moonolith_mesh_test.hpp"
 #include "moonolith_smoothing_test.hpp"
+#include "moonolith_function_space_test.hpp"
 
 namespace moonolith {
 
@@ -15,6 +16,7 @@ namespace moonolith {
 		run_test_intersection();
 		run_mesh_test();
         run_smoothing_test();
+        run_function_space_test();
 	}
 
 }

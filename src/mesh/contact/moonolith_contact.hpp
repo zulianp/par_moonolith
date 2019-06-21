@@ -45,7 +45,7 @@ namespace moonolith {
         using NormalVec   = moonolith::Vector<T, StaticMax<NSlaveNodes * CoDim, -1>::value>;
 
         ContactMortar(const bool invert_plane_dir = false)
-        : projection_area_(0.)
+        : projection_measure_(0.)
         {
             trafo_master = std::make_shared<AffineTrafo>();
             trafo_slave  = std::make_shared<AffineTrafo>();
@@ -58,7 +58,7 @@ namespace moonolith {
 
         void clear()
         {
-            projection_area_ = 0.0;
+            projection_measure_ = 0.0;
         }
 
         bool assemble(
@@ -74,6 +74,16 @@ namespace moonolith {
                 return assemble_warped(master, slave);
             }
         }
+
+       Quadrature<T, Dim> &q_rule_affine()
+       {
+            return affine_.q_rule;
+       }
+
+       Quadrature<T, Dim> &q_rule_warped()
+       {
+            return warped_.q_rule;
+       }
 
         void set_quadrature_affine(const Quadrature<T, Dim> &q_rule)
         {
@@ -174,8 +184,13 @@ namespace moonolith {
             assemble_function(gap, dual_fe_, gap_vec_);
             assemble_constant_vector_function(normal, dual_fe_, normal_vec_);
 
-            projection_area_ += mass_mat_.sum();
-            assert(projection_area_ > 0.0);
+
+            trafo_ = trafo_fe_.transformation();
+            //!!! The global transformation needs the transpose of the basis transform
+            make_transpose(trafo_);
+
+            projection_measure_ += mass_mat_.sum();
+            assert(projection_measure_ > 0.0);
         }
 
         template<class QValues, class TestFE, class Vector>
@@ -224,34 +239,39 @@ namespace moonolith {
             }
         }
 
-        inline const Matrix<T, NSlaveNodes, NMasterNodes> &coupling_mat() const
+        inline const Matrix<T, NSlaveNodes, NMasterNodes> &coupling_matrix() const
         {
             return coupling_mat_;
         }
 
-        inline const Matrix<T, NSlaveNodes, NSlaveNodes> &mass_mat() const
+        inline const Matrix<T, NSlaveNodes, NSlaveNodes> &mass_matrix() const
         {
             return mass_mat_;
         }
 
-        inline const moonolith::Vector<T, NSlaveNodes> &gap_vec() const
+        inline const Matrix<T, NSlaveNodes, NSlaveNodes> &transformation() const
+        {
+            return trafo_;
+        }
+
+        inline const moonolith::Vector<T, NSlaveNodes> &gap_vector() const
         {
             return gap_vec_;
         }
 
-        inline const NormalVec &normal_vec() const
+        inline const NormalVec &normal_vector() const
         {
             return normal_vec_;
         }
 
-        inline const T &projection_area() const
+        inline const T &projection_measure() const
         {
-            return projection_area_;
+            return projection_measure_;
         }
 
         inline void describe(std::ostream &os) const
         {
-            os << "projection_area: " << projection_area_ << std::endl;
+            os << "projection_measure: " << projection_measure_ << std::endl;
         }
 
     private:
@@ -265,9 +285,10 @@ namespace moonolith {
 
         Matrix<T, NSlaveNodes, NMasterNodes> coupling_mat_;
         Matrix<T, NSlaveNodes, NSlaveNodes>  mass_mat_;
+        Matrix<T, NSlaveNodes, NSlaveNodes>  trafo_;
         moonolith::Vector<T, NSlaveNodes> gap_vec_;
         NormalVec normal_vec_;
-        T projection_area_;
+        T projection_measure_;
 
         //buffers
         std::shared_ptr<AffineTrafo> trafo_master, trafo_slave;

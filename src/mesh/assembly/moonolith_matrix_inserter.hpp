@@ -7,6 +7,7 @@
 #include "moonolith_expanding_array.hpp"
 
 #include <vector>
+#include <numeric>
 
 namespace moonolith {
 

@@ -712,7 +712,7 @@ namespace moonolith {
 	    if(!algo.assemble(master, slave)) {
 	        assert(false);
 	    } 
-	    assert(approxeq(0.5, algo.projection_area(), 1e-5));
+	    assert(approxeq(0.5, algo.projection_measure(), 1e-5));
 
 	    slave.set_affine(false);
 	    
@@ -721,7 +721,7 @@ namespace moonolith {
 	        assert(false);
 	    } 
 
-	    assert(approxeq(0.5, algo.projection_area(), 1e-5));
+	    assert(approxeq(0.5, algo.projection_measure(), 1e-5));
 	    // algo.describe(logger());
 	}
 
@@ -766,7 +766,7 @@ namespace moonolith {
 	    if(!algo.assemble(master, slave)) {
 	        assert(false);
 	    } 
-	    assert(approxeq(0.5, algo.projection_area(), 1e-5));
+	    assert(approxeq(0.5, algo.projection_measure(), 1e-5));
 
 	    slave.set_affine(false);
 	    
@@ -775,7 +775,7 @@ namespace moonolith {
 	        assert(false);
 	    } 
 
-	    assert(approxeq(0.5, algo.projection_area(), 1e-5));
+	    assert(approxeq(0.5, algo.projection_measure(), 1e-5));
 	    // algo.describe(logger());
 	}
 	

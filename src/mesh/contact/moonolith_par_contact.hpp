@@ -13,6 +13,8 @@
 #include "moonolith_function_space.hpp"
 #include "moonolith_collection_manager.hpp"
 #include "moonolith_matrix_inserter.hpp"
+#include "moonolith_is_glue.hpp"
+#include "moonolith_search_radius.hpp"
 
 
 #include <vector>
@@ -98,10 +100,12 @@ namespace moonolith {
                 const auto &B_e = algo.coupling_matrix();
                 const auto &D_e = algo.mass_matrix();
                 const auto &Q_e = algo.transformation();
+                const auto &g_e = algo.gap_vector();
 
                 buffers.B.insert(dof_s, dof_m, B_e);
                 buffers.D.insert(dof_s, dof_s, D_e);
                 buffers.Q.insert(dof_s, dof_s, Q_e);
+                // buffers.gap.insert(dof_s, g_e);
                 return true;
             } else {
                 return false;
@@ -114,10 +118,14 @@ namespace moonolith {
         }
 
         LocalMortarContactAssembler(ContactBuffers<T> &buffers)
-        : buffers(buffers), current_quadrature_order_(-1)
-        {}
+        : buffers(buffers), current_quadrature_order_(-1) {}
 
         ContactMortarT algo;
+
+        void set_is_glue(const std::shared_ptr<IsGlue> &is_glue)
+        {
+            is_glue_ = is_glue;
+        }
 
     private:
         QuadratureT q_rule;
@@ -125,6 +133,8 @@ namespace moonolith {
         std::shared_ptr<SlaveElem>  slave_elem;
         ContactBuffers<T> &buffers;
         int current_quadrature_order_;
+
+        std::shared_ptr<IsGlue> is_glue_;
     };
 
     template<typename T, Integer CoDim>
@@ -144,54 +154,56 @@ namespace moonolith {
     
         ParContact(Communicator &comm) : comm(comm), buffers(comm), local_assembler(buffers) {}
 
-        bool assemble(
-            const SpaceT &mesh_master,
-            const SpaceT &mesh_slave)
-        {
-            double elapsed = MPI_Wtime();
+        // bool assemble(
+        //     const SpaceT &mesh_master,
+        //     const SpaceT &mesh_slave)
+        // {
+        //     double elapsed = MPI_Wtime();
 
-            SpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>(comm));
+        //     SpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>(comm));
 
-            algo.init_simple(
-                mesh_master,
-                mesh_slave,
-                0.0
-            );
+        //     algo.init_simple(
+        //         mesh_master,
+        //         mesh_slave,
+        //         0.0
+        //     );
 
-            elapsed = MPI_Wtime() - elapsed;
-            logger() << "init: " << elapsed  << std::endl;
+        //     elapsed = MPI_Wtime() - elapsed;
+        //     logger() << "init: " << elapsed  << std::endl;
 
-            ////////////////////////////////////////////////////
-            /////////////////// pair-wise method ///////////////////////
-            elapsed = MPI_Wtime();
+        //     ////////////////////////////////////////////////////
+        //     /////////////////// pair-wise method ///////////////////////
+        //     elapsed = MPI_Wtime();
 
-            local_assembler.clear();
+        //     local_assembler.clear();
 
-            algo.compute([&](const ElemAdapter &master, const ElemAdapter &slave) -> bool {
-                if(local_assembler(master, slave)) {
-                    return true;
-                }
+        //     algo.compute([&](const ElemAdapter &master, const ElemAdapter &slave) -> bool {
+        //         if(local_assembler(master, slave)) {
+        //             return true;
+        //         }
 
-                return false;
-            });
+        //         return false;
+        //     });
 
-            double meas = local_assembler.algo.projection_measure();
+        //     double meas = local_assembler.algo.projection_measure();
 
-            comm.all_reduce(&meas, 1, MPISum());
+        //     comm.all_reduce(&meas, 1, MPISum());
 
-            double sum_mat_B = buffers.B.m_matrix.sum();
-            double sum_mat_D = buffers.D.m_matrix.sum();
+        //     double sum_mat_B = buffers.B.m_matrix.sum();
+        //     double sum_mat_D = buffers.D.m_matrix.sum();
 
-            elapsed = MPI_Wtime() - elapsed;
-            logger() << "time ParContact::assemble: " << elapsed  << std::endl;
-            logger() << "meas: " << meas << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
-            return meas > 0.0;
-        }
+        //     elapsed = MPI_Wtime() - elapsed;
+        //     logger() << "time ParContact::assemble: " << elapsed  << std::endl;
+        //     logger() << "meas: " << meas << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+        //     return meas > 0.0;
+        // }
 
 
         bool assemble(
             const std::vector<std::pair<int, int>> &tags,
-            const SpaceT &space
+            const SpaceT &space,
+            const std::shared_ptr<moonolith::SearchRadius<double>> search_radius,
+            const std::shared_ptr<IsGlue> &is_glue = nullptr
             )
         {
             double elapsed = MPI_Wtime();
@@ -201,7 +213,7 @@ namespace moonolith {
             algo.init(
                 space,
                 tags,
-                0.0
+                search_radius
             );
 
             elapsed = MPI_Wtime() - elapsed;
@@ -212,6 +224,7 @@ namespace moonolith {
             elapsed = MPI_Wtime();
 
             local_assembler.clear();
+            local_assembler.set_is_glue(is_glue);
             
             algo.compute([&](const ElemAdapter &master, const ElemAdapter &slave) -> bool {
                 if(local_assembler(master, slave)) {

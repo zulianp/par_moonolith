@@ -154,9 +154,9 @@ namespace moonolith {
             }
         }
 
-        void resize(const std::size_t &n_local_dofs)
+        void resize(const std::size_t &n_local_elements)
         {
-            element_dofs_.resize(n_local_dofs);
+            element_dofs_.resize(n_local_elements);
         }
 
         inline std::size_t n_elements() const

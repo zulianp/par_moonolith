@@ -40,27 +40,28 @@ namespace moonolith {
             ///////////////////////////////////////////////////
             //// MESH ////
 
-            slave_mesh->resize(1, 2);
+            slave_mesh->resize(1, 3);
             slave_mesh->point(0)  = {0.0, 0.0};
             slave_mesh->point(1)  = {1.0, 1.0};
+            slave_mesh->point(2)  = {0.5, 0.5};
 
             auto &e_s = slave_mesh->elem(0);
 
-            e_s.type = EDGE2;
+            e_s.type = EDGE3;
             e_s.block = 1;
             e_s.global_idx = 0;
-            e_s.nodes = {0, 1};
+            e_s.nodes = {0, 1, 2};
             e_s.is_affine = true;
 
             //// DOFMAP ////
 
             slave.dof_map().resize(1);
             auto &dof_s = slave.dof_map().dof_object(0);
-            dof_s.block = 0;
+            dof_s.block = 1;
             dof_s.global_idx = 0;
             dof_s.element_dof = 0;
-            dof_s.dofs = { 0, 1};
-            dof_s.type = EDGE2;
+            dof_s.dofs = { 0, 1, 2};
+            dof_s.type = EDGE3;
 
             ///////////////////////////////////////////////////
         }

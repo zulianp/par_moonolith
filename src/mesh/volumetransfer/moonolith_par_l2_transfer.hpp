@@ -12,6 +12,7 @@
 #include "moonolith_gauss_quadrature_rule.hpp"
 #include "moonolith_function_space.hpp"
 #include "moonolith_collection_manager.hpp"
+#include "moonolith_matrix_inserter.hpp"
 
 #include <vector>
 #include <tuple>
@@ -20,13 +21,14 @@
 
 namespace moonolith {
 
+    template<typename T>
     class MatrixBuffers {
     public:
         MatrixBuffers(Communicator &comm)
-        : B(comm), D(comm), Q(comm)
+        : B(comm), D(comm), Q(comm, false)
         {}
 
-        SparseMatrix<double> B, D, Q;
+        MatrixInserter<T> B, D, Q;
     };
 
     template<class MasterElem, class SlaveElem>
@@ -53,13 +55,17 @@ namespace moonolith {
             int master_order = order_of_quadrature(*master_elem);
             int slave_order  = order_of_quadrature(*slave_elem);
 
+            int order = 0;
             if(slave_elem->is_affine()) {
-                Gauss::get(master_order + slave_elem->order(), q_rule);
+                order = master_order + slave_order;
             } else {
                 //assumes tensor product
-                Gauss::get(master_order + slave_order + (slave_order - 1) * 2, q_rule);
+                order = master_order + slave_order + (slave_order - 1) * 2;
             }
 
+            if(order == current_quadrature_order_) return;
+
+            Gauss::get(order, q_rule);
             algo.set_quadrature(q_rule);
         }
 
@@ -81,29 +87,13 @@ namespace moonolith {
             init_quadrature();
            
             if(algo.assemble(*master_elem, *slave_elem)) {
-                uint n_dofs_master = dof_m.size();
-                uint n_dofs_slave  = dof_s.size();
-
                 const auto &B_e = algo.coupling_matrix();
                 const auto &D_e = algo.mass_matrix();
                 const auto &Q_e = algo.transformation();
 
-                for(uint i = 0; i < n_dofs_slave; ++i) {
-                    for(uint j = 0; j < n_dofs_master; ++j) {
-                        buffers.B.add(dof_s[i], dof_m[j], B_e(i, j));
-                    }
-
-                    for(uint j = 0; j < n_dofs_slave; ++j) {
-                        buffers.D.add(dof_s[i], dof_s[j], D_e(i, j));
-
-                        auto Q_val = Q_e(i, j);
-
-                        if(std::abs(Q_val) > 1e-15) {
-                            buffers.Q.set(dof_s[i], dof_s[j], Q_val);
-                        }
-                    }
-                }
-
+                buffers.B.insert(dof_s, dof_m, B_e);
+                buffers.D.insert(dof_s, dof_s, D_e);
+                buffers.Q.insert(dof_s, dof_s, Q_e);
                 return true;
             } else {
                 return false;
@@ -115,15 +105,18 @@ namespace moonolith {
             algo.clear();
         }
 
-        LocalL2Assembler(MatrixBuffers &buffers)
-        : buffers(buffers)
+        LocalL2Assembler(MatrixBuffers<T> &buffers)
+        : buffers(buffers), current_quadrature_order_(-1)
         {}
 
-        QuadratureT q_rule;
         L2TransferT algo;
+
+    private:
+        QuadratureT q_rule;
         std::shared_ptr<MasterElem> master_elem;
         std::shared_ptr<SlaveElem>  slave_elem;
-        MatrixBuffers &buffers;
+        MatrixBuffers<T> &buffers;
+        int current_quadrature_order_;
     };
 
     template<typename T, Integer CoDim, Integer MasterDim = CoDim, Integer SlaveDim = CoDim>
@@ -178,8 +171,8 @@ namespace moonolith {
 
             comm.all_reduce(&vol, 1, MPISum());
 
-            double sum_mat_B = buffers.B.sum();
-            double sum_mat_D = buffers.D.sum();
+            double sum_mat_B = buffers.B.m_matrix.sum();
+            double sum_mat_D = buffers.D.m_matrix.sum();
 
             elapsed = MPI_Wtime() - elapsed;
             logger() << "time ParL2Transfer::assemble: " << elapsed  << std::endl;
@@ -224,8 +217,8 @@ namespace moonolith {
 
             comm.all_reduce(&vol, 1, MPISum());
 
-            double sum_mat_B = buffers.B.sum();
-            double sum_mat_D = buffers.D.sum();
+            double sum_mat_B = buffers.B.m_matrix.sum();
+            double sum_mat_D = buffers.D.m_matrix.sum();
 
             elapsed = MPI_Wtime() - elapsed;
             logger() << "time ParL2Transfer::assemble: " << elapsed  << std::endl;
@@ -234,7 +227,7 @@ namespace moonolith {
         }
 
         Communicator &comm;
-        MatrixBuffers buffers;
+        MatrixBuffers<T> buffers;
         LocalL2Assembler<MasterElem, SlaveElem> local_assembler;
     };
 

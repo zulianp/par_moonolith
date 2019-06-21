@@ -153,52 +153,7 @@ namespace moonolith {
         using SlaveElem         = moonolith::Elem<T, CoDim-1,  CoDim>;
     
         ParContact(Communicator &comm) : comm(comm), buffers(comm), local_assembler(buffers) {}
-
-        // bool assemble(
-        //     const SpaceT &mesh_master,
-        //     const SpaceT &mesh_slave)
-        // {
-        //     double elapsed = MPI_Wtime();
-
-        //     SpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>(comm));
-
-        //     algo.init_simple(
-        //         mesh_master,
-        //         mesh_slave,
-        //         0.0
-        //     );
-
-        //     elapsed = MPI_Wtime() - elapsed;
-        //     logger() << "init: " << elapsed  << std::endl;
-
-        //     ////////////////////////////////////////////////////
-        //     /////////////////// pair-wise method ///////////////////////
-        //     elapsed = MPI_Wtime();
-
-        //     local_assembler.clear();
-
-        //     algo.compute([&](const ElemAdapter &master, const ElemAdapter &slave) -> bool {
-        //         if(local_assembler(master, slave)) {
-        //             return true;
-        //         }
-
-        //         return false;
-        //     });
-
-        //     double meas = local_assembler.algo.projection_measure();
-
-        //     comm.all_reduce(&meas, 1, MPISum());
-
-        //     double sum_mat_B = buffers.B.m_matrix.sum();
-        //     double sum_mat_D = buffers.D.m_matrix.sum();
-
-        //     elapsed = MPI_Wtime() - elapsed;
-        //     logger() << "time ParContact::assemble: " << elapsed  << std::endl;
-        //     logger() << "meas: " << meas << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
-        //     return meas > 0.0;
-        // }
-
-
+        
         bool assemble(
             const std::vector<std::pair<int, int>> &tags,
             const SpaceT &space,

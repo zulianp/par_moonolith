@@ -161,6 +161,13 @@ namespace moonolith {
         poly.p1 = elem.points()[1];
     }
 
+    template<typename T, int CoDim>
+    inline void make(const Segment<T, 0, CoDim> &elem, PolyLine<T, CoDim> &poly_line) {
+        poly_line.points.resize(2);
+        poly_line.points[0] = elem.point(0);
+        poly_line.points[1] = elem.point(2);
+    }
+
     //////////////////////////////////////////////////////////////////////////////////////////
 
     template<typename T_, int CoDim_>
@@ -303,6 +310,13 @@ namespace moonolith {
 
         static T measure() { return 1.0; }
     };
+
+    template<typename T, int CoDim>
+    inline void make(const Segment<T, 1, CoDim> &elem, PolyLine<T, CoDim> &poly_line) {
+        poly_line.points.resize(2);
+        poly_line.points[0] = elem.node(0);
+        poly_line.points[1] = elem.node(2);
+    }
 
     //////////////////////////////////////////////////////////////////////////////////////////
 
@@ -488,6 +502,37 @@ namespace moonolith {
 
         static T measure() { return 1.0; }
     };
+
+    template<typename T, int CoDim>
+    inline void make(const Segment<T, 2, CoDim> &elem, PolyLine<T, CoDim> &poly_line) {
+        poly_line.points.resize(3);
+        poly_line.points[0] = elem.node(0);
+        poly_line.points[1] = elem.node(2);
+        poly_line.points[2] = elem.node(1);
+    }
+
+    template<typename T, int CoDim>
+    inline void make(const Elem<T, 1, CoDim> &elem, PolyLine<T, CoDim> &poly_line) {
+        auto p0 = dynamic_cast<const Segment<T, 0, CoDim> *>(&elem);
+        if(p0) {
+            make(*p0, poly_line);
+            return;
+        }
+
+        auto p1 = dynamic_cast<const Segment<T, 1, CoDim> *>(&elem);
+        if(p1) {
+            make(*p1, poly_line);
+            return;
+        }
+
+        auto p2 = dynamic_cast<const Segment<T, 2, CoDim> *>(&elem);
+        if(p2) {
+            make(*p2, poly_line);
+            return;
+        }
+
+        assert(false);
+    }   
 }
 
 #endif //MOONOLITH_ELEM_SEGMENT_HPP

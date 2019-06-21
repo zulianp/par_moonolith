@@ -97,6 +97,8 @@ namespace moonolith {
         Segment() {}
 
         bool is_affine() const override { return true; }
+        inline bool is_simplex() const override { return true; }
+        inline int order() const override { return Order; }
 
         inline int n_nodes() const override { return NNodes; }
         const std::array<CoPoint, NNodes> &nodes() const { return nodes_; }
@@ -104,6 +106,16 @@ namespace moonolith {
         inline const std::array<CoPoint, 2> &points() const
         {
             return points_;
+        }
+
+        inline CoPoint &point(const Integer idx)
+        {
+            return points_[idx];
+        }
+
+        inline const CoPoint &point(const Integer idx) const
+        {
+            return points_[idx];
         }
 
         const Fun &fun() const { return fun_; }
@@ -248,9 +260,11 @@ namespace moonolith {
         Segment() {}
 
         bool is_affine() const override { return true; }
+        inline bool is_simplex() const override { return true; }
 
         inline int n_nodes() const override { return NNodes; }
         const std::array<CoPoint, 2> &nodes() const { return nodes_; }
+        inline int order() const override { return Order; }
 
         const Fun &fun() const { return fun_; }
 
@@ -423,6 +437,8 @@ namespace moonolith {
         Segment() : is_affine_(false) {}
 
         bool is_affine() const override { return is_affine_; }
+        inline bool is_simplex() const override { return true; }
+        inline int order() const override { return Order; }
 
         inline void set_affine(const bool val)
         {

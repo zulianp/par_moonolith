@@ -96,11 +96,23 @@ namespace moonolith {
             Affine<Triangle>::point(points_, p, q);
         }
 
+        inline CoPoint &point(const Integer idx)
+        {
+            return points_[idx];
+        }
+
+        inline const CoPoint &point(const Integer idx) const
+        {
+            return points_[idx];
+        }
+
+
         Triangle() {}
 
         bool is_affine() const override { return true; }
 
         inline int n_nodes() const override { return NNodes; }
+        inline int order() const override { return Order; }
 
         inline const std::array<CoPoint, 3> &points() const
         {
@@ -117,6 +129,8 @@ namespace moonolith {
         {
             return TRI1;
         }
+
+        inline bool is_simplex() const override { return true; }
 
     private:
         std::array<CoPoint, NNodes> nodes_;
@@ -253,8 +267,10 @@ namespace moonolith {
         Triangle() {}
 
         bool is_affine() const override { return true; }
+        inline bool is_simplex() const override { return true; }
 
         inline int n_nodes() const override { return NNodes; }
+        inline int order() const override { return Order; }
 
         inline void make_reference()
         {
@@ -505,6 +521,8 @@ namespace moonolith {
         Triangle() : is_affine_(false) {}
 
         bool is_affine() const override { return is_affine_; }
+        inline bool is_simplex() const override { return true; }
+        inline int order() const override { return Order; }
 
         inline void set_affine(const bool val)
         {

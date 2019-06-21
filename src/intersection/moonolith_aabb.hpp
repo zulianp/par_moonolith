@@ -6,6 +6,7 @@
 #include "moonolith_forward_declarations.hpp"
 #include "moonolith_vector.hpp"
 #include "moonolith_geo_algebra.hpp"
+#include "moonolith_vector.hpp"
 
 #include <array>
 #include <vector>

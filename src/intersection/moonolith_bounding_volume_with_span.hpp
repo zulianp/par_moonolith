@@ -3,6 +3,7 @@
 
 #include "moonolith_aabb.hpp"
 #include "moonolith_kdop.hpp"
+#include "moonolith_vector.hpp"
 
 namespace moonolith {
 	
@@ -59,6 +60,13 @@ namespace moonolith {
 		}
 
 		virtual BoundingVolumeWithSpan &operator +=(const std::array<T, Dimension> &point)
+		{
+			static_bound_ += point;
+			dynamic_bound_ += point;
+			return *this;
+		}
+
+		virtual BoundingVolumeWithSpan &operator +=(const Vector<T, Dimension> &point)
 		{
 			static_bound_ += point;
 			dynamic_bound_ += point;

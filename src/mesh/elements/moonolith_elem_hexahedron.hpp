@@ -99,6 +99,17 @@ namespace moonolith {
             Affine<Hexahedron>::point(points_, {0, 1, 3, 4}, p, q);
         }
 
+        inline CoPoint &point(const Integer idx)
+        {
+            return points_[idx];
+        }
+
+        inline const CoPoint &point(const Integer idx) const
+        {
+            return points_[idx];
+        }
+
+
         Hexahedron() {}
 
         // bool is_affine() const override { return is_affine_; }
@@ -107,6 +118,7 @@ namespace moonolith {
         bool is_affine() const override { return true; }
 
         inline int n_nodes() const override { return NNodes; }
+        inline int order() const override { return Order; }
 
         const std::array<CoPoint, NNodes> &nodes() const { return nodes_; }
         const std::array<CoPoint, 8> &points() const { return points_; }
@@ -121,6 +133,8 @@ namespace moonolith {
         {
             return HEX1;
         }
+
+        inline bool is_simplex() const override { return false; }
 
     private:
         // bool is_affine_;
@@ -349,6 +363,7 @@ namespace moonolith {
         bool is_affine() const override { return is_affine_; }
 
         inline int n_nodes() const override { return NNodes; }
+        inline int order() const override { return Order; }
 
         const std::array<CoPoint, NNodes> &nodes() const { return nodes_; }
 
@@ -366,6 +381,8 @@ namespace moonolith {
         {
             return HEX8;
         }
+
+        inline bool is_simplex() const override { return false; }
 
     private:
         bool is_affine_;
@@ -879,6 +896,7 @@ namespace moonolith {
         bool is_affine() const override { return is_affine_; }
 
         inline int n_nodes() const override { return NNodes; }
+        inline int order() const override { return Order; }
 
         const std::array<CoPoint, NNodes> &nodes() const { return nodes_; }
 
@@ -896,6 +914,8 @@ namespace moonolith {
         {
             return HEX27;
         }
+
+        inline bool is_simplex() const override { return false; }
 
     private:
         bool is_affine_;

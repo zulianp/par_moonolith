@@ -4,6 +4,7 @@
 #include "moonolith_stream.hpp"
 #include "moonolith_serializable.hpp"
 #include "moonolith_describable.hpp"
+#include "moonolith_vector.hpp"
 
 #include <vector>
 #include <functional>
@@ -50,6 +51,16 @@ namespace moonolith {
 		}
 
 		inline KDOPBase &operator+=(const std::vector<T> &point)
+		{
+			std::array<T, Dimensions> a;
+			for(std::size_t i = 0; i < Dimensions; ++i) {
+				a[i] = point[i];
+			}
+
+			return (*this) += a;
+		}
+
+		inline KDOPBase &operator+=(const Vector<T, Dimensions> &point)
 		{
 			std::array<T, Dimensions> a;
 			for(std::size_t i = 0; i < Dimensions; ++i) {

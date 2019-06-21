@@ -39,8 +39,10 @@ namespace moonolith {
        
         virtual const CoPoint &node(const Integer i) const = 0;
         virtual CoPoint &node(const Integer i) = 0;
+        virtual int order() const = 0;
 
         virtual bool is_affine() const = 0;
+        virtual bool is_simplex() const = 0;
         virtual int n_nodes() const = 0;
         virtual ElemType type() const = 0;
         // virtual T reference_measure() const = 0;

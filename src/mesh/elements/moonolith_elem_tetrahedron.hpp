@@ -98,11 +98,24 @@ namespace moonolith {
             Affine<Tetrahedron>::point(points_, p, q);
         }
 
+        inline CoPoint &point(const Integer idx)
+        {
+            return points_[idx];
+        }
+
+        inline const CoPoint &point(const Integer idx) const
+        {
+            return points_[idx];
+        }
+
+
         Tetrahedron() {}
 
         bool is_affine() const override { return true; }
+        inline bool is_simplex() const override { return true; }
 
         inline int n_nodes() const override { return NNodes; }
+        inline int order() const override { return Order; }
 
         const std::array<CoPoint, NNodes> &nodes() const { return nodes_; }
         const std::array<CoPoint, 4> &points() const { return points_; }
@@ -295,8 +308,10 @@ namespace moonolith {
         Tetrahedron() {}
 
         bool is_affine() const override { return true; }
+        inline bool is_simplex() const override { return true; }
 
         inline int n_nodes() const override { return NNodes; }
+        inline int order() const override { return Order; }
 
         const std::array<CoPoint, NNodes> &nodes() const { return nodes_; }
 
@@ -595,12 +610,14 @@ namespace moonolith {
         Tetrahedron() : is_affine_(false) {}
 
         inline bool is_affine() const override { return is_affine_; }
+        inline bool is_simplex() const override { return true; }
         
         inline void set_affine(const bool val) {
             is_affine_ = val;
         }
 
         inline int n_nodes() const override { return NNodes; }
+        inline int order() const override { return Order; }
 
         const std::array<CoPoint, NNodes> &nodes() const { return nodes_; }
 

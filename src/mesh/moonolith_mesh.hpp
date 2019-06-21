@@ -16,6 +16,7 @@
 #include "moonolith_elem_quad.hpp"
 #include "moonolith_elem_tetrahedron.hpp"
 #include "moonolith_elem_hexahedron.hpp"
+#include "moonolith_function_space.hpp"
 
 #include <numeric>
 #include <vector>
@@ -191,7 +192,7 @@ namespace moonolith {
 					auto triangle = std::make_shared<ElemT>();
 
 					for(std::size_t i = 0; i < ElemT::NNodes; ++i) {
-						triangle->point(i) = points[e.nodes[i]];
+						triangle->node(i) = points[e.nodes[i]];
 					}
 
 					elem = triangle;
@@ -205,7 +206,7 @@ namespace moonolith {
 					auto triangle = std::make_shared<ElemT>();
 
 					for(std::size_t i = 0; i < ElemT::NNodes; ++i) {
-						triangle->point(i) = points[e.nodes[i]];
+						triangle->node(i) = points[e.nodes[i]];
 					}
 
 					triangle->set_affine(e.is_affine);
@@ -242,7 +243,7 @@ namespace moonolith {
 					auto quad = std::make_shared<ElemT>();
 
 					for(std::size_t i = 0; i < ElemT::NNodes; ++i) {
-						quad->point(i) = points[e.nodes[i]];
+						quad->node(i) = points[e.nodes[i]];
 					}
 
 					quad->set_affine(e.is_affine);
@@ -257,7 +258,7 @@ namespace moonolith {
 					auto quad = std::make_shared<ElemT>();
 
 					for(std::size_t i = 0; i < ElemT::NNodes; ++i) {
-						quad->point(i) = points[e.nodes[i]];
+						quad->node(i) = points[e.nodes[i]];
 					}
 
 					quad->set_affine(e.is_affine);
@@ -302,7 +303,7 @@ namespace moonolith {
 					auto tet = std::make_shared<ElemT>();
 
 					for(std::size_t i = 0; i < ElemT::NNodes; ++i) {
-						tet->point(i) = points[e.nodes[i]];
+						tet->node(i) = points[e.nodes[i]];
 					}
 
 					elem = tet;
@@ -316,7 +317,7 @@ namespace moonolith {
 					auto tet = std::make_shared<ElemT>();
 
 					for(std::size_t i = 0; i < ElemT::NNodes; ++i) {
-						tet->point(i) = points[e.nodes[i]];
+						tet->node(i) = points[e.nodes[i]];
 					}
 
 					tet->set_affine(e.is_affine);
@@ -353,7 +354,7 @@ namespace moonolith {
 					auto hex = std::make_shared<ElemT>();
 
 					for(std::size_t i = 0; i < ElemT::NNodes; ++i) {
-						hex->point(i) = points[e.nodes[i]];
+						hex->node(i) = points[e.nodes[i]];
 					}
 
 					hex->set_affine(e.is_affine);
@@ -368,7 +369,7 @@ namespace moonolith {
 					auto hex = std::make_shared<ElemT>();
 
 					for(std::size_t i = 0; i < ElemT::NNodes; ++i) {
-						hex->point(i) = points[e.nodes[i]];
+						hex->node(i) = points[e.nodes[i]];
 					}
 
 					hex->set_affine(e.is_affine);
@@ -403,18 +404,18 @@ namespace moonolith {
 				return nodes[idx];
 			}
 
-			inline Integer n_nodes()
+			inline Integer n_nodes() const
 			{
 				return nodes.size();
 			}
 
-			inline void normal(const Storage<Point> &points, Vector<T, Dim> &n)
+			inline void normal(const Storage<Point> &points, Vector<T, Dim> &n) const
 			{
 				MakeNormal<T>::apply(ElemType(type), nodes, points, n);
 			}
 
 			template<int PreDim>
-			inline void make_element(const Storage<Point> &points, std::shared_ptr< moonolith::Elem<T, PreDim, Dim> > &e_ptr)
+			inline void make_element(const Storage<Point> &points, std::shared_ptr< moonolith::Elem<T, PreDim, Dim> > &e_ptr) const
 			{
 				MakeElement<T>::apply(*this, points, e_ptr);
 			}
@@ -431,7 +432,7 @@ namespace moonolith {
 				Point p, q;
 				
 				Vector<T, Dim> nn;
-				std::fill(nn, 1.0);
+				fill(nn, 1.0);
 
 				e.normal(this->nodes_, nn);
 
@@ -444,26 +445,26 @@ namespace moonolith {
 						p[d] = q[d] + blow_up * nn[d];
 					}
 
-					bound += p.values;
+					bound += p;
 
 					for(Integer d = 0; d < Dim; ++d) {
 						p[d] = q[d] - blow_up * nn[d];
 					}
 
-					bound += p.values;
+					bound += p;
 				}
 
 			} else {
 
 				for(Integer i = 0; i < nne; ++i) {
 					auto n = e.node(i);
-					bound += this->point(n).values;
+					bound += this->point(n);
 				}
 			}
 		}
 
 		template<class Iterator>
-		void serialize(const Iterator &begin, const Iterator &end, OutputStream &os)
+		void serialize(const Iterator &begin, const Iterator &end, OutputStream &os) const
 		{
 			CHECK_STREAM_WRITE_BEGIN("serialize", os);
 
@@ -532,11 +533,9 @@ namespace moonolith {
 			CHECK_STREAM_WRITE_END("serialize", os);
 		}
 
-		void build(const Communicator &comm, InputStream &is)
+		void build(InputStream &is)
 		{
 			CHECK_STREAM_READ_BEGIN("serialize", is);
-
-			comm_ = comm;
 
 			Integer n_elements, n_nodes;
 			is >> n_elements;
@@ -613,10 +612,32 @@ namespace moonolith {
 			return elements_[idx];
 		}
 
+		inline const Elem &elem(const Integer idx) const
+		{
+			assert(idx < n_elements());
+			return elements_[idx];
+		}
+
 		inline Point &point(const Integer idx)
 		{
 			assert(idx < n_nodes());
 			return nodes_[idx];
+		}
+
+		inline const Point &point(const Integer idx) const
+		{
+			assert(idx < n_nodes());
+			return nodes_[idx];
+		}
+
+		inline Storage<Point> &nodes()
+		{
+			return nodes_;
+		}
+
+		inline const Storage<Point> &nodes() const
+		{
+			return nodes_;
 		}
 
 		inline void generate_global_element_ids()
@@ -636,6 +657,18 @@ namespace moonolith {
 		Storage<Elem>  elements_;
 		Storage<Point> nodes_;
 	};
+
+	template<typename T, int Dim, int CoDim>
+	inline void make(const Mesh<T, CoDim> &mesh, const typename Mesh<T, CoDim>::Elem &e, std::shared_ptr<Elem<T, Dim, CoDim>> &elem)
+	{
+		e.make_element(mesh.nodes(), elem);
+	}
+
+	template<typename T, int Dim, int CoDim>
+	inline void make(const FunctionSpace<Mesh<T, CoDim>> &space, const typename Mesh<T, CoDim>::Elem &e, std::shared_ptr<Elem<T, Dim, CoDim>> &elem)
+	{
+		e.make_element(space.mesh().nodes(), elem);
+	}
 
 }
 

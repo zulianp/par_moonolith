@@ -106,7 +106,8 @@ namespace moonolith {
         Quad() : is_affine_(false) {}
 
         bool is_affine() const override { return is_affine_; }
-       
+        inline int order() const override { return Order; }
+
         void set_affine(const bool val) {
             is_affine_ = val;
         }
@@ -122,10 +123,23 @@ namespace moonolith {
 
         inline const std::array<CoPoint, 4> &points() const { return points_; }
 
+        inline CoPoint &point(const Integer idx)
+        {
+            return points_[idx];
+        }
+
+        inline const CoPoint &point(const Integer idx) const
+        {
+            return points_[idx];
+        }
+
+
         inline ElemType type() const override
         {
             return QUAD1;
         }
+
+        inline bool is_simplex() const override { return false; }
 
     private:
         std::array<CoPoint, NNodes> nodes_;
@@ -331,6 +345,7 @@ namespace moonolith {
         Quad() : is_affine_(false) {}
 
         bool is_affine() const override { return is_affine_; }
+        inline int order() const override { return Order; }
        
         void set_affine(const bool val) {
             is_affine_ = val;
@@ -348,6 +363,8 @@ namespace moonolith {
         {
             return QUAD4;
         }
+
+        inline bool is_simplex() const override { return false; }
 
     private:
         std::array<CoPoint, 4> nodes_;
@@ -665,6 +682,7 @@ namespace moonolith {
         Quad() : is_affine_(false) {}
 
         bool is_affine() const override { return is_affine_; }
+        inline int order() const override { return Order; }
 
         inline void set_affine(const bool val)
         {
@@ -683,6 +701,8 @@ namespace moonolith {
         {
             return QUAD8;
         }
+
+        inline bool is_simplex() const override { return false; }
 
     private:
         bool is_affine_;

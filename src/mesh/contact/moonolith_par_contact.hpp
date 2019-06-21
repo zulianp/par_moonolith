@@ -71,7 +71,7 @@ namespace moonolith {
 
             if(order == current_quadrature_order_) return;
 
-            if(slave_elem->is_affine()) {
+            if(slave_elem->is_affine() && master_elem->is_affine()) {
                 Gauss::get(order, algo.q_rule_affine());
             } else {
                 Gauss::get(order, algo.q_rule_warped());

@@ -30,6 +30,7 @@ namespace moonolith {
             //// DOFMAP ////
 
             master.dof_map().resize(1);
+            
             auto &dof_m = master.dof_map().dof_object(0);
             dof_m.block = 0;
             dof_m.global_idx = 0;

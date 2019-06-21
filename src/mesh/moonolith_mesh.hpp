@@ -103,11 +103,12 @@ namespace moonolith {
 
 		template<class E, int CoDim>
 		static void apply(
+            const int e_type,
 			const E &e,
 			const Storage<Vector<T, CoDim>> &points,
 			std::shared_ptr< Elem<T, 1, CoDim> > &elem)
 		{
-			switch(e.type)
+			switch(e_type)
 			{
 				case EDGE1:
 				{
@@ -162,11 +163,12 @@ namespace moonolith {
 
 		template<class E, int CoDim>
 		static void apply(
+            const int e_type,
 			const E &e,
 			const Storage<Vector<T, CoDim>> &points,
 			std::shared_ptr< Elem<T, 2, CoDim> > &elem)
 		{
-			switch(e.type)
+			switch(e_type)
 			{
 				case TRI1:
 				{
@@ -270,11 +272,12 @@ namespace moonolith {
 
 		template<class E, int CoDim>
 		static void apply(
+            const int e_type,
 			const E &e,
 			const Storage<Vector<T, CoDim>> &points,
 			std::shared_ptr< Elem<T, 3, CoDim> > &elem)
 		{
-			switch(e.type)
+			switch(e_type)
 			{
 				case TET1:
 				{
@@ -417,8 +420,14 @@ namespace moonolith {
 			template<int PreDim>
 			inline void make_element(const Storage<Point> &points, std::shared_ptr< moonolith::Elem<T, PreDim, Dim> > &e_ptr) const
 			{
-				MakeElement<T>::apply(*this, points, e_ptr);
+				MakeElement<T>::apply(type, *this, points, e_ptr);
 			}
+
+            template<int PreDim>
+            inline void make_element(const FEType fe_type, const Storage<Point> &points, std::shared_ptr< moonolith::Elem<T, PreDim, Dim> > &e_ptr) const
+            {
+                MakeElement<T>::apply(fe_type, *this, points, e_ptr);
+            }
 		};
 
 		template<class Bound>

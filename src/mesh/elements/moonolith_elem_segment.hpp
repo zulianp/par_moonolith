@@ -326,7 +326,7 @@ namespace moonolith {
     inline void make(const Segment<T, 1, CoDim> &elem, PolyLine<T, CoDim> &poly_line) {
         poly_line.points.resize(2);
         poly_line.points[0] = elem.node(0);
-        poly_line.points[1] = elem.node(2);
+        poly_line.points[1] = elem.node(1);
     }
 
     //////////////////////////////////////////////////////////////////////////////////////////
@@ -435,8 +435,7 @@ namespace moonolith {
 
         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
-            (void)p;
-            affine_approx_jacobian(J);
+            IsoParametric<Segment>::jacobian(*this, p, J);
         }
 
         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override

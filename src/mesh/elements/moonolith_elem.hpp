@@ -310,7 +310,7 @@ namespace moonolith {
             const auto n_qp = q.n_points();
             for(std::size_t i = 0; i < n_qp; ++i) {
                 elem.jacobian(q.point(i), J.values);
-                meas += moonolith::measure(J);
+                meas += moonolith::measure(J) * q.weights[i];
             }
 
             return Reference<Elem>::measure() * meas;

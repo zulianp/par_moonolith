@@ -360,8 +360,11 @@ namespace moonolith {
 
         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
-            (void)p;
-            affine_approx_jacobian(J);
+            if(is_affine()) {
+                affine_approx_jacobian(J);
+            } else {
+                IsoParametric<Hexahedron>::jacobian(*this, p, J);
+            }
         }
 
         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
@@ -913,8 +916,11 @@ namespace moonolith {
 
         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
-            (void)p;
-            affine_approx_jacobian(J);
+            if(is_affine()) {
+                affine_approx_jacobian(J);
+            } else {
+                IsoParametric<Hexahedron>::jacobian(*this, p, J);
+            }
         }
 
         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override

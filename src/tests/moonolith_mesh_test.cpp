@@ -809,7 +809,7 @@ namespace moonolith {
 		    //// SLAVE ////
 		    mesh->point(2)  = {1.0, 0.1};
 		    mesh->point(3)  = {0.0, 0.1};
-		    mesh->point(4)  = {0.5, 0.1};
+		    mesh->point(4)  = {0.5, 0.5};
 
 		    auto &e_s = mesh->elem(1);
 
@@ -817,7 +817,7 @@ namespace moonolith {
 		    e_s.block = 0;
 		    e_s.global_idx = 1;
 		    e_s.nodes = {2, 3, 4};
-		    e_s.is_affine = true;
+		    e_s.is_affine = false;
 
 		    //// DOFMAP ////
 
@@ -861,27 +861,27 @@ namespace moonolith {
 	void run_mesh_test()
 	{
 		std::cout << "running mesh_test" << std::endl;
-		// test_affine_trafo_2();
-		// test_affine_trafo_3();
-		// test_affine_trafo_43();
-		// test_triangulate();
-		// test_fe();
-		// test_elem_shape_simple();
-		// test_elem_shape();
-		// test_elem_shape_difficult();
-		// test_l2_transfer_2();
-		// test_l2_transfer_3();
-		// test_l2_transfer_vol2surf2();
-		// test_l2_transfer_vol2surf3();
-		// test_l2_transfer_hex_to_tet();
-		// test_l2_transfer_polymorphic();
-		// test_l2_transfer_vol2surf2_polymorphic();
-		// test_l2_transfer_vol2surf3_polymorphic();
-		// test_l2_transfer_p0();
-		// test_l2_transfer_p0_2D();
-		// test_dual_fe();
-		// contact_test();
-		// contact_polymorphic_test();
+		test_affine_trafo_2();
+		test_affine_trafo_3();
+		test_affine_trafo_43();
+		test_triangulate();
+		test_fe();
+		test_elem_shape_simple();
+		test_elem_shape();
+		test_elem_shape_difficult();
+		test_l2_transfer_2();
+		test_l2_transfer_3();
+		test_l2_transfer_vol2surf2();
+		test_l2_transfer_vol2surf3();
+		test_l2_transfer_hex_to_tet();
+		test_l2_transfer_polymorphic();
+		test_l2_transfer_vol2surf2_polymorphic();
+		test_l2_transfer_vol2surf3_polymorphic();
+		test_l2_transfer_p0();
+		test_l2_transfer_p0_2D();
+		test_dual_fe();
+		contact_test();
+		contact_polymorphic_test();
 		par_contact_test();
 	}
 

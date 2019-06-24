@@ -41,8 +41,8 @@ namespace moonolith {
             area.clear();
             is_glue.clear();
 
-            is_complete.clear();
-            complete_area.clear();
+            is_area_complete.clear();
+            true_area.clear();
         }
 
         MatrixInserter<T> B, D, Q;
@@ -50,8 +50,8 @@ namespace moonolith {
         MatrixInserter<T> area;
         MatrixInserter<T> is_glue;
 
-        Storage<bool> is_complete;
-        Storage<T>    complete_area;
+        Storage<bool> is_area_complete;
+        Storage<T>    true_area;
     };
 
     template<class MasterElem, class SlaveElem>
@@ -193,11 +193,11 @@ namespace moonolith {
         {
             const std::size_t n_elems = space.mesh().n_elements();
 
-            space.mesh().measure(buffers.complete_area);
+            space.mesh().measure(buffers.true_area);
             buffers.area.finalize(n_elems);
 
-            buffers.is_complete.resize(n_elems);
-            std::fill(buffers.is_complete.begin(), buffers.is_complete.end(), false);
+            buffers.is_area_complete.resize(n_elems);
+            std::fill(buffers.is_area_complete.begin(), buffers.is_area_complete.end(), false);
 
             std::size_t offset = space.mesh().local_element_offset();
 
@@ -205,22 +205,32 @@ namespace moonolith {
                 const std::size_t idx = it.row() - offset;
                 assert(idx < n_elems);
 
-                const T true_area     = buffers.complete_area[idx];
+                const T true_area     = buffers.true_area[idx];
                 const T computed_area = *it;
                 const T ratio = std::abs((computed_area - true_area)/true_area);
 
                 logger() << true_area << ", " << computed_area << ", " << ratio << std::endl;
                
-                buffers.is_complete[idx] = approxeq(ratio, 0.0, 1e-2);
+                buffers.is_area_complete[idx] = approxeq(ratio, 0.0, 1e-2);
             }
 
-            // print(buffers.is_complete, std::cout);
+            print(buffers.is_area_complete, std::cout);
         }
 
         void clear()
         {
             buffers.clear();
             local_assembler.clear();
+        }
+
+        bool assemble(
+            const std::vector<std::pair<int, int>> &tags,
+            const SpaceT &space,
+            const T search_radius,
+            const std::shared_ptr<IsGlue> &is_glue = nullptr
+            )
+        {
+            return assemble(tags, space, std::make_shared<moonolith::SearchRadius<T>>(search_radius), is_glue);
         }
         
         bool assemble(

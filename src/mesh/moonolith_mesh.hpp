@@ -470,20 +470,6 @@ namespace moonolith {
 		}
 	};
 
-	template<typename T>
-	class MeasureElement {
-	public:
-		template<class E, int CoDim>
-		static T apply(
-			const E &e,
-			const Storage<Vector<T, CoDim>> &points)
-		{
-			std::shared_ptr<PhysicalElem<T, CoDim>> elem;
-			MakeElement<T>::apply(e, points, elem);
-			return elem->measure();
-		}
-	};
-
 	template<typename T, int Dim_>
 	class Mesh {
 	public:
@@ -520,8 +506,17 @@ namespace moonolith {
 
 			inline T measure(const Storage<Point> &points) const
 			{
-				return MeasureElement<T>::apply(*this, points);
+				std::shared_ptr<PhysicalElem<T, Dim>> elem;
+                MakeElement<T>::apply(*this, points, elem);
+                return elem->measure();
 			}
+
+            inline T approx_measure(const Storage<Point> &points) const
+            {
+                std::shared_ptr<PhysicalElem<T, Dim>> elem;
+                MakeElement<T>::apply(*this, points, elem);
+                return elem->approx_measure();
+            }
 
 			template<int PreDim>
 			inline void make_element(const Storage<Point> &points, std::shared_ptr< moonolith::Elem<T, PreDim, Dim> > &e_ptr) const
@@ -838,6 +833,15 @@ namespace moonolith {
 				meas[i] = elements_[i].measure(nodes_);
 			}
 		}
+
+        void approx_measure(Storage<T> &meas) const
+        {   
+            const auto ne = elements_.size();
+            meas.resize(ne);
+            for(std::size_t i = 0; i < ne; ++i) {
+                meas[i] = elements_[i].approx_measure(nodes_);
+            }
+        }
 
 		inline Integer local_element_offset() const
 		{	

@@ -192,7 +192,26 @@ namespace moonolith {
 
         void post_process(const SpaceT &space)
         {
-            buffers.incomplete_remover.determine_complete(space);
+            auto &remover = buffers.incomplete_remover;
+            remover.determine_complete(space);
+
+            auto n_local_dofs = space.dof_map().n_local_dofs();
+
+            //first finalize the buffers
+            buffers.B.finalize(n_local_dofs, n_local_dofs);
+            buffers.D.finalize(n_local_dofs, n_local_dofs);
+            buffers.Q.finalize(n_local_dofs, n_local_dofs);
+            buffers.B.finalize(n_local_dofs, n_local_dofs);
+            buffers.gap.finalize(n_local_dofs);
+            buffers.is_glue.finalize(n_local_dofs);
+            buffers.normal.finalize(n_local_dofs * CoDim);
+
+            remover.remove_incomplete(buffers.B.get());
+            remover.remove_incomplete(buffers.D.get());
+            remover.remove_incomplete(buffers.Q.get());
+            remover.remove_incomplete(buffers.gap.get());
+            remover.remove_incomplete(buffers.is_glue.get());
+            remover.remove_incomplete_tensor_product(CoDim, buffers.normal.get());
         }
 
         void clear()
@@ -252,9 +271,9 @@ namespace moonolith {
 
             comm.all_reduce(&meas, 1, MPISum());
 
-            T sum_mat_B = buffers.B.m_matrix.sum();
-            T sum_mat_D = buffers.D.m_matrix.sum();
-            T sum_mat_Q = buffers.Q.m_matrix.sum();
+            T sum_mat_B = buffers.B.get().sum();
+            T sum_mat_D = buffers.D.get().sum();
+            T sum_mat_Q = buffers.Q.get().sum();
 
             elapsed = MPI_Wtime() - elapsed;
             logger() << "time ParContact::assemble: " << elapsed  << std::endl;

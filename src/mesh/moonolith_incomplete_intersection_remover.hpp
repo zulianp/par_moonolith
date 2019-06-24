@@ -11,8 +11,8 @@ namespace moonolith {
     template<typename T>
     class IncompleteIntersectionRemover {
     public:
-        IncompleteIntersectionRemover(Communicator &comm)
-        : measure(comm)
+        IncompleteIntersectionRemover(Communicator &comm, const T tol = 1e-2)
+        : measure(comm), tol(tol)
         {}
 
         inline void clear()
@@ -22,6 +22,7 @@ namespace moonolith {
             true_measure.clear();
             touched.clear();
             has_incomplete = false;
+            to_remove.clear();
         }
 
         template<class SpaceT>
@@ -42,7 +43,7 @@ namespace moonolith {
 
             has_incomplete = false;
 
-            for(auto it = measure.m_matrix.iter(); it; ++it) {
+            for(auto it = measure.get().iter(); it; ++it) {
                 const std::size_t idx = it.row() - offset;
                 assert(idx < n_elems);
 
@@ -52,7 +53,7 @@ namespace moonolith {
 
                 // logger() << complete_measure << ", " << computed_measure << ", " << ratio << std::endl;
                
-                is_measure_complete[idx] = approxeq(ratio, 0.0, 1e-2);
+                is_measure_complete[idx] = approxeq(ratio, 0.0, tol);
                 touched[idx] = true;
 
                 if(!is_measure_complete[idx]) {
@@ -60,38 +61,65 @@ namespace moonolith {
                 }
             }
 
+            build_list(space);
+
             // print(buffers.is_measure_complete, std::cout);
         }
 
+        void remove_incomplete(SparseMatrix<T> &mat)
+        {
+            if(!has_incomplete) return;
+            mat.remove_rows(std::begin(to_remove), std::end(to_remove));
+        }
+
+        void remove_incomplete_tensor_product(const int dim, SparseMatrix<T> &mat)
+        {
+            std::list<Integer> to_remove_tp;
+
+            for(const auto &t : to_remove) {
+                for(int i = 0; i < dim; ++i) {
+                    to_remove_tp.push_back(t * dim + i);
+                }
+            }
+
+            mat.remove_rows(std::begin(to_remove_tp), std::end(to_remove_tp));
+        }
+
+        //used to remove incomplete intersections
+        MatrixInserter<T> measure;
+        T tol;
+
+        Storage<bool> is_measure_complete;
+        Storage<bool> touched;
+        Storage<T>    true_measure;
+       
+        bool has_incomplete;
+        std::list<Integer> to_remove;
+
+    private:
+
         template<class SpaceT>
-        void zero_out_incomplete(const SpaceT &space, SparseMatrix<T> &mat)
+        void build_list(const SpaceT &space)
         {
             if(!has_incomplete) return;
 
-            std::size_t n = is_measure_complete.size();
+            const auto &dof_map = space.dof_map();
 
-            std::list<Integer> to_remove;
+            to_remove.clear();
+            const std::size_t n = is_measure_complete.size();
 
             for(std::size_t i = 0; i < n; ++i) {
                 if(!touched[i]) continue;
                 if(is_measure_complete[i]) continue;
 
-                const auto &dofs = space.dofs(i);
+                const auto &dofs = dof_map.dofs(i);
 
                 for(auto d : dofs) {
                     to_remove.push_back(d);
                 }
             }
 
-            mat.remove_rows(std::begin(to_remove), std::end(to_remove));
         }
-
-        //used to remove incomplete intersections
-        MatrixInserter<T> measure;
-        Storage<bool> is_measure_complete;
-        Storage<bool> touched;
-        Storage<T>    true_measure;
-        bool has_incomplete;
     };
 }
 

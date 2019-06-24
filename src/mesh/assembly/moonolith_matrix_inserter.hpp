@@ -629,6 +629,16 @@ namespace moonolith {
         //     }
         // }
 
+        moonolith::SparseMatrix<T> &get() 
+        {
+            return m_matrix;
+        }
+
+        const moonolith::SparseMatrix<T> &get() const
+        {
+            return m_matrix;
+        }
+
        void clear()
        {
           m_matrix.clear();

@@ -840,9 +840,12 @@ namespace moonolith {
 		    dof_s.type = EDGE3;
 
 		    ///////////////////////////////////////////////////
+
+		    space.dof_map().set_n_local_dofs(5);
 		}
 
         mesh->finalize();
+
 
 		MatlabScripter script;
 		script.close_all();

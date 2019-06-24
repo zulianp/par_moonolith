@@ -164,8 +164,23 @@ namespace moonolith {
             return element_dofs_.size();
         }
 
+        inline void set_n_local_dofs(const Integer n)
+        {
+            n_local_dofs_ = n;
+        }
+
+        inline std::size_t n_local_dofs() const
+        {
+            assert(n_local_dofs_ != -1 && "call set_n_local_dofs(....)");
+            return n_local_dofs_;
+        }
+
+        DofMap() : n_local_dofs_(-1)
+        {}
+
     public:
         Storage<Dofs> element_dofs_;
+        Integer n_local_dofs_;
     };
 
     template<class Mesh_>

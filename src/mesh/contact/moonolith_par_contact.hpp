@@ -15,6 +15,7 @@
 #include "moonolith_matrix_inserter.hpp"
 #include "moonolith_is_glue.hpp"
 #include "moonolith_search_radius.hpp"
+#include "moonolith_incomplete_intersection_remover.hpp"
 
 
 #include <vector>
@@ -28,7 +29,7 @@ namespace moonolith {
     class ContactBuffers {
     public:
         ContactBuffers(Communicator &comm)
-        : B(comm), D(comm), Q(comm, false), gap(comm), normal(comm), area(comm), is_glue(comm, false)
+        : B(comm), D(comm), Q(comm, false), gap(comm), normal(comm), is_glue(comm, false), incomplete_remover(comm)
         {}
 
         void clear()
@@ -38,20 +39,21 @@ namespace moonolith {
             Q.clear();
             gap.clear();
             normal.clear();
-            area.clear();
             is_glue.clear();
-
-            is_area_complete.clear();
-            true_area.clear();
+            incomplete_remover.clear();
         }
 
         MatrixInserter<T> B, D, Q;
         MatrixInserter<T> gap, normal;
-        MatrixInserter<T> area;
         MatrixInserter<T> is_glue;
 
-        Storage<bool> is_area_complete;
-        Storage<T>    true_area;
+        inline MatrixInserter<T> &measure()
+        {
+            return incomplete_remover.measure;
+        }
+
+        //used to remove incomplete intersections
+        IncompleteIntersectionRemover<T> incomplete_remover;
     };
 
     template<class MasterElem, class SlaveElem>
@@ -94,7 +96,6 @@ namespace moonolith {
             } else {
                 Gauss::get(order, algo.q_rule_warped());
             }
-            
         }
 
         template<class ElemAdapter>
@@ -127,10 +128,10 @@ namespace moonolith {
                 buffers.D.insert(dof_s, dof_s, D_e);
                 buffers.Q.insert(dof_s, dof_s, Q_e);
 
-                // //area of intersection
-                buffers.area.insert(dof_object_s.element_dof, D_e.sum());
+                //measure of intersection
+                buffers.measure().insert(dof_object_s.element_dof, D_e.sum());
 
-                // //gap and normal
+                //gap and normal
                 buffers.gap.insert(dof_s, g_e);
                 buffers.normal.insert_tensor_product_idx(dof_s, slave_elem->codim(), n_e);
 
@@ -191,30 +192,7 @@ namespace moonolith {
 
         void post_process(const SpaceT &space)
         {
-            const std::size_t n_elems = space.mesh().n_elements();
-
-            space.mesh().measure(buffers.true_area);
-            buffers.area.finalize(n_elems);
-
-            buffers.is_area_complete.resize(n_elems);
-            std::fill(buffers.is_area_complete.begin(), buffers.is_area_complete.end(), false);
-
-            std::size_t offset = space.mesh().local_element_offset();
-
-            for(auto it = buffers.area.m_matrix.iter(); it; ++it) {
-                const std::size_t idx = it.row() - offset;
-                assert(idx < n_elems);
-
-                const T true_area     = buffers.true_area[idx];
-                const T computed_area = *it;
-                const T ratio = std::abs((computed_area - true_area)/true_area);
-
-                logger() << true_area << ", " << computed_area << ", " << ratio << std::endl;
-               
-                buffers.is_area_complete[idx] = approxeq(ratio, 0.0, 1e-2);
-            }
-
-            print(buffers.is_area_complete, std::cout);
+            buffers.incomplete_remover.determine_complete(space);
         }
 
         void clear()

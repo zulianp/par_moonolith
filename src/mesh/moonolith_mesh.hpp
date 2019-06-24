@@ -17,6 +17,7 @@
 #include "moonolith_elem_tetrahedron.hpp"
 #include "moonolith_elem_hexahedron.hpp"
 #include "moonolith_function_space.hpp"
+#include "moonolith_matlab_scripter.hpp"
 
 #include <numeric>
 #include <vector>
@@ -100,6 +101,92 @@ namespace moonolith {
 	template<typename T>
 	class MakeElement {
 	public:
+
+		template<class E, int CoDim>
+		static void apply(
+			const E &e,
+			const Storage<Vector<T, CoDim>> &points,
+			std::shared_ptr< PhysicalElem<T, CoDim> > &elem)
+		{
+			apply(e.type, e, points, elem);
+		}
+					
+		template<class E>
+		static void apply(
+            const int e_type,
+			const E &e,
+			const Storage<Vector<T, 3>> &points,
+			std::shared_ptr< PhysicalElem<T, 3> > &elem)
+		{
+			switch(e.dim()) {
+				case 1:
+				{
+					std::shared_ptr< Elem<T, 1, 3> > temp_elem;
+					apply(e_type, e, points, temp_elem);
+					elem = temp_elem;
+                    return;
+				}
+				case 2:
+				{
+					std::shared_ptr< Elem<T, 2, 3> > temp_elem;
+					apply(e_type, e, points, temp_elem);
+					elem = temp_elem;
+                    return;
+				}
+				case 3:
+				{
+					std::shared_ptr< Elem<T, 3, 3> > temp_elem;
+					apply(e_type, e, points, temp_elem);
+					elem = temp_elem;
+                    return;
+				}
+				default: 
+				{
+					assert(false);
+				}
+			}
+		}
+
+		template<class E>
+		static void apply(
+            const int e_type,
+			const E &e,
+			const Storage<Vector<T, 2>> &points,
+			std::shared_ptr< PhysicalElem<T, 2> > &elem)
+		{
+			switch(e.dim()) {
+				case 1:
+				{
+					std::shared_ptr< Elem<T, 1, 2> > temp_elem;
+					apply(e_type, e, points, temp_elem);
+					elem = temp_elem;
+                    return;
+				}
+				case 2:
+				{
+					std::shared_ptr< Elem<T, 2, 2> > temp_elem;
+					apply(e_type, e, points, temp_elem);
+					elem = temp_elem;
+                    return;
+				}
+				default: 
+				{
+					assert(false);
+				}
+			}
+		}
+
+		template<class E>
+		static void apply(
+            const int e_type,
+			const E &e,
+			const Storage<Vector<T, 1>> &points,
+			std::shared_ptr< PhysicalElem<T, 1> > &elem)
+		{
+			std::shared_ptr< Elem<T, 1, 1> > temp_elem;
+			apply(e_type, e, points, temp_elem);
+			elem = temp_elem;
+		}
 
 		template<class E, int CoDim>
 		static void apply(
@@ -383,6 +470,20 @@ namespace moonolith {
 		}
 	};
 
+	template<typename T>
+	class MeasureElement {
+	public:
+		template<class E, int CoDim>
+		static T apply(
+			const E &e,
+			const Storage<Vector<T, CoDim>> &points)
+		{
+			std::shared_ptr<PhysicalElem<T, CoDim>> elem;
+			MakeElement<T>::apply(e, points, elem);
+			return elem->measure();
+		}
+	};
+
 	template<typename T, int Dim_>
 	class Mesh {
 	public:
@@ -417,6 +518,11 @@ namespace moonolith {
 				MakeNormal<T>::apply(ElemType(type), nodes, points, n);
 			}
 
+			inline T measure(const Storage<Point> &points) const
+			{
+				return MeasureElement<T>::apply(*this, points);
+			}
+
 			template<int PreDim>
 			inline void make_element(const Storage<Point> &points, std::shared_ptr< moonolith::Elem<T, PreDim, Dim> > &e_ptr) const
 			{
@@ -427,6 +533,32 @@ namespace moonolith {
             inline void make_element(const FEType fe_type, const Storage<Point> &points, std::shared_ptr< moonolith::Elem<T, PreDim, Dim> > &e_ptr) const
             {
                 MakeElement<T>::apply(fe_type, *this, points, e_ptr);
+            }
+
+            inline int dim() const
+            {
+            	switch(type) {
+            		case EDGE1:
+            		case EDGE2:
+            		case EDGE3: 
+            		{
+            			return 1;
+            		}
+
+            		case TRI1:
+            		case TRI3:
+            		case TRI6: 
+            		case QUAD1:
+            		case QUAD4:
+            		case QUAD8:
+            		{
+            			return 2;
+            		}
+
+            		default: {
+            			return 3;
+            		}
+            	}
             }
 		};
 
@@ -584,7 +716,7 @@ namespace moonolith {
 		}
 
 		Mesh(const Communicator &comm)
-		: comm_(comm.get())
+		: comm_(comm.get()), local_element_offset_(-1)
 		{}
 
 		inline void reserve(const Integer n_elems, const Integer n_points)
@@ -603,6 +735,7 @@ namespace moonolith {
 		{
 			elements_.clear();
 			nodes_.clear();
+			local_element_offset_ = -1;
 		}
 
 		inline Integer n_nodes() const
@@ -652,19 +785,72 @@ namespace moonolith {
 		inline void generate_global_element_ids()
 		{
 			Integer ne = n_elements();
-			Integer offset = 0;
+            local_element_offset_ = 0;
 
-			comm_.exscan(&ne, &offset, 1, MPISum());
+			comm_.exscan(&ne, &local_element_offset_, 1, MPISum());
 
 			for(Integer i = 0; i < ne; ++i) {
-				elem(i).global_idx = i + offset;
+				elem(i).global_idx = i + local_element_offset_;
 			}
+		}
+
+        inline void finalize()
+        {
+            generate_global_element_ids();
+        }
+
+		void draw(MatlabScripter &script) const
+		{
+			script.hold_on();
+
+			Storage<Point> pts;
+			for(const auto &e : elements_) {
+				switch(e.type) {
+					case EDGE2:
+					{
+						pts.resize(2);
+						pts[0] = nodes()[e.nodes[0]];
+						pts[1] = nodes()[e.nodes[1]];
+						script.plot(pts, "b.-");
+						break;
+					}
+
+					case EDGE3:
+					{
+						pts.resize(3);
+						pts[0] = nodes()[e.nodes[0]];
+						pts[1] = nodes()[e.nodes[2]];
+						pts[2] = nodes()[e.nodes[1]];
+						script.plot(pts, "b.-");
+						break;
+					}
+					default: break;
+
+				}
+			}
+		}
+
+		void measure(Storage<T> &meas) const
+		{	
+			const auto ne = elements_.size();
+			meas.resize(ne);
+			for(std::size_t i = 0; i < ne; ++i) {
+				meas[i] = elements_[i].measure(nodes_);
+			}
+		}
+
+		inline Integer local_element_offset() const
+		{	
+			assert(local_element_offset_ != -1 && "make sure to call Mesh::finalize before using the mesh");
+			return local_element_offset_;
 		}
 
 	private:
 		Communicator comm_;
 		Storage<Elem>  elements_;
 		Storage<Point> nodes_;
+
+		Integer local_element_offset_;
 	};
 
 	template<typename T, int Dim, int CoDim>

@@ -31,17 +31,35 @@ namespace moonolith {
         : B(comm), D(comm), Q(comm, false), gap(comm), normal(comm), area(comm), is_glue(comm, false)
         {}
 
+        void clear()
+        {
+            B.clear();
+            D.clear();
+            Q.clear();
+            gap.clear();
+            normal.clear();
+            area.clear();
+            is_glue.clear();
+
+            is_complete.clear();
+            complete_area.clear();
+        }
+
         MatrixInserter<T> B, D, Q;
         MatrixInserter<T> gap, normal;
         MatrixInserter<T> area;
         MatrixInserter<T> is_glue;
+
+        Storage<bool> is_complete;
+        Storage<T>    complete_area;
     };
 
     template<class MasterElem, class SlaveElem>
     class LocalMortarContactAssembler {
     public:
-        using T              = typename SlaveElem::T;
-        static const int Dim = SlaveElem::Dim;
+        using T                = typename SlaveElem::T;
+        static const int Dim   = SlaveElem::Dim;
+        // static const int CoDim = SlaveElem::CoDim;
 
         using QuadratureT    = moonolith::Quadrature<T, Dim>;
         using ContactMortarT = moonolith::ContactMortar<MasterElem, SlaveElem>;
@@ -88,8 +106,10 @@ namespace moonolith {
             auto &m_m = master.collection();
             auto &m_s = slave.collection();
 
+            const auto &dof_object_s = m_s.dof_map().dof_object(slave.element_handle());
+
             auto &dof_m = m_m.dof_map().dofs(master.element_handle());
-            auto &dof_s = m_s.dof_map().dofs(slave.element_handle());
+            auto &dof_s = dof_object_s.dofs;
 
             make(m_m, e_m, master_elem);
             make(m_s, e_s, slave_elem);
@@ -101,11 +121,26 @@ namespace moonolith {
                 const auto &D_e = algo.mass_matrix();
                 const auto &Q_e = algo.transformation();
                 const auto &g_e = algo.gap_vector();
+                const auto &n_e = algo.normal_vector();
 
                 buffers.B.insert(dof_s, dof_m, B_e);
                 buffers.D.insert(dof_s, dof_s, D_e);
                 buffers.Q.insert(dof_s, dof_s, Q_e);
-                // buffers.gap.insert(dof_s, g_e);
+
+                // //area of intersection
+                buffers.area.insert(dof_object_s.element_dof, D_e.sum());
+
+                // //gap and normal
+                buffers.gap.insert(dof_s, g_e);
+                buffers.normal.insert_tensor_product_idx(dof_s, slave_elem->codim(), n_e);
+
+                auto master_tag = master.tag();
+                auto slave_tag  = slave.tag();      
+
+                if(is_glue_ && (*is_glue_)(master_tag, slave_tag)) {
+                    buffers.is_glue.insert(dof_s, 1.0);
+                }
+
                 return true;
             } else {
                 return false;
@@ -153,15 +188,51 @@ namespace moonolith {
         using SlaveElem         = moonolith::Elem<T, CoDim-1,  CoDim>;
     
         ParContact(Communicator &comm) : comm(comm), buffers(comm), local_assembler(buffers) {}
+
+        void post_process(const SpaceT &space)
+        {
+            const std::size_t n_elems = space.mesh().n_elements();
+
+            space.mesh().measure(buffers.complete_area);
+            buffers.area.finalize(n_elems);
+
+            buffers.is_complete.resize(n_elems);
+            std::fill(buffers.is_complete.begin(), buffers.is_complete.end(), false);
+
+            std::size_t offset = space.mesh().local_element_offset();
+
+            for(auto it = buffers.area.m_matrix.iter(); it; ++it) {
+                const std::size_t idx = it.row() - offset;
+                assert(idx < n_elems);
+
+                const T true_area     = buffers.complete_area[idx];
+                const T computed_area = *it;
+                const T ratio = std::abs((computed_area - true_area)/true_area);
+
+                logger() << true_area << ", " << computed_area << ", " << ratio << std::endl;
+               
+                buffers.is_complete[idx] = approxeq(ratio, 0.0, 1e-2);
+            }
+
+            // print(buffers.is_complete, std::cout);
+        }
+
+        void clear()
+        {
+            buffers.clear();
+            local_assembler.clear();
+        }
         
         bool assemble(
             const std::vector<std::pair<int, int>> &tags,
             const SpaceT &space,
-            const std::shared_ptr<moonolith::SearchRadius<double>> search_radius,
+            const std::shared_ptr<moonolith::SearchRadius<T>> search_radius,
             const std::shared_ptr<IsGlue> &is_glue = nullptr
             )
         {
-            double elapsed = MPI_Wtime();
+            T elapsed = MPI_Wtime();
+
+            clear();
 
             SingleSpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>(comm));
 
@@ -177,8 +248,6 @@ namespace moonolith {
             ////////////////////////////////////////////////////
             /////////////////// pair-wise method ///////////////////////
             elapsed = MPI_Wtime();
-
-            local_assembler.clear();
             local_assembler.set_is_glue(is_glue);
             
             algo.compute([&](const ElemAdapter &master, const ElemAdapter &slave) -> bool {
@@ -189,16 +258,19 @@ namespace moonolith {
                 return false;
             });
 
-            double meas = local_assembler.algo.projection_measure();
+            post_process(space);
+
+            T meas = local_assembler.algo.projection_measure();
 
             comm.all_reduce(&meas, 1, MPISum());
 
-            double sum_mat_B = buffers.B.m_matrix.sum();
-            double sum_mat_D = buffers.D.m_matrix.sum();
+            T sum_mat_B = buffers.B.m_matrix.sum();
+            T sum_mat_D = buffers.D.m_matrix.sum();
+            T sum_mat_Q = buffers.Q.m_matrix.sum();
 
             elapsed = MPI_Wtime() - elapsed;
             logger() << "time ParContact::assemble: " << elapsed  << std::endl;
-            logger() << "meas: " << meas << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+            logger() << "meas: " << meas << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << " sum(Q): " << sum_mat_Q << std::endl;
             return meas > 0.0;
         }
 

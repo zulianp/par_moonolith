@@ -7,6 +7,22 @@
 
 namespace moonolith {
 
+
+    template<typename T, int Dim, std::size_t Size>
+    inline T approx_hexahedron_volume(const std::array<Vector<T, Dim>, Size> &points)
+    {
+        static_assert(Size >= 8, "must be a hexahedron");
+        Vector<T, Dim> u = points[1] - points[0];
+        T l1 = length(u);
+
+        u = points[3] - points[0];
+        T l2 = length(u);
+
+        u = points[4] - points[0];
+        T l3 = length(u);
+        return l1*l2*l3;
+    }
+
     template<typename T, int Order_, int CoDim_ = 3>
     class Hexahedron : public Elem<T, 3, CoDim_> {};
 
@@ -58,12 +74,12 @@ namespace moonolith {
 
     public:
 
-        T fun(const Integer i, const Point &p) override
+        T fun(const Integer i, const Point &p) const override
         {
             return fun_.f[i](p);
         }
 
-        void grad(const Integer i, const Point &p, Vector &g) override
+        void grad(const Integer i, const Point &p, Vector &g) const override
         {
             grad_.f[i](p, g);
         }
@@ -73,13 +89,13 @@ namespace moonolith {
            std::fill(std::begin(H), std::end(H), 0.0);
        }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
             (void)p;
             affine_approx_jacobian(J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
         {
             Affine<Hexahedron<T, 1, CoDim>>::jacobian(points_, {0, 1, 3, 4}, J);
         }
@@ -94,7 +110,7 @@ namespace moonolith {
             return nodes_[i];
         }
 
-        void point(const Point &p, CoPoint &q) override
+        void point(const Point &p, CoPoint &q) const override
         {
             Affine<Hexahedron>::point(points_, {0, 1, 3, 4}, p, q);
         }
@@ -135,6 +151,16 @@ namespace moonolith {
         }
 
         inline bool is_simplex() const override { return false; }
+
+        inline T approx_measure() const override
+        {
+            return approx_hexahedron_volume(points_);
+        }
+
+        inline T measure() const override
+        {
+            return approx_hexahedron_volume(points_);
+        }
 
     private:
         // bool is_affine_;
@@ -317,12 +343,12 @@ namespace moonolith {
 
     public:
 
-        T fun(const Integer i, const Point &p) override
+        T fun(const Integer i, const Point &p) const override
         {
             return fun_.f[i](p);
         }
 
-        void grad(const Integer i, const Point &p, Vector &g) override
+        void grad(const Integer i, const Point &p, Vector &g) const override
         {
             grad_.f[i](p, g);
         }
@@ -332,13 +358,13 @@ namespace moonolith {
            std::fill(std::begin(H), std::end(H), 0.0);
        }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
             (void)p;
             affine_approx_jacobian(J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
         {
             Affine<Hexahedron>::jacobian(*this, {0, 1, 3, 4}, J);
         }
@@ -353,7 +379,7 @@ namespace moonolith {
             return nodes_[i];
         }
 
-        void point(const Point &p, CoPoint &q) override
+        void point(const Point &p, CoPoint &q) const override
         {
             IsoParametric<Hexahedron>::point(*this, p, q);
         }
@@ -383,6 +409,26 @@ namespace moonolith {
         }
 
         inline bool is_simplex() const override { return false; }
+
+        inline T approx_measure() const override
+        {
+            if(is_affine()) {
+                return approx_hexahedron_volume(nodes_);
+            } else {
+                assert(false);
+            }
+        }
+
+        inline T measure() const override
+        {
+           if(is_affine()) {
+               return approx_hexahedron_volume(nodes_);
+           } else {
+               Quadrature<T, Dim> q;
+               Gauss::Hex::get(1, q);
+               return IsoParametric<Hexahedron>::measure(*this, q);
+           }
+        }
 
     private:
         bool is_affine_;
@@ -850,12 +896,12 @@ namespace moonolith {
 
     public:
 
-        T fun(const Integer i, const Point &p) override
+        T fun(const Integer i, const Point &p) const override
         {
             return fun_.f[i](p);
         }
 
-        void grad(const Integer i, const Point &p, Vector &g) override
+        void grad(const Integer i, const Point &p, Vector &g) const override
         {
             grad_.f[i](p, g);
         }
@@ -865,13 +911,13 @@ namespace moonolith {
            std::fill(std::begin(H), std::end(H), 0.0);
        }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
             (void)p;
             affine_approx_jacobian(J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
         {
             Affine<Hexahedron>::jacobian(*this, {0, 1, 3, 4}, J);
         }
@@ -886,7 +932,7 @@ namespace moonolith {
             return nodes_[i];
         }
 
-        void point(const Point &p, CoPoint &q) override
+        void point(const Point &p, CoPoint &q) const override
         {
             IsoParametric<Hexahedron>::point(*this, p, q);
         }
@@ -916,6 +962,26 @@ namespace moonolith {
         }
 
         inline bool is_simplex() const override { return false; }
+
+        inline T approx_measure() const override
+        {
+            if(is_affine()) {
+                return approx_hexahedron_volume(nodes_);
+            } else {
+                assert(false);
+            }
+        }
+
+        inline T measure() const override
+        {
+            if(is_affine()) {
+                return approx_hexahedron_volume(nodes_);
+            } else {
+                Quadrature<T, Dim> q;
+                Gauss::Hex::get(2, q);
+                return IsoParametric<Hexahedron>::measure(*this, q);
+            }
+        }
 
     private:
         bool is_affine_;

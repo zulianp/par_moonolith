@@ -2,6 +2,7 @@
 #define MOONOLITH_ELEM_QUAD_HPP
 
 #include "moonolith_elem.hpp"
+#include "moonolith_gauss_quadrature_rule.hpp"
 
 namespace moonolith {
 
@@ -55,12 +56,12 @@ namespace moonolith {
 
     public:
 
-        T fun(const Integer i, const Point &p) override
+        T fun(const Integer i, const Point &p) const override
         {
             return fun_.f[i](p);
         }
 
-        void grad(const Integer i, const Point &p, Vector &g) override
+        void grad(const Integer i, const Point &p, Vector &g) const override
         {
             grad_.f[i](p, g);
         }
@@ -71,13 +72,13 @@ namespace moonolith {
             assert(false);
         }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
             (void)p;
             affine_approx_jacobian(J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
         {
            const auto &p0 = points_[0];
 
@@ -98,7 +99,7 @@ namespace moonolith {
             return nodes_[i];
         }
 
-        void point(const Point &p, CoPoint &q) override
+        void point(const Point &p, CoPoint &q) const override
         {
             Affine<Quad>::point(points_, {0, 1, 3}, p, q);
         }
@@ -140,6 +141,11 @@ namespace moonolith {
         }
 
         inline bool is_simplex() const override { return false; }
+
+        inline T measure() const override
+        {
+            return trapezoid_area(points_[0], points_[1], points_[3]);
+        }
 
     private:
         std::array<CoPoint, NNodes> nodes_;
@@ -294,12 +300,12 @@ namespace moonolith {
 
     public:
 
-        T fun(const Integer i, const Point &p) override
+        T fun(const Integer i, const Point &p) const override
         {
             return fun_.f[i](p);
         }
 
-        void grad(const Integer i, const Point &p, Vector &g) override
+        void grad(const Integer i, const Point &p, Vector &g) const override
         {
             grad_.f[i](p, g);
         }
@@ -310,13 +316,17 @@ namespace moonolith {
         }
 
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
-            (void)p;
-            affine_approx_jacobian(J);
+            if(is_affine()) {
+                affine_approx_jacobian(J);
+                return;
+            }
+
+            IsoParametric<Quad>::jacobian(*this, p, J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
         {
            const auto &p0 = node(0);
 
@@ -337,7 +347,7 @@ namespace moonolith {
             return nodes_[i];
         }
 
-        void point(const Point &p, CoPoint &q) override
+        void point(const Point &p, CoPoint &q) const override
         {
             IsoParametric<Quad>::point(*this, p, q);
         }
@@ -365,6 +375,22 @@ namespace moonolith {
         }
 
         inline bool is_simplex() const override { return false; }
+
+        inline T measure() const override
+        {
+            if(is_affine()) {
+                return trapezoid_area(nodes_[0], nodes_[1], nodes_[3]);
+            } else {
+                Quadrature<T, Dim> q;
+                Gauss::Quad::get(1, q);
+                return IsoParametric<Quad>::measure(*this, q);
+            }
+        }
+
+        inline T approx_measure() const override
+        {
+            return trapezoid_area(nodes_[0], nodes_[1], nodes_[3]);
+        }
 
     private:
         std::array<CoPoint, 4> nodes_;
@@ -628,12 +654,12 @@ namespace moonolith {
 
     public:
 
-        T fun(const Integer i, const Point &p) override
+        T fun(const Integer i, const Point &p) const override
         {
             return fun_.f[i](p);
         }
 
-        void grad(const Integer i, const Point &p, Vector &g) override
+        void grad(const Integer i, const Point &p, Vector &g) const override
         {
             grad_.f[i](p, g);
         }
@@ -643,7 +669,7 @@ namespace moonolith {
             hessian_.f[i](p, H);
         }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
             if(is_affine()) {
                 affine_approx_jacobian(J);
@@ -653,7 +679,7 @@ namespace moonolith {
             IsoParametric<Quad>::jacobian(*this, p, J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
         {
            const auto &p0 = node(0);
 
@@ -674,7 +700,7 @@ namespace moonolith {
             return nodes_[i];
         }
 
-        void point(const Point &p, CoPoint &q) override
+        void point(const Point &p, CoPoint &q) const override
         {
             IsoParametric<Quad>::point(*this, p, q);
         }
@@ -703,6 +729,34 @@ namespace moonolith {
         }
 
         inline bool is_simplex() const override { return false; }
+
+
+        inline T measure() const override
+        {
+            if(is_affine()) {
+                return trapezoid_area(nodes_[0], nodes_[1], nodes_[3]);
+            } else {
+                Quadrature<T, Dim> q;
+                Gauss::Quad::get(2, q);
+                return IsoParametric<Quad>::measure(*this, q);
+            }
+        }
+
+        inline T approx_measure() const override
+        {
+            if(is_affine()) {
+                return trapezoid_area(nodes_[0], nodes_[1], nodes_[3]);
+            } else {
+                Polygon<T, CoDim> poly(false);
+                poly.resize(8);
+
+                for(int i = 0; i < NNodes; ++i) {
+                    poly[i] = nodes_[i];
+                }
+
+                return poly.area();
+            }
+        }
 
     private:
         bool is_affine_;

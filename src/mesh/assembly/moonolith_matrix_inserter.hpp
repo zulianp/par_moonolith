@@ -15,6 +15,8 @@ namespace moonolith {
     template<typename T>
     class MatrixInserter {
     public:
+      virtual ~MatrixInserter() {}
+
         MatrixInserter(const Communicator &comm, const bool use_add = true) :
           comm(comm),
           m_matrix(comm),
@@ -355,7 +357,7 @@ namespace moonolith {
 
         //////////////////////////////////////////////////////
 
-        template<typename IDX, class ElementMatrix>
+       template<typename IDX, class ElementMatrix>
        void insert(
            const moonolith::Storage<IDX> &rows,
            const moonolith::Storage<IDX> &cols,
@@ -626,6 +628,12 @@ namespace moonolith {
         //         }
         //     }
         // }
+
+       void clear()
+       {
+          m_matrix.clear();
+          //TODO
+       }
 
         moonolith::Communicator comm;
         moonolith::SparseMatrix<T> m_matrix;

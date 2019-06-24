@@ -16,6 +16,7 @@
 #include "moonolith_gauss_quadrature_rule.hpp"
 #include "moonolith_dual_elem_checker.hpp"
 #include "moonolith_contact.hpp"
+#include "moonolith_par_contact.hpp"
 
 #include <iostream>
 
@@ -227,10 +228,10 @@ namespace moonolith {
 			e.node(i).y = ref_nodes[i].y;
 		}
 
-		e.node(0).z = 1.0; 
-		e.node(1).z = 3.0; 
-		e.node(2).z = 1.0; 
-		e.node(3).z = 3.0; 
+		e.node(0).z = 1.0;
+		e.node(1).z = 3.0;
+		e.node(2).z = 1.0;
+		e.node(3).z = 3.0;
 
 		// e.set_affine(true);
 		ElemShape<E> shape(e, 1e-10, 100, 1e-6, false);
@@ -268,12 +269,12 @@ namespace moonolith {
 			e.node(i).y = ref_nodes[i].y;
 		}
 
-		e.node(0).z = 1.0; 
-		e.node(1).z = 3.0; 
-		e.node(2).z = 1.0; 
-		e.node(3).z = 2.0; 
-		e.node(4).z = 2.0; 
-		e.node(5).z = 2.0; 
+		e.node(0).z = 1.0;
+		e.node(1).z = 3.0;
+		e.node(2).z = 1.0;
+		e.node(3).z = 2.0;
+		e.node(4).z = 2.0;
+		e.node(5).z = 2.0;
 
 		// e.set_affine(false);
 		ElemShape<E> shape(e, 1e-10, 100, 1e-6, false);
@@ -316,12 +317,12 @@ namespace moonolith {
 			e.node(i).y = ref_nodes[i].y * 2.0;
 		}
 
-		e.node(0).z = 1.0; 
-		e.node(1).z = 3.0; 
-		e.node(2).z = 1.0; 
-		e.node(3).z = 2.0; 
-		e.node(4).z = 2.0; 
-		e.node(5).z = 2.0; 
+		e.node(0).z = 1.0;
+		e.node(1).z = 3.0;
+		e.node(2).z = 1.0;
+		e.node(3).z = 2.0;
+		e.node(4).z = 2.0;
+		e.node(5).z = 2.0;
 
 		// e.set_affine(false);
 		ElemShape<E> shape(e, 1e-10, 100, 1e-6, false);
@@ -340,7 +341,7 @@ namespace moonolith {
 
 		using MasterElem = moonolith::Quad<double, 2>;
 		using SlaveElem  = moonolith::Triangle<double, 2>;
-		
+
 
 		//dummy quad rule
 		Quadrature2<double> q_rule;
@@ -353,7 +354,7 @@ namespace moonolith {
 
 		master.make_reference();
 		slave.make_reference();
-		
+
 		L2Transfer<MasterElem, SlaveElem> algo;
 
 		//always initialize both rules
@@ -362,7 +363,7 @@ namespace moonolith {
 
 		if(!algo.assemble(master, slave)) {
 		    assert(false);
-		} 
+		}
 
 		algo.mass_matrix().describe(logger());
 
@@ -387,13 +388,13 @@ namespace moonolith {
 
 		master.make_reference();
 		slave.make_reference();
-		
+
 		L2Transfer<MasterElem, SlaveElem> algo;
 		algo.set_quadrature(q_rule);
 
 		if(!algo.assemble(master, slave)) {
 		    assert(false);
-		} 
+		}
 
 		// algo.describe(logger());
 		// algo.mass_matrix().describe(logger());
@@ -420,13 +421,13 @@ namespace moonolith {
 		slave.make_reference();
 
 		// master.set_affine(false);
-		
+
 		L2Transfer<MasterElem, SlaveElem> algo;
 		algo.set_quadrature(q_rule);
 
 		if(!algo.assemble(master, slave)) {
 		    assert(false);
-		} 
+		}
 
 		// algo.describe(logger());
 		// algo.mass_matrix().describe(logger());
@@ -454,13 +455,13 @@ namespace moonolith {
 		slave.make_reference();
 
 		// master.set_affine(false);
-		
+
 		L2Transfer<MasterElem, SlaveElem> algo;
 		algo.set_quadrature(q_rule);
 
 		if(!algo.assemble(master, slave)) {
 		    assert(false);
-		} 
+		}
 
 		// algo.describe(logger());
 		// algo.mass_matrix().describe(logger());
@@ -490,13 +491,13 @@ namespace moonolith {
 		slave.make_reference();
 
 		// master.set_affine(false);
-		
+
 		L2Transfer<PolymorphicElemMaster, PolymorphicElemSlave> algo;
 		algo.set_quadrature(q_rule);
 
 		if(!algo.assemble(master, slave)) {
 		    assert(false);
-		} 
+		}
 
 		// algo.describe(logger());
 		// algo.mass_matrix().describe(logger());
@@ -526,13 +527,13 @@ namespace moonolith {
 		slave.make_reference();
 
 		// master.set_affine(false);
-		
+
 		L2Transfer<PolymorphicElemMaster, PolymorphicElemSlave> algo;
 		algo.set_quadrature(q_rule);
 
 		if(!algo.assemble(master, slave)) {
 		    assert(false);
-		} 
+		}
 
 		// algo.describe(logger());
 		// algo.mass_matrix().describe(logger());
@@ -559,13 +560,13 @@ namespace moonolith {
 		slave.make_reference();
 
 		master.set_affine(false);
-		
+
 		L2Transfer<MasterElem, SlaveElem> algo;
 		algo.set_quadrature(q_rule);
 
 		if(!algo.assemble(master, slave)) {
 		    assert(false);
-		} 
+		}
 
 		// algo.describe(logger());
 		// algo.mass_matrix().describe(logger());
@@ -592,13 +593,13 @@ namespace moonolith {
 		slave.make_reference();
 
 		// master.set_affine(false);
-		
+
 		L2Transfer<MasterElem, SlaveElem> algo;
 		algo.set_quadrature(q_rule);
 
 		if(!algo.assemble(master, slave)) {
 		    assert(false);
-		} 
+		}
 
 		// algo.describe(logger());
 		// algo.mass_matrix().describe(logger());
@@ -625,13 +626,13 @@ namespace moonolith {
 		slave.make_reference();
 
 		// master.set_affine(false);
-		
+
 		L2Transfer<MasterElem, SlaveElem> algo;
 		algo.set_quadrature(q_rule);
 
 		if(!algo.assemble(master, slave)) {
 		    assert(false);
-		} 
+		}
 
 		// algo.describe(logger());
 		// algo.mass_matrix().describe(logger());
@@ -659,13 +660,13 @@ namespace moonolith {
 		slave.make_reference();
 
 		master.set_affine(false);
-		
+
 		L2Transfer<PolymorphicElem, PolymorphicElem> algo;
 		algo.set_quadrature(q_rule);
 
 		if(!algo.assemble(master, slave)) {
 		    assert(false);
-		} 
+		}
 
 		// algo.describe(logger());
 		// algo.mass_matrix().describe(logger());
@@ -688,7 +689,7 @@ namespace moonolith {
 
 	    master.make_reference();
 	    slave.make_reference();
-	    
+
 	    ContactMortar<MasterElem, SlaveElem> algo;
 
 	    //always initialize both rules
@@ -697,13 +698,13 @@ namespace moonolith {
 
 	    if(algo.assemble(master, slave)) {
 	        assert(false);
-	    } 
+	    }
 
 	    slave.set_affine(false);
 
 	    if(algo.assemble(master, slave)) {
 	        assert(false);
-	    } 
+	    }
 
 	    invert_orientation(slave);
 
@@ -711,15 +712,15 @@ namespace moonolith {
 
 	    if(!algo.assemble(master, slave)) {
 	        assert(false);
-	    } 
+	    }
 	    assert(approxeq(0.5, algo.projection_measure(), 1e-5));
 
 	    slave.set_affine(false);
-	    
+
 	    algo.clear();
 	    if(!algo.assemble(master, slave)) {
 	        assert(false);
-	    } 
+	    }
 
 	    assert(approxeq(0.5, algo.projection_measure(), 1e-5));
 	    // algo.describe(logger());
@@ -742,7 +743,7 @@ namespace moonolith {
 
 	    master.make_reference();
 	    slave.make_reference();
-	    
+
 	    ContactMortar<PolymorphicElem, PolymorphicElem> algo;
 
 	    //always initialize both rules
@@ -751,13 +752,13 @@ namespace moonolith {
 
 	    if(algo.assemble(master, slave)) {
 	        assert(false);
-	    } 
+	    }
 
 	    slave.set_affine(false);
 
 	    if(algo.assemble(master, slave)) {
 	        assert(false);
-	    } 
+	    }
 
 	    invert_orientation(slave);
 
@@ -765,44 +766,123 @@ namespace moonolith {
 
 	    if(!algo.assemble(master, slave)) {
 	        assert(false);
-	    } 
+	    }
 	    assert(approxeq(0.5, algo.projection_measure(), 1e-5));
 
 	    slave.set_affine(false);
-	    
+
 	    algo.clear();
 	    if(!algo.assemble(master, slave)) {
 	        assert(false);
-	    } 
+	    }
 
 	    assert(approxeq(0.5, algo.projection_measure(), 1e-5));
 	    // algo.describe(logger());
 	}
-	
+
+	void par_contact_test()
+	{
+		Communicator comm;
+
+		auto mesh = std::make_shared<Mesh<double, 2>>(comm);
+
+		FunctionSpace<Mesh<double, 2>> space(mesh);
+
+		if(comm.is_root()) {
+		    ///////////////////////////////////////////////////
+
+		    mesh->resize(2, 5);
+
+		    //// MASTER ////
+
+		    mesh->point(0) = {0.0, 0.0};
+		    mesh->point(1) = {1.0, 0.0};
+
+		    auto &e_m = mesh->elem(0);
+
+		    e_m.type = EDGE2;
+		    e_m.block = 1;
+		    e_m.global_idx = 0;
+		    e_m.nodes = {0, 1};
+		    e_m.is_affine = true;
+
+		    //// SLAVE ////
+		    mesh->point(2)  = {1.0, 0.1};
+		    mesh->point(3)  = {0.0, 0.1};
+		    mesh->point(4)  = {0.5, 0.1};
+
+		    auto &e_s = mesh->elem(1);
+
+		    e_s.type = EDGE3;
+		    e_s.block = 0;
+		    e_s.global_idx = 1;
+		    e_s.nodes = {2, 3, 4};
+		    e_s.is_affine = true;
+
+		    //// DOFMAP ////
+
+		    space.dof_map().resize(2);
+
+		    auto &dof_m = space.dof_map().dof_object(0);
+		    dof_m.block = 1;
+		    dof_m.global_idx = 1;
+		    dof_m.element_dof = 1;
+		    dof_m.dofs = { 0, 1 };
+		    dof_m.type = EDGE2;
+
+		    ///////////////////////////////////////////////////
+
+		    auto &dof_s = space.dof_map().dof_object(1);
+		    dof_s.block = 0;
+		    dof_s.global_idx = 1;
+		    dof_s.element_dof = 1;
+		    dof_s.dofs = { 2, 3, 4};
+		    dof_s.type = EDGE3;
+
+		    ///////////////////////////////////////////////////
+		}
+
+        mesh->finalize();
+
+		MatlabScripter script;
+		script.close_all();
+		mesh->draw(script);
+		script.save("mesh_contact.m");
+
+		ParContact<double, 2> par_contact(comm);
+		par_contact.assemble(
+			{{1, 0}},
+			space,
+			std::make_shared<moonolith::SearchRadius<double>>(0.2),
+			nullptr
+		);
+	}
+
 	void run_mesh_test()
 	{
 		std::cout << "running mesh_test" << std::endl;
-		test_affine_trafo_2();
-		test_affine_trafo_3();
-		test_affine_trafo_43();
-		test_triangulate();
-		test_fe();
-		test_elem_shape_simple();
-		test_elem_shape();
-		test_elem_shape_difficult();
-		test_l2_transfer_2();
-		test_l2_transfer_3();
-		test_l2_transfer_vol2surf2();
-		test_l2_transfer_vol2surf3();
-		test_l2_transfer_hex_to_tet();
-		test_l2_transfer_polymorphic();
-		test_l2_transfer_vol2surf2_polymorphic();
-		test_l2_transfer_vol2surf3_polymorphic();
-		test_l2_transfer_p0();
-		test_l2_transfer_p0_2D();
-		test_dual_fe();
-		contact_test();
-		contact_polymorphic_test();
+		// test_affine_trafo_2();
+		// test_affine_trafo_3();
+		// test_affine_trafo_43();
+		// test_triangulate();
+		// test_fe();
+		// test_elem_shape_simple();
+		// test_elem_shape();
+		// test_elem_shape_difficult();
+		// test_l2_transfer_2();
+		// test_l2_transfer_3();
+		// test_l2_transfer_vol2surf2();
+		// test_l2_transfer_vol2surf3();
+		// test_l2_transfer_hex_to_tet();
+		// test_l2_transfer_polymorphic();
+		// test_l2_transfer_vol2surf2_polymorphic();
+		// test_l2_transfer_vol2surf3_polymorphic();
+		// test_l2_transfer_p0();
+		// test_l2_transfer_p0_2D();
+		// test_dual_fe();
+		// contact_test();
+		// contact_polymorphic_test();
+		par_contact_test();
 	}
 
 }

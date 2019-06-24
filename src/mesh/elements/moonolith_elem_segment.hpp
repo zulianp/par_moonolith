@@ -2,6 +2,7 @@
 #define MOONOLITH_ELEM_SEGMENT_HPP
 
 #include "moonolith_elem.hpp"
+#include "moonolith_gauss_quadrature_rule.hpp"
 
 namespace moonolith {
 
@@ -53,7 +54,7 @@ namespace moonolith {
 
     public:
 
-        T fun(const Integer i, const Point &p) override
+        T fun(const Integer i, const Point &p) const override
         {
             return fun_.f[i](p);
         }
@@ -63,18 +64,18 @@ namespace moonolith {
             std::fill(std::begin(H), std::end(H), 0.0);
         }
 
-        void grad(const Integer i, const Point &p, Vector &g) override
+        void grad(const Integer i, const Point &p, Vector &g) const override
         {
             grad_.f[i](p, g);
         }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
             (void)p;
             affine_approx_jacobian(J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
         {
             Affine<Segment>::jacobian(points_, J);
         }
@@ -89,7 +90,7 @@ namespace moonolith {
             return nodes_[i];
         }
 
-        void point(const Point &p, CoPoint &q) override
+        void point(const Point &p, CoPoint &q) const override
         {
             Affine<Segment>::point(points_, p, q);
         }
@@ -129,6 +130,11 @@ namespace moonolith {
         inline ElemType type() const override
         {
             return EDGE1;
+        }
+
+        inline T measure() const override
+        {
+            return distance(points_[0], points_[1]);
         }
 
     private:
@@ -223,7 +229,7 @@ namespace moonolith {
 
     public:
 
-        T fun(const Integer i, const Point &p) override
+        T fun(const Integer i, const Point &p) const override
         {
             return fun_.f[i](p);
         }
@@ -233,18 +239,18 @@ namespace moonolith {
             std::fill(std::begin(H), std::end(H), 0.0);
         }
 
-        void grad(const Integer i, const Point &p, Vector &g) override
+        void grad(const Integer i, const Point &p, Vector &g) const override
         {
             grad_.f[i](p, g);
         }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
             (void)p;
             affine_approx_jacobian(J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
         {
             Affine<Segment>::jacobian(*this, J);
         }
@@ -259,7 +265,7 @@ namespace moonolith {
             return nodes_[i];
         }
 
-        void point(const Point &p, CoPoint &q) override
+        void point(const Point &p, CoPoint &q) const override
         {
             IsoParametric<Segment>::point(*this, p, q);
         }
@@ -283,6 +289,11 @@ namespace moonolith {
         inline ElemType type() const override
         {
             return EDGE2;
+        }
+
+        inline T measure() const override
+        {
+            return distance(nodes_[0], nodes_[1]);
         }
 
     private:
@@ -407,12 +418,12 @@ namespace moonolith {
 
     public:
 
-        T fun(const Integer i, const Point &p) override
+        T fun(const Integer i, const Point &p) const override
         {
             return fun_.f[i](p);
         }
 
-        void grad(const Integer i, const Point &p, Vector &g) override
+        void grad(const Integer i, const Point &p, Vector &g) const override
         {
             grad_.f[i](p, g);
         }
@@ -422,13 +433,13 @@ namespace moonolith {
             hessian_.f[i](p, H);
         }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
             (void)p;
             affine_approx_jacobian(J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
         {
             Affine<Segment>::jacobian(*this, J);
         }
@@ -443,7 +454,7 @@ namespace moonolith {
             return nodes_[i];
         }
 
-        void point(const Point &p, CoPoint &q) override
+        void point(const Point &p, CoPoint &q) const override
         {
             IsoParametric<Segment>::point(*this, p, q);
         }
@@ -471,6 +482,25 @@ namespace moonolith {
         inline ElemType type() const override
         {
             return EDGE3;
+        }
+
+        inline T measure() const override
+        {
+            if(is_affine()) {
+                return distance(nodes_[0], nodes_[1]);
+            } else {
+                Quadrature<T, Dim> q;
+                Gauss::get(1, q);
+                return IsoParametric<Segment>::measure(*this, q);
+            }
+        }
+
+        inline T approx_measure() const override { 
+            if(is_affine()) {
+                return distance(nodes_[0], nodes_[1]);
+            } else {
+                return distance(nodes_[0], nodes_[2]) + distance(nodes_[1], nodes_[2]);
+            }
         }
 
     private:

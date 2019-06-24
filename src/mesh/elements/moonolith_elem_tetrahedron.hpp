@@ -3,6 +3,7 @@
 
 #include "moonolith_elem.hpp"
 #include "moonolith_convex_decomposition.hpp"
+#include "moonolith_gauss_quadrature_rule.hpp"
 
 namespace moonolith {
 
@@ -57,12 +58,12 @@ namespace moonolith {
 
     public:
 
-        T fun(const Integer i, const Point &p) override
+        T fun(const Integer i, const Point &p) const override
         {
             return fun_.f[i](p);
         }
 
-        void grad(const Integer i, const Point &p, Vector &g) override
+        void grad(const Integer i, const Point &p, Vector &g) const override
         {
             grad_.f[i](p, g);
         }
@@ -72,13 +73,13 @@ namespace moonolith {
            std::fill(std::begin(H), std::end(H), 0.0);
        }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
             (void)p;
             affine_approx_jacobian(J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
         {
             Affine<Tetrahedron>::jacobian(points_, J);
         }
@@ -93,7 +94,7 @@ namespace moonolith {
             return nodes_[i];
         }
 
-        void point(const Point &p, CoPoint &q) override
+        void point(const Point &p, CoPoint &q) const override
         {
             Affine<Tetrahedron>::point(points_, p, q);
         }
@@ -129,6 +130,16 @@ namespace moonolith {
         inline ElemType type() const override
         {
             return TET1;
+        }
+
+        inline T approx_measure() const override
+        {
+            return tetrahedron_volume(points_[0], points_[1], points_[2], points_[3]);
+        }
+
+        inline T measure() const override
+        {
+            return tetrahedron_volume(points_[0], points_[1], points_[2], points_[3]);
         }
 
     private:
@@ -264,12 +275,12 @@ namespace moonolith {
 
     public:
 
-        T fun(const Integer i, const Point &p) override
+        T fun(const Integer i, const Point &p) const override
         {
             return fun_.f[i](p);
         }
 
-        void grad(const Integer i, const Point &p, Vector &g) override
+        void grad(const Integer i, const Point &p, Vector &g) const override
         {
             grad_.f[i](p, g);
         }
@@ -279,13 +290,13 @@ namespace moonolith {
            std::fill(std::begin(H), std::end(H), 0.0);
        }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
             (void)p;
             affine_approx_jacobian(J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
         {
             Affine<Tetrahedron>::jacobian(*this, J);
         }
@@ -300,7 +311,7 @@ namespace moonolith {
             return nodes_[i];
         }
 
-        void point(const Point &p, CoPoint &q) override
+        void point(const Point &p, CoPoint &q) const override
         {
             IsoParametric<Tetrahedron>::point(*this, p, q);
         }
@@ -323,6 +334,12 @@ namespace moonolith {
         inline ElemType type() const override
         {
             return TET4;
+        }
+
+
+        inline T measure() const override
+        {
+            return tetrahedron_volume(nodes_[0], nodes_[1], nodes_[2], nodes_[3]);
         }
 
     private:
@@ -566,12 +583,12 @@ namespace moonolith {
 
     public:
 
-        T fun(const Integer i, const Point &p) override
+        T fun(const Integer i, const Point &p) const override
         {
             return fun_.f[i](p);
         }
 
-        void grad(const Integer i, const Point &p, Vector &g) override
+        void grad(const Integer i, const Point &p, Vector &g) const override
         {
             grad_.f[i](p, g);
         }
@@ -581,13 +598,13 @@ namespace moonolith {
            std::fill(std::begin(H), std::end(H), 0.0);
        }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
             (void)p;
             affine_approx_jacobian(J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
         {
             Affine<Tetrahedron>::jacobian(*this, J);
         }
@@ -602,7 +619,7 @@ namespace moonolith {
             return nodes_[i];
         }
 
-        void point(const Point &p, CoPoint &q) override
+        void point(const Point &p, CoPoint &q) const override
         {
             IsoParametric<Tetrahedron>::point(*this, p, q);
         }
@@ -630,6 +647,25 @@ namespace moonolith {
         inline ElemType type() const override
         {
             return TET10;
+        }
+
+        inline T approx_measure() const override
+        {
+            assert(false);
+            return tetrahedron_volume(nodes_[0], nodes_[1], nodes_[2], nodes_[3]);
+        }
+
+        inline T measure() const override
+        {
+            if(is_affine()) {
+                return tetrahedron_volume(nodes_[0], nodes_[1], nodes_[2], nodes_[3]);
+            } else {
+                Quadrature<T, Dim> q;
+                Gauss::get(2, q);
+                return IsoParametric<Tetrahedron>::measure(*this, q);
+            }
+
+            assert(false);
         }
 
     private:

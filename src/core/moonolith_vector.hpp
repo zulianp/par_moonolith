@@ -39,6 +39,16 @@ namespace moonolith {
 			return values_[i];
 		}
 
+		T operator()(const int i) const
+		{
+			return (*this)[i];
+		}
+
+		T &operator()(const int i)
+		{
+			return (*this)[i];
+		}
+
 		inline friend T dot(const Vector &left, const Vector &right)
 		{
 			T ret = 0.0;
@@ -215,6 +225,16 @@ namespace moonolith {
 			return x;
 		}
 
+		T operator()(const int i) const
+		{
+			return (*this)[i];
+		}
+
+		T &operator()(const int i)
+		{
+			return (*this)[i];
+		}
+
 		inline friend T dot(const Vector &left, const Vector &right)
 		{
 			return left.x * right.x;
@@ -324,6 +344,16 @@ namespace moonolith {
 			static T null_object = 0;
 			switch(i) { case 0: {return x;} case 1: {return y;} default: {assert(false);} }
 			return null_object;
+		}
+
+		T operator()(const int i) const
+		{
+			return (*this)[i];
+		}
+
+		T &operator()(const int i)
+		{
+			return (*this)[i];
 		}
 
 		inline friend T dot(const Vector &left, const Vector &right)
@@ -440,6 +470,16 @@ namespace moonolith {
 			static T null_object = 0;
 			switch(i) { case 0: {return x;} case 1: {return y;} case 2: {return z;} default: {assert(false);} }
 			return null_object;
+		}
+
+		T operator()(const int i) const
+		{
+			return (*this)[i];
+		}
+
+		T &operator()(const int i)
+		{
+			return (*this)[i];
 		}
 
 		inline friend T dot(const Vector &left, const Vector &right)
@@ -572,6 +612,16 @@ namespace moonolith {
 			static T null_object = 0;
 			switch(i) { case 0: {return x;} case 1: {return y;} case 2: {return z;} case 3: {return w;} default: {assert(false);} }
 			return null_object;
+		}
+
+		T operator()(const int i) const
+		{
+			return (*this)[i];
+		}
+
+		T &operator()(const int i)
+		{
+			return (*this)[i];
 		}
 
 		inline friend T dot(const Vector &left, const Vector &right)
@@ -744,6 +794,16 @@ namespace moonolith {
 			assert(i < size());
 
 			return values_[i];
+		}
+
+		T operator()(const int i) const
+		{
+			return (*this)[i];
+		}
+
+		T &operator()(const int i)
+		{
+			return (*this)[i];
 		}
 
 		inline friend T dot(const Vector &left, const Vector &right)
@@ -943,7 +1003,6 @@ namespace moonolith {
 	private:
 		Storage<T> values_;
 	};	
-
 
 	template<typename T, int N>
 	class Resize< Vector<T, N> > {

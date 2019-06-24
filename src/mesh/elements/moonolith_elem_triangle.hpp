@@ -2,6 +2,7 @@
 #define MOONOLITH_ELEM_TRIANGLE_HPP
 
 #include "moonolith_elem.hpp"
+#include "moonolith_gauss_quadrature_rule.hpp"
 
 namespace moonolith {
 
@@ -55,12 +56,12 @@ namespace moonolith {
 
     public:
 
-        T fun(const Integer i, const Point &p) override
+        T fun(const Integer i, const Point &p) const override
         {
             return fun_.f[i](p);
         }
 
-        void grad(const Integer i, const Point &p, Vector &g) override
+        void grad(const Integer i, const Point &p, Vector &g) const override
         {
             grad_.f[i](p, g);
         }
@@ -70,13 +71,13 @@ namespace moonolith {
            std::fill(std::begin(H), std::end(H), 0.0);
        }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
             (void)p;
             affine_approx_jacobian(J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
         {
             Affine<Triangle>::jacobian(points_, J);
         }
@@ -91,7 +92,7 @@ namespace moonolith {
             return nodes_[i];
         }
 
-        void point(const Point &p, CoPoint &q) override
+        void point(const Point &p, CoPoint &q) const override
         {
             Affine<Triangle>::point(points_, p, q);
         }
@@ -131,6 +132,12 @@ namespace moonolith {
         }
 
         inline bool is_simplex() const override { return true; }
+
+        inline T measure() const override
+        {
+            return 0.5 * trapezoid_area(points_[0], points_[1], points_[2]);
+        }
+
 
     private:
         std::array<CoPoint, NNodes> nodes_;
@@ -223,12 +230,12 @@ namespace moonolith {
 
     public:
 
-        T fun(const Integer i, const Point &p) override
+        T fun(const Integer i, const Point &p) const override
         {
             return fun_.f[i](p);
         }
 
-        void grad(const Integer i, const Point &p, Vector &g) override
+        void grad(const Integer i, const Point &p, Vector &g) const override
         {
             grad_.f[i](p, g);
         }
@@ -238,13 +245,13 @@ namespace moonolith {
            std::fill(std::begin(H), std::end(H), 0.0);
        }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
             (void)p;
             affine_approx_jacobian(J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
         {
             Affine<Triangle>::jacobian(*this, J);
         }
@@ -259,7 +266,7 @@ namespace moonolith {
             return nodes_[i];
         }
 
-        void point(const Point &p, CoPoint &q) override
+        void point(const Point &p, CoPoint &q) const override
         {
             IsoParametric<Triangle>::point(*this, p, q);
         }
@@ -280,6 +287,11 @@ namespace moonolith {
         inline ElemType type() const override
         {
             return TRI3;
+        }
+
+        inline T measure() const override
+        {
+            return 0.5 * trapezoid_area(nodes_[0], nodes_[1], nodes_[2]);
         }
 
     private:
@@ -473,12 +485,12 @@ namespace moonolith {
 
     public:
 
-        T fun(const Integer i, const Point &p) override
+        T fun(const Integer i, const Point &p) const override
         {
             return fun_.f[i](p);
         }
 
-        void grad(const Integer i, const Point &p, Vector &g) override
+        void grad(const Integer i, const Point &p, Vector &g) const override
         {
             grad_.f[i](p, g);
         }
@@ -488,7 +500,7 @@ namespace moonolith {
             hessian_.f[i](p, H);
         }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) override
+        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
         {
             if(is_affine()) {
                 affine_approx_jacobian(J);
@@ -498,7 +510,7 @@ namespace moonolith {
             IsoParametric<Triangle>::jacobian(*this, p, J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) override
+        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
         {
            Affine<Triangle>::jacobian(*this, J);
         }
@@ -513,7 +525,7 @@ namespace moonolith {
             return nodes_[i];
         }
 
-        void point(const Point &p, CoPoint &q) override
+        void point(const Point &p, CoPoint &q) const override
         {
             IsoParametric<Triangle>::point(*this, p, q);
         }
@@ -540,6 +552,31 @@ namespace moonolith {
         inline ElemType type() const override
         {
             return TRI6;
+        }
+
+        inline T approx_measure() const override
+        {
+            if(is_affine()) {
+                return 0.5 * trapezoid_area(nodes_[0], nodes_[1], nodes_[2]);
+            } else {
+                return 0.5 * (
+                    trapezoid_area(nodes_[0], nodes_[3], nodes_[5]) +
+                    trapezoid_area(nodes_[3], nodes_[1], nodes_[4]) +
+                    trapezoid_area(nodes_[5], nodes_[4], nodes_[2]) +
+                    trapezoid_area(nodes_[3], nodes_[4], nodes_[5]) 
+                );
+            }
+        }
+
+        inline T measure() const override
+        {
+            if(is_affine()) {
+                return 0.5 * trapezoid_area(nodes_[0], nodes_[1], nodes_[3]);
+            } else {
+                Quadrature<T, Dim> q;
+                Gauss::get(2, q);
+                return IsoParametric<Triangle>::measure(*this, q);
+            }
         }
 
     private:

@@ -133,6 +133,8 @@ namespace moonolith {
 		std::size_t size_;
 	};
 
+
+
 	template<typename T>
 	using Storage = ExpandingArray<T>;
 	// using Storage = std::vector<T>;
@@ -166,6 +168,15 @@ namespace moonolith {
 			assert(N == n);
 		}
 	};
+
+
+    template<typename T>
+    void print(const Storage<T> &s, std::ostream &os)
+    {
+        for(const auto &e : s) {
+            os << e << "\n";
+        }
+    }
 }
 
 #endif //MOONOLITH_EXPANDING_ARRAY_HPP

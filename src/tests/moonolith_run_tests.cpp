@@ -10,13 +10,13 @@
 namespace moonolith {
 
 	void run_tests() {
-		run_test_trees();
-		run_test_mpi();
-		run_test_spatial_hashing();
-		run_test_intersection();
+		// run_test_trees();
+		// run_test_mpi();
+		// run_test_spatial_hashing();
+		// run_test_intersection();
 		run_mesh_test();
-        run_smoothing_test();
-        run_function_space_test();
+        // run_smoothing_test();
+        // run_function_space_test();
 	}
 
 }

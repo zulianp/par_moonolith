@@ -14,8 +14,39 @@
 
 namespace moonolith {
 
+    template<typename T_, int CoDim_>
+    class PhysicalElem {
+    public:
+        using T = T_;
+
+        //dyanmic number of nodes
+        static const int NNodes = -1;
+        static const int CoDim = CoDim_;
+
+        using CoPoint = moonolith::Vector<T, CoDim>;
+
+        virtual ~PhysicalElem() {}
+
+        virtual const CoPoint &node(const Integer i) const = 0;
+        virtual CoPoint &node(const Integer i) = 0;
+        virtual int order() const = 0;
+
+        virtual bool is_affine() const = 0;
+        virtual bool is_simplex() const = 0;
+        virtual int n_nodes() const = 0;
+        virtual ElemType type() const = 0;
+        virtual T measure() const = 0;
+        virtual T approx_measure() const { return measure(); }
+        virtual int dim() const = 0;
+        inline int codim() const 
+        {
+            return CoDim;
+        }
+
+    };
+
     template<typename T_, int Dim_, int CoDim_>
-    class Elem {
+    class Elem : public PhysicalElem<T_, CoDim_> {
     public:
         using T = T_;
 
@@ -31,22 +62,26 @@ namespace moonolith {
         using Point   = moonolith::Vector<T, Dim>;
         using CoPoint = moonolith::Vector<T, CoDim>;
 
-        virtual T fun(const Integer i, const Point &p) = 0;
-        virtual void grad(const Integer i, const Point &p, Vector &g) = 0;
-        virtual void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) = 0;
-        virtual void affine_approx_jacobian(std::array<T, CoDim*Dim> &J)   = 0;
-        virtual void point(const Point &p, CoPoint &q) = 0;
-       
-        virtual const CoPoint &node(const Integer i) const = 0;
-        virtual CoPoint &node(const Integer i) = 0;
-        virtual int order() const = 0;
+        virtual ~Elem() {}
 
-        virtual bool is_affine() const = 0;
-        virtual bool is_simplex() const = 0;
-        virtual int n_nodes() const = 0;
-        virtual ElemType type() const = 0;
+        virtual T fun(const Integer i, const Point &p) const = 0;
+        virtual void grad(const Integer i, const Point &p, Vector &g) const = 0;
+        virtual void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const = 0;
+        virtual void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const = 0;
+        virtual void point(const Point &p, CoPoint &q) const = 0;
+        
+        inline int dim() const override
+        {
+            return Dim_;
+        }
+       
+    
         // virtual T reference_measure() const = 0;
     };
+
+
+    template<class Elem>
+    class Reference {};
 
     template<class Elem>
     class Affine {
@@ -65,7 +100,7 @@ namespace moonolith {
         using CoPoint = moonolith::Vector<T, CoDim>;
 
         inline static void jacobian(
-            Elem &elem,
+            const Elem &elem,
             std::array<T, CoDim*Dim> &J)
         {
             const auto &p0 = elem.node(0);
@@ -146,7 +181,7 @@ namespace moonolith {
         }
 
         inline static void jacobian(
-            Elem &elem,
+            const Elem &elem,
             const std::array<int, Dim+1> &node_idx,
             std::array<T, CoDim*Dim> &J)
         {
@@ -163,7 +198,7 @@ namespace moonolith {
             jacobian(elem.nodes(), node_idx, J);
         }
 
-        inline static void make(Elem &elem, AffineTransform<T, Dim, CoDim> &trafo)
+        inline static void make(const Elem &elem, AffineTransform<T, Dim, CoDim> &trafo)
         {
             elem.affine_approx_jacobian(trafo.mat);
             trafo.b = elem.node(0);
@@ -193,7 +228,7 @@ namespace moonolith {
         using CoPoint = moonolith::Vector<T, CoDim>;
 
         inline static void jacobian(
-            Elem &elem,
+            const Elem &elem,
             const Point &p,
             std::array<T, CoDim*Dim> &J)
         {
@@ -216,7 +251,7 @@ namespace moonolith {
         
         // c := dot(nodes, dir)
         inline static void directional_second_derivative(
-            Elem &elem,
+            const Elem &elem,
             const Point &p,
             const std::array<T, NNodes> &c,
             std::array<T, Dim*Dim> &H)
@@ -240,7 +275,7 @@ namespace moonolith {
         }
 
         inline static void directional_second_derivative(
-            Elem &elem,
+            const Elem &elem,
             const Point &p,
             const CoVector &dir,
             std::array<T, Dim*Dim> &H)
@@ -255,7 +290,7 @@ namespace moonolith {
         }
 
         inline static void point(
-            Elem &elem,
+            const Elem &elem,
             const Point &p,
             CoPoint &q)
         {
@@ -267,10 +302,21 @@ namespace moonolith {
             }
         }
 
+        inline static T measure(const Elem &elem, const Quadrature<T, Dim> &q)
+        {
+            Matrix<T, CoDim, Dim> J;
+
+            T meas = 0.0;
+            const auto n_qp = q.n_points();
+            for(std::size_t i = 0; i < n_qp; ++i) {
+                elem.jacobian(q.point(i), J.values);
+                meas += moonolith::measure(J);
+            }
+
+            return Reference<Elem>::measure() * meas;
+        }
     };
 
-    template<class Elem>
-    class Reference {};
 
     template<typename T, int Dim, int CoDim>
     class Reference< Elem<T, Dim, CoDim> > {

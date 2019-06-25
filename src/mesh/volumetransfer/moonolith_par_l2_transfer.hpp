@@ -203,7 +203,7 @@ namespace moonolith {
         {
             double elapsed = MPI_Wtime();
 
-            SpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>(comm, true));
+            SpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>(comm, false));
 
             algo.init(
                 master,

@@ -188,6 +188,13 @@ namespace moonolith {
         DofMap() : n_local_dofs_(-1), max_nnz_(0)
         {}
 
+        void set_uniform_block(const int block)
+        {
+            for(auto &d : element_dofs_) {
+                d.block = block;
+            }
+        }
+
     public:
         Storage<Dofs> element_dofs_;
         Integer n_local_dofs_;

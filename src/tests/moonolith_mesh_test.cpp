@@ -782,6 +782,8 @@ namespace moonolith {
 
 	void par_contact_test()
 	{
+		logger() << "par_contact_test\n";
+
 		Communicator comm;
 
 		auto mesh = std::make_shared<Mesh<double, 2>>(comm);
@@ -836,12 +838,14 @@ namespace moonolith {
 		    dof_s.block = 0;
 		    dof_s.global_idx = 1;
 		    dof_s.element_dof = 1;
-		    dof_s.dofs = { 2, 3, 4};
+		    dof_s.dofs = { 2, 3, 4 };
 		    dof_s.type = EDGE3;
 
 		    ///////////////////////////////////////////////////
 
 		    space.dof_map().set_n_local_dofs(5);
+		} else {
+			space.dof_map().set_n_local_dofs(0);
 		}
 
         mesh->finalize();

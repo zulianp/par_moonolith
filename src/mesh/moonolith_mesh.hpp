@@ -481,12 +481,13 @@ namespace moonolith {
 		public:
 			int type;
 			int block;
+			Integer local_idx;
 			Integer global_idx;
 			Storage<Integer> nodes;
 			bool is_affine;
 
 			Elem()
-			: type(-1), block(-1), global_idx(-1), nodes(), is_affine(false)
+			: type(-1), block(-1), local_idx(-1), global_idx(-1), nodes(), is_affine(false)
 			{}
 
 			inline Integer node(const Integer idx) const
@@ -723,6 +724,10 @@ namespace moonolith {
 		inline void resize(const Integer n_elems, const Integer n_points)
 		{
 			elements_.resize(n_elems);
+			for(Integer i = 0; i < n_elems; ++i) {
+				elements_[i].local_idx = i;
+			}
+
 			nodes_.resize(n_points);
 		}
 
@@ -892,7 +897,9 @@ namespace moonolith {
 
 		Elem &add_elem()
 		{
+			Integer local_idx = elements_.size();
 			elements_.emplace_back();
+			elements_.back().local_idx = local_idx;
 			return elements_.back();
 		}
 
@@ -913,7 +920,8 @@ namespace moonolith {
 	template<typename T, int Dim, int CoDim>
 	inline void make(const FunctionSpace<Mesh<T, CoDim>> &space, const typename Mesh<T, CoDim>::Elem &e, std::shared_ptr<Elem<T, Dim, CoDim>> &elem)
 	{
-		e.make_element(space.mesh().nodes(), elem);
+		auto local_e_idx = e.local_idx;
+		e.make_element(space.dof_map().type(local_e_idx), space.mesh().nodes(), elem);
 	}
 
 }

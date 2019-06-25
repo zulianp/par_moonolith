@@ -4,6 +4,8 @@
 namespace moonolith {
     void run_function_space_test()
     {
+        logger() << "run_function_space_test\n";
+
         Communicator comm;
         auto master_mesh = std::make_shared<Mesh<double, 2>>(comm);
         auto slave_mesh  = std::make_shared<Mesh<double, 2>>(comm);
@@ -70,7 +72,13 @@ namespace moonolith {
             slave.dof_map().set_n_local_dofs(3);
 
             ///////////////////////////////////////////////////
+        } else {
+            master.dof_map().set_n_local_dofs(0);
+            slave.dof_map().set_n_local_dofs(0);
         }
+
+        master_mesh->finalize();
+        slave_mesh->finalize();
 
         ParL2Transfer<double, 2, 2, 1> transfer(comm);
 

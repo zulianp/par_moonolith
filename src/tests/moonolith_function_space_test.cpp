@@ -38,6 +38,8 @@ namespace moonolith {
             dof_m.dofs = { 0, 1, 2};
             dof_m.type = TRI3;
 
+            master.dof_map().set_n_local_dofs(3);
+
             ///////////////////////////////////////////////////
             //// MESH ////
 
@@ -63,6 +65,9 @@ namespace moonolith {
             dof_s.element_dof = 0;
             dof_s.dofs = { 0, 1, 2};
             dof_s.type = EDGE3;
+
+
+            slave.dof_map().set_n_local_dofs(3);
 
             ///////////////////////////////////////////////////
         }

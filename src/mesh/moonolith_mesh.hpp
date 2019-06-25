@@ -799,6 +799,7 @@ namespace moonolith {
 			script.hold_on();
 
 			Storage<Point> pts;
+			Polygon<T, Dim> poly;
 			for(const auto &e : elements_) {
 				switch(e.type) {
 					case EDGE2:
@@ -819,7 +820,34 @@ namespace moonolith {
 						script.plot(pts, "b.-");
 						break;
 					}
-					default: break;
+
+					case TRI3:
+					{
+						poly.resize(3);
+						poly[0] = nodes()[e.nodes[0]];
+						poly[1] = nodes()[e.nodes[2]];
+						poly[2] = nodes()[e.nodes[1]];
+						script.plot(poly, "b.-");
+						break;
+					}
+
+					case TRI6:
+					{
+						poly.resize(6);
+						poly[0] = nodes()[e.nodes[0]];
+						poly[1] = nodes()[e.nodes[3]];
+						poly[2] = nodes()[e.nodes[1]];
+						poly[3] = nodes()[e.nodes[4]];
+						poly[4] = nodes()[e.nodes[2]];
+						poly[5] = nodes()[e.nodes[5]];
+						script.plot(poly, "b.-");
+						break;
+					}
+
+					default: {
+						std::cerr << "Mesh::draw: unimplemented element" << std::endl;
+						break;
+					}
 
 				}
 			}
@@ -847,6 +875,25 @@ namespace moonolith {
 		{	
 			assert(local_element_offset_ != -1 && "make sure to call Mesh::finalize before using the mesh");
 			return local_element_offset_;
+		}
+
+		inline Integer add_node(const Point &p)
+		{
+			auto idx = nodes_.size();
+			nodes_.push_back(p);
+			return idx;
+		}
+
+		inline Point &add_node()
+		{
+			nodes_.emplace_back();
+			return nodes_.back();
+		}
+
+		Elem &add_elem()
+		{
+			elements_.emplace_back();
+			return elements_.back();
 		}
 
 	private:

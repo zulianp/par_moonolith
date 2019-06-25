@@ -41,6 +41,13 @@ namespace moonolith {
             std::partial_sum(ownership_ranges_rows.begin(), ownership_ranges_rows.end(), ownership_ranges_rows.begin());
             std::partial_sum(ownership_ranges_cols.begin(), ownership_ranges_cols.end(), ownership_ranges_cols.begin());
 
+            m_matrix.set_size(
+              ownership_ranges_rows[comm.size()],
+              ownership_ranges_cols[comm.size()],
+              n_local_rows,
+              n_local_cols
+            );
+
             if(use_add) {
                 redist.apply(ownership_ranges_rows, m_matrix, moonolith::AddAssign<T>());
             } else {
@@ -55,6 +62,13 @@ namespace moonolith {
             ownership_ranges_rows[comm.rank() + 1] = n_local_rows;
             comm.all_reduce(&ownership_ranges_rows[0], ownership_ranges_rows.size(), moonolith::MPISum());
             std::partial_sum(ownership_ranges_rows.begin(), ownership_ranges_rows.end(), ownership_ranges_rows.begin());
+
+            m_matrix.set_size(
+              ownership_ranges_rows[comm.size()],
+              1,
+              n_local_rows,
+              1
+            );
 
             if(use_add) {
                 redist.apply(ownership_ranges_rows, m_matrix, moonolith::AddAssign<T>());

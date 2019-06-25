@@ -15,7 +15,7 @@ namespace moonolith {
         using Elem  = typename Mesh::Elem;
         using Point = typename Mesh::Point;
 
-        CollectionManager(const Communicator &comm) : comm_(comm) {}
+        CollectionManager(const Communicator &comm, const bool is_auto_mode = false) : comm_(comm), is_auto_mode_(is_auto_mode) {}
 
         template<class Adapter>
         static void data_added(const Integer local_idx, const Adapter &a)
@@ -29,8 +29,10 @@ namespace moonolith {
             return mesh.elem(handle);
         }
 
-        static Integer tag(const Mesh &mesh, const Integer handle)
+        Integer tag(const Mesh &mesh, const Integer handle)
         {
+            if(is_auto_mode_) return -1;
+
             return mesh.elem(handle).block;
         }
 
@@ -78,8 +80,14 @@ namespace moonolith {
             return m;
         }
 
+        inline bool is_auto_mode() const
+        {
+            return is_auto_mode_;
+        }
+
     private:
         Communicator comm_;
+        bool is_auto_mode_;
     };
 
     template<typename T, int Dim>
@@ -90,7 +98,7 @@ namespace moonolith {
         using MeshManager   = moonolith::CollectionManager<Mesh>;
         using Elem          = typename Mesh::Elem;
 
-        CollectionManager(Communicator &comm) : mesh_manager_(comm) {}
+        CollectionManager(Communicator &comm, const bool is_auto_mode = false)  : mesh_manager_(comm, is_auto_mode) {}
 
         template<class Adapter>
         static void data_added(const Integer local_idx, const Adapter &a)
@@ -103,9 +111,13 @@ namespace moonolith {
             return MeshManager::elem(space.mesh(), handle);
         }
 
-        static Integer tag(const FunctionSpace &space, const Integer handle)
+        Integer tag(const FunctionSpace &space, const Integer handle)
         {
-            return space.dof_map().block(handle);
+            if(mesh_manager_.is_auto_mode()) {
+                return -1;
+            } else {
+                return space.dof_map().block(handle);
+            }
         }
 
         static Integer n_elements(const FunctionSpace &space)

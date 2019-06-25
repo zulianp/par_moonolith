@@ -169,18 +169,29 @@ namespace moonolith {
             n_local_dofs_ = n;
         }
 
+        inline void set_max_nnz(const Integer n)
+        {
+            max_nnz_ = n;
+        }
+
+        Integer max_nnz() const
+        {
+            return max_nnz_;
+        }
+
         inline std::size_t n_local_dofs() const
         {
             assert(n_local_dofs_ != -1 && "call set_n_local_dofs(....)");
             return n_local_dofs_;
         }
 
-        DofMap() : n_local_dofs_(-1)
+        DofMap() : n_local_dofs_(-1), max_nnz_(0)
         {}
 
     public:
         Storage<Dofs> element_dofs_;
         Integer n_local_dofs_;
+        Integer max_nnz_;
     };
 
     template<class Mesh_>
@@ -204,6 +215,12 @@ namespace moonolith {
         FunctionSpace(Mesh &mesh) : mesh_(moonolith::make_ref(mesh)) {}
 
         inline const Mesh &mesh() const
+        {
+            assert(mesh_);
+            return *mesh_;
+        }
+
+        inline Mesh &mesh()
         {
             assert(mesh_);
             return *mesh_;

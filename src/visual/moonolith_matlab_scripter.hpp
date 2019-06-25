@@ -270,6 +270,16 @@ namespace moonolith {
             ss_ << "waitforbuttonpress;\n";
         }
 
+        void figure(const int num)
+        {
+            ss_ << "figure(" << num << ");";
+        }
+
+        void figure()
+        {
+            ss_ << "figure;";
+        }
+
         template<typename T, int Dim, std::size_t N>
         void quiver(const std::array<Vector<T, Dim>, N> &p, const std::array<Vector<T, Dim>, N> &v, const T scale = 1.)
         {

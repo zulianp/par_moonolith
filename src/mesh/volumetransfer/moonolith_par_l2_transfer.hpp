@@ -137,17 +137,30 @@ namespace moonolith {
     
         ParL2Transfer(Communicator &comm) : comm(comm), buffers(comm), local_assembler(buffers) {}
 
+        void post_process(
+            const SpaceT &master,
+            const SpaceT &slave)
+        {
+
+            auto n_master_dofs = master.dof_map().n_local_dofs();
+            auto n_slave_dofs  = slave.dof_map().n_local_dofs();
+
+            buffers.B.finalize(n_slave_dofs, n_master_dofs);
+            buffers.D.finalize(n_slave_dofs, n_slave_dofs);
+            buffers.Q.finalize(n_slave_dofs, n_slave_dofs);
+        }
+
         bool assemble(
-            const SpaceT &mesh_master,
-            const SpaceT &mesh_slave)
+            const SpaceT &master,
+            const SpaceT &slave)
         {
             double elapsed = MPI_Wtime();
 
-            SpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>(comm));
+            SpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>(comm, true));
 
             algo.init_simple(
-                mesh_master,
-                mesh_slave,
+                master,
+                slave,
                 0.0
             );
 
@@ -175,6 +188,56 @@ namespace moonolith {
             double sum_mat_B = buffers.B.m_matrix.sum();
             double sum_mat_D = buffers.D.m_matrix.sum();
 
+            post_process(master, slave);
+
+            elapsed = MPI_Wtime() - elapsed;
+            logger() << "time ParL2Transfer::assemble: " << elapsed  << std::endl;
+            logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+            return vol > 0.0;
+        }
+
+        bool assemble(
+            const SpaceT &master,
+            const SpaceT &slave,
+            const std::vector<std::pair<int, int>> &tags)
+        {
+            double elapsed = MPI_Wtime();
+
+            SpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>(comm, true));
+
+            algo.init(
+                master,
+                slave,
+                tags,
+                0.0
+            );
+
+            elapsed = MPI_Wtime() - elapsed;
+            logger() << "init: " << elapsed  << std::endl;
+
+            ////////////////////////////////////////////////////
+            /////////////////// pair-wise method ///////////////////////
+            elapsed = MPI_Wtime();
+
+            local_assembler.clear();
+
+            algo.compute([&](const ElemAdapter &master, const ElemAdapter &slave) -> bool {
+                if(local_assembler(master, slave)) {
+                    return true;
+                }
+
+                return false;
+            });
+
+            double vol = local_assembler.algo.intersection_measure();
+
+            comm.all_reduce(&vol, 1, MPISum());
+
+            double sum_mat_B = buffers.B.m_matrix.sum();
+            double sum_mat_D = buffers.D.m_matrix.sum();
+
+            post_process(master, slave);
+
             elapsed = MPI_Wtime() - elapsed;
             logger() << "time ParL2Transfer::assemble: " << elapsed  << std::endl;
             logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
@@ -183,8 +246,8 @@ namespace moonolith {
 
 
         bool assemble(
-            const std::vector<std::pair<int, int>> &tags,
-            const SpaceT &space
+            const SpaceT &space,
+            const std::vector<std::pair<int, int>> &tags
             )
         {
             double elapsed = MPI_Wtime();
@@ -220,6 +283,8 @@ namespace moonolith {
 
             double sum_mat_B = buffers.B.m_matrix.sum();
             double sum_mat_D = buffers.D.m_matrix.sum();
+
+            post_process(space, space);
 
             elapsed = MPI_Wtime() - elapsed;
             logger() << "time ParL2Transfer::assemble: " << elapsed  << std::endl;

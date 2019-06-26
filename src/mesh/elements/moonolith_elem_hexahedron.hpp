@@ -419,6 +419,7 @@ namespace moonolith {
                 return approx_hexahedron_volume(nodes_);
             } else {
                 assert(false);
+                return approx_hexahedron_volume(nodes_);
             }
         }
 
@@ -975,6 +976,7 @@ namespace moonolith {
                 return approx_hexahedron_volume(nodes_);
             } else {
                 assert(false);
+                return approx_hexahedron_volume(nodes_);
             }
         }
 

@@ -259,13 +259,13 @@ namespace moonolith {
         sort_scalar_and_index_array(n_points, &local_value[0], index);
 
         //make sure that the face is oriented according to the normal
-        u = points[index[1]] - points[index[0]];
-        v = points[index[2]] - points[index[0]];
-        w = cross(u, v);
+        // u = points[index[1]] - points[index[0]];
+        // v = points[index[2]] - points[index[0]];
+        // w = cross(u, v);
 
-        if(dot(w, normal) < 0.) {
-            std::reverse(index, index + n_points);
-        }
+        // if(dot(w, normal) < 0.) {
+        //     std::reverse(index, index + n_points);
+        // }
 
         return true;
     }

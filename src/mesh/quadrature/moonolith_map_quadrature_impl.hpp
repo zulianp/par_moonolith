@@ -86,7 +86,7 @@ namespace moonolith {
 				const Integer v3 = poly.el_index[node_offset + 1];
 				trafo.reinit(poly.points[v1], poly.points[v2], poly.points[v3]);
 
-				const auto rescaling = scale * trafo.volume();
+				const auto rescaling = scale * std::abs(trafo.volume());
 
 				assert(rescaling > 0.);
 				for(Integer i = 0; i < n_ref_points; ++i) {
@@ -118,7 +118,7 @@ namespace moonolith {
 		for(std::size_t i = 2; i < n_nodes; ++i) {
 			trafo.reinit(poly[i-1], poly[i]);
 
-			const auto rescaling = trafo.volume() * scale;
+			const auto rescaling = scale * std::abs(trafo.volume());
 			assert(rescaling > 0.);
 			for(std::size_t k = 0; k < n_ref_points; ++k, ++quad_index) {
 				trafo.apply(ref.points[k], out.points[quad_index]);
@@ -158,7 +158,7 @@ namespace moonolith {
 			for(std::size_t i = 2; i < n_nodes; ++i) {
 				trafo.reinit(p[i-1], p[i]);
 
-				const auto rescaling = trafo.volume() * scale;
+				const auto rescaling = scale * std::abs(trafo.volume());
 				assert(rescaling > 0.);
 				
 				for(std::size_t k = 0; k < n_ref_points; ++k, ++quad_index) {

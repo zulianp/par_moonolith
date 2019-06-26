@@ -3,7 +3,7 @@
 
 #include "moonolith_polygon.hpp"
 #include "moonolith_make_unique.hpp"
-
+#include "moonolith_remove_collinear_points.hpp"
 
 
 #include <iostream>
@@ -107,55 +107,56 @@ namespace moonolith {
 	template<typename T, int Dim>
 	void Polygon<T, Dim>::remove_collinear_points(const T tol)
 	{
-		std::size_t n_vertices = this->size();
-		std::size_t result_n_points = n_vertices;
+		// std::size_t n_vertices = this->size();
+		// std::size_t result_n_points = n_vertices;
 
-		std::vector<bool> remove(n_vertices, false);
-		Vector u, v;
-		for(auto i = 0; i < n_vertices; ++i) {
-			auto im1 = (i == 0? n_vertices : i) - 1;
-			auto ip1 = (i + 1 == n_vertices) ? 0 : i + 1;
+		// std::vector<bool> remove(n_vertices, false);
+		// Vector u, v;
+		// for(auto i = 0; i < n_vertices; ++i) {
+		// 	auto im1 = (i == 0? n_vertices : i) - 1;
+		// 	auto ip1 = (i + 1 == n_vertices) ? 0 : i + 1;
 
-			u = (*this)[i] - (*this)[im1];
-			v = (*this)[ip1] - (*this)[i];
+		// 	u = (*this)[i] - (*this)[im1];
+		// 	v = (*this)[ip1] - (*this)[i];
 
-			u /= length(u);
-			v /= length(v);
+		// 	u /= length(u);
+		// 	v /= length(v);
 
-			if(approxeq(dot(u, v), 1., tol)) {
-				remove[i] = true;
-				--result_n_points;
-			}
-		}
+		// 	if(approxeq(dot(u, v), 1., tol)) {
+		// 		remove[i] = true;
+		// 		--result_n_points;
+		// 	}
+		// }
 
-		auto range_to_fill_begin = -1;
-		bool must_shift = false;
+		// auto range_to_fill_begin = -1;
+		// bool must_shift = false;
 		
-		for(auto i = 0; i < n_vertices; ++i) {
-		    if(!remove[i] && must_shift) {
-		        assert(range_to_fill_begin >= 0);
+		// for(auto i = 0; i < n_vertices; ++i) {
+		//     if(!remove[i] && must_shift) {
+		//         assert(range_to_fill_begin >= 0);
 		        
-		        const auto to   = range_to_fill_begin;
-		        const auto from = i;
+		//         const auto to   = range_to_fill_begin;
+		//         const auto from = i;
 		        
-		        (*this)[to] = (*this)[from];
+		//         (*this)[to] = (*this)[from];
 		        
-		        remove[i] = true;
+		//         remove[i] = true;
 		        
-		        if(!remove[++range_to_fill_begin]) {
-		            range_to_fill_begin = -1;
-		            must_shift = false;
-		        }
-		    }
+		//         if(!remove[++range_to_fill_begin]) {
+		//             range_to_fill_begin = -1;
+		//             must_shift = false;
+		//         }
+		//     }
 		    
-		    if(remove[i] && !must_shift) {
-		        must_shift = true;
-		        range_to_fill_begin = i;
-		    }
-		}
+		//     if(remove[i] && !must_shift) {
+		//         must_shift = true;
+		//         range_to_fill_begin = i;
+		//     }
+		// }
 
-		this->resize(result_n_points);
-		
+		// this->resize(result_n_points);
+
+		RemoveCollinearPoints<T, Dim>().apply(*this, tol);
 	}
 
 }

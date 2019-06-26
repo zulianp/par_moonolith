@@ -7,6 +7,7 @@
 #include "moonolith_intersect_polygons.hpp"
 #include "moonolith_intersect_plane.hpp"
 #include "moonolith_intersect_halfspace.hpp"
+#include "moonolith_remove_collinear_points.hpp"
 
 #include <cassert>
 
@@ -35,6 +36,9 @@ namespace moonolith {
 			Storage<Vector> &out_normals,
 			const T tol = 1e-10);
 
+		void fix_side_orientation(const int i, const Vector &n, Polyhedron &in_polyhedron);
+		void fix_side(const int i, const Vector &n, Polyhedron &in_polyhedron, const T tol = 1e-10);
+
 	private:
 		Storage<T> pp_distance;
 		Storage<short> node_query;
@@ -44,6 +48,10 @@ namespace moonolith {
 		Storage<Integer> mutated_face;
 		Storage<Integer> edge_map;
 		SortPolygon<T, Integer> sort_polygon;
+		Polygon<T, 3> polygon_buffer;
+
+		RemoveCollinearPoints<T, 3> rcp;
+		Storage<bool> is_collinear;
 	};
 
 	// template<typename T>
@@ -73,6 +81,7 @@ namespace moonolith {
 		using IsectPolyWithHSpace = moonolith::IntersectPolyhedronWithHalfSpace<T>;
 
 		bool apply(const HPolyhedron &h_poly, Polyhedron &in_polyhedron, const T &tol = 1e-10);
+
 
 	private:
 		IsectPolyWithHSpace intersect_poly_with_halfspace;

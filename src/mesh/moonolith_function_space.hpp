@@ -6,6 +6,7 @@
 #include "moonolith_input_stream.hpp"
 #include "moonolith_elem_type.hpp"
 #include "moonolith_make_unique.hpp"
+#include "moonolith_communicator.hpp"
 
 #include <memory>
 
@@ -202,6 +203,35 @@ namespace moonolith {
             max_nnz_ = 0;
         }
 
+        void make_elem_node_map(Communicator &comm, DofMap &out) const
+        {
+            const auto n_elems = n_elements();
+
+            out.resize(n_elems);
+            out.n_local_dofs_ = 0;
+            out.max_nnz_ = 0;
+
+            for(Integer i = 0; i < n_elems; ++i) {
+                Integer n_e_dofs = dofs(i).size();
+                out.max_nnz_ = std::max(out.max_nnz_, n_e_dofs);
+                out.n_local_dofs_ += n_e_dofs;
+            }
+
+            Integer dofs_begin = 0;
+            comm.exscan(&out.n_local_dofs_, &dofs_begin, 1, moonolith::MPISum());
+
+            Integer dof_id = dofs_begin;
+            for(std::size_t i = 0; i < n_elems; ++i) {
+                const auto &dof_in = dof_object(i);
+                auto &dof_out = out.dof_object(i);
+                dof_out = dof_in;
+
+                for(auto &d : dof_out.dofs) {
+                    d = dof_id++;
+                }
+            }
+        }
+
     public:
         Storage<Dofs> element_dofs_;
         Integer n_local_dofs_;
@@ -243,6 +273,12 @@ namespace moonolith {
         void set_mesh(const std::shared_ptr<Mesh> &mesh)
         {
             mesh_ = mesh;
+        }
+
+        void separate_dofs(FunctionSpace<Mesh> &out)
+        {
+            out.set_mesh(mesh_);
+            dof_map_.make_elem_node_map(out.dof_map_);
         }
 
     private:

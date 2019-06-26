@@ -316,37 +316,77 @@ namespace moonolith {
 		poly.el_ptr[5] = 20;
 		poly.el_ptr[6] = 24;
 
+		// //n = [0, 0, -1]
+		// poly.el_index[0] = 0;
+		// poly.el_index[1] = 1;
+		// poly.el_index[2] = 2;
+		// poly.el_index[3] = 3;
 
+		// //n = [0, -1, 0]
+		// poly.el_index[4] = 0;
+		// poly.el_index[5] = 1;
+		// poly.el_index[6] = 5;
+		// poly.el_index[7] = 4;
+
+		// //n = [-1, 0, 0]
+		// poly.el_index[8] =  0;
+		// poly.el_index[9] =  4;
+		// poly.el_index[10] = 7;
+		// poly.el_index[11] = 3;
+
+		// //n = [1, 0, 0]
+		// poly.el_index[12] = 1;
+		// poly.el_index[13] = 2;
+		// poly.el_index[14] = 6;
+		// poly.el_index[15] = 5;
+
+		// //n = [0, 1, 0]
+		// poly.el_index[16] = 2;
+		// poly.el_index[17] = 3;
+		// poly.el_index[18] = 7;
+		// poly.el_index[19] = 6;
+
+		// //n = [0, 0, 1]
+		// poly.el_index[20] = 4;
+		// poly.el_index[21] = 5;
+		// poly.el_index[22] = 6;
+		// poly.el_index[23] = 7;
+
+		//face 0
 		poly.el_index[0] = 0;
-		poly.el_index[1] = 3;
-		poly.el_index[2] = 2;
-		poly.el_index[3] = 1;
+		poly.el_index[1] = 1;
+		poly.el_index[2] = 5;
+		poly.el_index[3] = 4;
 
-		poly.el_index[4] = 0;
-		poly.el_index[5] = 1;
-		poly.el_index[6] = 5;
-		poly.el_index[7] = 4;
+		//face 1
+		poly.el_index[4] = 1;
+		poly.el_index[5] = 2;
+		poly.el_index[6] = 6;
+		poly.el_index[7] = 5;
 
-		poly.el_index[8] =  0;
-		poly.el_index[9] =  4;
-		poly.el_index[10] = 7;
-		poly.el_index[11] = 3;
+		//face 2
+		poly.el_index[8]  = 3;
+		poly.el_index[9]  = 7;
+		poly.el_index[10] = 6;
+		poly.el_index[11] = 2;
 
-		poly.el_index[12] = 1;
-		poly.el_index[13] = 2;
-		poly.el_index[14] = 6;
-		poly.el_index[15] = 5;
+		//face 3
+		poly.el_index[12] = 0;
+		poly.el_index[13] = 4;
+		poly.el_index[14] = 7;
+		poly.el_index[15] = 3;
 
+		//face 4
 		poly.el_index[16] = 2;
-		poly.el_index[17] = 3;
-		poly.el_index[18] = 7;
-		poly.el_index[19] = 6;
+		poly.el_index[17] = 1;
+		poly.el_index[18] = 0;
+		poly.el_index[19] = 3;
 
-		poly.el_index[20] = 4;
-		poly.el_index[21] = 5;
-		poly.el_index[22] = 6;
-		poly.el_index[23] = 7;
-
+		//face 5
+		poly.el_index[20] = 6;
+		poly.el_index[21] = 7;
+		poly.el_index[22] = 4;
+		poly.el_index[23] = 5;
 
 		poly.points.resize(8);
 		poly.points[0] = min;

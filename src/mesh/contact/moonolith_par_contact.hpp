@@ -29,7 +29,7 @@ namespace moonolith {
     class ContactBuffers {
     public:
         ContactBuffers(Communicator &comm)
-        : B(comm), D(comm), Q(comm, false), gap(comm), normal(comm), is_glue(comm, false), incomplete_remover(comm)
+        : B(comm), D(comm), Q(comm, false), gap(comm), normal(comm), is_glue(comm, false), is_contact(comm, false), incomplete_remover(comm)
         {}
 
         void clear()
@@ -41,11 +41,13 @@ namespace moonolith {
             normal.clear();
             is_glue.clear();
             incomplete_remover.clear();
+            is_contact.clear();
         }
 
         MatrixInserter<T> B, D, Q;
         MatrixInserter<T> gap, normal;
         MatrixInserter<T> is_glue;
+        MatrixInserter<T> is_contact;
 
         inline MatrixInserter<T> &measure()
         {

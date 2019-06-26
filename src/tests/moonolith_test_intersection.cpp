@@ -429,6 +429,41 @@ namespace moonolith {
 		}
 	}
 
+
+	void oop_intersect_convex_polyhedra_test_2()
+	{
+		moonolith::Polyhedron<double> p1, p2, result;
+
+		p1.el_ptr = { 0, 3, 6, 9, 12 };
+		p1.el_index = { 0, 2, 1, 0, 3, 2, 0, 1, 3, 1, 2, 3 };
+		p1.points = {
+		      { -0.0000052915374908479862,-0.009353109635412693,0.0046137399040162563 },
+		      { -0.001859034295193851,-0.010618886910378933,0.0053355623967945576 },
+		      { 0.00039854043279774487,-0.010933933779597282,0.0046588876284658909 },
+		      { -0.00041067117126658559,-0.011335679329931736,0.0059056836180388927 }
+		};
+
+		p1.type = 2;
+
+		p2 = p1;
+		p2.points = {
+		      { -0.00049920539306739587,  -0.010735264158190042, 0.004560105125175096 },
+		      { -0.00054776940338993726,  -0.010478816300962493, 0.00452750260369395 },
+		      { -0.0007500504266989682,  -0.010723795892132397, 0.0047472852311625322 },
+		      { -0.00056532768399013072,  -0.010733213493140067, 0.0048106333763011299 }
+		};
+
+		MatlabScripter script;
+		script.close_all();
+		script.hold_on();
+		script.plot(p1);
+		script.plot(p2);
+		script.save("bug_isect.m");
+
+		bool intersected = moonolith::intersect_convex_polyhedra(p1, p2, result);
+		assert(!intersected);
+	}
+
 	void oop_intersect_cubes_test()
 	{
 		using Vector3 = moonolith::Vector<double, 3>;
@@ -600,5 +635,6 @@ namespace moonolith {
 
 		// oop_convex_decomposition_test();
 		oop_convex_decomposition_hex_test();
+		oop_intersect_convex_polyhedra_test_2();
 	}
 }

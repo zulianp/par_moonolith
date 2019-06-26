@@ -106,6 +106,12 @@ namespace moonolith {
 			return data_.begin() + size_;
 		}
 
+		inline auto erase(typename std::vector<T>::iterator position) -> typename std::vector<T>::iterator
+		{
+			size_ -= 1;
+			return data_.erase(position);
+		}
+
 		// template<class... Args>
 		inline void emplace_back()
 		{

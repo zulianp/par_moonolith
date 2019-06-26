@@ -453,12 +453,12 @@ namespace moonolith {
 		      { -0.00056532768399013072,  -0.010733213493140067, 0.0048106333763011299 }
 		};
 
-		MatlabScripter script;
-		script.close_all();
-		script.hold_on();
-		script.plot(p1);
-		script.plot(p2);
-		script.save("bug_isect.m");
+		// MatlabScripter script;
+		// script.close_all();
+		// script.hold_on();
+		// script.plot(p1);
+		// script.plot(p2);
+		// script.save("bug_isect.m");
 
 		bool intersected = moonolith::intersect_convex_polyhedra(p1, p2, result);
 		assert(!intersected);

@@ -58,7 +58,7 @@ namespace moonolith {
         if(n_collinear > 0) {
             for(int k = n-1; k >= 0; --k) {
                 if(is_collinear[k]) {
-                    polyhedron.el_index.erase(polyhedron.el_index.begin() + k);
+                    polyhedron.el_index.erase(polyhedron.el_index.begin() + begin + k);
                 }
             }
 

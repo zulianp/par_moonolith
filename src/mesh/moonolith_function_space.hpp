@@ -195,6 +195,13 @@ namespace moonolith {
             }
         }
 
+        void clear()
+        {
+            element_dofs_.clear();
+            n_local_dofs_ = -1;
+            max_nnz_ = 0;
+        }
+
     public:
         Storage<Dofs> element_dofs_;
         Integer n_local_dofs_;

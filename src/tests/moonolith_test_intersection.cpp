@@ -473,12 +473,29 @@ namespace moonolith {
 		intersected = moonolith::intersect_convex_polyhedra(p1, p2, result);
 		assert(intersected);
 
-		// MatlabScripter script;
-		// script.close_all();
-		// script.hold_on();
-		// script.plot(p1);
-		// script.plot(p2);
-		// script.save("bug_isect.m");
+		p1.points = {
+			{ -0.00038958055665716529,  0.00069189077476039529, 0.002243520226329565 },
+			{ -0.0022000723984092474,  0.00040463369805365801, 0.0021782456897199154 },
+			{ -0.00082492706133052707,  -0.00015399423136841506, 0.00026582085411064327 },
+			{ -0.00085747335106134415,  -0.0018696390325203538, 0.0015599874313920736 }
+		};
+
+		p2.points = {
+			{ -0.00058614232246077911,  -0.00033644188340388334, 0.0020707077830150467 },
+			{ -0.00073749945967365924,  -0.0004242830312003038, 0.0020706103130259091 },
+			{ -0.0009107468457039275,  -0.00018522693045107158, 0.0020882583390361997 },
+			{ -0.00084766076951022732,  -0.00026165796852735076, 0.0017746468281863255 }
+		};
+
+		MatlabScripter script;
+		script.close_all();
+		script.hold_on();
+		script.plot(p1);
+		script.plot(p2);
+		script.save("bug_isect.m");
+
+		intersected = moonolith::intersect_convex_polyhedra(p1, p2, result);
+		assert(intersected);
 	}
 
 	void oop_intersect_cubes_test()

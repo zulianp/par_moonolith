@@ -472,7 +472,6 @@ namespace moonolith {
 			{0.0383,   -0.2600 }
 		};
 
-		
 		graham.apply(p.points, order);
 
 		print(order, std::cout);
@@ -491,6 +490,8 @@ namespace moonolith {
 
 		graham.apply(p.points, hull.points);
 
+		assert(is_ccw(hull));
+
 		Polygon<double, 3> p3, hull3;
 
 		p3.points = {
@@ -505,32 +506,78 @@ namespace moonolith {
 
 		RotatePointsToXYPlane<double> rotate;
 		rotate.apply(p3.points, {-0.8142, 0.0166, -0.5803}, p.points);
-
 		MapToSphere<double, 2>::apply(p.points);
-
 		graham.apply(p.points, hull.points);
 
-		// {
-		// 	MatlabScripter script;
-		// 	script.close_all();
+		assert(is_ccw(hull));
 
-		// 	script.plot(hull, "r*-");
-		// 	script.enumerate(hull.points);
+		p3.points = {
+			{ -0.0094,   -0.0073,   -0.0262 },
+			{ -0.0094,   -0.0075,   -0.0260 },
+			{ -0.0093,   -0.0076,   -0.0257 },
+			{ -0.0091,   -0.0072,   -0.0260 },
+			{ -0.0093,   -0.0075,   -0.0258 },
+			{ -0.0094,   -0.0074,   -0.0261 },
+			{ -0.0094,   -0.0073,   -0.0262 }
+		};
 
-		// 	script.save("graham.m");
-		// }
+		rotate.apply(p3.points, {-0.1890, 0.1890, 0.1890}, p.points);
+		MapToSphere<double, 2>::apply(p.points);
+		graham.apply(p.points, hull.points);
 
-		// {
-		// 	MatlabScripter script;
-		// 	script.close_all();
+		assert(is_ccw(hull));
 
-		// 	script.plot(p, "g*-");
-		// 	script.enumerate(p.points);
+		p3.points = {
+			{ -0.0091828773067457996, -0.0077046331502902765, -0.026098547041098097 },
+			{ -0.009430673682427065,  -0.0074145373371646093, -0.026124902851513723 },
+			{ -0.0092813076655166703, -0.0075990588703630721, -0.02569056735535117  },
+			{ -0.0094004501340267526, -0.0074518744477395623, -0.026037016997945587 },
+			{ -0.0093304898573554357, -0.0075383009173034124, -0.025833582293665197 }
+		};
 
-		// 	script.save("graham_in.m");
-		// }
+		rotate.apply(p3.points, {-0.75960624461057991, -0.65021005885865413, -0.015007748253390199}, p.points);
+		MapToSphere<double, 2>::apply(p.points);
+		graham.apply(p.points, hull.points);
 
-		// print(order, std::cout);
+		assert(is_ccw(hull));
+
+
+		p3.points = {
+			{ -0.0093,   -0.0076,   -0.0257 },
+			{ -0.0094,   -0.0075,   -0.0260 },
+			{ -0.0094,   -0.0074,   -0.0261 },
+			{ -0.0092,   -0.0077,   -0.0261 },
+			{ -0.0093,   -0.0075,   -0.0258 },
+			{ -0.0093,   -0.0076,   -0.0257 }
+		};
+
+		rotate.apply(p3.points, { 0.0439,   -0.0219,  -0.0219}, p.points);
+		MapToSphere<double, 2>::apply(p.points);
+		graham.apply(p.points, hull.points);
+
+		assert(is_ccw(hull));
+
+		{
+			MatlabScripter script;
+			script.close_all();
+
+			script.plot(hull, "r*-");
+			script.enumerate(hull.points);
+
+			script.save("graham.m");
+		}
+
+		{
+			MatlabScripter script;
+			script.close_all();
+
+			script.plot(p, "g*-");
+			script.enumerate(p.points);
+
+			script.save("graham_in.m");
+		}
+
+		print(order, std::cout);
 	}
 
 	void oop_intersect_convex_polyhedra_test_2()
@@ -592,6 +639,25 @@ namespace moonolith {
 			{ -0.00073749945967365924,  -0.0004242830312003038, 0.0020706103130259091 },
 			{ -0.0009107468457039275,  -0.00018522693045107158, 0.0020882583390361997 },
 			{ -0.00084766076951022732,  -0.00026165796852735076, 0.0017746468281863255 }
+		};
+
+		// plot_case(p1, p2);
+		intersected = moonolith::intersect_convex_polyhedra(p1, p2, result);
+		assert(intersected);
+
+
+		p1.points = {
+			{ -0.010371915996074677, -0.0073180706240236759, -0.025658575817942619 },
+			{ -0.0092077143490314483, -0.006968300323933363, -0.025313040241599083 },
+			{ -0.0095449443906545639, -0.0083124013617634773, -0.025555862113833427 },
+			{ -0.0089649595320224761, -0.0073388349264860153, -0.026425173506140709 }
+		};
+
+		p2.points = {
+			{ -0.0087338943851261868, -0.0066872332746404761, -0.02633454665969796 },
+			{ -0.0095377764005812674, -0.0072822263994270584, -0.026436342583201627 },
+			{ -0.008664600014282528, -0.008302090495320569, -0.026445960405798174 },
+			{ -0.0091090016761713275, -0.0078119196401080062, -0.02518952562630121 }
 		};
 
 		// plot_case(p1, p2);

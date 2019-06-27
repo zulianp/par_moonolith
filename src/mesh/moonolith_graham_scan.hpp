@@ -146,10 +146,14 @@ namespace moonolith {
                 return  a > 0;
             }
 
-            inline bool operator()(const Integer &i1, const Integer i2) const
+            inline bool operator()(const Integer &i1, const Integer i2)
             {
                 if(i1 == i0) {
                     return true;
+                }
+
+                if(i2 == i0) {
+                    return false;
                 }
 
                 return less(points[i1], points[i2]);
@@ -223,6 +227,8 @@ namespace moonolith {
 
             CCWComparator comp(lowest_rightmost_point, p);
             std::sort(order.begin(), order.end(), comp);
+
+            assert(order[0] == lowest_rightmost_point);
         }
 
     private:

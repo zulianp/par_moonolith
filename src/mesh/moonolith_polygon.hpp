@@ -166,6 +166,46 @@ namespace moonolith {
 		return moonolith::approxeq(aabb_l, aabb_r, tol);
 	}
 
+	template<typename T>
+	bool is_ccw(const Polygon<T, 3> &polygon, const Vector<T, 3> &normal)
+	{
+		std::size_t n_vertices = polygon.size();
+
+		Vector<T, 3> u, v, n;
+
+		for(std::size_t i = 1; i < n_vertices-1; ++i) {
+			const auto ip1 = i + 1;
+
+			u = polygon[i]   - polygon[0];
+			v = polygon[ip1] - polygon[0];
+			n = cross(u, v);
+			
+			if(dot(n, normal) < 0.0) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	template<typename T>
+	bool is_ccw(const Polygon<T, 2> &polygon)
+	{
+		std::size_t n_vertices = polygon.size();
+
+		Vector<T, 3> u, v, n;
+
+		for(std::size_t i = 1; i < n_vertices-1; ++i) {
+			const auto ip1 = i + 1;
+
+			if(trapezoid_area(polygon[0], polygon[i], polygon[ip1]) < 0.0) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
 }
 
 #endif //MOONOLITH_POLYGON_HPP

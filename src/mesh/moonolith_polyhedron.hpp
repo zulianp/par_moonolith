@@ -96,7 +96,6 @@ namespace moonolith {
 				if(!ok) {
 					return false;
 				}
-
 			}
 
 			auto b = barycenter();
@@ -116,8 +115,6 @@ namespace moonolith {
 				auto dir = p1 - b;
 				auto cos_angle = dot(dir, n);
 
-				
-
 				if(cos_angle <= 0) {
 					MatlabScripter script;
 					script.plot(*this, true);
@@ -134,10 +131,6 @@ namespace moonolith {
 				if(n_elements != 4) {
 					return false;
 				}
-			}
-
-			if(n_nodes == 8) {
-				assert(n_elements > 5); //REMOVME
 			}
 
 			return true;

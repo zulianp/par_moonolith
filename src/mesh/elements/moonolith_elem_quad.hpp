@@ -3,6 +3,7 @@
 
 #include "moonolith_elem.hpp"
 #include "moonolith_gauss_quadrature_rule.hpp"
+#include "moonolith_polygon_impl.hpp"
 
 namespace moonolith {
 

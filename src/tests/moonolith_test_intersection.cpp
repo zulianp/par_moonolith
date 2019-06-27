@@ -463,33 +463,33 @@ namespace moonolith {
 		GrahamScan<double> graham;
 		Polygon<double, 2> p, hull;
 
-		// p.points = 
-		// {
-		// 	{0,         0 },
-		// 	{0.0015,   -0.0430 },
-		// 	{1.8168,   -0.5624 },
-		// 	{1.8468,    0.5461 },
-		// 	{0.0383,   -0.2600 }
-		// };
+		p.points = 
+		{
+			{0,         0 },
+			{0.0015,   -0.0430 },
+			{1.8168,   -0.5624 },
+			{1.8468,    0.5461 },
+			{0.0383,   -0.2600 }
+		};
 
 		
-		// graham.apply(p.points, order);
+		graham.apply(p.points, order);
 
-		// print(order, std::cout);
+		print(order, std::cout);
 
-		// p.points =
-		// {
-		// 	{ -0.2000,   -0.2650 },
-		// 	{ -0.2000,   -0.2000 },
-		// 	{ -0.2650,   -0.2000 },
-		// 	{ -0.2650,   -0.2650 },
-		// 	{ -0.2650,   -0.2523 },
-		// 	{ -0.2650,   -0.2131 },
-		// 	{ -0.2650,   -0.2596 },
-		// 	{ -0.2000,   -0.2650 }
-		// };
+		p.points =
+		{
+			{ -0.2000,   -0.2650 },
+			{ -0.2000,   -0.2000 },
+			{ -0.2650,   -0.2000 },
+			{ -0.2650,   -0.2650 },
+			{ -0.2650,   -0.2523 },
+			{ -0.2650,   -0.2131 },
+			{ -0.2650,   -0.2596 },
+			{ -0.2000,   -0.2650 }
+		};
 
-		// graham.apply(p.points, hull.points);
+		graham.apply(p.points, hull.points);
 
 		Polygon<double, 3> p3, hull3;
 
@@ -510,27 +510,27 @@ namespace moonolith {
 
 		graham.apply(p.points, hull.points);
 
-		{
-			MatlabScripter script;
-			script.close_all();
+		// {
+		// 	MatlabScripter script;
+		// 	script.close_all();
 
-			script.plot(hull, "r*-");
-			script.enumerate(hull.points);
+		// 	script.plot(hull, "r*-");
+		// 	script.enumerate(hull.points);
 
-			script.save("graham.m");
-		}
+		// 	script.save("graham.m");
+		// }
 
-		{
-			MatlabScripter script;
-			script.close_all();
+		// {
+		// 	MatlabScripter script;
+		// 	script.close_all();
 
-			script.plot(p, "g*-");
-			script.enumerate(p.points);
+		// 	script.plot(p, "g*-");
+		// 	script.enumerate(p.points);
 
-			script.save("graham_in.m");
-		}
+		// 	script.save("graham_in.m");
+		// }
 
-		print(order, std::cout);
+		// print(order, std::cout);
 	}
 
 	void oop_intersect_convex_polyhedra_test_2()
@@ -557,7 +557,7 @@ namespace moonolith {
 		};
 
 
-		plot_case(p1, p2);
+		// plot_case(p1, p2);
 		bool intersected; 
 		intersected = moonolith::intersect_convex_polyhedra(p1, p2, result);
 		assert(!intersected);
@@ -576,7 +576,7 @@ namespace moonolith {
 			{ -0.009975847849733677, -0.0039878155684308038, -0.0084373780699560919 }
 		};
 
-		plot_case(p1, p2);
+		// plot_case(p1, p2);
 		intersected = moonolith::intersect_convex_polyhedra(p1, p2, result);
 		assert(intersected);
 
@@ -594,7 +594,7 @@ namespace moonolith {
 			{ -0.00084766076951022732,  -0.00026165796852735076, 0.0017746468281863255 }
 		};
 
-		plot_case(p1, p2);
+		// plot_case(p1, p2);
 		intersected = moonolith::intersect_convex_polyhedra(p1, p2, result);
 		assert(intersected);
 	}
@@ -610,7 +610,7 @@ namespace moonolith {
 		p1.fix_ordering();
 		p2.fix_ordering();
 
-		plot_case(p1, p2);
+		// plot_case(p1, p2);
 		bool ok = moonolith::intersect_convex_polyhedra(p1, p2, result);
 
 		assert(ok);

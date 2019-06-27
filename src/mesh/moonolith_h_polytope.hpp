@@ -79,6 +79,39 @@ namespace moonolith {
 			return true;
 		}
 
+		inline bool all_outside(const Storage<Point> points, const T tol = 1e-10) const
+		{
+			//find out if there is a separating plane between the convex set and the points
+			for(const auto &h : half_spaces) {
+
+				bool inside = false;
+				
+				for(const auto &p : points) {
+					if(h.inside(p, tol)) {
+						inside = true;
+						break;
+					}
+				}
+
+				if(!inside) {
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		inline bool contains_any(const Storage<Point> points, const T tol = 1e-10) const
+		{
+			for(const auto &p : points) {
+				if(contains(p, tol)) {
+					return true;
+				}
+			}
+
+			return false;
+		}
+
 		template<class Iterator>
 		Integer n_contained(const Iterator &begin, const Iterator &end, const T tol = 1e-10) const
 		{

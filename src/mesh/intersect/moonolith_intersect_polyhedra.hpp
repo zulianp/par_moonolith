@@ -9,6 +9,7 @@
 #include "moonolith_intersect_halfspace.hpp"
 #include "moonolith_remove_collinear_points.hpp"
 
+
 #include <cassert>
 
 namespace moonolith {
@@ -37,7 +38,7 @@ namespace moonolith {
 			const T tol = 1e-10);
 
 		void fix_side_orientation(const int i, const Vector &n, Polyhedron &in_polyhedron);
-		void fix_side(const int i, const Vector &n, Polyhedron &in_polyhedron, const T tol = 1e-10);
+		void fix_side(const int i, const Vector &n, const bool remove_collinear, Polyhedron &in_polyhedron, const T tol = 1e-10);
 
 	private:
 		Storage<T> pp_distance;
@@ -104,16 +105,22 @@ namespace moonolith {
 		inline bool apply(const Polyhedron &p1, const Polyhedron &p2, Polyhedron &out, const T tol = 1e-10)
 		{
 			assert(!p1.empty() && !p2.empty());
+
+			h_poly_1.make(p1, normal_buff_1);
 			
-			h_poly.make(p2, normal_buff);
+			if(h_poly_1.all_outside(p2.points, 0.0)) {
+				return false;
+			}
+
+			h_poly_2.make(p2, normal_buff_2);
 			out = p1;
-			return isect_cp_with_cp.apply(h_poly, out);
+			return isect_cp_with_cp.apply(h_poly_2, out);
 		}
 
 	private:
 		ISectCPWithHP isect_cp_with_cp;
-		HPolyhedron h_poly;
-		Storage<Vector> normal_buff;
+		HPolyhedron h_poly_1, h_poly_2;
+		Storage<Vector> normal_buff_1, normal_buff_2;
 	};
 
 	template<typename T>

@@ -3,6 +3,7 @@
 
 #include "moonolith_polygon.hpp"
 #include "moonolith_affine_transform.hpp"
+#include "moonolith_graham_scan.hpp"
 #include <memory>
 
 namespace moonolith {
@@ -46,6 +47,8 @@ namespace moonolith {
 		Vector2 avg;
 		Vector3 u, v, w;
 		Vector2 proj_vec, perp_proj_vec;
+
+		GrahamScan<T> graham_scan;
 	};
 
 	template<typename T, int Dim>

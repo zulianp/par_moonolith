@@ -41,7 +41,7 @@ namespace moonolith {
     }
 
     template<typename T>
-    void IntersectPolyhedronWithHalfSpace<T>::fix_side(const int i, const Vector &normal, Polyhedron &polyhedron, const T tol)
+    void IntersectPolyhedronWithHalfSpace<T>::fix_side(const int i, const Vector &normal, const bool remove_collinear, Polyhedron &polyhedron, const T tol)
     {
         const auto begin = polyhedron.el_ptr[i];
         const auto end   = polyhedron.el_ptr[i + 1];
@@ -55,7 +55,9 @@ namespace moonolith {
 
         int n_collinear = rcp.find(polygon_buffer, is_collinear, tol);
 
-        if(n_collinear > 0) {
+        if(n_collinear == 0) {
+            fix_side_orientation(i, normal, polyhedron);
+        } else if(n_collinear > 0 && remove_collinear) {
             for(int k = n-1; k >= 0; --k) {
                 if(is_collinear[k]) {
                     polyhedron.el_index.erase(polyhedron.el_index.begin() + begin + k);
@@ -67,9 +69,39 @@ namespace moonolith {
             {
                 polyhedron.el_ptr[k] -= n_collinear;
             } 
-        }
 
-        fix_side_orientation(i, normal, polyhedron);
+            fix_side_orientation(i, normal, polyhedron);
+        } else {
+
+            if(n_collinear > 0) {
+
+                const auto begin = polyhedron.el_ptr[i];
+                const auto end   = polyhedron.el_ptr[i + 1];
+                const auto len     = end - begin;
+
+                const auto &points = polyhedron.points;
+                auto &index = polyhedron.el_index;
+
+                auto i0 = index[begin];
+                auto i1 = index[begin+1];
+                auto i2 = index[begin+2];
+
+                if(is_collinear[1]) {
+                    i1 = i2;
+                    i2 = index[begin+3];
+                    assert(!is_collinear[2]);
+                } 
+
+                auto u = points[i1] - points[i0];
+                auto v = points[i2] - points[i0];
+
+                auto w = cross(u, v);
+
+                if(dot(w, normal) < 0.) {
+                    std::reverse(index.begin() + begin, index.begin() + end);
+                }
+            }
+        }
     }
     
     template<typename T>
@@ -342,7 +374,7 @@ namespace moonolith {
         
         out.el_ptr.push_back(out_el_offset + n_nodes_in_cut_face);
 
-        fix_side(out.n_elements() - 1, h.n, out, tol);
+        fix_side(out.n_elements() - 1, h.n, false, out, tol);
         assert( out.valid() );
         return INTERSECTED;
     }
@@ -434,6 +466,10 @@ namespace moonolith {
         auto n_half_spaces = h_poly.half_spaces.size();
         
         in_polyhedron.fix_ordering_and_get_normals(poly_normals);
+
+        if(h_poly.all_outside(in_polyhedron.points, 0.0)) {
+            return false;
+        }
         
         //handles
         auto in_ptr      = &in_polyhedron;

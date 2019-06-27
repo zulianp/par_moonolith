@@ -7,15 +7,68 @@
 #include "moonolith_vector.hpp"
 #include "moonolith_polygon.hpp"
 #include "moonolith_line.hpp"
-#include "moonolith_polyhedron.hpp"
+// #include "moonolith_polyhedron.hpp"
+#include "moonolith_forward_declarations.hpp"
 
 namespace moonolith {
 
     class MatlabScripter {
     public:
+
+        template<typename T>
+        using Polyhedron = moonolith::PMesh<T, 3>;
+
+        template<typename T>
+        void plot_any_polyhedron(const Polyhedron<T> &poly, const bool show_index = false)
+        {
+            ss_ << "\n";
+
+            hold_on();
+
+            auto n_elems = poly.n_elements();
+            auto n_nodes = poly.n_nodes();
+
+            Polygon<T, 3> polygon;
+            for(std::size_t i = 0; i < n_elems; ++i) {
+                auto e_begin = poly.el_ptr[i];
+                auto e_end   = poly.el_ptr[i+1];
+                auto n = e_end - e_begin;
+
+
+                polygon.resize(n);
+                    
+                int idx = 0;
+                for(auto e = e_begin; e != e_end; ++e, ++idx) {
+                    polygon[idx] = poly.points[poly.el_index[e]];
+                }
+
+                plot(polygon, ".-");
+            }
+
+            if(show_index) {
+                for(std::size_t k = 0; k < n_nodes; ++k) {
+                    text(poly.points[k], std::to_string(k));
+                }
+            }
+        }
+
+        template<typename T>
+        void enumerate(const Storage<T> &points)
+        {
+            auto n_nodes = points.size();
+            for(std::size_t k = 0; k < n_nodes; ++k) {
+                text(points[k], std::to_string(k));
+            }
+        }
+
         ///@brief plots polyhedra using trimesh(TRI,X,Y,Z,C)
         template<typename T>
         void plot(const Polyhedron<T> &poly, const bool show_index = false) {
+            if(poly.type != Polyhedron<T>::HEX && poly.type != Polyhedron<T>::TET) {
+                plot_any_polyhedron(poly, show_index);
+                return;
+            }
+
             ss_ << "\n";
 
             auto n_elems = poly.n_elements();

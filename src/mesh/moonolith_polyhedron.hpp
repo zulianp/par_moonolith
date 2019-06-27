@@ -4,12 +4,15 @@
 #include "par_moonolith_config.hpp"
 #include "moonolith_vector.hpp"
 #include "moonolith_expanding_array.hpp"
+#include "moonolith_matlab_scripter.hpp"
 
 #include <vector>
 #include <ostream>
 #include <fstream>
 
 namespace moonolith {
+
+	
 
 	template<typename T>
 	T tetrahedron_volume(const Vector<T, 3> p1, const Vector<T, 3> p2, const Vector<T, 3> p3, const Vector<T, 3> p4);
@@ -113,9 +116,14 @@ namespace moonolith {
 				auto dir = p1 - b;
 				auto cos_angle = dot(dir, n);
 
-				assert(cos_angle > 0);
+				
 
 				if(cos_angle <= 0) {
+					MatlabScripter script;
+					script.plot(*this, true);
+					script.save("bug_polyhedron.m");
+
+					assert(cos_angle > 0);
 					return false;
 				}
 			}

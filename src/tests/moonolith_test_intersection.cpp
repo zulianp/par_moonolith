@@ -5,6 +5,7 @@
 #include "moonolith_elem_tetrahedron.hpp"
 #include "moonolith_elem_hexahedron.hpp"
 #include "moonolith_convex_decomposition.hpp"
+#include "moonolith_graham_scan.hpp"
 
 
 
@@ -342,6 +343,31 @@ namespace moonolith {
 		// script.save("convex_decomp.m");
 	}
 
+	static void plot_case(const moonolith::Polyhedron<double> &p1, const moonolith::Polyhedron<double> &p2)
+	{
+		MatlabScripter script;
+		script.close_all();
+		script.hold_on();
+		script.plot(p1, true);
+		script.plot(p2, true);
+		script.save("bug_isect.m");
+	}
+
+	static void plot_case(const moonolith::Polyhedron<double> &p1, const moonolith::Polyhedron<double> &p2, const moonolith::Polyhedron<double> &isect)
+	{
+		MatlabScripter script;
+		script.close_all();
+		script.hold_on();
+		script.plot(p1, true);
+		script.plot(p2, true);
+		script.plot(isect, false);
+		script.save("bug_isect.m");
+	}
+
+
+
+
+
 	void oop_convex_decomposition_test()
 	{
 		using Point = moonolith::Vector<double, 3>;
@@ -405,6 +431,8 @@ namespace moonolith {
 			}
 		}
 
+		plot_case(p1, p2, result);
+
 		assert(result.n_elements() == 7);
 		assert(result.n_nodes() == 10);
 	}
@@ -429,6 +457,81 @@ namespace moonolith {
 		}
 	}
 
+	void graham_scan_test()
+	{
+		Storage<Integer> order;
+		GrahamScan<double> graham;
+		Polygon<double, 2> p, hull;
+
+		// p.points = 
+		// {
+		// 	{0,         0 },
+		// 	{0.0015,   -0.0430 },
+		// 	{1.8168,   -0.5624 },
+		// 	{1.8468,    0.5461 },
+		// 	{0.0383,   -0.2600 }
+		// };
+
+		
+		// graham.apply(p.points, order);
+
+		// print(order, std::cout);
+
+		// p.points =
+		// {
+		// 	{ -0.2000,   -0.2650 },
+		// 	{ -0.2000,   -0.2000 },
+		// 	{ -0.2650,   -0.2000 },
+		// 	{ -0.2650,   -0.2650 },
+		// 	{ -0.2650,   -0.2523 },
+		// 	{ -0.2650,   -0.2131 },
+		// 	{ -0.2650,   -0.2596 },
+		// 	{ -0.2000,   -0.2650 }
+		// };
+
+		// graham.apply(p.points, hull.points);
+
+		Polygon<double, 3> p3, hull3;
+
+		p3.points = {
+			{ -0.2650,   -0.2000,    0.3536 },
+			{ -0.2268,   -0.2000,    0.3000 },
+			{ -0.2650,   -0.2523,    0.3521 },
+			{ -0.2650,   -0.2131,    0.3532 },
+			{ -0.2273,   -0.2273,    0.3000 },
+			{ -0.2650,   -0.2596,    0.3519 },
+			{ -0.2650,   -0.2000,    0.3536 }
+		};
+
+		RotatePointsToXYPlane<double> rotate;
+		rotate.apply(p3.points, {-0.8142, 0.0166, -0.5803}, p.points);
+
+		MapToSphere<double, 2>::apply(p.points);
+
+		graham.apply(p.points, hull.points);
+
+		{
+			MatlabScripter script;
+			script.close_all();
+
+			script.plot(hull, "r*-");
+			script.enumerate(hull.points);
+
+			script.save("graham.m");
+		}
+
+		{
+			MatlabScripter script;
+			script.close_all();
+
+			script.plot(p, "g*-");
+			script.enumerate(p.points);
+
+			script.save("graham_in.m");
+		}
+
+		print(order, std::cout);
+	}
 
 	void oop_intersect_convex_polyhedra_test_2()
 	{
@@ -453,7 +556,10 @@ namespace moonolith {
 		      { -0.00056532768399013072,  -0.010733213493140067, 0.0048106333763011299 }
 		};
 
-		bool intersected = moonolith::intersect_convex_polyhedra(p1, p2, result);
+
+		plot_case(p1, p2);
+		bool intersected; 
+		intersected = moonolith::intersect_convex_polyhedra(p1, p2, result);
 		assert(!intersected);
 
 		p1.points = {
@@ -470,6 +576,7 @@ namespace moonolith {
 			{ -0.009975847849733677, -0.0039878155684308038, -0.0084373780699560919 }
 		};
 
+		plot_case(p1, p2);
 		intersected = moonolith::intersect_convex_polyhedra(p1, p2, result);
 		assert(intersected);
 
@@ -487,13 +594,7 @@ namespace moonolith {
 			{ -0.00084766076951022732,  -0.00026165796852735076, 0.0017746468281863255 }
 		};
 
-		MatlabScripter script;
-		script.close_all();
-		script.hold_on();
-		script.plot(p1);
-		script.plot(p2);
-		script.save("bug_isect.m");
-
+		plot_case(p1, p2);
 		intersected = moonolith::intersect_convex_polyhedra(p1, p2, result);
 		assert(intersected);
 	}
@@ -506,6 +607,10 @@ namespace moonolith {
 		make_cube({0., 0., 0.},  { 1., 0.9, 1.}, p1);
 		make_cube({0.0, 0., 0.1},{ 0.9, 1., 1.}, p2);
 
+		p1.fix_ordering();
+		p2.fix_ordering();
+
+		plot_case(p1, p2);
 		bool ok = moonolith::intersect_convex_polyhedra(p1, p2, result);
 
 		assert(ok);
@@ -655,6 +760,8 @@ namespace moonolith {
 
 	void run_test_intersection()
 	{
+		graham_scan_test();
+
 		intersect_convex_polyhedra_test();
 
 		oop_intersect_cubes_test();

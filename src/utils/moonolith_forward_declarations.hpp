@@ -44,6 +44,10 @@ namespace moonolith {
 	
 	
 	template<class T> class Iterable;
+
+	template<typename T, int Dim>
+	class PMesh;
+	
 } /* moonolith */
 	
 #endif // MOONOLITH_FORWARD_DECLARATIONS_HPP

@@ -14,6 +14,7 @@
 #include "moonolith_function_space.hpp"
 #include "moonolith_collection_manager.hpp"
 #include "moonolith_matrix_inserter.hpp"
+#include "moonolith_incomplete_intersection_remover.hpp"
 
 #include <vector>
 #include <tuple>
@@ -26,10 +27,18 @@ namespace moonolith {
     class MatrixBuffers {
     public:
         MatrixBuffers(Communicator &comm)
-        : B(comm), D(comm), Q(comm, false)
+        : B(comm), D(comm), Q(comm, false), incomplete_remover(comm)
         {}
 
+        inline MatrixInserter<T> &measure()
+        {
+            return incomplete_remover.measure;
+        }
+
         MatrixInserter<T> B, D, Q;
+
+        //used to remove incomplete intersections
+        IncompleteIntersectionRemover<T> incomplete_remover;
     };
 
     template<class MasterElem, class SlaveElem>
@@ -79,8 +88,10 @@ namespace moonolith {
             auto &m_m = master.collection();
             auto &m_s = slave.collection();
 
+            auto &dof_obj_s = m_s.dof_map().dof_object(slave.element_handle());
+
             auto &dof_m = m_m.dof_map().dofs(master.element_handle());
-            auto &dof_s = m_s.dof_map().dofs(slave.element_handle());
+            auto &dof_s = dof_obj_s.dofs;
 
             make(m_m, e_m, master_elem);
             make(m_s, e_s, slave_elem);
@@ -95,6 +106,7 @@ namespace moonolith {
                 buffers.B.insert(dof_s, dof_m, B_e);
                 buffers.D.insert(dof_s, dof_s, D_e);
                 buffers.Q.insert(dof_s, dof_s, Q_e);
+                buffers.measure().insert(dof_obj_s.element_dof, D_e.sum());
                 return true;
             } else {
                 return false;
@@ -135,19 +147,27 @@ namespace moonolith {
         using MasterElem        = moonolith::Elem<T, MasterDim, CoDim>;
         using SlaveElem         = moonolith::Elem<T, SlaveDim,  CoDim>;
     
-        ParL2Transfer(Communicator &comm) : comm(comm), buffers(comm), local_assembler(buffers) {}
+        ParL2Transfer(Communicator &comm) : comm(comm), buffers(comm), local_assembler(buffers), remove_incomplete_intersections_(false) {}
 
         void post_process(
             const SpaceT &master,
             const SpaceT &slave)
         {
-
             auto n_master_dofs = master.dof_map().n_local_dofs();
             auto n_slave_dofs  = slave.dof_map().n_local_dofs();
 
             buffers.B.finalize(n_slave_dofs, n_master_dofs);
             buffers.D.finalize(n_slave_dofs, n_slave_dofs);
             buffers.Q.finalize(n_slave_dofs, n_slave_dofs);
+
+            if(remove_incomplete_intersections_) {
+                auto &remover = buffers.incomplete_remover;
+                remover.determine_complete(slave);
+
+                remover.remove_incomplete(buffers.B.get());
+                remover.remove_incomplete(buffers.D.get());
+                remover.remove_incomplete(buffers.Q.get());
+            }
         }
 
         bool assemble(
@@ -292,9 +312,17 @@ namespace moonolith {
             return vol > 0.0;
         }
 
+        inline void remove_incomplete_intersections(const bool val)
+        {
+            remove_incomplete_intersections_ = val;
+        }
+
         Communicator &comm;
         MatrixBuffers<T> buffers;
         LocalL2Assembler<MasterElem, SlaveElem> local_assembler;
+
+    private:
+        bool remove_incomplete_intersections_;
     };
 
 }

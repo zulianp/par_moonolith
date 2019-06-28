@@ -276,10 +276,10 @@ namespace moonolith {
             mesh_ = mesh;
         }
 
-        void separate_dofs(FunctionSpace<Mesh> &out)
+        void separate_dofs(FunctionSpace<Mesh> &out) const
         {
             out.set_mesh(mesh_);
-            dof_map_.make_elem_node_map(out.dof_map_);
+            dof_map_.make_elem_node_map(mesh_->comm(), out.dof_map_);
         }
 
     private:

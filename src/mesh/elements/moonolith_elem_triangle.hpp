@@ -572,7 +572,7 @@ namespace moonolith {
         inline T measure() const override
         {
             if(is_affine()) {
-                return 0.5 * trapezoid_area(nodes_[0], nodes_[1], nodes_[3]);
+                return 0.5 * trapezoid_area(nodes_[0], nodes_[1], nodes_[2]);
             } else {
                 Quadrature<T, Dim> q;
                 Gauss::get(2, q);

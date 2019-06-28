@@ -255,6 +255,7 @@ namespace moonolith {
             return dof_map_;
         }
 
+        FunctionSpace() {}
         FunctionSpace(const std::shared_ptr<Mesh> &mesh) : mesh_(mesh) {}
         FunctionSpace(Mesh &mesh) : mesh_(moonolith::make_ref(mesh)) {}
 

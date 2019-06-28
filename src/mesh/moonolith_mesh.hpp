@@ -712,7 +712,7 @@ namespace moonolith {
 		}
 
 		Mesh(const Communicator &comm)
-		: comm_(comm.get()), local_element_offset_(-1)
+		: comm_(comm.get()), local_element_offset_(-1), manifold_dim_(-1)
 		{}
 
 		inline void reserve(const Integer n_elems, const Integer n_points)
@@ -903,12 +903,33 @@ namespace moonolith {
 			return elements_.back();
 		}
 
+		inline void set_manifold_dim(const int dim)
+		{
+			manifold_dim_ = dim;
+		}
+
+		inline int manifold_dim() const
+		{
+			return manifold_dim_;
+		}
+
+		Communicator &comm()
+		{
+			return comm_;
+		}
+
+		const Communicator &comm() const
+		{
+			return comm_;
+		}
+
 	private:
 		Communicator comm_;
 		Storage<Elem>  elements_;
 		Storage<Point> nodes_;
 
 		Integer local_element_offset_;
+		int manifold_dim_;
 	};
 
 	template<typename T, int Dim, int CoDim>

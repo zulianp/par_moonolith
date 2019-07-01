@@ -214,6 +214,8 @@ namespace moonolith {
             remover.remove_incomplete(buffers.gap.get());
             remover.remove_incomplete(buffers.is_glue.get());
             remover.remove_incomplete_tensor_product(CoDim, buffers.normal.get());
+
+            remover.mark_complete(space, buffers.is_contact);
         }
 
         void clear()

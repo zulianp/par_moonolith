@@ -848,6 +848,8 @@ namespace moonolith {
 			space.dof_map().set_n_local_dofs(0);
 		}
 
+		space.dof_map().set_n_dofs(5);
+
         mesh->finalize();
 
 

@@ -165,6 +165,11 @@ namespace moonolith {
             return element_dofs_.size();
         }
 
+        inline void set_n_dofs(const Integer n)
+        {
+            n_dofs_ = n;
+        }
+
         inline void set_n_local_dofs(const Integer n)
         {
             n_local_dofs_ = n;
@@ -180,13 +185,19 @@ namespace moonolith {
             return max_nnz_;
         }
 
+        inline Integer n_dofs() const
+        {
+            assert(n_dofs() != -1);
+            return n_dofs_;
+        }
+
         inline std::size_t n_local_dofs() const
         {
             assert(n_local_dofs_ != -1 && "call set_n_local_dofs(....)");
             return n_local_dofs_;
         }
 
-        DofMap() : n_local_dofs_(-1), max_nnz_(0)
+        DofMap() : n_dofs_(-1), n_local_dofs_(-1), max_nnz_(0)
         {}
 
         void set_uniform_block(const int block)
@@ -199,6 +210,7 @@ namespace moonolith {
         void clear()
         {
             element_dofs_.clear();
+            n_dofs_ = -1;
             n_local_dofs_ = -1;
             max_nnz_ = 0;
         }
@@ -230,10 +242,15 @@ namespace moonolith {
                     d = dof_id++;
                 }
             }
+
+            out.n_dofs_ = out.n_local_dofs_;
+
+            comm.all_reduce(&out.n_dofs_, 1, moonolith::MPISum());
         }
 
     public:
         Storage<Dofs> element_dofs_;
+        Integer n_dofs_;
         Integer n_local_dofs_;
         Integer max_nnz_;
     };

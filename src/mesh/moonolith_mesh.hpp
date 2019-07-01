@@ -895,6 +895,17 @@ namespace moonolith {
 			return nodes_.back();
 		}
 
+		inline Point &node(const Integer idx)
+		{
+			return nodes_[idx];
+		}
+
+		inline const Point &node(const Integer idx) const
+		{
+			return nodes_[idx];
+		}
+
+
 		Elem &add_elem()
 		{
 			Integer local_idx = elements_.size();

@@ -85,6 +85,51 @@ namespace moonolith {
             mat.remove_rows(std::begin(to_remove_tp), std::end(to_remove_tp));
         }
 
+        template<class SpaceT>
+        void mark_complete(const SpaceT &space, SparseMatrix<T> &is_complete)
+        {
+            const auto &dof_map = space.dof_map();
+
+            is_complete.clear();
+            is_complete.set_size(dof_map.n_dofs(), 1, dof_map.n_local_dofs(), 1);
+
+            const std::size_t n = is_measure_complete.size();
+
+            for(std::size_t i = 0; i < n; ++i) {
+                if(!touched[i])             continue;
+                if(!is_measure_complete[i]) continue;
+
+                const auto &dofs = dof_map.dofs(i);
+
+                for(auto d : dofs) {
+                    is_complete.set(d, 0, 1.0);
+                }  
+            }
+        }
+
+        template<class SpaceT>
+        void mark_complete(const SpaceT &space, MatrixInserter<T> &is_complete)
+        {
+            const auto &dof_map = space.dof_map();
+
+            is_complete.clear();
+
+            const std::size_t n = is_measure_complete.size();
+
+            for(std::size_t i = 0; i < n; ++i) {
+                if(!touched[i])             continue;
+                if(!is_measure_complete[i]) continue;
+
+                const auto &dofs = dof_map.dofs(i);
+
+                for(auto d : dofs) {
+                    is_complete.insert(d, 1.0);
+                }  
+            }
+
+            is_complete.finalize(dof_map.n_local_dofs(), 1);
+        }
+
         //used to remove incomplete intersections
         MatrixInserter<T> measure;
         T tol;

@@ -187,7 +187,7 @@ namespace moonolith {
 
         inline Integer n_dofs() const
         {
-            assert(n_dofs() != -1);
+            assert(n_dofs_ != -1 && "call set_n_dofs(....)");
             return n_dofs_;
         }
 

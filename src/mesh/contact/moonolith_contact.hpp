@@ -189,6 +189,9 @@ namespace moonolith {
             //!!! The global transformation needs the transpose of the basis transform
             make_transpose(trafo_);
 
+            inverse_trafo_ = trafo_fe_.inverse_transformation();
+            make_transpose(inverse_trafo_);
+
             projection_measure_ += mass_mat_.sum();
             assert(projection_measure_ > 0.0);
         }
@@ -254,6 +257,11 @@ namespace moonolith {
             return trafo_;
         }
 
+        inline const Matrix<T, NSlaveNodes, NSlaveNodes> &inverse_transformation() const
+        {
+            return inverse_trafo_;
+        }
+
         inline const moonolith::Vector<T, NSlaveNodes> &gap_vector() const
         {
             return gap_vec_;
@@ -286,6 +294,7 @@ namespace moonolith {
         Matrix<T, NSlaveNodes, NMasterNodes> coupling_mat_;
         Matrix<T, NSlaveNodes, NSlaveNodes>  mass_mat_;
         Matrix<T, NSlaveNodes, NSlaveNodes>  trafo_;
+        Matrix<T, NSlaveNodes, NSlaveNodes>  inverse_trafo_;
         moonolith::Vector<T, NSlaveNodes> gap_vec_;
         NormalVec normal_vec_;
         T projection_measure_;

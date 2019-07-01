@@ -138,21 +138,29 @@ namespace moonolith {
             return w;
         }
 
+
+        inline const Matrix<T, NNodes, NNodes> &inverse_transformation() const
+        {
+            return w_inv;
+        }
+
     private:
         FE *primal_;
         // T alpha_;
-        Matrix<T, NNodes, NNodes> w;
+        Matrix<T, NNodes, NNodes> w, w_inv;
         Array<Storage<T>> fun_;
         Array<Storage<Vector>> grad_;
 
         inline void init_weights()
         {
             DualWeights<Elem>::basis_transformation(w);
+            DualWeights<Elem>::inverse_basis_transformation(w_inv);
         }
 
         inline void init_weights_with_type()
         {
             DualWeightsWithType<Elem>::basis_transformation(type(), w);
+            DualWeightsWithType<Elem>::inverse_basis_transformation(type(), w_inv);
         }
 
         inline void set_sizes(const int n_funs)

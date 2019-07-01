@@ -29,7 +29,7 @@ namespace moonolith {
     class ContactBuffers {
     public:
         ContactBuffers(Communicator &comm)
-        : B(comm), D(comm), Q(comm, false), gap(comm), normal(comm), is_glue(comm, false), is_contact(comm, false), incomplete_remover(comm)
+        : B(comm), D(comm), Q(comm, false), Q_inv(comm, false), gap(comm), normal(comm), is_glue(comm, false), is_contact(comm, false), incomplete_remover(comm)
         {}
 
         void clear()
@@ -37,6 +37,7 @@ namespace moonolith {
             B.clear();
             D.clear();
             Q.clear();
+            Q_inv.clear();
             gap.clear();
             normal.clear();
             is_glue.clear();
@@ -44,7 +45,7 @@ namespace moonolith {
             is_contact.clear();
         }
 
-        MatrixInserter<T> B, D, Q;
+        MatrixInserter<T> B, D, Q, Q_inv;
         MatrixInserter<T> gap, normal;
         MatrixInserter<T> is_glue;
         MatrixInserter<T> is_contact;
@@ -123,12 +124,14 @@ namespace moonolith {
                 const auto &B_e = algo.coupling_matrix();
                 const auto &D_e = algo.mass_matrix();
                 const auto &Q_e = algo.transformation();
+                const auto &Q_inv_e = algo.inverse_transformation();
                 const auto &g_e = algo.gap_vector();
                 const auto &n_e = algo.normal_vector();
 
                 buffers.B.insert(dof_s, dof_m, B_e);
                 buffers.D.insert(dof_s, dof_s, D_e);
                 buffers.Q.insert(dof_s, dof_s, Q_e);
+                buffers.Q_inv.insert(dof_s, dof_s, Q_inv_e);
 
                 //measure of intersection
                 buffers.measure().insert(dof_object_s.element_dof, D_e.sum());
@@ -203,6 +206,7 @@ namespace moonolith {
             buffers.B.finalize(n_local_dofs, n_local_dofs);
             buffers.D.finalize(n_local_dofs, n_local_dofs);
             buffers.Q.finalize(n_local_dofs, n_local_dofs);
+            buffers.Q_inv.finalize(n_local_dofs, n_local_dofs);
             buffers.B.finalize(n_local_dofs, n_local_dofs);
             buffers.gap.finalize(n_local_dofs);
             buffers.is_glue.finalize(n_local_dofs);
@@ -211,6 +215,7 @@ namespace moonolith {
             remover.remove_incomplete(buffers.B.get());
             remover.remove_incomplete(buffers.D.get());
             remover.remove_incomplete(buffers.Q.get());
+            remover.remove_incomplete(buffers.Q_inv.get());
             remover.remove_incomplete(buffers.gap.get());
             remover.remove_incomplete(buffers.is_glue.get());
             remover.remove_incomplete_tensor_product(CoDim, buffers.normal.get());
@@ -278,10 +283,11 @@ namespace moonolith {
             T sum_mat_B = buffers.B.get().sum();
             T sum_mat_D = buffers.D.get().sum();
             T sum_mat_Q = buffers.Q.get().sum();
+            T sum_mat_Q_inv = buffers.Q_inv.get().sum();
 
             elapsed = MPI_Wtime() - elapsed;
             logger() << "time ParContact::assemble: " << elapsed  << std::endl;
-            logger() << "meas: " << meas << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << " sum(Q): " << sum_mat_Q << std::endl;
+            logger() << "meas: " << meas << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << " sum(Q): " << sum_mat_Q << " sum(Q_inv): " << sum_mat_Q_inv << std::endl;
             return meas > 0.0;
         }
 

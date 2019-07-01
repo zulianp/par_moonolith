@@ -45,6 +45,12 @@ namespace moonolith {
             basis_transformation(mat_buff);
             mat = mat_buff;
         }
+
+        template<class MatrixT>
+        inline static void inverse_basis_transformation(MatrixT &mat)
+        {
+           basis_transformation(mat);
+        }
     };
 
     template<typename T, int CoDim>
@@ -93,6 +99,28 @@ namespace moonolith {
             basis_transformation(mat_buff);
             mat = mat_buff;
         }
+
+        inline static void inverse_basis_transformation(const T alpha, Matrix<T, 3, 3> &mat)
+        {
+           mat.zero();
+           mat.values[0] = 1;
+           mat.values[4] = 1;
+           mat.values[2] = alpha/(1.0 - 2.0 * alpha);
+           mat.values[5] = alpha/(1.0 - 2.0 * alpha);
+           mat.values[8] = 1./(1 - 2*alpha);
+        }
+
+        inline static void inverse_basis_transformation(Matrix<T, 3, 3> &mat)
+        {
+            inverse_basis_transformation(1./5., mat);
+        }
+
+        inline static void inverse_basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 3, 3> mat_buff;
+            inverse_basis_transformation(mat_buff);
+            mat = mat_buff;
+        }
     };
 
     template<typename T, int CoDim>
@@ -130,6 +158,12 @@ namespace moonolith {
             Matrix<T, 3, 3> mat_buff;
             basis_transformation(mat_buff);
             mat = mat_buff;
+        }
+
+        template<class MatrixT>
+        inline static void inverse_basis_transformation(MatrixT &mat)
+        {
+            basis_transformation(mat);
         }
     };
 
@@ -191,6 +225,39 @@ namespace moonolith {
             basis_transformation(mat_buff);
             mat = mat_buff;
         }
+
+        inline static void inverse_basis_transformation(const T alpha, Matrix<T, 6, 6> &mat)
+        {
+            mat.zero();
+
+            mat.values[0] = 1;
+            mat.values[3] = (1 - 2*alpha);
+            mat.values[5] = (1 - 2*alpha);
+
+            mat.values[7]  = 1;
+            mat.values[9]  = (1 - 2*alpha);
+            mat.values[10] = (1 - 2*alpha);
+
+            mat.values[14] = 1;
+            mat.values[16] = (1 - 2*alpha);
+            mat.values[17] = (1 - 2*alpha);
+
+            mat.values[21] = 1. / (1 - 2*alpha);
+            mat.values[28] = 1. / (1 - 2*alpha);
+            mat.values[35] = 1. / (1 - 2*alpha);
+        }
+
+        inline static void inverse_basis_transformation(Matrix<T, 6, 6> &mat)
+        {
+            inverse_basis_transformation(1./5., mat);
+        }
+
+        inline static void inverse_basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 6, 6> mat_buff;
+            inverse_basis_transformation(mat_buff);
+            mat = mat_buff;
+        }
     };
 
     template<typename T, int CoDim>
@@ -239,6 +306,12 @@ namespace moonolith {
             Matrix<T, 4, 4> mat_buff;
             basis_transformation(mat_buff);
             mat = mat_buff;
+        }
+
+        template<class MatrixT>
+        inline static void inverse_basis_transformation(MatrixT &mat)
+        {
+           basis_transformation(mat);
         }
     };
 
@@ -307,6 +380,44 @@ namespace moonolith {
             basis_transformation(mat_buff);
             mat = mat_buff;
         }
+
+        inline static void inverse_basis_transformation(const T alpha, Matrix<T, 8, 8> &mat)
+        {
+           mat.zero();
+           
+           mat.values[0] = 1;
+           mat.values[4] = (1 - 2 * alpha);
+           mat.values[7] = (1 - 2 * alpha);
+
+           mat.values[9] = 1;
+           mat.values[12] = (1 - 2 * alpha);
+           mat.values[13] = (1 - 2 * alpha);
+
+           mat.values[18] = 1;
+           mat.values[21] = (1 - 2 * alpha);
+           mat.values[22] = (1 - 2 * alpha);
+
+           mat.values[27] = 1;
+           mat.values[30] = (1 - 2 * alpha);
+           mat.values[31] = (1 - 2 * alpha);
+
+           mat.values[36] = 1. / (1 - 2*alpha);
+           mat.values[45] = 1. / (1 - 2*alpha);
+           mat.values[54] = 1. / (1 - 2*alpha);
+           mat.values[63] = 1. / (1 - 2*alpha);
+        }
+
+        inline static void inverse_basis_transformation(Matrix<T, 8, 8> &mat)
+        {
+            inverse_basis_transformation(1./5., mat);
+        }
+
+        inline static void inverse_basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 8, 8> mat_buff;
+            inverse_basis_transformation(mat_buff);
+            mat = mat_buff;
+        }
     };
 
     template<typename T, int CoDim>
@@ -353,6 +464,12 @@ namespace moonolith {
             basis_transformation(mat_buff);
             mat = mat_buff;
         }
+
+        template<class MatrixT>
+        inline static void inverse_basis_transformation(MatrixT &mat)
+        {
+           basis_transformation(mat);
+        }
     };
 
     template<typename T>
@@ -378,6 +495,12 @@ namespace moonolith {
         {
             mat.resize(1, 1);
             mat.values[0] = 1.0;
+        }
+
+        template<class MatrixT>
+        inline static void inverse_basis_transformation(MatrixT &mat)
+        {
+           basis_transformation(mat);
         }
     };
 
@@ -432,6 +555,12 @@ namespace moonolith {
             basis_transformation(mat_buff);
             mat = mat_buff;
         }
+
+        template<class MatrixT>
+        inline static void inverse_basis_transformation(MatrixT &mat)
+        {
+           basis_transformation(mat);
+        }
     };
 
     template<typename T, int CoDim>
@@ -484,6 +613,50 @@ namespace moonolith {
             basis_transformation(mat_buff);
             mat = mat_buff;
         }
+
+        inline static void inverse_basis_transformation(const T alpha, Matrix<T, 10, 10> &mat)
+        {
+           mat.zero();
+           
+           mat.values[0] = 1;
+           mat.values[4] = (1 - 2*alpha);
+           mat.values[6] = (1 - 2*alpha);
+           mat.values[7] = (1 - 2*alpha);
+
+           mat.values[11] = 1;
+           mat.values[14] = (1 - 2*alpha);
+           mat.values[15] = (1 - 2*alpha);
+           mat.values[18] = (1 - 2*alpha);
+
+           mat.values[22] = 1;
+           mat.values[25] = (1 - 2*alpha);
+           mat.values[26] = (1 - 2*alpha);
+           mat.values[29] = (1 - 2*alpha);
+
+           mat.values[33] = 1;
+           mat.values[37] = (1 - 2*alpha);
+           mat.values[38] = (1 - 2*alpha);
+           mat.values[39] = (1 - 2*alpha);
+
+           mat.values[44] = 1./(1 - 2*alpha);
+           mat.values[55] = 1./(1 - 2*alpha);
+           mat.values[66] = 1./(1 - 2*alpha);
+           mat.values[77] = 1./(1 - 2*alpha);
+           mat.values[88] = 1./(1 - 2*alpha);
+           mat.values[99] = 1./(1 - 2*alpha);
+        }
+
+        inline static void inverse_basis_transformation(Matrix<T, 10, 10> &mat)
+        {
+            inverse_basis_transformation(1./5., mat);
+        }
+
+        inline static void inverse_basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 10, 10> mat_buff;
+            inverse_basis_transformation(mat_buff);
+            mat = mat_buff;
+        }
     };
 
     template<typename T, int Dim, int CoDim>
@@ -496,6 +669,13 @@ namespace moonolith {
         }
 
         inline static void basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            assert(false && "It should never come here");
+            mat.values = {};
+        }
+
+        template<class MatrixT>
+        inline static void inverse_basis_transformation(MatrixT &mat)
         {
             assert(false && "It should never come here");
             mat.values = {};
@@ -513,6 +693,11 @@ namespace moonolith {
         inline static void basis_transformation(const FEType &, Matrix<typename Elem::T, Elem::NNodes, Elem::NNodes> &mat)
         {
             DualWeights<Elem>::basis_transformation(mat);
+        }
+
+        inline static void inverse_basis_transformation(const FEType &, Matrix<typename Elem::T, Elem::NNodes, Elem::NNodes> &mat)
+        {
+            DualWeights<Elem>::inverse_basis_transformation(mat);
         }
     };
 
@@ -601,7 +786,7 @@ namespace moonolith {
             switch(type) {
                 case EDGE1:
                 {
-                    DualWeights<Segment<T, 0, CoDim>>::weights(mat);
+                    DualWeights<Segment<T, 0, CoDim>>::basis_transformation(mat);
                     break;
                 }
                 case EDGE2:
@@ -673,6 +858,96 @@ namespace moonolith {
                 case HEX1:
                 {
                     DualWeights<Hexahedron<T, 0, CoDim>>::basis_transformation(mat);
+                    break;
+                }
+                default:
+                {
+                    assert(false && "implement me");
+                    break;
+                }
+            }
+
+        }
+
+        ///////////////////////////////////////////////////////////////////////////
+
+        inline static void inverse_basis_transformation(const FEType &type, Matrix<T, -1, -1> &mat)
+        {
+            switch(type) {
+                case EDGE1:
+                {
+                    DualWeights<Segment<T, 0, CoDim>>::inverse_basis_transformation(mat);
+                    break;
+                }
+                case EDGE2:
+                {
+                    DualWeights<Segment<T, 1, CoDim>>::inverse_basis_transformation(mat);
+                    break;
+                }
+                case EDGE3:
+                {
+                    DualWeights<Segment<T, 2, CoDim>>::inverse_basis_transformation(mat);
+                    break;
+                }
+                case TRI1:
+                {
+                    DualWeights<Triangle<T, 0, CoDim>>::inverse_basis_transformation(mat);
+                    break;
+                }
+                case TRI3:
+                {
+                    DualWeights<Triangle<T, 1, CoDim>>::inverse_basis_transformation(mat);
+                    break;
+                }
+                case TRI6:
+                {
+                    DualWeights<Triangle<T, 2, CoDim>>::inverse_basis_transformation(mat);
+                    break;
+                }
+                case QUAD1:
+                {
+                    DualWeights<Quad<T, 0, CoDim>>::inverse_basis_transformation(mat);
+                    break;
+                }
+                case QUAD4:
+                {
+                    DualWeights<Quad<T, 1, CoDim>>::inverse_basis_transformation(mat);
+                    break;
+                }
+                case QUAD8:
+                {
+                    DualWeights<Quad<T, 2, CoDim>>::inverse_basis_transformation(mat);
+                    break;
+                }
+                case TET4:
+                {
+                    DualWeights<Tetrahedron<T, 1, CoDim>>::inverse_basis_transformation(mat);
+                    break;
+                }
+                case TET10:
+                {
+                    DualWeights<Tetrahedron<T, 2, CoDim>>::inverse_basis_transformation(mat);
+                    break;
+                }
+                case TET1:
+                {
+                    DualWeights<Tetrahedron<T, 0, CoDim>>::inverse_basis_transformation(mat);
+                    break;
+                }
+                case HEX8:
+                {
+                    DualWeights<Hexahedron<T, 1, CoDim>>::inverse_basis_transformation(mat);
+                    break;
+                }
+                case HEX27:
+                {
+                    assert(false && "implement me");
+                    // DualWeights<Hexahedron<T, 2, CoDim>>::inverse_basis_transformation(mat);
+                    break;
+                }
+                case HEX1:
+                {
+                    DualWeights<Hexahedron<T, 0, CoDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 default:

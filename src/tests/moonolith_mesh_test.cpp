@@ -858,7 +858,7 @@ namespace moonolith {
 		mesh->draw(script);
 		script.save("mesh_contact.m");
 
-		ParContact<double, 2> par_contact(comm);
+		ParContact<double, 2> par_contact(comm, false);
 		par_contact.assemble(
 			{{1, 0}},
 			space,

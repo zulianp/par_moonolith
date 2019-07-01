@@ -158,15 +158,17 @@ namespace moonolith {
             algo.clear();
         }
 
-        LocalMortarContactAssembler(ContactBuffers<T> &buffers)
-        : buffers(buffers), current_quadrature_order_(-1) {}
 
-        ContactMortarT algo;
 
         void set_is_glue(const std::shared_ptr<IsGlue> &is_glue)
         {
             is_glue_ = is_glue;
         }
+
+        LocalMortarContactAssembler(ContactBuffers<T> &buffers, const bool invert_plane_dir)
+        : algo(invert_plane_dir), buffers(buffers), current_quadrature_order_(-1) {}
+
+        ContactMortarT algo;
 
     private:
         QuadratureT q_rule;
@@ -193,7 +195,7 @@ namespace moonolith {
         using MasterElem        = moonolith::Elem<T, CoDim-1, CoDim>;
         using SlaveElem         = moonolith::Elem<T, CoDim-1,  CoDim>;
     
-        ParContact(Communicator &comm) : comm(comm), buffers(comm), local_assembler(buffers) {}
+        ParContact(Communicator &comm, const bool invert_plane_dir) : comm(comm), buffers(comm), local_assembler(buffers, invert_plane_dir) {}
 
         void post_process(const SpaceT &space)
         {

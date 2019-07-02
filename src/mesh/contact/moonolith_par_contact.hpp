@@ -248,6 +248,7 @@ namespace moonolith {
             const std::shared_ptr<IsGlue> &is_glue = nullptr
             )
         {
+            comm.barrier();
             T elapsed = MPI_Wtime();
 
             clear();
@@ -260,12 +261,9 @@ namespace moonolith {
                 search_radius
             );
 
-            elapsed = MPI_Wtime() - elapsed;
-            logger() << "init: " << elapsed  << std::endl;
-
             ////////////////////////////////////////////////////
             /////////////////// pair-wise method ///////////////////////
-            elapsed = MPI_Wtime();
+            
             local_assembler.set_is_glue(is_glue);
             
             algo.compute([&](const ElemAdapter &master, const ElemAdapter &slave) -> bool {
@@ -287,7 +285,9 @@ namespace moonolith {
             T sum_mat_Q = buffers.Q.get().sum();
             T sum_mat_Q_inv = buffers.Q_inv.get().sum();
 
+            comm.barrier();
             elapsed = MPI_Wtime() - elapsed;
+
             logger() << "time ParContact::assemble: " << elapsed  << std::endl;
             logger() << "meas: " << meas << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << " sum(Q): " << sum_mat_Q << " sum(Q_inv): " << sum_mat_Q_inv << std::endl;
             return meas > 0.0;

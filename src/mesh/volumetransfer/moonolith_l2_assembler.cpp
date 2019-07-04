@@ -192,4 +192,7 @@ namespace moonolith {
 
     template class L2Transfer<Elem<double, 2, 2>, Elem<double, 1, 2>>;
     template class L2Transfer<Elem<double, 3, 3>, Elem<double, 2, 3>>;
+
+    template class L2Transfer<Elem<double, 1, 2>, Elem<double, 1, 2>>;
+    template class L2Transfer<Elem<double, 2, 3>, Elem<double, 2, 3>>;
 }

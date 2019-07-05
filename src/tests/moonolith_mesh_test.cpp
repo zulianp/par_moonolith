@@ -194,14 +194,14 @@ namespace moonolith {
 		//First order
 		ok = DualElemChecker<Segment<double, 1>>::check(); 	    assert(ok);
 		ok = DualElemChecker<Triangle<double, 1>>::check(); 	assert(ok);
-		// ok = DualElemChecker<Quad<double, 1>>::check(); 		assert(ok);
+		ok = DualElemChecker<Quad<double, 1>>::check(); 		assert(ok);
 		ok = DualElemChecker<Tetrahedron<double, 1>>::check(); 	assert(ok);
-		// ok = DualElemChecker<Hexahedron<double, 1>>::check(); 	assert(ok);
+		ok = DualElemChecker<Hexahedron<double, 1>>::check(); 	assert(ok);
 
 		//Second order
 		ok = DualElemChecker<Segment<double, 2>>::check(); 		assert(ok);
 		ok = DualElemChecker<Triangle<double, 2>>::check(); 	assert(ok);
-		// ok = DualElemChecker<Quad<double, 2>>::check(); 		assert(ok);
+		ok = DualElemChecker<Quad<double, 2>>::check(); 		assert(ok);
 		ok = DualElemChecker<Tetrahedron<double, 2>>::check(); 	assert(ok);
 		// ok = DualElemChecker<Hexahedron<double, 2>>::check(); 	assert(ok);
 	}
@@ -366,6 +366,41 @@ namespace moonolith {
 		}
 
 		algo.mass_matrix().describe(logger());
+
+		assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
+	}
+
+	void test_l2_transfer_2_id()
+	{
+		logger() << "test_l2_transfer_2_id " << std::endl;
+
+		using MasterElem = moonolith::Triangle<double, 2, 3>;
+		using SlaveElem  = moonolith::Triangle<double, 2, 3>;
+
+
+		//dummy quad rule
+		Quadrature2<double> q_rule;
+		// q_rule.points  = { { 0., 0.}, {1.0, 0.0}, {0.0, 1.0} };
+		// q_rule.weights = { 1./3., 1./3., 1./3.};
+		Gauss::get(4, q_rule);
+
+		MasterElem master;
+		SlaveElem slave;
+
+		master.make_reference();
+		slave.make_reference();
+
+		L2Transfer<MasterElem, SlaveElem> algo;
+
+		//always initialize both rules
+		algo.set_quadrature(q_rule);
+		// algo.set_quadrature_warped(q_rule);
+
+		if(!algo.assemble(master, slave)) {
+		    assert(false);
+		}
+
+		// algo.mass_matrix().describe(logger());
 
 		assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
 	}
@@ -892,6 +927,7 @@ namespace moonolith {
 		contact_test();
 		contact_polymorphic_test();
 		par_contact_test();
+		test_l2_transfer_2_id();
 	}
 
 }

@@ -878,6 +878,15 @@ namespace moonolith {
         }
 
     };
+
+
+    template<typename T, int Order, int CoDim>
+    class GaussQRule< Quad<T, Order, CoDim> > {
+    public:
+        static bool get(const Integer order, Quadrature2<T> &q) {
+            return Gauss::Quad::get(order, q);
+        }
+    };
 }
 
 

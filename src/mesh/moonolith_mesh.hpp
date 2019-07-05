@@ -830,8 +830,8 @@ namespace moonolith {
 					{
 						poly.resize(3);
 						poly[0] = nodes()[e.nodes[0]];
-						poly[1] = nodes()[e.nodes[2]];
-						poly[2] = nodes()[e.nodes[1]];
+						poly[1] = nodes()[e.nodes[1]];
+						poly[2] = nodes()[e.nodes[2]];
 						script.plot(poly, "b.-");
 						break;
 					}
@@ -845,6 +845,32 @@ namespace moonolith {
 						poly[3] = nodes()[e.nodes[4]];
 						poly[4] = nodes()[e.nodes[2]];
 						poly[5] = nodes()[e.nodes[5]];
+						script.plot(poly, "b.-");
+						break;
+					}
+
+					case QUAD4:
+					{
+						poly.resize(4);
+						poly[0] = nodes()[e.nodes[0]];
+						poly[1] = nodes()[e.nodes[1]];
+						poly[2] = nodes()[e.nodes[2]];
+						poly[4] = nodes()[e.nodes[4]];
+						script.plot(poly, "b.-");
+						break;
+					}
+
+					case QUAD8:
+					{
+						poly.resize(8);
+						poly[0] = nodes()[e.nodes[0]];
+						poly[1] = nodes()[e.nodes[4]];
+						poly[2] = nodes()[e.nodes[1]];
+						poly[3] = nodes()[e.nodes[5]];
+						poly[4] = nodes()[e.nodes[2]];
+						poly[5] = nodes()[e.nodes[6]];
+						poly[6] = nodes()[e.nodes[3]];
+						poly[7] = nodes()[e.nodes[7]];
 						script.plot(poly, "b.-");
 						break;
 					}

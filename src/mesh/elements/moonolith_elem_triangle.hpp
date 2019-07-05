@@ -692,6 +692,15 @@ namespace moonolith {
         }
     };
 
+
+    template<typename T, int Order, int CoDim>
+    class GaussQRule< Triangle<T, Order, CoDim> > {
+    public:
+        static bool get(const Integer order, Quadrature2<T> &q) {
+            return Gauss::get(order, q);
+        }
+    };
+
 }
 
 #endif //MOONOLITH_ELEM_TRIANGLE_HPP

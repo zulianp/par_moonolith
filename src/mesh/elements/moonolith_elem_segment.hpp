@@ -562,6 +562,14 @@ namespace moonolith {
 
         assert(false);
     }   
+
+    template<typename T, int Order, int CoDim>
+    class GaussQRule< Segment<T, Order, CoDim> > {
+    public:
+        static bool get(const Integer order, Quadrature1<T> &q) {
+            return Gauss::get(order, q);
+        }
+    };
 }
 
 #endif //MOONOLITH_ELEM_SEGMENT_HPP

@@ -758,6 +758,14 @@ namespace moonolith {
         }
     };
 
+    template<typename T, int Order, int CoDim>
+    class GaussQRule< Tetrahedron<T, Order, CoDim> > {
+    public:
+        static bool get(const Integer order, Quadrature3<T> &q) {
+            return Gauss::get(order, q);
+        }
+    };
+
 }
 
 #endif //MOONOLITH_ELEM_TETRAHEDRON_HPP

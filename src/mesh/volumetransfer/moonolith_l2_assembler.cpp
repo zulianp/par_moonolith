@@ -38,6 +38,10 @@ namespace moonolith {
     template class L2Transfer<Triangle<double, 2>,    Triangle<double, 0>>;
     template class L2Transfer<Triangle<double, 1>,    Triangle<double, 0>>;
 
+    template class L2Transfer<Triangle<double, 0, 3>, Triangle<double, 0, 3>>;
+    template class L2Transfer<Triangle<double, 1, 3>, Triangle<double, 1, 3>>;
+    template class L2Transfer<Triangle<double, 2, 3>, Triangle<double, 2, 3>>;
+
     //Quad
     template class L2Transfer<Quad<double, 2>,    Quad<double, 1>>;
     template class L2Transfer<Quad<double, 1>,    Quad<double, 2>>;

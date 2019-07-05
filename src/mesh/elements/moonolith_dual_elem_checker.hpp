@@ -37,7 +37,7 @@ namespace moonolith {
             elem.make_reference();
 
             Quadrature<double, Dim> q_rule;
-            Gauss::get(Order + Order, q_rule);
+            GaussQRule<Elem>::get(Order + Order, q_rule);
 
             FE<Elem> fe;
             fe.init(elem, q_rule, true, false, true);
@@ -89,6 +89,27 @@ namespace moonolith {
 
                     assert(false);
                     return false;
+                }
+            }
+
+            for(std::size_t i = 0; i < NNodes; ++i) {
+                for(std::size_t j = 0; j < NNodes; ++j) {
+                    auto val = transfer(i, j);
+
+                    bool ok = true;
+                    if(i == j) {
+                        ok = approxeq(val, 1.0, tol);
+                    } else {
+                        ok = approxeq(val, 0.0, tol);
+                    }
+
+                    if(!ok) {
+                        std::cout << "---------------------------\n";
+                        transfer.describe(std::cout);
+                        std::cout << "---------------------------\n";
+                        assert(false);
+                        return false;
+                    }
                 }
             }
 

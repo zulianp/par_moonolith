@@ -1151,6 +1151,14 @@ namespace moonolith {
             }
         }
     };
+
+    template<typename T, int Order, int CoDim>
+    class GaussQRule< Hexahedron<T, Order, CoDim> > {
+    public:
+        static bool get(const Integer order, Quadrature3<T> &q) {
+            return Gauss::Hex::get(order, q);
+        }
+    };
 }
 
 #endif //MOONOLITH_ELEM_HEXAHEDRON_HPP

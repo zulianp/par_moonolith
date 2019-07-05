@@ -178,7 +178,7 @@ namespace moonolith {
             dual_fe_.init(slave_fe_);
             trafo_fe_.init(slave_fe_);
 
-            assemble_mass_matrix(master_fe_, slave_fe_, coupling_mat_);
+            assemble_mass_matrix(master_fe_, dual_fe_, coupling_mat_);
             assemble_mass_matrix(trafo_fe_,  dual_fe_,  mass_mat_);
 
             assemble_function(gap, dual_fe_, gap_vec_);

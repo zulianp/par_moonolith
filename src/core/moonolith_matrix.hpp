@@ -5,6 +5,7 @@
 #include "moonolith_vector.hpp"
 #include "moonolith_static_math.hpp"
 #include "moonolith_expanding_array.hpp"
+#include "moonolith_geo_algebra.hpp"
 
 #include <cassert>
 #include <array>
@@ -739,6 +740,21 @@ namespace moonolith {
                 swap(mat(i, j), mat(j, i));
             }
         }
+    }
+
+    template<typename T, int N>
+    bool approxeq(const Matrix<T, N, N> &l, const Matrix<T, N, N> &r, const T tol = 1e-16)
+    {
+        using std::swap;
+        for(int i = 0; i < N; ++i) {
+            for(int j = 0; j < N; ++j) {
+                if(!approxeq(l(i, j), r(i, j), tol)) {
+                  return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     // template<typename T>

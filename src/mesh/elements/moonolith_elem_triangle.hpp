@@ -692,6 +692,17 @@ namespace moonolith {
         }
     };
 
+    template<typename T, int CoDim>
+    class InvertOrientation< Triangle<T, 2, CoDim> > {
+    public:
+        
+        inline static void apply(Triangle<T, 2, CoDim> &elem)
+        {
+            std::swap(elem.node(1), elem.node(2));
+            std::swap(elem.node(3), elem.node(5));
+        }
+    };
+
 
     template<typename T, int Order, int CoDim>
     class GaussQRule< Triangle<T, Order, CoDim> > {

@@ -711,13 +711,11 @@ namespace moonolith {
 
 	void contact_test()
 	{
-	    using MasterElem = moonolith::Triangle<double, 1, 3>;
-	    using SlaveElem  = moonolith::Quad<double, 1, 3>;
+	    using MasterElem = moonolith::Triangle<double, 2, 3>;
+	    using SlaveElem  = moonolith::Triangle<double, 2, 3>;
 
-	    //dummy quad rule
 	    Quadrature2<double> q_rule;
-	    q_rule.points  = { { 0., 0.}, {1.0, 0.0}, {0.0, 1.0} };
-	    q_rule.weights = { 1./3., 1./3., 1./3.};
+	    Gauss::get(4, q_rule);
 
 	    MasterElem master;
 	    SlaveElem slave;
@@ -748,7 +746,16 @@ namespace moonolith {
 	    if(!algo.assemble(master, slave)) {
 	        assert(false);
 	    }
+
+	    // logger() << "AFFINE" << std::endl;
+	    // logger() << "------------------" << std::endl;
+	    // algo.mass_matrix().describe(logger());
+	    // logger() << "------------------" << std::endl;
+	    // algo.coupling_matrix().describe(logger());
+	    // logger() << "------------------" << std::endl;
+
 	    assert(approxeq(0.5, algo.projection_measure(), 1e-5));
+	    // assert(approxeq(algo.mass_matrix(), algo.coupling_matrix(), 1e-5));
 
 	    slave.set_affine(false);
 
@@ -757,8 +764,15 @@ namespace moonolith {
 	        assert(false);
 	    }
 
+	    // logger() << "WARPED" << std::endl;
+	    // logger() << "------------------" << std::endl;
+	    // algo.mass_matrix().describe(logger());
+	    // logger() << "------------------" << std::endl;
+	    // algo.coupling_matrix().describe(logger());
+	    // logger() << "------------------" << std::endl;
+
 	    assert(approxeq(0.5, algo.projection_measure(), 1e-5));
-	    // algo.describe(logger());
+	    // assert(approxeq(algo.mass_matrix(), algo.coupling_matrix(), 1e-5));
 	}
 
 	void contact_polymorphic_test()

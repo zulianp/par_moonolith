@@ -2,6 +2,8 @@
 #define MOONOLITH_EXPANDING_ARRAY_HPP
 
 #include <vector>
+#include <cassert>
+#include <ostream>
 
 namespace moonolith {
 

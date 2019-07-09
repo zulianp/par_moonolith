@@ -12,7 +12,7 @@
 #include <vector>
 #include <cmath>
 #include <cassert>
-
+#include <limits>
 
 namespace moonolith {
 

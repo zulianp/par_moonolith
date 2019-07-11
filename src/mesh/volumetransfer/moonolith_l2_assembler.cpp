@@ -36,24 +36,24 @@ namespace moonolith {
     template class BuildQuadratureAlgo<double, 2, 3, 2>;
 
     ///Constant
-    template class L2Transfer<Edge1<double>,     Edge1<double>>;
-    template class L2Transfer<Tri1<double>,    Tri1<double>>;
-    template class L2Transfer<Quad1<double>,        Quad1<double>>;
-    template class L2Transfer<Tet1<double>, Tet1<double>>;
-    template class L2Transfer<Hex1<double>,  Hex1<double>>;
+    template class L2Transfer<Edge1<double>,    Edge1<double>>;
+    template class L2Transfer<Tri1<double>,     Tri1<double>>;
+    template class L2Transfer<Quad1<double>,    Quad1<double>>;
+    template class L2Transfer<Tet1<double>,     Tet1<double>>;
+    template class L2Transfer<Hex1<double>,     Hex1<double>>;
 
     ///First order
-    template class L2Transfer<Edge2<double>,     Edge2<double>>;
-    template class L2Transfer<Tri3<double>,    Tri3<double>>;
-    template class L2Transfer<Quad4<double>,        Quad4<double>>;
-    template class L2Transfer<Tet4<double>, Tet4<double>>;
-    template class L2Transfer<Hex8<double>,  Hex8<double>>;
+    template class L2Transfer<Edge2<double>,    Edge2<double>>;
+    template class L2Transfer<Tri3<double>,     Tri3<double>>;
+    template class L2Transfer<Quad4<double>,    Quad4<double>>;
+    template class L2Transfer<Tet4<double>,     Tet4<double>>;
+    template class L2Transfer<Hex8<double>,     Hex8<double>>;
     
     ///Second order
-    template class L2Transfer<Edge3<double>,     Edge3<double>>;
-    template class L2Transfer<Tri6<double>,    Tri6<double>>;
-    template class L2Transfer<Quad8<double>,        Quad8<double>>;
-    template class L2Transfer<Tet10<double>, Tet10<double>>;
+    template class L2Transfer<Edge3<double>,    Edge3<double>>;
+    template class L2Transfer<Tri6<double>,     Tri6<double>>;
+    template class L2Transfer<Quad8<double>,    Quad8<double>>;
+    template class L2Transfer<Tet10<double>,    Tet10<double>>;
     // template class L2Transfer<Hex27<double>, Hex27<double>>;
     
     //MIXED ORDER
@@ -75,15 +75,15 @@ namespace moonolith {
     template class L2Transfer<Quad4<double>,    Quad1<double>>;
 
     //Tetrahedron
-    template class L2Transfer<Tet10<double>,    Tet4<double>>;
+    template class L2Transfer<Tet10<double>,   Tet4<double>>;
     template class L2Transfer<Tet4<double>,    Tet10<double>>;
-    template class L2Transfer<Tet10<double>,    Tet1<double>>;
+    template class L2Transfer<Tet10<double>,   Tet1<double>>;
     template class L2Transfer<Tet4<double>,    Tet1<double>>;
 
     //Hexahedron
-    template class L2Transfer<Hex27<double>,    Hex8<double>>;
+    template class L2Transfer<Hex27<double>,   Hex8<double>>;
     // template class L2Transfer<Hex8<double>,    Hex27<double>>;
-    template class L2Transfer<Hex27<double>,    Hex1<double>>;
+    template class L2Transfer<Hex27<double>,   Hex1<double>>;
     template class L2Transfer<Hex8<double>,    Hex1<double>>;
 
     //MIXED Geometry

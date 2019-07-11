@@ -92,7 +92,7 @@ namespace moonolith {
 
                 if(e.is_affine()) {
                     e.affine_approx_jacobian(jacobian_[0].values);
-                    auto det_JxM = moonolith::measure(jacobian_[0]) * ReferenceWithType<Elem>::measure(type());
+                    auto det_JxM = moonolith::measure(jacobian_[0]) * e.reference_measure();
 
                     assert(det_JxM > 0.0);
 
@@ -105,7 +105,7 @@ namespace moonolith {
                     }
 
                 } else {
-                    auto ref_M = ReferenceWithType<Elem>::measure(type());
+                    const auto ref_M = e.reference_measure(); 
 
                     for(std::size_t k = 0; k < n_qp_; ++k) {
                         e.jacobian(q.points[k], jacobian_[k].values);

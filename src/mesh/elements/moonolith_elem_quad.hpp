@@ -148,6 +148,8 @@ namespace moonolith {
             return trapezoid_area(points_[0], points_[1], points_[3]);
         }
 
+        inline T reference_measure() const override { return 1.0; }
+
     private:
         std::array<CoPoint, NNodes> nodes_;
         std::array<CoPoint, 4> points_;
@@ -392,6 +394,8 @@ namespace moonolith {
         {
             return trapezoid_area(nodes_[0], nodes_[1], nodes_[3]);
         }
+
+        inline T reference_measure() const override { return 1.0; }
 
     private:
         std::array<CoPoint, 4> nodes_;
@@ -758,6 +762,8 @@ namespace moonolith {
                 return poly.area();
             }
         }
+
+        inline T reference_measure() const override { return 1.0; }
 
     private:
         bool is_affine_;

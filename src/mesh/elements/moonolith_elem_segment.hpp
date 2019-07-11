@@ -137,6 +137,8 @@ namespace moonolith {
             return distance(points_[0], points_[1]);
         }
 
+        inline T reference_measure() const override { return 1.0; }
+
     private:
         std::array<CoPoint, NNodes> nodes_;
         std::array<CoPoint, 2> points_;
@@ -295,6 +297,8 @@ namespace moonolith {
         {
             return distance(nodes_[0], nodes_[1]);
         }
+
+        inline T reference_measure() const override { return 1.0; }
 
     private:
         std::array<CoPoint, 2> nodes_;
@@ -501,6 +505,8 @@ namespace moonolith {
                 return distance(nodes_[0], nodes_[2]) + distance(nodes_[1], nodes_[2]);
             }
         }
+
+        inline T reference_measure() const override { return 1.0; }
 
     private:
         bool is_affine_;

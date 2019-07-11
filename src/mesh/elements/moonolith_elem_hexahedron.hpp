@@ -162,6 +162,8 @@ namespace moonolith {
             return approx_hexahedron_volume(points_);
         }
 
+        inline T reference_measure() const override { return 1.0; }
+
     private:
         // bool is_affine_;
         std::array<CoPoint, NNodes> nodes_;
@@ -433,6 +435,8 @@ namespace moonolith {
                return IsoParametric<Hexahedron>::measure(*this, q);
            }
         }
+
+        inline T reference_measure() const override { return 1.0; }
 
     private:
         bool is_affine_;
@@ -990,6 +994,8 @@ namespace moonolith {
                 return IsoParametric<Hexahedron>::measure(*this, q);
             }
         }
+
+        inline T reference_measure() const override { return 1.0; }
 
     private:
         bool is_affine_;

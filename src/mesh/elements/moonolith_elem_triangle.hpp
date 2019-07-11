@@ -139,6 +139,8 @@ namespace moonolith {
             return 0.5 * trapezoid_area(points_[0], points_[1], points_[2]);
         }
 
+        inline T reference_measure() const override { return 0.5; }
+
 
     private:
         std::array<CoPoint, NNodes> nodes_;
@@ -294,6 +296,8 @@ namespace moonolith {
         {
             return 0.5 * trapezoid_area(nodes_[0], nodes_[1], nodes_[2]);
         }
+
+        inline T reference_measure() const override { return 0.5; }
 
     private:
         std::array<CoPoint, 3> nodes_;
@@ -579,6 +583,8 @@ namespace moonolith {
                 return IsoParametric<Triangle>::measure(*this, q);
             }
         }
+
+        inline T reference_measure() const override { return 0.5; }
 
     private:
         bool is_affine_;

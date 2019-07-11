@@ -74,6 +74,8 @@ namespace moonolith {
         {
             return Dim_;
         }
+
+        virtual T reference_measure() const = 0;
        
     
         // virtual T reference_measure() const = 0;
@@ -327,51 +329,7 @@ namespace moonolith {
         }
     };
 
-    template<class Elem>
-    class ReferenceWithType {
-    public:
-        static typename Elem::T measure(const ElemType type) {
-            return Reference<Elem>::measure();
-        }
-    };
-
-    template<typename T, int Dim, int CoDim>
-    class ReferenceWithType< Elem<T, Dim, CoDim> > {
-    public:
-        static T measure(const ElemType type) {
-            switch(type) {
-                case TRI3:
-                case TRI6:
-                case TRI1:
-                {
-                    return 0.5;
-                }
-                case TET4:
-                case TET10:
-                case TET1:
-                {
-                    return 1.0/6.0;
-                }
-                case EDGE2:
-                case EDGE3:
-                case QUAD1:
-                case QUAD4:
-                case QUAD8:
-                case HEX8:
-                case HEX27:
-                case HEX1:
-                {
-                    return 1.0;
-                }
-                default:
-                {
-                    assert(false && "implement me");
-                    return 1.0;
-                }
-            }
-        }
-    };
-
+   
     template<class Elem>
     class MakePolygon {};
 

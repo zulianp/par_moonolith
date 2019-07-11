@@ -142,6 +142,8 @@ namespace moonolith {
             return tetrahedron_volume(points_[0], points_[1], points_[2], points_[3]);
         }
 
+        inline T reference_measure() const override { return 1.0/6.0; }
+
     private:
         std::array<CoPoint, NNodes> nodes_;
         std::array<CoPoint, 4> points_;
@@ -341,6 +343,8 @@ namespace moonolith {
         {
             return tetrahedron_volume(nodes_[0], nodes_[1], nodes_[2], nodes_[3]);
         }
+
+        inline T reference_measure() const override { return 1.0/6.0; }
 
     private:
         std::array<CoPoint, 4> nodes_;
@@ -670,6 +674,8 @@ namespace moonolith {
 
             assert(false);
         }
+
+        inline T reference_measure() const override { return 1.0/6.0; }
 
     private:
         bool is_affine_;

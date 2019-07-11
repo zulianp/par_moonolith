@@ -6,7 +6,7 @@
 #include "moonolith_elem_hexahedron.hpp"
 #include "moonolith_convex_decomposition.hpp"
 #include "moonolith_graham_scan.hpp"
-
+#include "moonolith_elem_polymorphic.hpp"
 
 
 #include <cmath>
@@ -372,7 +372,7 @@ namespace moonolith {
 	{
 		using Point = moonolith::Vector<double, 3>;
 		std::array<Point, 10> points;
-		Reference<Tetrahedron<double, 2>>::points(points);
+		Reference<Tet10<double>>::points(points);
 
 		Storage<Polyhedron<double>> polys;
 		ConvexDecomposition<double, 3>::decompose_tet10(points, polys);
@@ -381,7 +381,7 @@ namespace moonolith {
 
 	void oop_convex_decomposition_hex_test()
 	{
-		Hexahedron<double, 1> hex1;
+		Hex1<double> hex1;
 		hex1.make_reference();
 
 		Polyhedron<double> poly1;
@@ -391,7 +391,7 @@ namespace moonolith {
 
 		using Point = moonolith::Vector<double, 3>;
 		std::array<Point, 27> points;
-		Reference<Hexahedron<double, 2>>::points(points);
+		Reference<Hex27<double>>::points(points);
 
 		Storage<Polyhedron<double>> polys;
 		ConvexDecomposition<double, 3>::decompose_hex27(points, polys);

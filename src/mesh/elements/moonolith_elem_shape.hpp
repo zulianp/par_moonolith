@@ -9,6 +9,22 @@
 #include "moonolith_elem_quad.hpp"
 #include "moonolith_iso_parametric_transform_for_surface.hpp"
 
+#include "moonolith_elem_edge.hpp"
+#include "moonolith_elem_edge1.hpp"
+#include "moonolith_elem_edge2.hpp"
+#include "moonolith_elem_edge3.hpp"
+
+#include "moonolith_elem_tri.hpp"
+#include "moonolith_elem_tri1.hpp"
+#include "moonolith_elem_tri3.hpp"
+#include "moonolith_elem_tri6.hpp"
+
+#include "moonolith_elem_quad.hpp"
+#include "moonolith_elem_quad1.hpp"
+#include "moonolith_elem_quad4.hpp"
+#include "moonolith_elem_quad8.hpp"
+#include "moonolith_elem_quad9.hpp"
+
 #include <iostream>
 
 namespace moonolith {
@@ -240,12 +256,12 @@ namespace moonolith {
         {
             switch(elem.type()) {
                 case EDGE2: {
-                    auto e_ptr = dynamic_cast< Segment<T, 1, CoDim> *>(&elem); assert(e_ptr);
-                    return moonolith::make_unique< ElemShape<Segment<T, 1, CoDim>> >(*e_ptr);
+                    auto e_ptr = dynamic_cast< Edge2<T, CoDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Edge2<T, CoDim>> >(*e_ptr);
                 }
                 case EDGE3: {
-                    auto e_ptr = dynamic_cast< Segment<T, 2, CoDim> *>(&elem); assert(e_ptr);
-                    return moonolith::make_unique< ElemShape<Segment<T, 2, CoDim>> >(*e_ptr);
+                    auto e_ptr = dynamic_cast< Edge3<T, CoDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Edge3<T, CoDim>> >(*e_ptr);
                 }
                 default: {
                     assert(false && "implement me");
@@ -262,20 +278,20 @@ namespace moonolith {
         {
             switch(elem.type()) {
                 case TRI3: {
-                    auto e_ptr = dynamic_cast< Triangle<T, 1, CoDim> *>(&elem); assert(e_ptr);
-                    return moonolith::make_unique< ElemShape<Triangle<T, 1, CoDim>> >(*e_ptr);
+                    auto e_ptr = dynamic_cast< Tri3<T, CoDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Tri3<T, CoDim>> >(*e_ptr);
                 }
                 case TRI6: {
-                    auto e_ptr = dynamic_cast< Triangle<T, 2, CoDim> *>(&elem); assert(e_ptr);
-                    return moonolith::make_unique< ElemShape<Triangle<T, 2, CoDim>> >(*e_ptr);
+                    auto e_ptr = dynamic_cast< Tri6<T, CoDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Tri6<T, CoDim>> >(*e_ptr);
                 }
                 case QUAD4: {
-                    auto e_ptr = dynamic_cast< Quad<T, 1, CoDim> *>(&elem); assert(e_ptr);
-                    return moonolith::make_unique< ElemShape<Quad<T, 1, CoDim>> >(*e_ptr);
+                    auto e_ptr = dynamic_cast< Quad4<T, CoDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Quad4<T, CoDim>> >(*e_ptr);
                 }
                 case QUAD8: {
-                    auto e_ptr = dynamic_cast< Quad<T, 2, CoDim> *>(&elem); assert(e_ptr);
-                    return moonolith::make_unique< ElemShape<Quad<T, 2, CoDim>> >(*e_ptr);
+                    auto e_ptr = dynamic_cast< Quad8<T, CoDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Quad8<T, CoDim>> >(*e_ptr);
                 }
                 default: {
                     assert(false && "implement me");

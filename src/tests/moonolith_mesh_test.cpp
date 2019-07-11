@@ -173,18 +173,18 @@ namespace moonolith {
 		bool ok = false;
 
 		//First order
-		ok = ElemChecker<Segment<double, 1>>::check(); 	    assert(ok);
-		ok = ElemChecker<Triangle<double, 1>>::check(); 	assert(ok);
-		ok = ElemChecker<Quad<double, 1>>::check(); 		assert(ok);
-		ok = ElemChecker<Tetrahedron<double, 1>>::check(); 	assert(ok);
-		ok = ElemChecker<Hexahedron<double, 1>>::check(); 	assert(ok);
+		ok = ElemChecker<Edge2<double>>::check(); 	assert(ok);
+		ok = ElemChecker<Tri3<double>>::check(); 	assert(ok);
+		ok = ElemChecker<Quad4<double>>::check();	assert(ok);
+		ok = ElemChecker<Tet4<double>>::check(); 	assert(ok);
+		ok = ElemChecker<Hex8<double>>::check(); 	assert(ok);
 
 		//Second order
-		ok = ElemChecker<Segment<double, 2>>::check(); 		assert(ok);
-		ok = ElemChecker<Triangle<double, 2>>::check(); 	assert(ok);
-		ok = ElemChecker<Quad<double, 2>>::check(); 		assert(ok);
-		ok = ElemChecker<Tetrahedron<double, 2>>::check(); 	assert(ok);
-		ok = ElemChecker<Hexahedron<double, 2>>::check(); 	assert(ok);
+		ok = ElemChecker<Edge3<double>>::check(); 		assert(ok);
+		ok = ElemChecker<Tri6<double>>::check(); 	assert(ok);
+		ok = ElemChecker<Quad8<double>>::check(); 		assert(ok);
+		ok = ElemChecker<Tet10<double>>::check(); 	assert(ok);
+		ok = ElemChecker<Hex27<double>>::check(); 	assert(ok);
 	}
 
 	void test_dual_fe()
@@ -192,18 +192,18 @@ namespace moonolith {
 		bool ok = false;
 
 		//First order
-		ok = DualElemChecker<Segment<double, 1>>::check(); 	    assert(ok);
-		ok = DualElemChecker<Triangle<double, 1>>::check(); 	assert(ok);
-		ok = DualElemChecker<Quad<double, 1>>::check(); 		assert(ok);
-		ok = DualElemChecker<Tetrahedron<double, 1>>::check(); 	assert(ok);
-		ok = DualElemChecker<Hexahedron<double, 1>>::check(); 	assert(ok);
+		ok = DualElemChecker<Edge2<double>>::check(); 	    assert(ok);
+		ok = DualElemChecker<Tri3<double>>::check(); 	assert(ok);
+		ok = DualElemChecker<Quad4<double>>::check(); 		assert(ok);
+		ok = DualElemChecker<Tet4<double>>::check(); 	assert(ok);
+		ok = DualElemChecker<Hex8<double>>::check(); 	assert(ok);
 
 		//Second order
-		ok = DualElemChecker<Segment<double, 2>>::check(); 		assert(ok);
-		ok = DualElemChecker<Triangle<double, 2>>::check(); 	assert(ok);
-		ok = DualElemChecker<Quad<double, 2>>::check(); 		assert(ok);
-		ok = DualElemChecker<Tetrahedron<double, 2>>::check(); 	assert(ok);
-		// ok = DualElemChecker<Hexahedron<double, 2>>::check(); 	assert(ok);
+		ok = DualElemChecker<Edge3<double>>::check(); 		assert(ok);
+		ok = DualElemChecker<Tri6<double>>::check(); 	assert(ok);
+		ok = DualElemChecker<Quad8<double>>::check(); 		assert(ok);
+		ok = DualElemChecker<Tet10<double>>::check(); 	assert(ok);
+		// ok = DualElemChecker<Hex27<double>>::check(); 	assert(ok);
 	}
 
 
@@ -211,7 +211,7 @@ namespace moonolith {
 	{
 		using Point = moonolith::Vector<double, 2>;
 		using CoPoint = moonolith::Vector<double, 3>;
-		using E = moonolith::Quad<double, 1, 3>;
+		using E = moonolith::Quad4<double, 3>;
 
 		Ray<double, 3> ray;
 		ray.o.x = 0.0;
@@ -252,7 +252,7 @@ namespace moonolith {
 	{
 		using Point = moonolith::Vector<double, 2>;
 		using CoPoint = moonolith::Vector<double, 3>;
-		using E = moonolith::Triangle<double, 2, 3>;
+		using E = moonolith::Tri6<double, 3>;
 
 		Ray<double, 3> ray;
 		ray.o.x = 0.5;
@@ -296,7 +296,7 @@ namespace moonolith {
 	{
 		using Point = moonolith::Vector<double, 2>;
 		using CoPoint = moonolith::Vector<double, 3>;
-		using E = moonolith::Triangle<double, 2, 3>;
+		using E = moonolith::Tri6<double, 3>;
 
 		Ray<double, 3> ray;
 		ray.o.x = 0.1;
@@ -339,8 +339,8 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_2 " << std::endl;
 
-		using MasterElem = moonolith::Quad<double, 2>;
-		using SlaveElem  = moonolith::Triangle<double, 2>;
+		using MasterElem = moonolith::Quad8<double>;
+		using SlaveElem  = moonolith::Tri6<double>;
 
 
 		//dummy quad rule
@@ -374,8 +374,8 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_2_id " << std::endl;
 
-		using MasterElem = moonolith::Triangle<double, 2, 3>;
-		using SlaveElem  = moonolith::Triangle<double, 2, 3>;
+		using MasterElem = moonolith::Tri6<double, 3>;
+		using SlaveElem  = moonolith::Tri6<double, 3>;
 
 
 		//dummy quad rule
@@ -410,8 +410,8 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_3 " << std::endl;
 
-		using MasterElem = moonolith::Tetrahedron<double, 2>;
-		using SlaveElem  = moonolith::Tetrahedron<double, 2>;
+		using MasterElem = moonolith::Tet10<double>;
+		using SlaveElem  = moonolith::Tet10<double>;
 
 		Quadrature3<double> q_rule;
 		Gauss::get(6, q_rule);
@@ -441,8 +441,8 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_vol2surf2 " << std::endl;
 
-		using MasterElem = moonolith::Triangle<double, 2>;
-		using SlaveElem  = moonolith::Segment<double, 2, 2>;
+		using MasterElem = moonolith::Tri6<double>;
+		using SlaveElem  = moonolith::Edge3<double, 2>;
 
 		Quadrature1<double> q_rule;
 		Gauss::get(6, q_rule);
@@ -475,8 +475,8 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_vol2surf3 " << std::endl;
 
-		using MasterElem = moonolith::Tetrahedron<double, 2>;
-		using SlaveElem  = moonolith::Triangle<double, 2, 3>;
+		using MasterElem = moonolith::Tet10<double>;
+		using SlaveElem  = moonolith::Tri6<double, 3>;
 
 		Quadrature2<double> q_rule;
 		Gauss::get(6, q_rule);
@@ -509,8 +509,8 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_vol2surf2_polymorphic " << std::endl;
 
-		using MasterElem = moonolith::Triangle<double, 2>;
-		using SlaveElem  = moonolith::Segment<double, 2, 2>;
+		using MasterElem = moonolith::Tri6<double>;
+		using SlaveElem  = moonolith::Edge3<double, 2>;
 		using PolymorphicElemMaster = moonolith::Elem<double, 2, 2>;
 		using PolymorphicElemSlave  = moonolith::Elem<double, 1, 2>;
 
@@ -545,8 +545,8 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_vol2surf3_polymorphic " << std::endl;
 
-		using MasterElem = moonolith::Tetrahedron<double, 2>;
-		using SlaveElem  = moonolith::Triangle<double, 2, 3>;
+		using MasterElem = moonolith::Tet10<double>;
+		using SlaveElem  = moonolith::Tri6<double, 3>;
 		using PolymorphicElemMaster = moonolith::Elem<double, 3, 3>;
 		using PolymorphicElemSlave  = moonolith::Elem<double, 2, 3>;
 
@@ -580,8 +580,8 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_hex_to_tet " << std::endl;
 
-		using MasterElem = moonolith::Hexahedron<double, 2>;
-		using SlaveElem  = moonolith::Tetrahedron<double, 2>;
+		using MasterElem = moonolith::Hex27<double>;
+		using SlaveElem  = moonolith::Tet10<double>;
 
 		Quadrature3<double> q_rule;
 		Gauss::get(6, q_rule);
@@ -613,8 +613,8 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_p0_2D " << std::endl;
 
-		using MasterElem = moonolith::Triangle<double, 0>;
-		using SlaveElem  = moonolith::Triangle<double, 0>;
+		using MasterElem = moonolith::Tri1<double>;
+		using SlaveElem  = moonolith::Tri1<double>;
 
 		Quadrature2<double> q_rule;
 		Gauss::get(6, q_rule);
@@ -646,21 +646,17 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_p0 " << std::endl;
 
-		using MasterElem = moonolith::Hexahedron<double, 0>;
-		using SlaveElem  = moonolith::Tetrahedron<double, 0>;
+		using MasterElem = moonolith::Hex1<double>;
+		using SlaveElem  = moonolith::Tet1<double>;
 
 		Quadrature3<double> q_rule;
 		Gauss::get(6, q_rule);
-		// q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
-		// q_rule.weights = { 1./4., 1./4., 1./4., 1./4. };
 
 		MasterElem master;
 		SlaveElem slave;
 
 		master.make_reference();
 		slave.make_reference();
-
-		// master.set_affine(false);
 
 		L2Transfer<MasterElem, SlaveElem> algo;
 		algo.set_quadrature(q_rule);
@@ -679,8 +675,8 @@ namespace moonolith {
 	{
 		logger() << "test_l2_transfer_polymorphic " << std::endl;
 
-		using MasterElem      = moonolith::Hexahedron<double, 2>;
-		using SlaveElem       = moonolith::Tetrahedron<double, 2>;
+		using MasterElem      = moonolith::Hex27<double>;
+		using SlaveElem       = moonolith::Tet10<double>;
 		using PolymorphicElem = moonolith::Elem<double, 3, 3>;
 
 		Quadrature3<double> q_rule;
@@ -711,8 +707,8 @@ namespace moonolith {
 
 	void contact_test()
 	{
-	    using MasterElem = moonolith::Triangle<double, 2, 3>;
-	    using SlaveElem  = moonolith::Triangle<double, 2, 3>;
+	    using MasterElem = moonolith::Tri6<double, 3>;
+	    using SlaveElem  = moonolith::Tri6<double, 3>;
 
 	    Quadrature2<double> q_rule;
 	    Gauss::get(4, q_rule);
@@ -777,8 +773,8 @@ namespace moonolith {
 
 	void contact_polymorphic_test()
 	{
-	    using MasterElem = moonolith::Triangle<double, 1, 3>;
-	    using SlaveElem  = moonolith::Quad<double, 1, 3>;
+	    using MasterElem = moonolith::Tri3<double, 3>;
+	    using SlaveElem  = moonolith::Quad4<double, 3>;
 
 	    using PolymorphicElem = moonolith::Elem<double, 2, 3>;
 

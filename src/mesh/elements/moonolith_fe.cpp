@@ -1,6 +1,6 @@
 #include "moonolith_fe.hpp"
-#include "moonolith_elem_segment.hpp"
+#include "moonolith_elem_edge2.hpp"
 
 namespace moonolith {
-    template class FE<Segment<double, 1, 1>>;
+    template class FE<Edge2<double>>;
 }

@@ -19,6 +19,32 @@
 #include "moonolith_function_space.hpp"
 #include "moonolith_matlab_scripter.hpp"
 
+#include "moonolith_elem_edge.hpp"
+#include "moonolith_elem_edge1.hpp"
+#include "moonolith_elem_edge2.hpp"
+#include "moonolith_elem_edge3.hpp"
+
+#include "moonolith_elem_tri.hpp"
+#include "moonolith_elem_tri1.hpp"
+#include "moonolith_elem_tri3.hpp"
+#include "moonolith_elem_tri6.hpp"
+
+#include "moonolith_elem_quad.hpp"
+#include "moonolith_elem_quad1.hpp"
+#include "moonolith_elem_quad4.hpp"
+#include "moonolith_elem_quad8.hpp"
+#include "moonolith_elem_quad9.hpp"
+
+#include "moonolith_elem_tet.hpp"
+#include "moonolith_elem_tet1.hpp"
+#include "moonolith_elem_tet4.hpp"
+#include "moonolith_elem_tet10.hpp"
+
+#include "moonolith_elem_hex.hpp"
+#include "moonolith_elem_hex1.hpp"
+#include "moonolith_elem_hex8.hpp"
+#include "moonolith_elem_hex27.hpp"
+
 #include <numeric>
 #include <vector>
 
@@ -199,7 +225,7 @@ namespace moonolith {
 			{
 				case EDGE1:
 				{
-					using ElemT = moonolith::Segment<T, 0, CoDim>;
+					using ElemT = moonolith::Edge1<T, CoDim>;
 
 					auto edge = std::make_shared<ElemT>();
 
@@ -215,7 +241,7 @@ namespace moonolith {
 				}
 				case EDGE2:
 				{
-					using ElemT = moonolith::Segment<T, 1, CoDim>;
+					using ElemT = moonolith::Edge2<T, CoDim>;
 					
 					auto edge = std::make_shared<ElemT>();
 
@@ -228,7 +254,7 @@ namespace moonolith {
 				}
 				case EDGE3:
 				{
-					using ElemT = moonolith::Segment<T, 2, CoDim>;
+					using ElemT = moonolith::Edge3<T, CoDim>;
 
 					auto edge = std::make_shared<ElemT>();
 
@@ -259,7 +285,7 @@ namespace moonolith {
 			{
 				case TRI1:
 				{
-					using ElemT = moonolith::Triangle<T, 0, CoDim>;
+					using ElemT = moonolith::Tri1<T, CoDim>;
 
 					auto triangle = std::make_shared<ElemT>();
 
@@ -276,7 +302,7 @@ namespace moonolith {
 
 				case TRI3:
 				{
-					using ElemT = moonolith::Triangle<T, 1, CoDim>;
+					using ElemT = moonolith::Tri3<T, CoDim>;
 
 					auto triangle = std::make_shared<ElemT>();
 
@@ -290,7 +316,7 @@ namespace moonolith {
 
 				case TRI6:
 				{
-					using ElemT = moonolith::Triangle<T, 2, CoDim>;
+					using ElemT = moonolith::Tri6<T, CoDim>;
 
 					auto triangle = std::make_shared<ElemT>();
 
@@ -307,7 +333,7 @@ namespace moonolith {
 
 				case QUAD1:
 				{
-					using ElemT = moonolith::Quad<T, 0, CoDim>;
+					using ElemT = moonolith::Quad1<T, CoDim>;
 
 					auto quad = std::make_shared<ElemT>();
 
@@ -327,7 +353,7 @@ namespace moonolith {
 
 				case QUAD4:
 				{
-					using ElemT = moonolith::Quad<T, 1, CoDim>;
+					using ElemT = moonolith::Quad4<T, CoDim>;
 
 					auto quad = std::make_shared<ElemT>();
 
@@ -342,7 +368,7 @@ namespace moonolith {
 
 				case QUAD8:
 				{
-					using ElemT = moonolith::Quad<T, 2, CoDim>;
+					using ElemT = moonolith::Quad8<T, CoDim>;
 
 					auto quad = std::make_shared<ElemT>();
 
@@ -368,7 +394,7 @@ namespace moonolith {
 			{
 				case TET1:
 				{
-					using ElemT = moonolith::Tetrahedron<T, 0, CoDim>;
+					using ElemT = moonolith::Tet1<T, CoDim>;
 
 					auto tet = std::make_shared<ElemT>();
 
@@ -388,7 +414,7 @@ namespace moonolith {
 
 				case TET4:
 				{
-					using ElemT = moonolith::Tetrahedron<T, 1, CoDim>;
+					using ElemT = moonolith::Tet4<T, CoDim>;
 
 					auto tet = std::make_shared<ElemT>();
 
@@ -402,7 +428,7 @@ namespace moonolith {
 
 				case TET10:
 				{
-					using ElemT = moonolith::Tetrahedron<T, 2, CoDim>;
+					using ElemT = moonolith::Tet10<T, CoDim>;
 
 					auto tet = std::make_shared<ElemT>();
 
@@ -419,7 +445,7 @@ namespace moonolith {
 
 				case HEX1:
 				{
-					using ElemT = moonolith::Hexahedron<T, 0, CoDim>;
+					using ElemT = moonolith::Hex1<T, CoDim>;
 					auto hex = std::make_shared<ElemT>();
 
 					for(std::size_t i = 0; i < 8; ++i) {
@@ -439,7 +465,7 @@ namespace moonolith {
 
 				case HEX8:
 				{
-					using ElemT = moonolith::Hexahedron<T, 1, CoDim>;
+					using ElemT = moonolith::Hex8<T, CoDim>;
 
 					auto hex = std::make_shared<ElemT>();
 
@@ -454,7 +480,7 @@ namespace moonolith {
 
 				case HEX27:
 				{
-					using ElemT = moonolith::Hexahedron<T, 2, CoDim>;
+					using ElemT = moonolith::Hex27<T, CoDim>;
 
 					auto hex = std::make_shared<ElemT>();
 

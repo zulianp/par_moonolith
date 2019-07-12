@@ -180,30 +180,33 @@ namespace moonolith {
 		ok = ElemChecker<Hex8<double>>::check(); 	assert(ok);
 
 		//Second order
-		ok = ElemChecker<Edge3<double>>::check(); 		assert(ok);
+		ok = ElemChecker<Edge3<double>>::check(); 	assert(ok);
 		ok = ElemChecker<Tri6<double>>::check(); 	assert(ok);
-		ok = ElemChecker<Quad8<double>>::check(); 		assert(ok);
+		ok = ElemChecker<Quad8<double>>::check(); 	assert(ok);
+		ok = ElemChecker<Quad9<double>>::check(); 	assert(ok);
 		ok = ElemChecker<Tet10<double>>::check(); 	assert(ok);
 		ok = ElemChecker<Hex27<double>>::check(); 	assert(ok);
 	}
 
 	void test_dual_fe()
 	{
+		logger() << "test_dual_fe" << std::endl;
 		bool ok = false;
 
 		//First order
-		ok = DualElemChecker<Edge2<double>>::check(); 	    assert(ok);
+		ok = DualElemChecker<Edge2<double>>::check(); 	assert(ok);
 		ok = DualElemChecker<Tri3<double>>::check(); 	assert(ok);
-		ok = DualElemChecker<Quad4<double>>::check(); 		assert(ok);
+		ok = DualElemChecker<Quad4<double>>::check(); 	assert(ok);
 		ok = DualElemChecker<Tet4<double>>::check(); 	assert(ok);
 		ok = DualElemChecker<Hex8<double>>::check(); 	assert(ok);
 
 		//Second order
-		ok = DualElemChecker<Edge3<double>>::check(); 		assert(ok);
+		ok = DualElemChecker<Edge3<double>>::check(); 	assert(ok);
 		ok = DualElemChecker<Tri6<double>>::check(); 	assert(ok);
-		ok = DualElemChecker<Quad8<double>>::check(); 		assert(ok);
+		ok = DualElemChecker<Quad8<double>>::check(); 	assert(ok);
+		ok = DualElemChecker<Quad9<double>>::check(); 	assert(ok);
 		ok = DualElemChecker<Tet10<double>>::check(); 	assert(ok);
-		// ok = DualElemChecker<Hex27<double>>::check(); 	assert(ok);
+		ok = DualElemChecker<Hex27<double>>::check(); 	assert(ok);
 	}
 
 

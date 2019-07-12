@@ -53,8 +53,9 @@ namespace moonolith {
     template class L2Transfer<Edge3<double>,    Edge3<double>>;
     template class L2Transfer<Tri6<double>,     Tri6<double>>;
     template class L2Transfer<Quad8<double>,    Quad8<double>>;
+    template class L2Transfer<Quad9<double>,    Quad9<double>>;
     template class L2Transfer<Tet10<double>,    Tet10<double>>;
-    // template class L2Transfer<Hex27<double>, Hex27<double>>;
+    template class L2Transfer<Hex27<double>,    Hex27<double>>;
     
     //MIXED ORDER
     
@@ -110,6 +111,10 @@ namespace moonolith {
     template class L2Transfer<Quad8<double>, Tri1<double>>;
     template class L2Transfer<Quad8<double>, Tri3<double>>;
     template class L2Transfer<Quad8<double>, Tri6<double>>;
+
+    template class L2Transfer<Quad9<double>, Tri1<double>>;
+    template class L2Transfer<Quad9<double>, Tri3<double>>;
+    template class L2Transfer<Quad9<double>, Tri6<double>>;
 
     template class L2Transfer<Tet1<double>, Hex1<double>>;
     template class L2Transfer<Tet1<double>, Hex8<double>>;

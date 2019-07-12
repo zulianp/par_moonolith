@@ -447,6 +447,51 @@ namespace moonolith {
     };
 
     template<typename T, int CoDim>
+    class DualWeights<Quad9<T, CoDim>> {
+    public:
+        inline static void weights(Matrix<T, 9, 9> &mat)
+        {
+            mat.values = {
+                2.25, 0.75, 0.25, 0.75, -0.375, -0.125, -0.125, -0.375, 0.0625, 
+                0.75, 2.25, 0.75, 0.25, -0.375, -0.375, -0.125, -0.125, 0.0625, 
+                0.25, 0.75, 2.25, 0.75, -0.125, -0.375, -0.375, -0.125, 0.0625, 
+                0.75, 0.25, 0.75, 2.25, -0.125, -0.125, -0.375, -0.375, 0.0625, 
+                -1.5, -1.5, -0.5, -0.5, 2.25, 0.25, 0.75, 0.25, -0.375, 
+                -0.5, -1.5, -1.5, -0.5, 0.25, 2.25, 0.25, 0.75, -0.375, 
+                -0.5, -0.5, -1.5, -1.5, 0.75, 0.25, 2.25, 0.25, -0.375, 
+                -1.5, -0.5, -0.5, -1.5, 0.25, 0.75, 0.25, 2.25, -0.375, 
+                1.0, 1.0, 1.0, 1.0, -1.5, -1.5, -1.5, -1.5, 2.25
+            };
+        }
+
+        inline static void basis_transformation(Matrix<T, 9, 9> &mat)
+        {
+            mat.identity();
+        }
+
+
+        inline static void weights(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 9, 9> mat_buff;
+            weights(mat_buff);
+            mat = mat_buff;
+        }
+
+        inline static void basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 9, 9> mat_buff;
+            basis_transformation(mat_buff);
+            mat = mat_buff;
+        }
+
+        template<class MatrixT>
+        inline static void inverse_basis_transformation(MatrixT &mat)
+        {
+           basis_transformation(mat);
+        }
+    };
+
+    template<typename T, int CoDim>
     class DualWeights<Tet4<T, CoDim>> {
     public:
         inline static void weights(Matrix<T, 4, 4> &mat)
@@ -622,7 +667,7 @@ namespace moonolith {
                 0.5, 0.5, 1.5, 1.5, 0.5, 0.5, 1.5, 1.5, -0.75, -0.25, -2.25, -0.25, -0.75, -0.75, -2.25, -2.25, -0.75, -0.25, -2.25, -0.25, 0.375, 1.125, 0.375, 3.375, 0.375, 0.375, -0.5625, 
                 1.5, 0.5, 0.5, 1.5, 1.5, 0.5, 0.5, 1.5, -0.25, -0.75, -0.25, -2.25, -2.25, -0.75, -0.75, -2.25, -0.25, -0.75, -0.25, -2.25, 0.375, 0.375, 1.125, 0.375, 3.375, 0.375, -0.5625, 
                 0.5, 0.5, 0.5, 0.5, 1.5, 1.5, 1.5, 1.5, -0.75, -0.75, -0.75, -0.75, -0.25, -0.25, -0.25, -0.25, -2.25, -2.25, -2.25, -2.25, 1.125, 0.375, 0.375, 0.375, 0.375, 3.375, -0.5625, 
-                -1, -1, -1, -1, -1, -1, -1, -1, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, -2.25, -2.25, -2.25, -2.25, -2.25, -2.25, 3.375, 
+                -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, -2.25, -2.25, -2.25, -2.25, -2.25, -2.25, 3.375
             };
         }
 
@@ -836,6 +881,11 @@ namespace moonolith {
                     DualWeights<Quad8<T, CoDim>>::weights(mat);
                     break;
                 }
+                case QUAD9:
+                {
+                    DualWeights<Quad9<T, CoDim>>::weights(mat);
+                    break;
+                }
                 case TET4:
                 {
                     DualWeights<Tet4<T, CoDim>>::weights(mat);
@@ -916,6 +966,11 @@ namespace moonolith {
                 case QUAD8:
                 {
                     DualWeights<Quad8<T, CoDim>>::basis_transformation(mat);
+                    break;
+                }
+                case QUAD9:
+                {
+                    DualWeights<Quad9<T, CoDim>>::basis_transformation(mat);
                     break;
                 }
                 case TET4:
@@ -1005,6 +1060,11 @@ namespace moonolith {
                 case QUAD8:
                 {
                     DualWeights<Quad8<T, CoDim>>::inverse_basis_transformation(mat);
+                    break;
+                }
+                case QUAD9:
+                {
+                    DualWeights<Quad9<T, CoDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case TET4:

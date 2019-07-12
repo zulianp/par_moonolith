@@ -19,6 +19,7 @@ namespace moonolith {
         TRI1  = 15,
         QUAD1 = 16,
         EDGE1 = 17,
+        QUAD9 = 18,
         INVALID
     };
 

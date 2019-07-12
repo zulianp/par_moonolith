@@ -322,12 +322,7 @@ namespace moonolith {
                 return trapezoid_area(nodes_[0], nodes_[1], nodes_[3]);
             } else {
                 Polygon<T, CoDim> poly(false);
-                poly.resize(8);
-
-                for(int i = 0; i < NNodes; ++i) {
-                    poly[i] = nodes_[i];
-                }
-
+                make(poly);
                 return poly.area();
             }
         }
@@ -365,12 +360,12 @@ namespace moonolith {
     class Reference<Quad8<T, CoDim>> {
     public:
         // using Point = typename Quad8<T, 2, CoDim>::Point;
-        static const int NNodes = 4;
+        static const int NNodes = 8;
         
         template<class Point, std::size_t Size>
         static void points(std::array<Point, Size> &nodes)
         {
-            static_assert(Size >= 8, "size must be at least 8");
+            static_assert(Size >= NNodes, "size must be at least 8");
             
             Reference<Quad4<T, CoDim>>::points(nodes);
             

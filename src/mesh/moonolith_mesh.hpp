@@ -109,6 +109,7 @@ namespace moonolith {
 
 				case QUAD4:
 				case QUAD8:
+				case QUAD9:
 				{
 					const auto &p1 = points[nodes[0]];
 					const auto &p2 = points[nodes[1]];
@@ -380,6 +381,21 @@ namespace moonolith {
 					elem = quad;
 					break;
 				}
+
+				case QUAD9:
+				{
+					using ElemT = moonolith::Quad9<T, CoDim>;
+
+					auto quad = std::make_shared<ElemT>();
+
+					for(std::size_t i = 0; i < ElemT::NNodes; ++i) {
+						quad->node(i) = points[e.nodes[i]];
+					}
+
+					quad->set_affine(e.is_affine);
+					elem = quad;
+					break;
+				}
 			}
 		}
 
@@ -573,6 +589,7 @@ namespace moonolith {
             		case QUAD1:
             		case QUAD4:
             		case QUAD8:
+            		case QUAD9:
             		{
             			return 2;
             		}
@@ -885,7 +902,11 @@ namespace moonolith {
 						script.plot(poly, "b.-");
 						break;
 					}
-
+					case QUAD9:
+					{
+						script.plot(nodes()[e.nodes[8]], "b*");
+						//then runs the case for QUAD8
+					}
 					case QUAD8:
 					{
 						poly.resize(8);
@@ -900,6 +921,8 @@ namespace moonolith {
 						script.plot(poly, "b.-");
 						break;
 					}
+
+
 
 					default: {
 						std::cerr << "Mesh::draw: unimplemented element" << std::endl;

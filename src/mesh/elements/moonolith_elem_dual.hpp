@@ -903,7 +903,6 @@ namespace moonolith {
                 }
                 case HEX27:
                 {
-                    assert(false && "implement me");
                     DualWeights<Hex27<T, CoDim>>::weights(mat);
                     break;
                 }
@@ -1089,7 +1088,6 @@ namespace moonolith {
                 }
                 case HEX27:
                 {
-                    assert(false && "implement me");
                     DualWeights<Hex27<T, CoDim>>::inverse_basis_transformation(mat);
                     break;
                 }

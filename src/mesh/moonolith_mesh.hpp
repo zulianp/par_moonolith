@@ -45,6 +45,9 @@
 #include "moonolith_elem_hex8.hpp"
 #include "moonolith_elem_hex27.hpp"
 
+#include "moonolith_elem_prism.hpp"
+#include "moonolith_elem_prism6.hpp"
+
 #include <numeric>
 #include <vector>
 
@@ -506,6 +509,21 @@ namespace moonolith {
 
 					hex->set_affine(e.is_affine);
 					elem = hex;
+					break;
+				}
+
+				case PRISM6:
+				{
+					using ElemT = moonolith::Prism6<T, CoDim>;
+
+					auto prism = std::make_shared<ElemT>();
+
+					for(std::size_t i = 0; i < ElemT::NNodes; ++i) {
+						prism->node(i) = points[e.nodes[i]];
+					}
+
+					prism->set_affine(e.is_affine);
+					elem = prism;
 					break;
 				}
 			}

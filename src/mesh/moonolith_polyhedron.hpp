@@ -32,6 +32,7 @@ namespace moonolith {
 		const static int TRIANGLE = 5;
 		const static int QUAD = 6;
 		const static int OCTAHEDRON = 7;
+		const static int PRISM = 8;
 
 		Storage<Integer> el_ptr;
 		Storage<Integer> el_index;

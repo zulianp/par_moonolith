@@ -178,6 +178,7 @@ namespace moonolith {
 		ok = ElemChecker<Quad4<double>>::check();	assert(ok);
 		ok = ElemChecker<Tet4<double>>::check(); 	assert(ok);
 		ok = ElemChecker<Hex8<double>>::check(); 	assert(ok);
+		ok = ElemChecker<Prism6<double>>::check(); 	assert(ok);
 
 		//Second order
 		ok = ElemChecker<Edge3<double>>::check(); 	assert(ok);
@@ -199,6 +200,7 @@ namespace moonolith {
 		ok = DualElemChecker<Quad4<double>>::check(); 	assert(ok);
 		ok = DualElemChecker<Tet4<double>>::check(); 	assert(ok);
 		ok = DualElemChecker<Hex8<double>>::check(); 	assert(ok);
+		ok = DualElemChecker<Prism6<double>>::check(); 	assert(ok);
 
 		//Second order
 		ok = DualElemChecker<Edge3<double>>::check(); 	assert(ok);

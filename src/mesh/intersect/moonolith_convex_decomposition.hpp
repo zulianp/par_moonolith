@@ -154,6 +154,69 @@ namespace moonolith {
 
             poly.type = moonolith::Polyhedron<T>::TET;
         }
+
+        template<class ArrayType>
+        static void make_prism(
+            const ArrayType &points,
+            const Integer i0,
+            const Integer i1,
+            const Integer i2,
+            const Integer i3,
+            const Integer i4,
+            const Integer i5,
+            Polyhedron<T> &poly)
+        {
+            poly.el_ptr.resize(6 + 1);
+            poly.el_index.resize(18);
+            poly.points.resize(6);
+
+            poly.el_ptr[0] = 0;
+            poly.el_ptr[1] = 3;
+            poly.el_ptr[2] = 6;
+            poly.el_ptr[3] = 10;
+            poly.el_ptr[4] = 14;
+            poly.el_ptr[5] = 18;
+
+            poly.points[0] = points[i0];
+            poly.points[1] = points[i1];
+            poly.points[2] = points[i2];
+            poly.points[3] = points[i3];
+            poly.points[4] = points[i4];
+            poly.points[5] = points[i5];
+
+            poly.el_index[0] = 0;
+            poly.el_index[1] = 2;
+            poly.el_index[2] = 1;
+
+            poly.el_index[3] = 3;
+            poly.el_index[4] = 4;
+            poly.el_index[5] = 5;
+
+            poly.el_index[6] = 0;
+            poly.el_index[7] = 3;
+            poly.el_index[8] = 5;
+            poly.el_index[9] = 2;
+
+            poly.el_index[10] = 1;
+            poly.el_index[11] = 2;
+            poly.el_index[12] = 5;
+            poly.el_index[13] = 4;
+
+            poly.el_index[14] = 0;
+            poly.el_index[15] = 1;
+            poly.el_index[16] = 4;
+            poly.el_index[17] = 3;
+
+            poly.type = moonolith::Polyhedron<T>::PRISM;
+        }
+
+        template<class ArrayType>
+        static void make_prism(
+            const ArrayType &points,
+            Polyhedron<T> &poly)
+        {
+            make_prism(points, 0, 1, 2, 3, 4, 5, poly);
+        }
         
         static void decompose_hex27(const std::array<Point, 27> &points, Storage<Polyhedron<T>> &poly)
         {

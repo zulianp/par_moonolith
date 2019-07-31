@@ -35,6 +35,9 @@
 #include "moonolith_elem_hex8.hpp"
 #include "moonolith_elem_hex27.hpp"
 
+#include "moonolith_elem_prism.hpp"
+#include "moonolith_elem_prism6.hpp"
+
 #include "moonolith_fe.hpp"
 
 namespace moonolith {
@@ -793,6 +796,58 @@ namespace moonolith {
         }
     };
 
+    template<typename T, int CoDim>
+    class DualWeights<Prism6<T, CoDim>> {
+    public:
+        inline static void weights(Matrix<T, 6, 6> &mat)
+        {
+            mat.values = {
+                6.0, -2.0, -2.0, -3.0, 1.0, 1.0, 
+                -2.0, 6.0, -2.0, 1.0, -3.0, 1.0, 
+                -2.0, -2.0, 6.0, 1.0, 1.0, -3.0, 
+                -3.0, 1.0, 1.0, 6.0, -2.0, -2.0, 
+                1.0, -3.0, 1.0, -2.0, 6.0, -2.0, 
+                1.0, 1.0, -3.0, -2.0, -2.0, 6.0
+            };
+        }
+
+        inline static void basis_transformation(Matrix<T, 6, 6> &mat)
+        {
+            mat.identity();
+        }
+
+        inline static void weights(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 6, 6> mat_buff;
+            weights(mat_buff);
+            mat = mat_buff;
+        }
+
+        inline static void basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 6, 6> mat_buff;
+            basis_transformation(mat_buff);
+            mat = mat_buff;
+        }
+
+        inline static void inverse_basis_transformation(const T alpha, Matrix<T, 6, 6> &mat)
+        {
+           mat.identity();
+        }
+
+        inline static void inverse_basis_transformation(Matrix<T, 6, 6> &mat)
+        {
+            mat.identity();
+        }
+
+        inline static void inverse_basis_transformation(Matrix<T, -1, -1> &mat)
+        {
+            Matrix<T, 6, 6> mat_buff;
+            inverse_basis_transformation(mat_buff);
+            mat = mat_buff;
+        }
+    };
+
     template<typename T, int Dim, int CoDim>
     class DualWeights<Elem<T, Dim, CoDim>> {
     public:
@@ -911,6 +966,11 @@ namespace moonolith {
                     DualWeights<Hex1<T, CoDim>>::weights(mat);
                     break;
                 }
+                case PRISM6:
+                {
+                    DualWeights<Prism6<T, CoDim>>::weights(mat);
+                    break;
+                }
                 default:
                 {
                     assert(false && "implement me");
@@ -1000,6 +1060,11 @@ namespace moonolith {
                 case HEX1:
                 {
                     DualWeights<Hex1<T, CoDim>>::basis_transformation(mat);
+                    break;
+                }
+                case PRISM6:
+                {
+                    DualWeights<Prism6<T, CoDim>>::basis_transformation(mat);
                     break;
                 }
                 default:
@@ -1094,6 +1159,11 @@ namespace moonolith {
                 case HEX1:
                 {
                     DualWeights<Hex1<T, CoDim>>::inverse_basis_transformation(mat);
+                    break;
+                }
+                case PRISM6:
+                {
+                    DualWeights<Prism6<T, CoDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 default:

@@ -687,6 +687,7 @@ static short half_space_cut(const Scalar * normal,
 			const Scalar plane_to_plane_dist = pp_distance[ in->el_index[e_begin] ]; 
 
 			if(plane_to_plane_dist <= tol) {
+				// assert(false);
 				REPORT_ERROR("coplanar faces should have been handled already but ok...");
 				return CONTAINED_USE_ORIGINAL;
 			} else {

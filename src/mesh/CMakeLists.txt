@@ -1,19 +1,33 @@
 
+list(APPEND MESH_MODULES 
+	.
+	intersect
+	project
+	quadrature
+	elements
+	contact
+	smoothing
+	volumetransfer
+    assembly
+)
 
-list(APPEND LOCAL_HEADERS 
-	moonolith_mesh.hpp
-	moonolith_polygon.hpp
-	)
-
-list(APPEND LOCAL_SOURCES 
-	moonolith_mesh.cpp
-	moonolith_polygon.cpp
-	)
-
+find_project_files(CMAKE_CURRENT_SOURCE_DIR MESH_MODULES LOCAL_HEADERS LOCAL_SOURCES)
 
 add_library(par_moonolith_mesh STATIC ${LOCAL_SOURCES})
 target_include_directories(par_moonolith_mesh PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(par_moonolith_mesh par_moonolith_utils par_moonolith_intersection moonolith_opencl )
+target_include_directories(par_moonolith_mesh PUBLIC 
+	${CMAKE_CURRENT_SOURCE_DIR}/intersect
+	${CMAKE_CURRENT_SOURCE_DIR}/project
+	${CMAKE_CURRENT_SOURCE_DIR}/quadrature
+    ${CMAKE_CURRENT_SOURCE_DIR}/contact
+    ${CMAKE_CURRENT_SOURCE_DIR}/elements
+    ${CMAKE_CURRENT_SOURCE_DIR}/smoothing
+    ${CMAKE_CURRENT_SOURCE_DIR}/volumetransfer
+    ${CMAKE_CURRENT_SOURCE_DIR}/assembly
+    ${CMAKE_CURRENT_SOURCE_DIR}/..
+)
+
+target_link_libraries(par_moonolith_mesh par_moonolith_visual par_moonolith_utils par_moonolith_intersection moonolith_opencl par_moonolith_tree par_moonolith_mpi)
 
 install(TARGETS par_moonolith_mesh
 	RUNTIME DESTINATION bin 

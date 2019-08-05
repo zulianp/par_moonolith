@@ -1,19 +1,10 @@
+list(APPEND MPI_MODULES 
+	.
+)
 
 
-list(APPEND LOCAL_HEADERS 
-	moonolith_assign_functions.hpp
-	moonolith_communicator.hpp
-	moonolith_redistribute.hpp
-	moonolith_sparse_matrix.hpp
-	moonolith_synched_describable.hpp
-	)
+find_project_files(CMAKE_CURRENT_SOURCE_DIR MPI_MODULES LOCAL_HEADERS LOCAL_SOURCES)
 
-list(APPEND LOCAL_SOURCES 
-	moonolith_communicator.cpp
-	)
-
-list(APPEND LOCAL_HEADERS moonolith_communicator.hpp)
-list(APPEND LOCAL_SOURCES moonolith_communicator.cpp)
 
 add_library(par_moonolith_mpi STATIC ${LOCAL_SOURCES})
 

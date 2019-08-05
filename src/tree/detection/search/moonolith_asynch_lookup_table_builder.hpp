@@ -80,6 +80,8 @@ namespace moonolith {
 				return false;
 			}
 
+			// tree.refine();
+
 			traversals_.resize(comm.size());
 			for(Integer rank = 0; rank < comm.size(); ++rank) {
 					//Skip self

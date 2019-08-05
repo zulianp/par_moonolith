@@ -190,7 +190,10 @@ namespace moonolith {
 		typedef typename Tree::Traits Traits;
 
 		virtual NavigatorOption visit(Node<Traits> &node, TreeMemory<Traits> &) {
+#ifndef NDEBUG
+			//this is only enabled for debug mode
 			node.make_immutable();
+#endif //NDEBUG
 			return CONTINUE;
 		}
 	};

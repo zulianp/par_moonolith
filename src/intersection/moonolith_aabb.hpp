@@ -4,12 +4,15 @@
 #include "moonolith_describable.hpp"
 #include "moonolith_serializable.hpp"
 #include "moonolith_forward_declarations.hpp"
+#include "moonolith_vector.hpp"
+#include "moonolith_geo_algebra.hpp"
+#include "moonolith_vector.hpp"
 
 #include <array>
 #include <vector>
 #include <cmath>
 #include <cassert>
-
+#include <limits>
 
 namespace moonolith {
 
@@ -84,6 +87,17 @@ namespace moonolith {
 			return *this;
 		}
 
+
+		virtual AABB &operator +=(const Vector<T, Dimension> &point)
+		{
+			for(Integer i = 0; i < Dimension; ++i) {
+				set_min(i, std::min(min(i), point[i]));
+				set_max(i, std::max(max(i), point[i]));
+			}
+
+			return *this;
+		}
+
 		virtual AABB &operator +=(const std::vector<T> &point)
 		{
 			assert(point.size() == Dimension);
@@ -137,6 +151,20 @@ namespace moonolith {
 
 		std::array<T, Dimension> min_, max_;
 	};
+
+
+	template<Integer Dimension, typename T>
+	bool approxeq(const AABB<Dimension, T> &l, const AABB<Dimension, T> &r, const T tol)
+	{
+		for(Integer i = 0; i < Dimension; ++i) {
+			if(!moonolith::approxeq(l.min(i), r.min(i), tol) ||
+			   !moonolith::approxeq(l.max(i), r.max(i), tol)) {
+				return false;
+			}
+		}
+
+		return true;
+	}
 }
 
 #endif //MOONOLITH_AABB_HPP

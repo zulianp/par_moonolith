@@ -117,6 +117,7 @@ namespace moonolith {
     class SkipPairs : public IPairPredicate {
     public:
 
+
         void add(const Integer tag1, const Integer tag2) override {
             tags_.insert(std::make_pair(tag1, tag2));
 
@@ -163,6 +164,7 @@ namespace moonolith {
 
     class MasterAndSlave : public IPairPredicate {
     public:
+        using IPairPredicate::tags_are_related;
 
         void add(const Integer tag1, const Integer tag2) override {
             tags_.insert(std::make_pair(tag1, tag2));
@@ -178,6 +180,27 @@ namespace moonolith {
         virtual bool are_master_and_slave(const Integer tag1, const Integer tag2) const override {
             return tags_.find(std::make_pair(tag1, tag2)) != tags_.end();
         }
+
+        inline bool is_master(const Integer tag) const {
+            for(const auto &t : tags_) {
+                if(t.first == tag) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        inline bool is_slave(const Integer tag) const {
+            for(const auto &t : tags_) {
+                if(t.second == tag) {
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+
 
         void clear() {
             tags_.clear();

@@ -1,0 +1,225 @@
+#ifndef MOONOLITH_L2_ASSEMBLER_HPP
+#define MOONOLITH_L2_ASSEMBLER_HPP
+
+#include "moonolith_map_quadrature.hpp"
+#include "moonolith_project_polygons.hpp"
+#include "moonolith_project_convex_polygons.hpp"
+#include "moonolith_transform.hpp"
+#include "moonolith_iso_parametric_transform.hpp"
+#include "moonolith_shape.hpp"
+#include "moonolith_project_line_segments.hpp"
+#include "moonolith_project_polylines.hpp"
+#include "moonolith_fe.hpp"
+#include "moonolith_elem_dual.hpp"
+#include "moonolith_elem_shape.hpp"
+#include "moonolith_build_quadrature.hpp"
+#include "moonolith_polygon.hpp"
+#include "moonolith_assembly.hpp"
+#include "moonolith_build_quadrature_non_convex.hpp"
+
+#include "moonolith_elem_tetrahedron.hpp"
+#include "moonolith_elem_hexahedron.hpp"
+#include "moonolith_transformed_fe.hpp"
+
+#include <string>
+#include <memory>
+
+namespace moonolith {
+
+    template<typename T, int CoDim>
+    class Transfer {
+    public:
+        virtual ~Transfer() {}
+    };
+
+    template<typename T, int CoDim, int MasterDim = CoDim, int SlaveDim = CoDim>
+    class BuildQuadratureAlgo {};
+
+    ///@brief template method for building quadrature on physical element and mapping it to the reference element
+    template<
+    class MasterGeom,
+    class SlaveGeom,
+    class QReferenceMaster,
+    class QReferenceSlave,
+    class QPhysical,
+    class MasterTransform_,
+    class SlaveTransform_ = MasterTransform_>
+    class BuildQuadratureBase {
+    public:
+        using MasterTransform = MasterTransform_;
+        using SlaveTransform  = SlaveTransform_;
+        
+        //INPUT
+        MasterGeom master;
+        SlaveGeom slave;
+        QReferenceSlave q_rule;
+        std::shared_ptr<MasterTransform> trafo_master;
+        std::shared_ptr<SlaveTransform>  trafo_slave;
+        
+        //OUTPUT
+        QPhysical  q_physical;
+        QReferenceMaster q_master;
+        QReferenceSlave q_slave;
+        
+        virtual ~BuildQuadratureBase() {}
+        bool compute();
+
+    private:
+        BuildQuadrature<MasterGeom, SlaveGeom> build_q;
+    };
+    
+    //line domain of integration
+    template<typename T, int CoDim>
+    class BuildQuadratureAlgo<T, CoDim, 1, 1> final
+    : public BuildQuadratureBase<
+    Line<T, CoDim>,
+    Line<T, CoDim>,
+    Quadrature<T, 1>,
+    Quadrature<T, 1>,
+    Quadrature<T, CoDim>,
+    Transform<T, 1, CoDim>
+    >
+    {};
+    
+    //polygonal domain of integration
+    template<typename T, int CoDim>
+    class BuildQuadratureAlgo<T, CoDim, 2, 2> final
+    : public BuildQuadratureBase<
+    Polygon<T, CoDim>,
+    Polygon<T, CoDim>,
+    Quadrature<T, 2>,
+    Quadrature<T, 2>,
+    Quadrature<T, CoDim>,
+    Transform<T, 2, CoDim>
+    >
+    {};
+    
+    //polyhedral domain of integration
+    template<typename T>
+    class BuildQuadratureAlgo<T, 3, 3, 3> final
+    : public BuildQuadratureNonAffine<T, 3, 3> {};
+    
+    //mixed manifold dimensions
+    template<typename T>
+    class BuildQuadratureAlgo<T, 3, 3, 2> final
+    : public BuildQuadratureBase<
+    Polyhedron<T>,
+    Polygon<T, 3>,
+    Quadrature<T, 3>,
+    Quadrature<T, 2>,
+    Quadrature<T, 3>,
+    Transform<T, 3, 3>,
+    Transform<T, 2, 3>
+    >
+    {};
+    
+    template<typename T>
+    class BuildQuadratureAlgo<T, 2, 2, 1> final
+    : public BuildQuadratureBase<
+    Polygon<T, 2>,
+    Line<T, 2>,
+    Quadrature<T, 2>,
+    Quadrature<T, 1>,
+    Quadrature<T, 2>,
+    Transform<T, 2, 2>,
+    Transform<T, 1, 2>
+    >
+    {};
+
+    template<class MasterElem, class SlaveElem>
+    class L2Transfer : public Transfer<typename SlaveElem::T, SlaveElem::CoDim>, public Describable {
+    public:
+        using T = typename SlaveElem::T;
+
+        static const int MasterDim    = MasterElem::Dim;
+        static const int SlaveDim     = SlaveElem::Dim;
+        static const int CoDim        = SlaveElem::CoDim;
+        static const int NMasterNodes = MasterElem::NNodes;
+        static const int NSlaveNodes  = SlaveElem::NNodes;
+
+        using CoVector          = moonolith::Vector<T, CoDim>;
+        using Algo              = moonolith::BuildQuadratureAlgo<T, CoDim, MasterDim, SlaveDim>;
+        using MasterAffineTrafo = moonolith::AffineTransform<T, MasterDim, CoDim>;
+        using SlaveAffineTrafo  = moonolith::AffineTransform<T, SlaveDim, CoDim>;
+
+        void set_quadrature(const Quadrature<T, SlaveDim> &q_rule)
+        {
+            algo_.q_rule = q_rule;
+        }
+
+        void set_quadrature(Quadrature<T, SlaveDim> &&q_rule)
+        {
+            algo_.q_rule = std::move(q_rule);
+        }
+
+        bool assemble(
+            MasterElem &master,
+            SlaveElem  &slave
+            );
+
+        bool assemble_affine(
+            MasterElem &master,
+            SlaveElem  &slave
+        );
+
+        bool assemble_warped(
+            MasterElem &master,
+            SlaveElem  &slave
+        );
+
+        void assemble(MasterElem &master,
+                      SlaveElem  &slave,
+                      const Quadrature<T, MasterDim> &q_master,
+                      const Quadrature<T, SlaveDim> &q_slave);
+
+        L2Transfer();
+
+        inline void clear() {
+            intersection_measure_ = 0.0;
+        }
+
+        inline const Matrix<T, NSlaveNodes, NMasterNodes> &coupling_matrix() const
+        {
+            return coupling_mat_;
+        }
+
+        inline const Matrix<T, NSlaveNodes, NSlaveNodes> &mass_matrix() const
+        {
+            return mass_mat_;
+        }
+
+        inline const Matrix<T, NSlaveNodes, NSlaveNodes> &transformation() const
+        {
+            return trafo_;
+        }
+
+        inline T intersection_measure() const
+        {
+            return intersection_measure_;
+        }
+
+        void describe(std::ostream &os) const override;
+
+    private:
+        Algo algo_;
+        T intersection_measure_;
+
+        FE<MasterElem>  master_fe_;
+        FE<SlaveElem>   slave_fe_;
+        Dual<SlaveElem> dual_fe_;
+        TransformedFE<SlaveElem> trafo_fe_;
+
+        Matrix<T, NSlaveNodes, NMasterNodes> coupling_mat_;
+        Matrix<T, NSlaveNodes, NSlaveNodes>  mass_mat_;
+        Matrix<T, NSlaveNodes, NSlaveNodes>  trafo_;
+
+        std::shared_ptr<MasterAffineTrafo> trafo_master;
+        std::shared_ptr<SlaveAffineTrafo>  trafo_slave;
+
+        std::shared_ptr<Transform<T, MasterDim, CoDim>>  iso_trafo_master;
+        std::shared_ptr<Transform<T, SlaveDim, CoDim>>   iso_trafo_slave;
+    };
+
+}
+
+#endif //MOONOLITH_L2_ASSEMBLER_HPP

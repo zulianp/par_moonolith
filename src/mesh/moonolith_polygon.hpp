@@ -1,7 +1,12 @@
 #ifndef MOONOLITH_POLYGON_HPP
 #define MOONOLITH_POLYGON_HPP
 
-#include "opencl_adapter.hpp"
+#include "par_moonolith_config.hpp"
+#include "moonolith_vector.hpp"
+#include "moonolith_expanding_array.hpp"
+#include "moonolith_aabb.hpp"
+#include "moonolith_shape.hpp"
+
 #include <vector>
 #include <memory>
 
@@ -48,9 +53,10 @@ namespace moonolith {
 	}
 
 	template<typename T, int Dim>
-	class Polygon final {
+	class Polygon final : public Shape<T, 2, Dim> {
 	public:
-		using Point = moonolith::Vector<T, Dim>;
+		using Vector = moonolith::Vector<T, Dim>;
+		using Point  = moonolith::Vector<T, Dim>;
 
 		Polygon(const bool convex = true)
 		: convex(convex)
@@ -83,45 +89,123 @@ namespace moonolith {
 			return points.empty();
 		}
 
+		void reverse();
+
 		T area() const;
 		Point barycenter() const;
 
+		bool check_convexity();
+		
+		void clear()
+		{
+			points.clear();
+			convex = true;
+		}
 
-		std::vector<Point> points;
+		void remove_collinear_points(const T tol);
+
+		bool intersect(
+		    const Ray<T, Dim> &ray,
+		    T &t,
+		    moonolith::Vector<T, 2> &x_param) override
+		{
+			//TODO implement me
+			t = 0.;
+			return false;
+		}
+
+		bool intersect(
+			const Ray<T, Dim> &ray,
+			T &t) override
+        {
+            t = 0.;
+            return false;
+        }
+
+
+		Storage<Point> points;
 		bool convex;
 	};
 
 	template<typename T, int Dim>
-	class IntersectPolygons final {
-	public:
-		using Polygon = moonolith::Polygon<T, Dim>;
-		using Point   = typename Polygon::Point;
-
-		bool apply(const Polygon &poly1, const Polygon &poly2, std::vector<Polygon> &result, const T &tol = 1e-8);
-
-		IntersectPolygons();
-		~IntersectPolygons();
-	private:
-		class Impl;
-		std::unique_ptr<Impl> impl_;
-	};
+	void make_quad(
+		const Vector<T, Dim> &p0,
+		const Vector<T, Dim> &p1,
+		const Vector<T, Dim> &p2,
+		const Vector<T, Dim> &p3,
+		Polygon<T, Dim> &poly,
+		const bool convex = true)
+	{
+		poly.resize(4);
+		poly[0] = p0;
+		poly[1] = p1;
+		poly[2] = p2;
+		poly[3] = p3;
+		poly.convex = convex;
+	}
 
 	template<typename T, int Dim>
-	class IntersectConvexPolygons final {
-	public:
-		using Polygon = moonolith::Polygon<T, Dim>;
-		using Point   = typename Polygon::Point;
+	T measure(const Polygon<T, Dim> &p)
+	{
+		return p.area();
+	}
 
-		bool apply(const Polygon &poly1, const Polygon &poly2, Polygon &result, const T &tol = 1e-8);
-		void remove_duplicate_points(Polygon &poly, const T tol = 1e-8);
+	template<typename T, int Dim>
+	bool approxeq(const Polygon<T, Dim> &l, const Polygon<T, Dim> &r, const T tol)
+	{
+		AABB<Dim, T> aabb_l, aabb_r;
 
-	private:
+		for(const auto &p : l.points) {
+			aabb_l += p;
+		}
 
-		//buffers
-		std::vector<short> is_inside;
-		std::vector<bool> keep;
-		Polygon input_buffer;
-	};
+		for(const auto &p : r.points) {
+			aabb_r += p;
+		}
+
+		return moonolith::approxeq(aabb_l, aabb_r, tol);
+	}
+
+	template<typename T>
+	bool is_ccw(const Polygon<T, 3> &polygon, const Vector<T, 3> &normal)
+	{
+		std::size_t n_vertices = polygon.size();
+
+		Vector<T, 3> u, v, n;
+
+		for(std::size_t i = 1; i < n_vertices-1; ++i) {
+			const auto ip1 = i + 1;
+
+			u = polygon[i]   - polygon[0];
+			v = polygon[ip1] - polygon[0];
+			n = cross(u, v);
+			
+			if(dot(n, normal) < 0.0) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	template<typename T>
+	bool is_ccw(const Polygon<T, 2> &polygon)
+	{
+		std::size_t n_vertices = polygon.size();
+
+		Vector<T, 3> u, v, n;
+
+		for(std::size_t i = 1; i < n_vertices-1; ++i) {
+			const auto ip1 = i + 1;
+
+			if(trapezoid_area(polygon[0], polygon[i], polygon[ip1]) < 0.0) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
 }
 
 #endif //MOONOLITH_POLYGON_HPP

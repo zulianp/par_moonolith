@@ -3,9 +3,9 @@
 #include <iostream>
 #include <mpi.h>
 
-#ifndef NDEBUG
+// #ifndef NDEBUG
 #include "moonolith_run_tests.hpp"
-#endif
+// #endif
 
 
 #include "moonolith_stream_utils.hpp"
@@ -29,9 +29,9 @@ int main(int argc, char *argv[]) {
 		}
 	}
 	
-#ifndef NDEBUG
+// #ifndef NDEBUG
 	run_tests();
-#endif	
+// #endif	
 	
 
 	MOONOLITH_PROFILING_END();

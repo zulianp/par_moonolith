@@ -11,6 +11,8 @@ add_library(moonolith_opencl STATIC ${LOCAL_SOURCES})
 target_include_directories(moonolith_opencl PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_include_directories(moonolith_opencl PUBLIC ${CMAKE_BINARY_DIR})
 
+target_link_libraries(moonolith_opencl par_moonolith_core)
+
 install(TARGETS moonolith_opencl
 	RUNTIME DESTINATION bin 
 	LIBRARY DESTINATION lib 

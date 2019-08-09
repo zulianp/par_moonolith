@@ -35,7 +35,7 @@ namespace moonolith {
 		w = q2 - p1;
 		auto len_w = length(w);
 
-		if(len_w != 0.) {
+		if(len_w > 1e-14) {
 			w /= len_w;
 			const T cos_angle_2 = dot(w, u);
 			if(std::abs(std::abs(cos_angle_2) - 1.) > 1e-14) {

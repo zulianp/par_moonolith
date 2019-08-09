@@ -172,7 +172,8 @@ namespace moonolith {
 
         bool assemble(
             const SpaceT &master,
-            const SpaceT &slave)
+            const SpaceT &slave,
+            const T box_tol = 0.0)
         {
             double elapsed = MPI_Wtime();
 
@@ -181,7 +182,7 @@ namespace moonolith {
             algo.init_simple(
                 master,
                 slave,
-                0.0
+                box_tol
             );
 
             elapsed = MPI_Wtime() - elapsed;
@@ -219,7 +220,8 @@ namespace moonolith {
         bool assemble(
             const SpaceT &master,
             const SpaceT &slave,
-            const std::vector<std::pair<int, int>> &tags)
+            const std::vector<std::pair<int, int>> &tags,
+            const T box_tol = 0.0)
         {
             double elapsed = MPI_Wtime();
 
@@ -229,7 +231,7 @@ namespace moonolith {
                 master,
                 slave,
                 tags,
-                0.0
+                box_tol
             );
 
             elapsed = MPI_Wtime() - elapsed;
@@ -267,7 +269,8 @@ namespace moonolith {
 
         bool assemble(
             const SpaceT &space,
-            const std::vector<std::pair<int, int>> &tags
+            const std::vector<std::pair<int, int>> &tags,
+            const T box_tol = 0.0
             )
         {
             double elapsed = MPI_Wtime();
@@ -277,7 +280,7 @@ namespace moonolith {
             algo.init(
                 space,
                 tags,
-                0.0
+                box_tol
             );
 
             elapsed = MPI_Wtime() - elapsed;

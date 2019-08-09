@@ -1191,6 +1191,8 @@ namespace moonolith {
         using CoPoint  = typename Elem::CoPoint;
         using CoVector = typename Elem::CoVector;
 
+        using uint = unsigned int;
+
         template<typename E>
         using Array = typename StorageTraits<E, NNodes>::Type;
 
@@ -1209,7 +1211,7 @@ namespace moonolith {
         void reinit()
         {
             assert(primal_ && "init has to be called at least once");
-            
+
             const uint n     = n_quad_points();
             const uint n_qp  = n_quad_points();
             const uint n_fun = n_shape_functions();

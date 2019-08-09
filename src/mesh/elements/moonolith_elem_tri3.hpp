@@ -21,6 +21,8 @@ namespace moonolith {
         using Point   = moonolith::Vector<T, Dim>;
         using CoPoint = moonolith::Vector<T, CoDim>;
 
+        static_assert(CoDim >= 2, "cannot be in R^1");
+
     private:
 
         class Grad final {

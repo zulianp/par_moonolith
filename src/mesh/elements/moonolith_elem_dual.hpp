@@ -45,8 +45,8 @@ namespace moonolith {
     template<class Elem>
     class DualWeights {};
 
-    template<typename T, int CoDim>
-    class DualWeights<Edge2<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class DualWeights<Edge2<T, PhysicalDim>> {
     public:
         inline static void weights(Matrix<T, 2, 2> &mat)
         {
@@ -82,8 +82,8 @@ namespace moonolith {
         }
     };
 
-    template<typename T, int CoDim>
-    class DualWeights<Edge3<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class DualWeights<Edge3<T, PhysicalDim>> {
     public:
         inline static void weights(Matrix<T, 3, 3> &mat)
         {
@@ -152,8 +152,8 @@ namespace moonolith {
         }
     };
 
-    template<typename T, int CoDim>
-    class DualWeights<Tri3<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class DualWeights<Tri3<T, PhysicalDim>> {
     public:
         inline static void weights(Matrix<T, 3, 3> &mat)
         {
@@ -196,8 +196,8 @@ namespace moonolith {
         }
     };
 
-    template<typename T, int CoDim>
-    class DualWeights<Tri6<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class DualWeights<Tri6<T, PhysicalDim>> {
     public:
         ///@brief mat = W * T(alpha), where W is the coefficients computed on the transformed basis with alpha = 1/5 
         inline static void weights(Matrix<T, 6, 6> &mat)
@@ -289,8 +289,8 @@ namespace moonolith {
         }
     };
 
-    template<typename T, int CoDim>
-    class DualWeights<Quad4<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class DualWeights<Quad4<T, PhysicalDim>> {
     public:
         inline static void weights(Matrix<T, 4, 4> &mat)
         {
@@ -344,8 +344,8 @@ namespace moonolith {
         }
     };
 
-    template<typename T, int CoDim>
-    class DualWeights<Quad8<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class DualWeights<Quad8<T, PhysicalDim>> {
     public:
 
         ///@brief mat = W * T(alpha), where W is the coefficients computed on the transformed basis with alpha = 1/5 
@@ -449,8 +449,8 @@ namespace moonolith {
         }
     };
 
-    template<typename T, int CoDim>
-    class DualWeights<Quad9<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class DualWeights<Quad9<T, PhysicalDim>> {
     public:
         inline static void weights(Matrix<T, 9, 9> &mat)
         {
@@ -494,8 +494,8 @@ namespace moonolith {
         }
     };
 
-    template<typename T, int CoDim>
-    class DualWeights<Tet4<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class DualWeights<Tet4<T, PhysicalDim>> {
     public:
         inline static void weights(Matrix<T, 4, 4> &mat)
         {
@@ -578,23 +578,23 @@ namespace moonolith {
         }
     };
 
-    template<typename T, int CoDim>
-    class DualWeights<Hex1<T, CoDim>> : public ConstantElemDualWeights<T> {};
+    template<typename T, int PhysicalDim>
+    class DualWeights<Hex1<T, PhysicalDim>> : public ConstantElemDualWeights<T> {};
     
-    template<typename T, int CoDim>
-    class DualWeights<Tet1<T, CoDim>> : public ConstantElemDualWeights<T> {};
+    template<typename T, int PhysicalDim>
+    class DualWeights<Tet1<T, PhysicalDim>> : public ConstantElemDualWeights<T> {};
 
-    template<typename T, int CoDim>
-    class DualWeights<Quad1<T, CoDim>> : public ConstantElemDualWeights<T> {};
+    template<typename T, int PhysicalDim>
+    class DualWeights<Quad1<T, PhysicalDim>> : public ConstantElemDualWeights<T> {};
 
-    template<typename T, int CoDim>
-    class DualWeights<Tri1<T, CoDim>> : public ConstantElemDualWeights<T> {};
+    template<typename T, int PhysicalDim>
+    class DualWeights<Tri1<T, PhysicalDim>> : public ConstantElemDualWeights<T> {};
 
-    template<typename T, int CoDim>
-    class DualWeights<Edge1<T, CoDim>> : public ConstantElemDualWeights<T> {};
+    template<typename T, int PhysicalDim>
+    class DualWeights<Edge1<T, PhysicalDim>> : public ConstantElemDualWeights<T> {};
 
-    template<typename T, int CoDim>
-    class DualWeights<Hex8<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class DualWeights<Hex8<T, PhysicalDim>> {
     public:
         inline static void weights(Matrix<T, 8, 8> &mat)
         {
@@ -638,8 +638,8 @@ namespace moonolith {
     };
 
 
-    template<typename T, int CoDim>
-    class DualWeights<Hex27<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class DualWeights<Hex27<T, PhysicalDim>> {
     public:
         inline static void weights(Matrix<T, 27, 27> &mat)
         {
@@ -700,8 +700,8 @@ namespace moonolith {
         }
     };
 
-    template<typename T, int CoDim>
-    class DualWeights<Tet10<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class DualWeights<Tet10<T, PhysicalDim>> {
     public:
         inline static void weights(Matrix<T, 10, 10> &mat)
         {
@@ -796,8 +796,8 @@ namespace moonolith {
         }
     };
 
-    template<typename T, int CoDim>
-    class DualWeights<Prism6<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class DualWeights<Prism6<T, PhysicalDim>> {
     public:
         inline static void weights(Matrix<T, 6, 6> &mat)
         {
@@ -848,8 +848,8 @@ namespace moonolith {
         }
     };
 
-    template<typename T, int Dim, int CoDim>
-    class DualWeights<Elem<T, Dim, CoDim>> {
+    template<typename T, int Dim, int PhysicalDim>
+    class DualWeights<Elem<T, Dim, PhysicalDim>> {
     public:
         inline static void weights(Matrix<T, -1, -1> &mat)
         {
@@ -890,85 +890,85 @@ namespace moonolith {
         }
     };
 
-    template<typename T, int Dim, int CoDim>
-    class DualWeightsWithType<Elem<T, Dim, CoDim>> {
+    template<typename T, int Dim, int PhysicalDim>
+    class DualWeightsWithType<Elem<T, Dim, PhysicalDim>> {
     public:
         inline static void weights(const FEType &type, Matrix<T, -1, -1> &mat)
         {
             switch(type) {
                 case EDGE1:
                 {
-                    DualWeights<Edge1<T, CoDim>>::weights(mat);
+                    DualWeights<Edge1<T, PhysicalDim>>::weights(mat);
                     break;
                 }
                 case EDGE2:
                 {
-                    DualWeights<Edge2<T, CoDim>>::weights(mat);
+                    DualWeights<Edge2<T, PhysicalDim>>::weights(mat);
                     break;
                 }
                 case EDGE3:
                 {
-                    DualWeights<Edge3<T, CoDim>>::weights(mat);
+                    DualWeights<Edge3<T, PhysicalDim>>::weights(mat);
                     break;
                 }
                 case TRI1:
                 {
-                    DualWeights<Tri1<T, CoDim>>::weights(mat);
+                    DualWeights<Tri1<T, PhysicalDim>>::weights(mat);
                     break;
                 }
                 case TRI3:
                 {
-                    DualWeights<Tri3<T, CoDim>>::weights(mat);
+                    DualWeights<Tri3<T, PhysicalDim>>::weights(mat);
                     break;
                 }
                 case TRI6:
                 {
-                    DualWeights<Tri6<T, CoDim>>::weights(mat);
+                    DualWeights<Tri6<T, PhysicalDim>>::weights(mat);
                     break;
                 }
                 case QUAD4:
                 {
-                    DualWeights<Quad4<T, CoDim>>::weights(mat);
+                    DualWeights<Quad4<T, PhysicalDim>>::weights(mat);
                     break;
                 }
                 case QUAD8:
                 {
-                    DualWeights<Quad8<T, CoDim>>::weights(mat);
+                    DualWeights<Quad8<T, PhysicalDim>>::weights(mat);
                     break;
                 }
                 case QUAD9:
                 {
-                    DualWeights<Quad9<T, CoDim>>::weights(mat);
+                    DualWeights<Quad9<T, PhysicalDim>>::weights(mat);
                     break;
                 }
                 case TET4:
                 {
-                    DualWeights<Tet4<T, CoDim>>::weights(mat);
+                    DualWeights<Tet4<T, PhysicalDim>>::weights(mat);
                     break;
                 }
                 case TET10:
                 {
-                    DualWeights<Tet10<T, CoDim>>::weights(mat);
+                    DualWeights<Tet10<T, PhysicalDim>>::weights(mat);
                     break;
                 }
                 case HEX8:
                 {
-                    DualWeights<Hex8<T, CoDim>>::weights(mat);
+                    DualWeights<Hex8<T, PhysicalDim>>::weights(mat);
                     break;
                 }
                 case HEX27:
                 {
-                    DualWeights<Hex27<T, CoDim>>::weights(mat);
+                    DualWeights<Hex27<T, PhysicalDim>>::weights(mat);
                     break;
                 }
                 case HEX1:
                 {
-                    DualWeights<Hex1<T, CoDim>>::weights(mat);
+                    DualWeights<Hex1<T, PhysicalDim>>::weights(mat);
                     break;
                 }
                 case PRISM6:
                 {
-                    DualWeights<Prism6<T, CoDim>>::weights(mat);
+                    DualWeights<Prism6<T, PhysicalDim>>::weights(mat);
                     break;
                 }
                 default:
@@ -984,87 +984,87 @@ namespace moonolith {
             switch(type) {
                 case EDGE1:
                 {
-                    DualWeights<Edge1<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Edge1<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 case EDGE2:
                 {
-                    DualWeights<Edge2<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Edge2<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 case EDGE3:
                 {
-                    DualWeights<Edge3<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Edge3<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 case TRI1:
                 {
-                    DualWeights<Tri1<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Tri1<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 case TRI3:
                 {
-                    DualWeights<Tri3<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Tri3<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 case TRI6:
                 {
-                    DualWeights<Tri6<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Tri6<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 case QUAD1:
                 {
-                    DualWeights<Quad1<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Quad1<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 case QUAD4:
                 {
-                    DualWeights<Quad4<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Quad4<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 case QUAD8:
                 {
-                    DualWeights<Quad8<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Quad8<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 case QUAD9:
                 {
-                    DualWeights<Quad9<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Quad9<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 case TET4:
                 {
-                    DualWeights<Tet4<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Tet4<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 case TET10:
                 {
-                    DualWeights<Tet10<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Tet10<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 case TET1:
                 {
-                    DualWeights<Tet1<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Tet1<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 case HEX8:
                 {
-                    DualWeights<Hex8<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Hex8<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 case HEX27:
                 {
-                    DualWeights<Hex27<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Hex27<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 case HEX1:
                 {
-                    DualWeights<Hex1<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Hex1<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 case PRISM6:
                 {
-                    DualWeights<Prism6<T, CoDim>>::basis_transformation(mat);
+                    DualWeights<Prism6<T, PhysicalDim>>::basis_transformation(mat);
                     break;
                 }
                 default:
@@ -1083,87 +1083,87 @@ namespace moonolith {
             switch(type) {
                 case EDGE1:
                 {
-                    DualWeights<Edge1<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Edge1<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case EDGE2:
                 {
-                    DualWeights<Edge2<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Edge2<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case EDGE3:
                 {
-                    DualWeights<Edge3<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Edge3<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case TRI1:
                 {
-                    DualWeights<Tri1<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Tri1<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case TRI3:
                 {
-                    DualWeights<Tri3<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Tri3<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case TRI6:
                 {
-                    DualWeights<Tri6<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Tri6<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case QUAD1:
                 {
-                    DualWeights<Quad1<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Quad1<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case QUAD4:
                 {
-                    DualWeights<Quad4<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Quad4<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case QUAD8:
                 {
-                    DualWeights<Quad8<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Quad8<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case QUAD9:
                 {
-                    DualWeights<Quad9<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Quad9<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case TET4:
                 {
-                    DualWeights<Tet4<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Tet4<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case TET10:
                 {
-                    DualWeights<Tet10<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Tet10<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case TET1:
                 {
-                    DualWeights<Tet1<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Tet1<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case HEX8:
                 {
-                    DualWeights<Hex8<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Hex8<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case HEX27:
                 {
-                    DualWeights<Hex27<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Hex27<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case HEX1:
                 {
-                    DualWeights<Hex1<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Hex1<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 case PRISM6:
                 {
-                    DualWeights<Prism6<T, CoDim>>::inverse_basis_transformation(mat);
+                    DualWeights<Prism6<T, PhysicalDim>>::inverse_basis_transformation(mat);
                     break;
                 }
                 default:
@@ -1176,14 +1176,14 @@ namespace moonolith {
     };
 
     template<class Elem, bool NATIVE = true>
-    class Dual final : public FEInterface<typename Elem::T, Elem::Dim, Elem::CoDim> {
+    class Dual final : public FEInterface<typename Elem::T, Elem::Dim, Elem::PhysicalDim> {
     public:
         static const int Dim    = Elem::Dim;
-        static const int CoDim  = Elem::CoDim;
+        static const int PhysicalDim  = Elem::PhysicalDim;
         static const int NNodes = Elem::NNodes;
 
         using T        = typename Elem::T;
-        using FE       = moonolith::FEInterface<T, Dim, CoDim>;        
+        using FE       = moonolith::FEInterface<T, Dim, PhysicalDim>;        
 
         using Point    = typename Elem::Point;
         using Vector   = typename Elem::Vector;
@@ -1262,7 +1262,7 @@ namespace moonolith {
             g = grad_[i][qp];
         }
 
-        inline void jacobian(const Integer qp, Matrix<T, CoDim, Dim> &J) override
+        inline void jacobian(const Integer qp, Matrix<T, PhysicalDim, Dim> &J) override
         {
             assert(primal_);
             primal_->jacobian(qp, J);

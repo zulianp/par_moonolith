@@ -6,14 +6,14 @@
 namespace moonolith {
 
     template<class Elem, bool NATIVE = true>
-    class TransformedFE final : public FEInterface<typename Elem::T, Elem::Dim, Elem::CoDim> {
+    class TransformedFE final : public FEInterface<typename Elem::T, Elem::Dim, Elem::PhysicalDim> {
     public:
         static const int Dim    = Elem::Dim;
-        static const int CoDim  = Elem::CoDim;
+        static const int PhysicalDim  = Elem::PhysicalDim;
         static const int NNodes = Elem::NNodes;
 
         using T        = typename Elem::T;
-        using FE       = moonolith::FEInterface<T, Dim, CoDim>;        
+        using FE       = moonolith::FEInterface<T, Dim, PhysicalDim>;        
 
         using Point    = typename Elem::Point;
         using Vector   = typename Elem::Vector;
@@ -90,7 +90,7 @@ namespace moonolith {
             g = grad_[i][qp];
         }
 
-        inline void jacobian(const Integer qp, Matrix<T, CoDim, Dim> &J) override
+        inline void jacobian(const Integer qp, Matrix<T, PhysicalDim, Dim> &J) override
         {
             assert(primal_);
             primal_->jacobian(qp, J);

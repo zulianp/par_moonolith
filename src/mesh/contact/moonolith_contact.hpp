@@ -23,26 +23,26 @@
 namespace moonolith {
 
     //TODO
-    template<typename T, int CoDim>
+    template<typename T, int PhysicalDim>
     class Contact {
     public:
         virtual ~Contact() {}
     }; 
 
     template<class MasterElem, class SlaveElem>
-    class ContactMortar final : public Contact<typename SlaveElem::T, SlaveElem::CoDim>, public Describable {
+    class ContactMortar final : public Contact<typename SlaveElem::T, SlaveElem::PhysicalDim>, public Describable {
     public:
         using T = typename SlaveElem::T;
         static const int Dim          = SlaveElem::Dim;
-        static const int CoDim        = SlaveElem::CoDim;
+        static const int PhysicalDim        = SlaveElem::PhysicalDim;
         static const int NMasterNodes = MasterElem::NNodes;
         static const int NSlaveNodes  = SlaveElem::NNodes;
 
-        using AffineTrafo = moonolith::AffineTransform<T, Dim, CoDim>;
-        using Shape       = moonolith::Shape<T, Dim, CoDim>;
+        using AffineTrafo = moonolith::AffineTransform<T, Dim, PhysicalDim>;
+        using Shape       = moonolith::Shape<T, Dim, PhysicalDim>;
         using Vector      = moonolith::Vector<T, Dim>;
-        using CoVector    = moonolith::Vector<T, CoDim>;
-        using NormalVec   = moonolith::Vector<T, StaticMax<NSlaveNodes * CoDim, -1>::value>;
+        using CoVector    = moonolith::Vector<T, PhysicalDim>;
+        using NormalVec   = moonolith::Vector<T, StaticMax<NSlaveNodes * PhysicalDim, -1>::value>;
 
         ContactMortar(const bool invert_plane_dir = false)
         : projection_measure_(0.)
@@ -283,8 +283,8 @@ namespace moonolith {
         }
 
     private:
-        AffineContact<T, CoDim> affine_;
-        WarpedContact<T, CoDim> warped_;   
+        AffineContact<T, PhysicalDim> affine_;
+        WarpedContact<T, PhysicalDim> warped_;   
 
         FE<MasterElem>  master_fe_;
         FE<SlaveElem>   slave_fe_;

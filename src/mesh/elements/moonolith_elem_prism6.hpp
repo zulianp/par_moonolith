@@ -6,23 +6,23 @@
 
 namespace moonolith {
 
-    template<typename T_, int CoDim_ = 3>
-    class Prism6 final : public Prism<T_, 1, CoDim_> {
+    template<typename T_, int PhysicalDim_ = 3>
+    class Prism6 final : public Prism<T_, 1, PhysicalDim_> {
     public:
         static const int Order = 1;
         static const int Dim   = 3;
-        static const int CoDim = CoDim_;
+        static const int PhysicalDim = PhysicalDim_;
         static const int NNodes = 6;
 
         using T = T_;
 
         using Vector   = moonolith::Vector<T, Dim>;
-        using CoVector = moonolith::Vector<T, CoDim>;
+        using CoVector = moonolith::Vector<T, PhysicalDim>;
 
         using Point   = moonolith::Vector<T, Dim>;
-        using CoPoint = moonolith::Vector<T, CoDim>;
+        using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
-        using Super = moonolith::Prism<T_, 1, CoDim_>;
+        using Super = moonolith::Prism<T_, 1, PhysicalDim_>;
         using Super::make;
 
     private:
@@ -201,7 +201,7 @@ namespace moonolith {
            std::fill(std::begin(H), std::end(H), 0.0);
        }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+        void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
         {
             if(is_affine()) {
                 affine_approx_jacobian(J);
@@ -210,7 +210,7 @@ namespace moonolith {
             }
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+        void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
         {
             Affine<Prism6>::jacobian(*this, {0, 1, 2, 3}, J);
         }
@@ -277,7 +277,7 @@ namespace moonolith {
         inline void make(Polyhedron<T> &poly) const override
         {
             assert(is_affine());
-            ConvexDecomposition<T, CoDim>::make_prism(nodes(), poly);
+            ConvexDecomposition<T, PhysicalDim>::make_prism(nodes(), poly);
         }
 
     private:
@@ -288,10 +288,10 @@ namespace moonolith {
     };
 
 
-    template<typename T, int CoDim>
-    class Reference<Prism6<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class Reference<Prism6<T, PhysicalDim>> {
     public:
-        using Point = typename Prism6<T, CoDim>::Point;
+        using Point = typename Prism6<T, PhysicalDim>::Point;
         static const int NNodes = 6;
         
         template<std::size_t Size>
@@ -341,8 +341,8 @@ namespace moonolith {
         static T measure() { return 0.5; }
     };
 
-    template<typename T, int CoDim>
-    class GaussQRule< Prism6<T, CoDim> > {
+    template<typename T, int PhysicalDim>
+    class GaussQRule< Prism6<T, PhysicalDim> > {
     public:
          static bool get(const Integer order, Quadrature3<T> &q) {
             return Gauss::Prism::get(order, q);

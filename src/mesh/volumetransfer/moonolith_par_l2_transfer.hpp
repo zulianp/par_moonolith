@@ -132,20 +132,20 @@ namespace moonolith {
         int current_quadrature_order_;
     };
 
-    template<typename T, Integer CoDim, Integer MasterDim = CoDim, Integer SlaveDim = CoDim>
+    template<typename T, Integer PhysicalDim, Integer MasterDim = PhysicalDim, Integer SlaveDim = PhysicalDim>
     class ParL2Transfer {
     public:
-        using MeshT  = moonolith::Mesh<T, CoDim>;
+        using MeshT  = moonolith::Mesh<T, PhysicalDim>;
         using SpaceT = moonolith::FunctionSpace<MeshT>;
 
-        using SpaceAlgorithmT       = moonolith::OneMasterOneSlaveAlgorithm<CoDim, SpaceT>;
-        using SingleSpaceAlgorithmT = moonolith::SingleCollectionOneMasterOneSlaveAlgorithm<CoDim, SpaceT>;
+        using SpaceAlgorithmT       = moonolith::OneMasterOneSlaveAlgorithm<PhysicalDim, SpaceT>;
+        using SingleSpaceAlgorithmT = moonolith::SingleCollectionOneMasterOneSlaveAlgorithm<PhysicalDim, SpaceT>;
 
         using ElemAdapter        = typename SpaceAlgorithmT::Adapter;
         using SingleElemAdapter  = typename SingleSpaceAlgorithmT::Adapter;
 
-        using MasterElem        = moonolith::Elem<T, MasterDim, CoDim>;
-        using SlaveElem         = moonolith::Elem<T, SlaveDim,  CoDim>;
+        using MasterElem        = moonolith::Elem<T, MasterDim, PhysicalDim>;
+        using SlaveElem         = moonolith::Elem<T, SlaveDim,  PhysicalDim>;
     
         ParL2Transfer(Communicator &comm) : comm(comm), buffers(comm), local_assembler(buffers), remove_incomplete_intersections_(false) {}
 

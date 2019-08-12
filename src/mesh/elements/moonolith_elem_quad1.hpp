@@ -6,21 +6,21 @@
 
 namespace moonolith {
 
-    template<typename T_, int CoDim_ = 2>
-    class Quad1 final : public Quad<T_, 0, CoDim_> {
+    template<typename T_, int PhysicalDim_ = 2>
+    class Quad1 final : public Quad<T_, 0, PhysicalDim_> {
     public:
         static const int Order = 1;
         static const int Dim   = 2;
-        static const int CoDim = CoDim_;
+        static const int PhysicalDim = PhysicalDim_;
         static const int NNodes = 1;
 
         using T = T_;
 
         using Vector   = moonolith::Vector<T, Dim>;
-        using CoVector = moonolith::Vector<T, CoDim>;
+        using CoVector = moonolith::Vector<T, PhysicalDim>;
 
         using Point   = moonolith::Vector<T, Dim>;
-        using CoPoint = moonolith::Vector<T, CoDim>;
+        using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
     private:
 
@@ -69,17 +69,17 @@ namespace moonolith {
             assert(false);
         }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+        void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
         {
             (void)p;
             affine_approx_jacobian(J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+        void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
         {
            const auto &p0 = points_[0];
 
-           for(int i = 0; i < CoDim; ++i) {
+           for(int i = 0; i < PhysicalDim; ++i) {
                const int i_offset = i * Dim;
                 J[i_offset]     = points_[1][i] - p0[i];
                 J[i_offset + 1] = points_[3][i] - p0[i];
@@ -113,7 +113,7 @@ namespace moonolith {
         inline void make_reference()
         {
             Reference<Quad1>::points(nodes_);
-            Reference<Quad4<T, CoDim>>::points(points_);
+            Reference<Quad4<T, PhysicalDim>>::points(points_);
             set_affine(true);
         }
 
@@ -146,7 +146,7 @@ namespace moonolith {
 
         inline T reference_measure() const override { return 1.0; }
 
-        inline void make(Polygon<T, CoDim> &poly) const override
+        inline void make(Polygon<T, PhysicalDim> &poly) const override
         {
             poly.resize(4);
 
@@ -164,8 +164,8 @@ namespace moonolith {
         bool is_affine_;
     };
 
-    template<typename T, int CoDim>
-    class Reference<Quad1<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class Reference<Quad1<T, PhysicalDim>> {
     public:
         static const int NNodes = 1;
         
@@ -181,8 +181,8 @@ namespace moonolith {
         inline static T measure() { return 1.0; }
     };
 
-    template<typename T, int CoDim>
-    class GaussQRule< Quad1<T, CoDim> > {
+    template<typename T, int PhysicalDim>
+    class GaussQRule< Quad1<T, PhysicalDim> > {
     public:
         static bool get(const Integer order, Quadrature2<T> &q) {
             return Gauss::Quad::get(order, q);

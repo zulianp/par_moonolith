@@ -9,7 +9,7 @@
 
 namespace moonolith {
 
-    template<typename T, int Dim, int CoDim>
+    template<typename T, int Dim, int PhysicalDim>
     class BuildQuadratureNonAffine {};
 
     ///@brief template method for building quadrature on physical element and mapping it to the reference element.

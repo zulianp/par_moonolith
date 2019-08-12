@@ -11,13 +11,13 @@
 namespace moonolith {
 
     template<class Elem>
-    class IsoParametricTransformForSurface : public Transform<typename Elem::T, Elem::Dim, Elem::CoDim> {
+    class IsoParametricTransformForSurface : public Transform<typename Elem::T, Elem::Dim, Elem::PhysicalDim> {
     public:
         using T = typename Elem::T;
         static const int Dim = Elem::Dim;
-        static const int CoDim = Elem::CoDim;
+        static const int PhysicalDim = Elem::PhysicalDim;
 
-        using super = moonolith::Transform<T, Dim, CoDim>;
+        using super = moonolith::Transform<T, Dim, PhysicalDim>;
         using Vector   = typename super::Vector;
         using CoVector = typename super::CoVector;
         using CoPoint  = typename super::CoPoint;
@@ -25,7 +25,7 @@ namespace moonolith {
 
         virtual ~IsoParametricTransformForSurface() {}
 
-        static_assert(Dim < CoDim, "for surface elements only");
+        static_assert(Dim < PhysicalDim, "for surface elements only");
 
         inline bool apply(const Point &in, CoPoint &out) override 
         {
@@ -35,7 +35,7 @@ namespace moonolith {
 
         inline void affine_apply_inverse(const CoPoint &in, Point &out)
         {
-            mat_vec_mul<T, CoDim, CoDim>(augmented_J_inv, in, temp_out);
+            mat_vec_mul<T, PhysicalDim, PhysicalDim>(augmented_J_inv, in, temp_out);
             temp_out += b_inv;
 
             //normal projection
@@ -69,7 +69,7 @@ namespace moonolith {
                 
                 this->jacobian(out, augmented_J);
                 p_inv.apply(augmented_J, augmented_J_inv);
-                mat_vec_mul<T, CoDim, CoDim>(augmented_J_inv, g, h);
+                mat_vec_mul<T, PhysicalDim, PhysicalDim>(augmented_J_inv, g, h);
 
                 //normal projection
                 h[Dim] = 0.0;
@@ -138,8 +138,8 @@ namespace moonolith {
         bool verbose_;
 
         //buffers
-        std::array<T, CoDim*Dim> J;
-        std::array<T, CoDim*CoDim> augmented_J, augmented_J_inv;
+        std::array<T, PhysicalDim*Dim> J;
+        std::array<T, PhysicalDim*PhysicalDim> augmented_J, augmented_J_inv;
 
         CoVector g;
         CoVector f_in;
@@ -148,9 +148,9 @@ namespace moonolith {
         CoVector b_inv;
         CoVector temp_out;
 
-        PseudoInvert<T, CoDim, CoDim> p_inv;
+        PseudoInvert<T, PhysicalDim, PhysicalDim> p_inv;
 
-        void jacobian(const Point &p, std::array<T, CoDim*CoDim> &out)
+        void jacobian(const Point &p, std::array<T, PhysicalDim*PhysicalDim> &out)
         {
             elem_->jacobian(p, J);
             augment_jacobian(J, surface_normal_, out);
@@ -158,16 +158,16 @@ namespace moonolith {
 
 
         static void augment_jacobian(
-            const std::array<T, CoDim*Dim> &J,
+            const std::array<T, PhysicalDim*Dim> &J,
             const CoVector &surface_normal,
-            std::array<T, CoDim*CoDim> &out)
+            std::array<T, PhysicalDim*PhysicalDim> &out)
         {
-            for(int i = 0; i < CoDim; ++i) {
+            for(int i = 0; i < PhysicalDim; ++i) {
                 for(int j = 0; j < Dim; ++j) {
-                    out[i * CoDim + j] = J[i * Dim + j];
+                    out[i * PhysicalDim + j] = J[i * Dim + j];
                 }
 
-                out[i * CoDim + Dim] = surface_normal[i];
+                out[i * PhysicalDim + Dim] = surface_normal[i];
             }
 
             assert(det(out) != 0.);
@@ -179,7 +179,7 @@ namespace moonolith {
             b = elem_->node(0);
             augment_jacobian(J, surface_normal_, augmented_J);
             p_inv.apply(augmented_J, augmented_J_inv);
-            mat_vec_mul<T, CoDim, CoDim>(augmented_J_inv, b, b_inv);
+            mat_vec_mul<T, PhysicalDim, PhysicalDim>(augmented_J_inv, b, b_inv);
             b_inv *= -1.0;
         }
 

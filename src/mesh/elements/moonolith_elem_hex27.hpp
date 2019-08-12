@@ -7,21 +7,21 @@
 
 namespace moonolith {
 
-    template<typename T_, int CoDim_ = 3>
-    class Hex27 final : public Hex<T_, 2, CoDim_> {
+    template<typename T_, int PhysicalDim_ = 3>
+    class Hex27 final : public Hex<T_, 2, PhysicalDim_> {
     public:
         static const int Order = 2;
         static const int Dim   = 3;
-        static const int CoDim = CoDim_;
+        static const int PhysicalDim = PhysicalDim_;
         static const int NNodes = 27;
 
         using T = T_;
 
         using Vector   = moonolith::Vector<T, Dim>;
-        using CoVector = moonolith::Vector<T, CoDim>;
+        using CoVector = moonolith::Vector<T, PhysicalDim>;
 
         using Point   = moonolith::Vector<T, Dim>;
-        using CoPoint = moonolith::Vector<T, CoDim>;
+        using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
     private:
 
@@ -386,7 +386,7 @@ namespace moonolith {
            std::fill(std::begin(H), std::end(H), 0.0);
        }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+        void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
         {
             if(is_affine()) {
                 affine_approx_jacobian(J);
@@ -395,7 +395,7 @@ namespace moonolith {
             }
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+        void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
         {
             Affine<Hex27>::jacobian(*this, {0, 1, 3, 4}, J);
         }
@@ -467,16 +467,16 @@ namespace moonolith {
         inline void make(Polyhedron<T> &poly) const override
         {
             assert(is_affine());
-            ConvexDecomposition<T, CoDim>::make_hex(nodes(), 0, 1, 2, 3, 4, 5, 6, 7, poly);
+            ConvexDecomposition<T, PhysicalDim>::make_hex(nodes(), 0, 1, 2, 3, 4, 5, 6, 7, poly);
         }
 
         inline void make(Storage<Polyhedron<T>> &poly) const override
         {
             if(is_affine()) {
                 poly.resize(1);
-                ConvexDecomposition<T, CoDim>::make_hex(nodes(), 0, 1, 2, 3, 4, 5, 6, 7, poly[0]);
+                ConvexDecomposition<T, PhysicalDim>::make_hex(nodes(), 0, 1, 2, 3, 4, 5, 6, 7, poly[0]);
             } else {
-                ConvexDecomposition<T, CoDim>::decompose_hex27(nodes(), poly);
+                ConvexDecomposition<T, PhysicalDim>::decompose_hex27(nodes(), poly);
             }
         }
 
@@ -487,8 +487,8 @@ namespace moonolith {
         const Grad grad_;
     };
 
-    template<typename T, int CoDim>
-    class Reference<Hex27<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class Reference<Hex27<T, PhysicalDim>> {
     public:
         static const int NNodes = 27;
         
@@ -498,7 +498,7 @@ namespace moonolith {
             static_assert(Size >= NNodes, "size must be at least NNodes");
             ///////////////////////
 
-            Reference<Hex8<T, CoDim>>::points(nodes);
+            Reference<Hex8<T, PhysicalDim>>::points(nodes);
             
             //p8
             nodes[8].x = 0.5;
@@ -612,8 +612,8 @@ namespace moonolith {
         static T measure() { return 1.0; }
     };
 
-    template<typename T, int CoDim>
-    class GaussQRule< Hex27<T, CoDim> > {
+    template<typename T, int PhysicalDim>
+    class GaussQRule< Hex27<T, PhysicalDim> > {
     public:
         static bool get(const Integer order, Quadrature3<T> &q) {
             return Gauss::Hex::get(order, q);

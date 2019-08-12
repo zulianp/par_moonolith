@@ -5,21 +5,21 @@
 
 namespace moonolith {
 
-    template<typename T_, int CoDim_ = 3>
-    class Tet10 final : public Tet<T_, 2, CoDim_> {
+    template<typename T_, int PhysicalDim_ = 3>
+    class Tet10 final : public Tet<T_, 2, PhysicalDim_> {
     public:
         static const int Order = 2;
         static const int Dim   = 3;
-        static const int CoDim = CoDim_;
+        static const int PhysicalDim = PhysicalDim_;
         static const int NNodes = 10;
 
         using T = T_;
 
         using Vector   = moonolith::Vector<T, Dim>;
-        using CoVector = moonolith::Vector<T, CoDim>;
+        using CoVector = moonolith::Vector<T, PhysicalDim>;
 
         using Point   = moonolith::Vector<T, Dim>;
-        using CoPoint = moonolith::Vector<T, CoDim>;
+        using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
     private:
 
@@ -191,7 +191,7 @@ namespace moonolith {
            std::fill(std::begin(H), std::end(H), 0.0);
        }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+        void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
         {
             if(is_affine()) {
                 affine_approx_jacobian(J);
@@ -200,7 +200,7 @@ namespace moonolith {
             }
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+        void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
         {
             Affine<Tet10>::jacobian(*this, J);
         }
@@ -270,16 +270,16 @@ namespace moonolith {
         {
             if(is_affine()) {
                 poly.resize(1);
-                ConvexDecomposition<T, CoDim>::make_tet(nodes(), 0, 1, 2, 3, poly[0]);
+                ConvexDecomposition<T, PhysicalDim>::make_tet(nodes(), 0, 1, 2, 3, poly[0]);
             } else {
-                ConvexDecomposition<T, CoDim>::decompose_tet10(nodes(), poly);
+                ConvexDecomposition<T, PhysicalDim>::decompose_tet10(nodes(), poly);
             }
         }
 
         inline void make(Polyhedron<T> &poly) const override
         {
             assert(is_affine());
-            ConvexDecomposition<T, CoDim>::make_tet(nodes(), 0, 1, 2, 3, poly);
+            ConvexDecomposition<T, PhysicalDim>::make_tet(nodes(), 0, 1, 2, 3, poly);
         }
 
     private:
@@ -290,10 +290,10 @@ namespace moonolith {
     };
 
 
-    template<typename T, int CoDim>
-    class Reference<Tet10<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class Reference<Tet10<T, PhysicalDim>> {
     public:
-        using Point = typename Tet10<T, CoDim>::Point;
+        using Point = typename Tet10<T, PhysicalDim>::Point;
         static const int NNodes = 10;
         
         template<std::size_t Size>
@@ -301,7 +301,7 @@ namespace moonolith {
         {
             static_assert(Size >= NNodes, "size must be at least 10");
 
-            Reference<Tet4<T, CoDim>>::points(nodes);
+            Reference<Tet4<T, PhysicalDim>>::points(nodes);
 
             //p4
             nodes[4].x = 0.5;
@@ -340,8 +340,8 @@ namespace moonolith {
         }
     };
 
-    template<typename T, int CoDim>
-    class GaussQRule< Tet10<T, CoDim> > {
+    template<typename T, int PhysicalDim>
+    class GaussQRule< Tet10<T, PhysicalDim> > {
     public:
         static bool get(const Integer order, Quadrature3<T> &q) {
             return Gauss::get(order, q);

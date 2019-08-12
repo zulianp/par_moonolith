@@ -7,25 +7,25 @@
 
 // namespace moonolith {
 
-//     template<typename T, int Order_, int CoDim_ = 2>
-//     class Triangle : public Elem<T, 2, CoDim_> {};
+//     template<typename T, int Order_, int PhysicalDim_ = 2>
+//     class Triangle : public Elem<T, 2, PhysicalDim_> {};
 
 
-//     template<typename T_, int CoDim_>
-//     class Triangle<T_, 0, CoDim_> final : public Elem<T_, 2, CoDim_> {
+//     template<typename T_, int PhysicalDim_>
+//     class Triangle<T_, 0, PhysicalDim_> final : public Elem<T_, 2, PhysicalDim_> {
 //     public:
 //         static const int Order = 0;
 //         static const int Dim   = 2;
-//         static const int CoDim = CoDim_;
+//         static const int PhysicalDim = PhysicalDim_;
 //         static const int NNodes = 1;
 
 //         using T = T_;
 
 //         using Vector   = moonolith::Vector<T, Dim>;
-//         using CoVector = moonolith::Vector<T, CoDim>;
+//         using CoVector = moonolith::Vector<T, PhysicalDim>;
 
 //         using Point   = moonolith::Vector<T, Dim>;
-//         using CoPoint = moonolith::Vector<T, CoDim>;
+//         using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
 //     private:
 
@@ -72,13 +72,13 @@
 //            std::fill(std::begin(H), std::end(H), 0.0);
 //        }
 
-//         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+//         void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             (void)p;
 //             affine_approx_jacobian(J);
 //         }
 
-//         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+//         void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             Affine<Triangle>::jacobian(points_, J);
 //         }
@@ -124,7 +124,7 @@
 //         inline void make_reference()
 //         {
 //             Reference<Triangle>::points(nodes_);
-//             Reference<Triangle<T, 1, CoDim>>::points(points_);
+//             Reference<Triangle<T, 1, PhysicalDim>>::points(points_);
 //         }
 
 //         inline ElemType type() const override
@@ -149,8 +149,8 @@
 //         const Grad grad_;
 //     };
 
-//     template<typename T, int CoDim>
-//     class Reference<Triangle<T, 0, CoDim>> {
+//     template<typename T, int PhysicalDim>
+//     class Reference<Triangle<T, 0, PhysicalDim>> {
 //     public:
 //         static const int NNodes = 1;
         
@@ -169,21 +169,21 @@
 
 //     //////////////////////////////////////////////////////////////////////////////////////////
 
-//     template<typename T_, int CoDim_>
-//     class Triangle<T_, 1, CoDim_> final : public Elem<T_, 2, CoDim_> {
+//     template<typename T_, int PhysicalDim_>
+//     class Triangle<T_, 1, PhysicalDim_> final : public Elem<T_, 2, PhysicalDim_> {
 //     public:
 //         static const int Order = 1;
 //         static const int Dim   = 2;
-//         static const int CoDim = CoDim_;
+//         static const int PhysicalDim = PhysicalDim_;
 //         static const int NNodes = 3;
 
 //         using T = T_;
 
 //         using Vector   = moonolith::Vector<T, Dim>;
-//         using CoVector = moonolith::Vector<T, CoDim>;
+//         using CoVector = moonolith::Vector<T, PhysicalDim>;
 
 //         using Point   = moonolith::Vector<T, Dim>;
-//         using CoPoint = moonolith::Vector<T, CoDim>;
+//         using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
 //     private:
 
@@ -248,13 +248,13 @@
 //            std::fill(std::begin(H), std::end(H), 0.0);
 //        }
 
-//         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+//         void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             (void)p;
 //             affine_approx_jacobian(J);
 //         }
 
-//         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+//         void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             Affine<Triangle>::jacobian(*this, J);
 //         }
@@ -306,10 +306,10 @@
 //     };
 
 
-//     template<typename T, int CoDim>
-//     class Reference<Triangle<T, 1, CoDim>> {
+//     template<typename T, int PhysicalDim>
+//     class Reference<Triangle<T, 1, PhysicalDim>> {
 //     public:
-//         // using Point = typename Triangle<T, 1, CoDim>::Point;
+//         // using Point = typename Triangle<T, 1, PhysicalDim>::Point;
 //         static const int NNodes = 3;
         
 //         template<class Point, std::size_t Size>
@@ -334,21 +334,21 @@
 
 //     //////////////////////////////////////////////////////////////////////////////////////////
 
-//     template<typename T_, int CoDim_>
-//     class Triangle<T_, 2, CoDim_> final : public Elem<T_, 2, CoDim_> {
+//     template<typename T_, int PhysicalDim_>
+//     class Triangle<T_, 2, PhysicalDim_> final : public Elem<T_, 2, PhysicalDim_> {
 //     public:
 //         static const int Order = 2;
 //         static const int Dim   = 2;
-//         static const int CoDim = CoDim_;
+//         static const int PhysicalDim = PhysicalDim_;
 //         static const int NNodes = 6;
 
 //         using T = T_;
 
 //         using Vector   = moonolith::Vector<T, Dim>;
-//         using CoVector = moonolith::Vector<T, CoDim>;
+//         using CoVector = moonolith::Vector<T, PhysicalDim>;
 
 //         using Point   = moonolith::Vector<T, Dim>;
-//         using CoPoint = moonolith::Vector<T, CoDim>;
+//         using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
 //     private:
 
@@ -505,7 +505,7 @@
 //             hessian_.f[i](p, H);
 //         }
 
-//         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+//         void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             if(is_affine()) {
 //                 affine_approx_jacobian(J);
@@ -515,7 +515,7 @@
 //             IsoParametric<Triangle>::jacobian(*this, p, J);
 //         }
 
-//         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+//         void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //            Affine<Triangle>::jacobian(*this, J);
 //         }
@@ -595,10 +595,10 @@
 //         const Hessian hessian_;
 //     };
 
-//     template<typename T, int CoDim>
-//     class Reference<Triangle<T, 2, CoDim>> {
+//     template<typename T, int PhysicalDim>
+//     class Reference<Triangle<T, 2, PhysicalDim>> {
 //     public:
-//         // using Point = typename Triangle<T, 2, CoDim>::Point;
+//         // using Point = typename Triangle<T, 2, PhysicalDim>::Point;
 //         static const int NNodes = 6;
         
 //         template<class Point, std::size_t Size>
@@ -606,7 +606,7 @@
 //         {
 //             static_assert(Size >= 6, "size must be at least 6");
           
-//              Reference<Triangle<T, 1, CoDim>>::points(nodes);
+//              Reference<Triangle<T, 1, PhysicalDim>>::points(nodes);
 
 //              //p3
 //              nodes[3].x = 0.5;
@@ -624,10 +624,10 @@
 //         inline static T measure() { return 0.5; }
 //     };
 
-//     template<typename T, int CoDim>
-//     class MakePolygon<Triangle<T, 0, CoDim>> {
+//     template<typename T, int PhysicalDim>
+//     class MakePolygon<Triangle<T, 0, PhysicalDim>> {
 //     public:
-//         static void apply(const Triangle<T, 0, CoDim> &elem, Polygon<T, CoDim> &poly) {
+//         static void apply(const Triangle<T, 0, PhysicalDim> &elem, Polygon<T, PhysicalDim> &poly) {
 //             poly.resize(3);
 
 //             for(int i = 0; i < 3; ++i) {
@@ -636,19 +636,19 @@
 //         }
 
 //         template<class Any>
-//         static void apply(const Elem<T, 2, CoDim> &e, Any &poly)
+//         static void apply(const Elem<T, 2, PhysicalDim> &e, Any &poly)
 //         {
-//             auto e_ptr = dynamic_cast<const Triangle<T, 0, CoDim> *>(&e); assert(e_ptr);
+//             auto e_ptr = dynamic_cast<const Triangle<T, 0, PhysicalDim> *>(&e); assert(e_ptr);
 //             if(e_ptr) {
 //                 apply(*e_ptr, poly);
 //             }
 //         }
 //     };
 
-//     template<typename T, int CoDim>
-//     class MakePolygon<Triangle<T, 1, CoDim>> {
+//     template<typename T, int PhysicalDim>
+//     class MakePolygon<Triangle<T, 1, PhysicalDim>> {
 //     public:
-//         static void apply(const Triangle<T, 1, CoDim> &elem, Polygon<T, CoDim> &poly) {
+//         static void apply(const Triangle<T, 1, PhysicalDim> &elem, Polygon<T, PhysicalDim> &poly) {
 //             poly.resize(3);
 
 //             for(int i = 0; i < 3; ++i) {
@@ -657,19 +657,19 @@
 //         }
 
 //         template<class Any>
-//         static void apply(const Elem<T, 2, CoDim> &e, Any &poly)
+//         static void apply(const Elem<T, 2, PhysicalDim> &e, Any &poly)
 //         {
-//             auto e_ptr = dynamic_cast<const Triangle<T, 1, CoDim> *>(&e); assert(e_ptr);
+//             auto e_ptr = dynamic_cast<const Triangle<T, 1, PhysicalDim> *>(&e); assert(e_ptr);
 //             if(e_ptr) {
 //                 apply(*e_ptr, poly);
 //             }
 //         }
 //     };
 
-//     template<typename T, int CoDim>
-//     class MakePolygon<Triangle<T, 2, CoDim>> {
+//     template<typename T, int PhysicalDim>
+//     class MakePolygon<Triangle<T, 2, PhysicalDim>> {
 //     public:
-//         static void apply(const Triangle<T, 2, CoDim> &elem, Polygon<T, CoDim> &poly) {
+//         static void apply(const Triangle<T, 2, PhysicalDim> &elem, Polygon<T, PhysicalDim> &poly) {
 
 //             if(elem.is_affine()) {
 //                 poly.resize(3);
@@ -689,20 +689,20 @@
 //         }
 
 //         template<class Any>
-//         static void apply(const Elem<T, 2, CoDim> &e, Any &poly)
+//         static void apply(const Elem<T, 2, PhysicalDim> &e, Any &poly)
 //         {
-//             auto e_ptr = dynamic_cast<const Triangle<T, 2, CoDim> *>(&e); assert(e_ptr);
+//             auto e_ptr = dynamic_cast<const Triangle<T, 2, PhysicalDim> *>(&e); assert(e_ptr);
 //             if(e_ptr) {
 //                 apply(*e_ptr, poly);
 //             }
 //         }
 //     };
 
-//     template<typename T, int CoDim>
-//     class InvertOrientation< Triangle<T, 2, CoDim> > {
+//     template<typename T, int PhysicalDim>
+//     class InvertOrientation< Triangle<T, 2, PhysicalDim> > {
 //     public:
         
-//         inline static void apply(Triangle<T, 2, CoDim> &elem)
+//         inline static void apply(Triangle<T, 2, PhysicalDim> &elem)
 //         {
 //             std::swap(elem.node(1), elem.node(2));
 //             std::swap(elem.node(3), elem.node(5));
@@ -710,8 +710,8 @@
 //     };
 
 
-//     template<typename T, int Order, int CoDim>
-//     class GaussQRule< Triangle<T, Order, CoDim> > {
+//     template<typename T, int Order, int PhysicalDim>
+//     class GaussQRule< Triangle<T, Order, PhysicalDim> > {
 //     public:
 //         static bool get(const Integer order, Quadrature2<T> &q) {
 //             return Gauss::get(order, q);

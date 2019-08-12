@@ -8,14 +8,14 @@
 
 namespace moonolith {
 
-    template<typename T, int Order_, int CoDim_ = 2>
-    class Tri : public PolygonalElement<T, CoDim_> {
+    template<typename T, int Order_, int PhysicalDim_ = 2>
+    class Tri : public PolygonalElement<T, PhysicalDim_> {
     public:
         virtual ~Tri() {}
     };
 
-    template<typename T, int Order, int CoDim>
-    class GaussQRule< Tri<T, Order, CoDim> > {
+    template<typename T, int Order, int PhysicalDim>
+    class GaussQRule< Tri<T, Order, PhysicalDim> > {
     public:
         static bool get(const Integer order, Quadrature2<T> &q) {
             return Gauss::get(order, q);

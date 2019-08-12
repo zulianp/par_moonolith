@@ -9,17 +9,17 @@
 
 namespace moonolith {
 
-	template<typename T, int Dim, int CoDim = Dim>
-	class AffineTransform final : public Transform<T, Dim, CoDim> {
+	template<typename T, int Dim, int PhysicalDim = Dim>
+	class AffineTransform final : public Transform<T, Dim, PhysicalDim> {
 	public:
 		using Vector   = moonolith::Vector<T, Dim>;
-		using CoVector = moonolith::Vector<T, CoDim>;
+		using CoVector = moonolith::Vector<T, PhysicalDim>;
 		using Point    = moonolith::Vector<T, Dim>;
-		using CoPoint  = moonolith::Vector<T, CoDim>;
+		using CoPoint  = moonolith::Vector<T, PhysicalDim>;
 
 		bool apply(const Point &in, CoPoint &out) override
 		{
-			for(int i = 0; i < CoDim; ++i) {
+			for(int i = 0; i < PhysicalDim; ++i) {
 				const auto offset = i * Dim;
 				out[i] = mat[offset] * in[0] + b[i];
 
@@ -34,13 +34,13 @@ namespace moonolith {
 		/// @brief out = A^T in
 		void apply_to_direction(const Vector &in, CoVector &out) const
 		{
-			for(int i = 0; i < CoDim; ++i) {
+			for(int i = 0; i < PhysicalDim; ++i) {
 				out[i] = 0.;
 			}
 
 			for(int i = 0; i < Dim; ++i) {
 				const auto offset = i * Dim;
-				for(int j = 0; j < CoDim; ++j) {
+				for(int j = 0; j < PhysicalDim; ++j) {
 					out[j] += mat_inv[offset + j] * in[i];
 				}
 			}
@@ -53,7 +53,7 @@ namespace moonolith {
 				out[i] = 0.;
 			}
 
-			for(int i = 0; i < CoDim; ++i) {
+			for(int i = 0; i < PhysicalDim; ++i) {
 				const auto offset = i * Dim;
 				for(int j = 0; j < Dim; ++j) {
 					out[j] += mat[offset + j] * in[i];
@@ -64,10 +64,10 @@ namespace moonolith {
 		bool apply_inverse(const CoPoint &in, Point &out) override
 		{
 			for(int i = 0; i < Dim; ++i) {
-				const auto offset = i * CoDim;
+				const auto offset = i * PhysicalDim;
 				out[i] = mat_inv[offset] * in[0] + b_inv[i];
 
-				for(int j = 1; j < CoDim; ++j) {
+				for(int j = 1; j < PhysicalDim; ++j) {
 					out[i] += mat_inv[offset + j] * in[j];
 				}
 			}
@@ -76,7 +76,7 @@ namespace moonolith {
 		}
 
 	// private:
-		std::array<T, Dim * CoDim> mat, mat_inv;
+		std::array<T, Dim * PhysicalDim> mat, mat_inv;
 		CoVector b;
 		Vector b_inv;
 	};
@@ -418,11 +418,11 @@ namespace moonolith {
 		return true;
 	}
 
-	template<typename T, int Dim, int CoDim>
-	void init_inverse(AffineTransform<T, Dim, CoDim> &t)
+	template<typename T, int Dim, int PhysicalDim>
+	void init_inverse(AffineTransform<T, Dim, PhysicalDim> &t)
 	{
-		PseudoInvert<T, CoDim, Dim>().apply(t.mat, t.mat_inv);
-		mat_vec_mul<T, Dim, CoDim>(t.mat_inv, t.b, t.b_inv);
+		PseudoInvert<T, PhysicalDim, Dim>().apply(t.mat, t.mat_inv);
+		mat_vec_mul<T, Dim, PhysicalDim>(t.mat_inv, t.b, t.b_inv);
 		t.b_inv = -t.b_inv;
 	}
 
@@ -432,10 +432,10 @@ namespace moonolith {
 		return det(trafo.mat);
 	}
 
-	template<typename T, int Dim, int CoDim>
-	T measure(const AffineTransform<T, Dim, CoDim> &trafo)
+	template<typename T, int Dim, int PhysicalDim>
+	T measure(const AffineTransform<T, Dim, PhysicalDim> &trafo)
 	{
-		return pseudo_det<T, CoDim, Dim>(trafo.mat);
+		return pseudo_det<T, PhysicalDim, Dim>(trafo.mat);
 	}
 
 }

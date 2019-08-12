@@ -11,13 +11,13 @@
 namespace moonolith {
 
     template<class Elem>
-    class IsoParametricTransform : public Transform<typename Elem::T, Elem::Dim, Elem::CoDim> {
+    class IsoParametricTransform : public Transform<typename Elem::T, Elem::Dim, Elem::PhysicalDim> {
     public:
         using T = typename Elem::T;
         static const int Dim = Elem::Dim;
-        static const int CoDim = Elem::CoDim;
+        static const int PhysicalDim = Elem::PhysicalDim;
 
-        using super = moonolith::Transform<T, Dim, CoDim>;
+        using super = moonolith::Transform<T, Dim, PhysicalDim>;
         using Vector   = typename super::Vector;
         using CoVector = typename super::CoVector;
         using CoPoint  = typename super::CoPoint;
@@ -33,7 +33,7 @@ namespace moonolith {
 
         inline void affine_apply_inverse(const CoPoint &in, Point &out)
         {
-            mat_vec_mul<T, Dim, CoDim>(J_inv, in, out);
+            mat_vec_mul<T, Dim, PhysicalDim>(J_inv, in, out);
             out += b_inv;
         } 
 
@@ -58,14 +58,14 @@ namespace moonolith {
                 elem_.jacobian(out, J);
                 p_inv.apply(J, J_inv);
 
-                mat_vec_mul<T, Dim, CoDim>(J_inv, g, h);
+                mat_vec_mul<T, Dim, PhysicalDim>(J_inv, g, h);
                 out += h;
 
                 elem_.point(out, f_in);
 
                 g = in - f_in;
 
-                if(Dim != CoDim) {
+                if(Dim != PhysicalDim) {
                     diff = length(h);
                 } else {
                     diff = length(g);
@@ -105,7 +105,7 @@ namespace moonolith {
 
             b = elem_.node(0);
             
-            mat_vec_mul<T, Dim, CoDim>(J_inv, b, b_inv);
+            mat_vec_mul<T, Dim, PhysicalDim>(J_inv, b, b_inv);
             b_inv *= -1.0;
         }
 
@@ -116,13 +116,13 @@ namespace moonolith {
         bool verbose_;
 
         //buffers
-        std::array<T, CoDim*Dim> J;
-        std::array<T, Dim*CoDim> J_inv;
+        std::array<T, PhysicalDim*Dim> J;
+        std::array<T, Dim*PhysicalDim> J_inv;
         CoVector g;
         CoVector f_in;
         Vector h;
 
-        PseudoInvert<T, CoDim, Dim> p_inv;
+        PseudoInvert<T, PhysicalDim, Dim> p_inv;
 
         CoVector b;
         Vector b_inv;
@@ -131,10 +131,10 @@ namespace moonolith {
     template<class Elem>
     inline void make_transform(
         Elem &elem,
-        std::shared_ptr< Transform<typename Elem::T, Elem::Dim, Elem::CoDim> > &trafo)
+        std::shared_ptr< Transform<typename Elem::T, Elem::Dim, Elem::PhysicalDim> > &trafo)
     {
         if(elem.is_affine()) {
-            auto affine_trafo = std::make_shared<AffineTransform<typename Elem::T, Elem::Dim, Elem::CoDim>>();
+            auto affine_trafo = std::make_shared<AffineTransform<typename Elem::T, Elem::Dim, Elem::PhysicalDim>>();
             make_transform(elem, *affine_trafo);
 
             trafo = affine_trafo;

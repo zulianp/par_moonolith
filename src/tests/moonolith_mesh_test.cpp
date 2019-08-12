@@ -18,6 +18,8 @@
 #include "moonolith_contact.hpp"
 #include "moonolith_par_contact.hpp"
 
+#include "moonolith_lower_dim_l2_assembler.hpp"
+
 #include <iostream>
 
 namespace moonolith {
@@ -917,6 +919,44 @@ namespace moonolith {
 		);
 	}
 
+
+	void test_l2_transfer_lower_dim_2()
+	{
+		logger() << "test_l2_transfer_vol2surf2_polymorphic " << std::endl;
+
+		using MasterElem = moonolith::Edge2<double, 2>;
+		using SlaveElem  = moonolith::Edge2<double, 2>;
+
+		MasterElem master;
+		SlaveElem slave;
+
+		master.make_reference();
+		slave.make_reference();
+
+		auto &p0 = slave.node(0);
+		auto &p1 = slave.node(1);
+
+		p0.x = 0.5;
+		p0.y = -1.0;
+
+		p1.x = 0.5;
+		p1.y = 1.0;
+
+
+		//Intersection is a point
+		LowerDimL2Transfer<MasterElem, SlaveElem> algo;
+		// algo.set_quadrature(q_rule);
+
+		if(!algo.assemble(master, slave)) {
+		    assert(false);
+		}
+
+		algo.describe(logger());
+		algo.mass_matrix().describe(logger());
+
+		assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
+	}
+
 	void run_mesh_test()
 	{
 		std::cout << "running mesh_test" << std::endl;
@@ -943,6 +983,8 @@ namespace moonolith {
 		contact_polymorphic_test();
 		par_contact_test();
 		test_l2_transfer_2_id();
+
+		test_l2_transfer_lower_dim_2();
 	}
 
 }

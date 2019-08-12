@@ -132,11 +132,11 @@ namespace moonolith {
 	class MakeElement {
 	public:
 
-		template<class E, int CoDim>
+		template<class E, int PhysicalDim>
 		static void apply(
 			const E &e,
-			const Storage<Vector<T, CoDim>> &points,
-			std::shared_ptr< PhysicalElem<T, CoDim> > &elem)
+			const Storage<Vector<T, PhysicalDim>> &points,
+			std::shared_ptr< PhysicalElem<T, PhysicalDim> > &elem)
 		{
 			apply(e.type, e, points, elem);
 		}
@@ -218,18 +218,18 @@ namespace moonolith {
 			elem = temp_elem;
 		}
 
-		template<class E, int CoDim>
+		template<class E, int PhysicalDim>
 		static void apply(
             const int e_type,
 			const E &e,
-			const Storage<Vector<T, CoDim>> &points,
-			std::shared_ptr< Elem<T, 1, CoDim> > &elem)
+			const Storage<Vector<T, PhysicalDim>> &points,
+			std::shared_ptr< Elem<T, 1, PhysicalDim> > &elem)
 		{
 			switch(e_type)
 			{
 				case EDGE1:
 				{
-					using ElemT = moonolith::Edge1<T, CoDim>;
+					using ElemT = moonolith::Edge1<T, PhysicalDim>;
 
 					auto edge = std::make_shared<ElemT>();
 
@@ -245,7 +245,7 @@ namespace moonolith {
 				}
 				case EDGE2:
 				{
-					using ElemT = moonolith::Edge2<T, CoDim>;
+					using ElemT = moonolith::Edge2<T, PhysicalDim>;
 					
 					auto edge = std::make_shared<ElemT>();
 
@@ -258,7 +258,7 @@ namespace moonolith {
 				}
 				case EDGE3:
 				{
-					using ElemT = moonolith::Edge3<T, CoDim>;
+					using ElemT = moonolith::Edge3<T, PhysicalDim>;
 
 					auto edge = std::make_shared<ElemT>();
 
@@ -278,18 +278,18 @@ namespace moonolith {
 			}
 		}
 
-		template<class E, int CoDim>
+		template<class E, int PhysicalDim>
 		static void apply(
             const int e_type,
 			const E &e,
-			const Storage<Vector<T, CoDim>> &points,
-			std::shared_ptr< Elem<T, 2, CoDim> > &elem)
+			const Storage<Vector<T, PhysicalDim>> &points,
+			std::shared_ptr< Elem<T, 2, PhysicalDim> > &elem)
 		{
 			switch(e_type)
 			{
 				case TRI1:
 				{
-					using ElemT = moonolith::Tri1<T, CoDim>;
+					using ElemT = moonolith::Tri1<T, PhysicalDim>;
 
 					auto triangle = std::make_shared<ElemT>();
 
@@ -306,7 +306,7 @@ namespace moonolith {
 
 				case TRI3:
 				{
-					using ElemT = moonolith::Tri3<T, CoDim>;
+					using ElemT = moonolith::Tri3<T, PhysicalDim>;
 
 					auto triangle = std::make_shared<ElemT>();
 
@@ -320,7 +320,7 @@ namespace moonolith {
 
 				case TRI6:
 				{
-					using ElemT = moonolith::Tri6<T, CoDim>;
+					using ElemT = moonolith::Tri6<T, PhysicalDim>;
 
 					auto triangle = std::make_shared<ElemT>();
 
@@ -337,7 +337,7 @@ namespace moonolith {
 
 				case QUAD1:
 				{
-					using ElemT = moonolith::Quad1<T, CoDim>;
+					using ElemT = moonolith::Quad1<T, PhysicalDim>;
 
 					auto quad = std::make_shared<ElemT>();
 
@@ -357,7 +357,7 @@ namespace moonolith {
 
 				case QUAD4:
 				{
-					using ElemT = moonolith::Quad4<T, CoDim>;
+					using ElemT = moonolith::Quad4<T, PhysicalDim>;
 
 					auto quad = std::make_shared<ElemT>();
 
@@ -372,7 +372,7 @@ namespace moonolith {
 
 				case QUAD8:
 				{
-					using ElemT = moonolith::Quad8<T, CoDim>;
+					using ElemT = moonolith::Quad8<T, PhysicalDim>;
 
 					auto quad = std::make_shared<ElemT>();
 
@@ -387,7 +387,7 @@ namespace moonolith {
 
 				case QUAD9:
 				{
-					using ElemT = moonolith::Quad9<T, CoDim>;
+					using ElemT = moonolith::Quad9<T, PhysicalDim>;
 
 					auto quad = std::make_shared<ElemT>();
 
@@ -402,18 +402,18 @@ namespace moonolith {
 			}
 		}
 
-		template<class E, int CoDim>
+		template<class E, int PhysicalDim>
 		static void apply(
             const int e_type,
 			const E &e,
-			const Storage<Vector<T, CoDim>> &points,
-			std::shared_ptr< Elem<T, 3, CoDim> > &elem)
+			const Storage<Vector<T, PhysicalDim>> &points,
+			std::shared_ptr< Elem<T, 3, PhysicalDim> > &elem)
 		{
 			switch(e_type)
 			{
 				case TET1:
 				{
-					using ElemT = moonolith::Tet1<T, CoDim>;
+					using ElemT = moonolith::Tet1<T, PhysicalDim>;
 
 					auto tet = std::make_shared<ElemT>();
 
@@ -433,7 +433,7 @@ namespace moonolith {
 
 				case TET4:
 				{
-					using ElemT = moonolith::Tet4<T, CoDim>;
+					using ElemT = moonolith::Tet4<T, PhysicalDim>;
 
 					auto tet = std::make_shared<ElemT>();
 
@@ -447,7 +447,7 @@ namespace moonolith {
 
 				case TET10:
 				{
-					using ElemT = moonolith::Tet10<T, CoDim>;
+					using ElemT = moonolith::Tet10<T, PhysicalDim>;
 
 					auto tet = std::make_shared<ElemT>();
 
@@ -464,7 +464,7 @@ namespace moonolith {
 
 				case HEX1:
 				{
-					using ElemT = moonolith::Hex1<T, CoDim>;
+					using ElemT = moonolith::Hex1<T, PhysicalDim>;
 					auto hex = std::make_shared<ElemT>();
 
 					for(std::size_t i = 0; i < 8; ++i) {
@@ -484,7 +484,7 @@ namespace moonolith {
 
 				case HEX8:
 				{
-					using ElemT = moonolith::Hex8<T, CoDim>;
+					using ElemT = moonolith::Hex8<T, PhysicalDim>;
 
 					auto hex = std::make_shared<ElemT>();
 
@@ -499,7 +499,7 @@ namespace moonolith {
 
 				case HEX27:
 				{
-					using ElemT = moonolith::Hex27<T, CoDim>;
+					using ElemT = moonolith::Hex27<T, PhysicalDim>;
 
 					auto hex = std::make_shared<ElemT>();
 
@@ -514,7 +514,7 @@ namespace moonolith {
 
 				case PRISM6:
 				{
-					using ElemT = moonolith::Prism6<T, CoDim>;
+					using ElemT = moonolith::Prism6<T, PhysicalDim>;
 
 					auto prism = std::make_shared<ElemT>();
 
@@ -1036,14 +1036,14 @@ namespace moonolith {
 		int manifold_dim_;
 	};
 
-	template<typename T, int Dim, int CoDim>
-	inline void make(const Mesh<T, CoDim> &mesh, const typename Mesh<T, CoDim>::Elem &e, std::shared_ptr<Elem<T, Dim, CoDim>> &elem)
+	template<typename T, int Dim, int PhysicalDim>
+	inline void make(const Mesh<T, PhysicalDim> &mesh, const typename Mesh<T, PhysicalDim>::Elem &e, std::shared_ptr<Elem<T, Dim, PhysicalDim>> &elem)
 	{
 		e.make_element(mesh.nodes(), elem);
 	}
 
-	template<typename T, int Dim, int CoDim>
-	inline void make(const FunctionSpace<Mesh<T, CoDim>> &space, const typename Mesh<T, CoDim>::Elem &e, std::shared_ptr<Elem<T, Dim, CoDim>> &elem)
+	template<typename T, int Dim, int PhysicalDim>
+	inline void make(const FunctionSpace<Mesh<T, PhysicalDim>> &space, const typename Mesh<T, PhysicalDim>::Elem &e, std::shared_ptr<Elem<T, Dim, PhysicalDim>> &elem)
 	{
 		auto local_e_idx = e.local_idx;
 		e.make_element(space.dof_map().type(local_e_idx), space.mesh().nodes(), elem);

@@ -6,16 +6,16 @@
 
 namespace moonolith {
 
-    template<typename T, int CoDim>
-    class LineElement : public Elem<T, 1, CoDim> {
+    template<typename T, int PhysicalDim>
+    class LineElement : public Elem<T, 1, PhysicalDim> {
     public:
         virtual ~LineElement() {}
-        virtual void make(Line<T, CoDim> &line) const = 0;
-        virtual void make(PolyLine<T, CoDim> &line) const = 0;
+        virtual void make(Line<T, PhysicalDim> &line) const = 0;
+        virtual void make(PolyLine<T, PhysicalDim> &line) const = 0;
     };
 
-    template<typename T, int Order_, int CoDim_ = 1>
-    class Edge : public LineElement<T, CoDim_> {
+    template<typename T, int Order_, int PhysicalDim_ = 1>
+    class Edge : public LineElement<T, PhysicalDim_> {
     public:
         static const int Order = Order_;
         virtual ~Edge() {}
@@ -23,7 +23,7 @@ namespace moonolith {
 
 
     template<class Elem>
-    inline void make(const Elem &elem, Line<typename Elem::T, Elem::CoDim> &poly) {
+    inline void make(const Elem &elem, Line<typename Elem::T, Elem::PhysicalDim> &poly) {
         static_assert(Elem::Dim == 1, "only for line elements");
         poly.p0 = elem.node(0);
         poly.p1 = elem.node(1);
@@ -49,27 +49,27 @@ namespace moonolith {
         }
     }
 
-    template<typename T, int Order, int CoDim>
-    class GaussQRule< Edge<T, Order, CoDim> > {
+    template<typename T, int Order, int PhysicalDim>
+    class GaussQRule< Edge<T, Order, PhysicalDim> > {
     public:
         static bool get(const Integer order, Quadrature1<T> &q) {
             return Gauss::get(order, q);
         }
     };
 
-    template<typename T, int Order, int CoDim>
-    inline void make(const Edge<T, Order, CoDim> &elem, Line<T, CoDim> &poly) {
+    template<typename T, int Order, int PhysicalDim>
+    inline void make(const Edge<T, Order, PhysicalDim> &elem, Line<T, PhysicalDim> &poly) {
         elem.make(poly);
     }
 
-    template<typename T, int Order, int CoDim>
-    inline void make(const Edge<T, Order, CoDim> &elem, PolyLine<T, CoDim> &poly_line) {
+    template<typename T, int Order, int PhysicalDim>
+    inline void make(const Edge<T, Order, PhysicalDim> &elem, PolyLine<T, PhysicalDim> &poly_line) {
         elem.make(poly_line);
     }
 
-    template<typename T, int CoDim>
-    inline void make(const Elem<T, 1, CoDim> &elem, PolyLine<T, CoDim> &poly_line) {
-        auto l = dynamic_cast<const LineElement<T, CoDim> *>(&elem);
+    template<typename T, int PhysicalDim>
+    inline void make(const Elem<T, 1, PhysicalDim> &elem, PolyLine<T, PhysicalDim> &poly_line) {
+        auto l = dynamic_cast<const LineElement<T, PhysicalDim> *>(&elem);
         if(!l) {
             assert(false);
             return;
@@ -78,9 +78,9 @@ namespace moonolith {
         l->make(poly_line);
     } 
 
-    template<typename T, int CoDim>
-    inline void make(const Elem<T, 1, CoDim> &elem, Line<T, CoDim> &line) {
-        auto l = dynamic_cast<const LineElement<T, CoDim> *>(&elem);
+    template<typename T, int PhysicalDim>
+    inline void make(const Elem<T, 1, PhysicalDim> &elem, Line<T, PhysicalDim> &line) {
+        auto l = dynamic_cast<const LineElement<T, PhysicalDim> *>(&elem);
         if(!l) {
             assert(false);
             return;

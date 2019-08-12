@@ -26,13 +26,13 @@
 
 namespace moonolith {
 
-    template<typename T, int CoDim>
+    template<typename T, int PhysicalDim>
     class Transfer {
     public:
         virtual ~Transfer() {}
     };
 
-    template<typename T, int CoDim, int MasterDim = CoDim, int SlaveDim = CoDim>
+    template<typename T, int PhysicalDim, int MasterDim = PhysicalDim, int SlaveDim = PhysicalDim>
     class BuildQuadratureAlgo {};
 
     ///@brief template method for building quadrature on physical element and mapping it to the reference element
@@ -69,28 +69,28 @@ namespace moonolith {
     };
     
     //line domain of integration
-    template<typename T, int CoDim>
-    class BuildQuadratureAlgo<T, CoDim, 1, 1> final
+    template<typename T, int PhysicalDim>
+    class BuildQuadratureAlgo<T, PhysicalDim, 1, 1> final
     : public BuildQuadratureBase<
-    Line<T, CoDim>,
-    Line<T, CoDim>,
+    Line<T, PhysicalDim>,
+    Line<T, PhysicalDim>,
     Quadrature<T, 1>,
     Quadrature<T, 1>,
-    Quadrature<T, CoDim>,
-    Transform<T, 1, CoDim>
+    Quadrature<T, PhysicalDim>,
+    Transform<T, 1, PhysicalDim>
     >
     {};
     
     //polygonal domain of integration
-    template<typename T, int CoDim>
-    class BuildQuadratureAlgo<T, CoDim, 2, 2> final
+    template<typename T, int PhysicalDim>
+    class BuildQuadratureAlgo<T, PhysicalDim, 2, 2> final
     : public BuildQuadratureBase<
-    Polygon<T, CoDim>,
-    Polygon<T, CoDim>,
+    Polygon<T, PhysicalDim>,
+    Polygon<T, PhysicalDim>,
     Quadrature<T, 2>,
     Quadrature<T, 2>,
-    Quadrature<T, CoDim>,
-    Transform<T, 2, CoDim>
+    Quadrature<T, PhysicalDim>,
+    Transform<T, 2, PhysicalDim>
     >
     {};
     
@@ -127,20 +127,20 @@ namespace moonolith {
     {};
 
     template<class MasterElem, class SlaveElem>
-    class L2Transfer : public Transfer<typename SlaveElem::T, SlaveElem::CoDim>, public Describable {
+    class L2Transfer : public Transfer<typename SlaveElem::T, SlaveElem::PhysicalDim>, public Describable {
     public:
         using T = typename SlaveElem::T;
 
         static const int MasterDim    = MasterElem::Dim;
         static const int SlaveDim     = SlaveElem::Dim;
-        static const int CoDim        = SlaveElem::CoDim;
+        static const int PhysicalDim        = SlaveElem::PhysicalDim;
         static const int NMasterNodes = MasterElem::NNodes;
         static const int NSlaveNodes  = SlaveElem::NNodes;
 
-        using CoVector          = moonolith::Vector<T, CoDim>;
-        using Algo              = moonolith::BuildQuadratureAlgo<T, CoDim, MasterDim, SlaveDim>;
-        using MasterAffineTrafo = moonolith::AffineTransform<T, MasterDim, CoDim>;
-        using SlaveAffineTrafo  = moonolith::AffineTransform<T, SlaveDim, CoDim>;
+        using CoVector          = moonolith::Vector<T, PhysicalDim>;
+        using Algo              = moonolith::BuildQuadratureAlgo<T, PhysicalDim, MasterDim, SlaveDim>;
+        using MasterAffineTrafo = moonolith::AffineTransform<T, MasterDim, PhysicalDim>;
+        using SlaveAffineTrafo  = moonolith::AffineTransform<T, SlaveDim, PhysicalDim>;
 
         void set_quadrature(const Quadrature<T, SlaveDim> &q_rule)
         {
@@ -216,8 +216,8 @@ namespace moonolith {
         std::shared_ptr<MasterAffineTrafo> trafo_master;
         std::shared_ptr<SlaveAffineTrafo>  trafo_slave;
 
-        std::shared_ptr<Transform<T, MasterDim, CoDim>>  iso_trafo_master;
-        std::shared_ptr<Transform<T, SlaveDim, CoDim>>   iso_trafo_slave;
+        std::shared_ptr<Transform<T, MasterDim, PhysicalDim>>  iso_trafo_master;
+        std::shared_ptr<Transform<T, SlaveDim, PhysicalDim>>   iso_trafo_slave;
     };
 
 }

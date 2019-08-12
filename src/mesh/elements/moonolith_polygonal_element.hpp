@@ -54,7 +54,7 @@ namespace moonolith {
 
 
     template<class Elem>
-    inline void make(const Elem &elem, Polygon<typename Elem::T, Elem::CoDim> &poly) {
+    inline void make(const Elem &elem, Polygon<typename Elem::T, Elem::PhysicalDim> &poly) {
         static_assert(Elem::Dim == 2, "only for area elements");
         MakePolygon<Elem>::apply(elem, poly);
     }

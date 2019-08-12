@@ -35,11 +35,18 @@ namespace moonolith {
 			return len_u < len_v + tol;
 		}
 
+        bool intersect(
+            const Ray<T, Dim> &ray,
+            T &t) override
+        {
+            Vector<T, 1> x_param;
+            return intersect(ray, t, x_param);
+        } 
+
 		bool intersect(
 			const Ray<T, Dim> &ray,
-			T &t) override
+			T &t) const
         {
-
         	Vector<T, 1> x_param;
         	return intersect(ray, t, x_param);
         } 
@@ -64,11 +71,18 @@ namespace moonolith {
         	perp_u.z = u.z;
         }
 
-
         bool intersect(
             const Ray<T, Dim> &ray,
             T &t,
             Vector<T, 1> &x_param) override
+        {
+            return const_cast<const Line &>(*this).intersect(ray, t, x_param);
+        }
+
+        bool intersect(
+            const Ray<T, Dim> &ray,
+            T &t,
+            Vector<T, 1> &x_param) const
         {
         	//TODO fix for higher/lower dimensions than 2
 

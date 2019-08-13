@@ -95,7 +95,8 @@ namespace moonolith {
 	public:
 		using Polygon  = moonolith::Polygon<T, 3>;
 		using Polygon2 = moonolith::Polygon<T, 2>;
-		using Point   = typename Polygon::Point;
+		using Point    = typename Polygon::Point;
+		using Point2   = typename Polygon2::Point;
 		using Vector   = typename Polygon::Vector;
 
 		bool apply(const Polygon &poly1, const Polygon &poly2, Polygon &result, const T &tol = 1e-10);

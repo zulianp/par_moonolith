@@ -233,6 +233,8 @@ namespace moonolith {
             }  
         }
 
+        inline std::array<CoPoint, 4> &nodes() { return nodes_; }
+
     private:
         std::array<CoPoint, 4> nodes_;
         const Fun  fun_;

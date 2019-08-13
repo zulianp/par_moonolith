@@ -633,16 +633,29 @@ namespace moonolith {
             ray.dir /= len_dir;
 
             T t = 0.0;
-            plane.intersect(ray, t);
+            if(!plane.intersect(ray, t)) {
+                continue;
+            }
 
             if(t > len_dir || t < 0) {
                 continue;
             }
 
-            isects.push_back(ray.o + t * ray.dir);
+            qu = ray.o + t * ray.dir;
+
+            if(!approxeq(qu.z, 0.0, tol)) {
+                assert(false);
+            }
+
+            isects.push_back(qu);
+
+            if(approxeq(t, len_dir, 100*tol)) {
+                //skip next ray
+                i += 1;
+            }
         }
 
-        rdp.apply(isects, tol);
+        rdp.apply(isects, 100*tol);
 
         const auto n_isect = isects.size();
 

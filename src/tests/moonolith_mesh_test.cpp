@@ -954,7 +954,7 @@ namespace moonolith {
 		// algo.describe(logger());
 		// algo.mass_matrix().describe(logger());
 
-		assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
+		assert(approxeq(1.0, algo.intersection_measure(), 1e-5));
 	}
 
 
@@ -981,7 +981,7 @@ namespace moonolith {
 		Quadrature1<double> q_rule;
 		Gauss::get(2, q_rule);
 
-		//Intersection is a point
+		//Intersection is a line
 		LowerDimL2Transfer<MasterElem, SlaveElem> algo;
 		algo.set_quadrature(q_rule);
 
@@ -989,11 +989,72 @@ namespace moonolith {
 		    assert(false);
 		}
 
+		assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
+	}
+
+
+	void test_l2_transfer_lower_dim_3_quad()
+	{
+		logger() << "test_l2_transfer_lower_dim_3_quad " << std::endl;
+
+		using MasterElem = moonolith::Quad4<double, 3>;
+		using SlaveElem  = moonolith::Quad4<double, 3>;
+
+		MasterElem master;
+		SlaveElem slave;
+
+		master.make_reference();
+		slave.make_reference();
+
+		for(int i = 0; i < 4; ++i) {
+			auto &p = slave.node(i);
+
+			p.z = p.y;
+			p.y = 0.5;
+		}
+
+		Quadrature1<double> q_rule;
+		Gauss::get(2, q_rule);
+
+		//Intersection is a line
+		LowerDimL2Transfer<MasterElem, SlaveElem> algo;
+		algo.set_quadrature(q_rule);
+
+		if(!algo.assemble(master, slave)) {
+		    assert(false);
+		}
+
+		assert(approxeq(1.0, algo.intersection_measure(), 1e-5));
+
+		master.node(0) = { 0.000000000000000013877787807814457, -0.3000000000000001, 0.0};
+		master.node(1) = { -0.10000000000000002, -0.30000000000000004, 0};
+		master.node(2) = { -0.10000000000000002, -0.40000000000000002, 0};
+		master.node(3) = { 0.000000000000000013877787807814457, -0.39999999999999974, 0.0};
+
+		slave.node(0)  = { 0.0000000000000000061232339957367717, -0.3000000000000001, -0.10000000000000009 };
+		slave.node(1)  = { 0.0, -0.3000000000000001, 0.0 };
+		slave.node(2)  = { 0.0, -0.39999999999999974, 0.0 };
+		slave.node(3)  = { 0.0000000000000000061232339957367733, -0.39999999999999986, -0.10000000000000009 };
+
+		// {
+		// 	MatlabScripter script;
+		// 	script.close_all();
+		// 	script.plot_polygon(master.nodes(), "b-");
+		// 	script.hold_on();
+		// 	script.plot_polygon(slave.nodes(), "r-");
+
+		// 	script.save("polys1.m");
+		// }
+
+		algo.clear();
+		if(!algo.assemble(master, slave)) {
+		    assert(false);
+		}
+
 		// algo.describe(logger());
 		// algo.mass_matrix().describe(logger());
-		// algo.coupling_matrix().describe(logger());
 
-		assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
+		assert(approxeq(0.1, algo.intersection_measure(), 1e-5));
 	}
 
 	void run_mesh_test()
@@ -1026,6 +1087,7 @@ namespace moonolith {
 
 		test_l2_transfer_lower_dim_2();
 		test_l2_transfer_lower_dim_3();
+		test_l2_transfer_lower_dim_3_quad();
 	}
 
 }

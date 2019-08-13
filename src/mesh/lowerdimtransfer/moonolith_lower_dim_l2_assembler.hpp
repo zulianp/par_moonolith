@@ -85,7 +85,7 @@ namespace moonolith {
             
             map(
                 q_ref,
-                1.0,
+                measure(isect),
                 isect,
                 out
             );

@@ -679,9 +679,11 @@ namespace moonolith {
 
         qu.x = result2.p0.x;
         qu.y = result2.p0.y;
+        qu.z = 0.0;
 
         qv.x = result2.p1.x;
         qv.y = result2.p1.y;
+        qv.z = 0.0;
 
         trafo.apply(qu, result.p0);
         trafo.apply(qv, result.p1);

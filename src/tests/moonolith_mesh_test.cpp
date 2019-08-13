@@ -989,16 +989,17 @@ namespace moonolith {
 		    assert(false);
 		}
 
-		algo.describe(logger());
-		algo.mass_matrix().describe(logger());
+		// algo.describe(logger());
+		// algo.mass_matrix().describe(logger());
+		// algo.coupling_matrix().describe(logger());
 
-		// assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
+		assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
 	}
 
 	void run_mesh_test()
 	{
 		std::cout << "running mesh_test" << std::endl;
-		
+
 		test_affine_trafo_2();
 		test_affine_trafo_3();
 		test_affine_trafo_43();

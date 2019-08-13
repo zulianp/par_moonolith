@@ -31,6 +31,8 @@ namespace moonolith {
             return true;
 		}
 
+
+
 		/// @brief out = A^T in
 		void apply_to_direction(const Vector &in, CoVector &out) const
 		{
@@ -74,6 +76,18 @@ namespace moonolith {
 
             return true;
 		}
+
+		bool apply_inverse(const Storage<CoPoint> &in, Storage<Point> &out)
+		{
+			auto n = in.size();
+			out.resize(n);
+
+			for(std::size_t i = 0; i < n; ++i) {
+				apply_inverse(in[i], out[i]);
+			}
+
+			return true;
+		} 
 
 	// private:
 		std::array<T, Dim * PhysicalDim> mat, mat_inv;
@@ -144,6 +158,18 @@ namespace moonolith {
 
             return true;
 		}
+
+		bool apply_inverse(const Storage<Point> &in, Storage<Point> &out)
+		{
+			auto n = in.size();
+			out.resize(n);
+
+			for(std::size_t i = 0; i < n; ++i) {
+				apply_inverse(in[i], out[i]);
+			}
+
+			return true;
+		} 
 
 	// private:
 		std::array<T, Dim*Dim> mat, mat_inv;

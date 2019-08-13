@@ -79,6 +79,15 @@ namespace moonolith {
 	// };
 
 	template<typename T>
+	class Quadrature<T, 0> final {
+	public:
+		inline static bool empty() { return false; }
+	};
+
+	template<typename T>
+	using Quadrature0 = moonolith::Quadrature<T, 0>;
+
+	template<typename T>
 	using Quadrature1 = moonolith::Quadrature<T, 1>;
 
 	template<typename T>

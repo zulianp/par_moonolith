@@ -33,15 +33,14 @@ namespace moonolith {
     template<typename T, int Dim>
     class BuildLowerDimQuadrature< Line<T, Dim> >{
     public:
-        using Quadrature1 = moonolith::Quadrature<T, 1>;
+        using Quadrature0 = moonolith::Quadrature<T, 0>;
         using Quadrature  = moonolith::Quadrature<T, Dim>;
         using Line  = moonolith::Line<T, Dim>;
         using Point = moonolith::Vector<T, Dim>;
 
-        /// unscaled because test and trial roles are not defined yet
         bool apply(
             //q_ref not needed
-            const Quadrature1 &,
+            const Quadrature0 &,
             const Line &line1,
             const Line &line2,
             Quadrature &out)
@@ -64,18 +63,55 @@ namespace moonolith {
         IntersectLines<T, Dim> intersect_lines;
     };
 
+
+    template<typename T, int Dim>
+    class BuildLowerDimQuadrature< Polygon<T, Dim> >{
+    public:
+        using Quadrature1 = moonolith::Quadrature<T, 1>;
+        using Quadrature  = moonolith::Quadrature<T, Dim>;
+        using Polygon     = moonolith::Polygon<T, Dim>;
+        using Point       = moonolith::Vector<T, Dim>;
+
+        bool apply(
+            const Quadrature1 &q_ref,
+            const Polygon &poly1,
+            const Polygon &poly2,
+            Quadrature &out)
+        {
+            //equi-dimensional not supported here
+            if(!intersect_polygons.apply(poly1, poly2, isect)) {
+                return false;
+            }
+            
+            map(
+                q_ref,
+                1.0,
+                isect,
+                out
+            );
+
+            return true;
+        }
+
+    private:
+        Line<T, Dim> isect;
+        IntersectConvexPolygons<T, Dim> intersect_polygons;
+    };
+
     template<typename T, int PhysicalDim, int MasterDim = PhysicalDim, int SlaveDim = PhysicalDim>
     class BuildLowerDimQuadratureAlgo {};
 
     // @brief template method for building quadrature on physical element and mapping it to the reference element
     template<
-    class MasterGeom,
-    class SlaveGeom,
-    class QReferenceMaster,
-    class QReferenceSlave,
-    class QPhysical,
-    class MasterTransform_,
-    class SlaveTransform_ = MasterTransform_>
+        class MasterGeom,
+        class SlaveGeom,
+        class QReferenceMaster,
+        class QReferenceSlave,
+        class QPhysical,
+        class QDomainOfIntegration,
+        class MasterTransform_,
+        class SlaveTransform_ = MasterTransform_
+    >
     class BuildLowerDimQuadratureBase {
     public:
         using MasterTransform = MasterTransform_;
@@ -84,7 +120,7 @@ namespace moonolith {
         //INPUT
         MasterGeom master;
         SlaveGeom slave;
-        QReferenceSlave q_rule;
+        QDomainOfIntegration q_rule;
         std::shared_ptr<MasterTransform> trafo_master;
         std::shared_ptr<SlaveTransform>  trafo_slave;
         
@@ -109,6 +145,7 @@ namespace moonolith {
     Quadrature<T, 1>,
     Quadrature<T, 1>,
     Quadrature<T, PhysicalDim>,
+    Quadrature<T, 0>,
     Transform<T, 1, PhysicalDim>
     >
     {};
@@ -122,6 +159,7 @@ namespace moonolith {
     Quadrature<T, 2>,
     Quadrature<T, 2>,
     Quadrature<T, PhysicalDim>,
+    Quadrature<T, 1>,
     Transform<T, 2, PhysicalDim>
     >
     {};
@@ -143,12 +181,12 @@ namespace moonolith {
         using MasterAffineTrafo = moonolith::AffineTransform<T, MasterDim, PhysicalDim>;
         using SlaveAffineTrafo  = moonolith::AffineTransform<T, SlaveDim, PhysicalDim>;
 
-        void set_quadrature(const Quadrature<T, SlaveDim> &q_rule)
+        void set_quadrature(const Quadrature<T, SlaveDim-1> &q_rule)
         {
             algo_.q_rule = q_rule;
         }
 
-        void set_quadrature(Quadrature<T, SlaveDim> &&q_rule)
+        void set_quadrature(Quadrature<T, SlaveDim-1> &&q_rule)
         {
             algo_.q_rule = std::move(q_rule);
         }

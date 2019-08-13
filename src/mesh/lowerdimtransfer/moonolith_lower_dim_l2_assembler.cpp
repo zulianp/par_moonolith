@@ -9,10 +9,10 @@ namespace moonolith {
     template class LowerDimL2Transfer<Edge2<double, 2>, Edge2<double, 2>>;
     template class LowerDimL2Transfer<Edge3<double, 2>, Edge3<double, 2>>;
 
-    // template class LowerDimL2Transfer<Tri3<double, 3>, Tri3<double, 3>>;
+    template class LowerDimL2Transfer<Tri3<double, 3>, Tri3<double, 3>>;
+    template class LowerDimL2Transfer<Tri6<double, 3>, Tri6<double, 3>>;
 
-
-    // template class LowerDimL2Transfer<Edge<double, 2, 1>, Edge<double, 2, 1>>;
+    template class LowerDimL2Transfer<Elem<double, 1, 2>, Elem<double, 1, 2>>;
+    template class LowerDimL2Transfer<Elem<double, 2, 3>, Elem<double, 2, 3>>;
     // template class LowerDimL2Transfer<Elem<double, 3, 2>, Elem<double, 3, 2>>;
-
 }

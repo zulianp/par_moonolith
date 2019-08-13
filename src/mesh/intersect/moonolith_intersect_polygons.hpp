@@ -4,6 +4,8 @@
 #include "moonolith_polygon.hpp"
 #include "moonolith_affine_transform.hpp"
 #include "moonolith_graham_scan.hpp"
+#include "moonolith_line.hpp"
+
 #include <memory>
 
 namespace moonolith {
@@ -97,6 +99,9 @@ namespace moonolith {
 		using Vector   = typename Polygon::Vector;
 
 		bool apply(const Polygon &poly1, const Polygon &poly2, Polygon &result, const T &tol = 1e-10);
+
+		//lower dim intersection
+		bool apply(const Polygon &poly1, const Polygon &poly2, Line<T, 3> &result, const T &tol = 1e-10);
 
 		void remove_duplicate_points(Polygon &poly, const T tol = 1e-10)
 		{

@@ -7,6 +7,8 @@ namespace moonolith {
 
     class Gauss {
     public:
+        template<typename T>
+        static bool get(const Integer, Quadrature0<T> &) { return true; }
 
         template<typename T>
         static bool get(const Integer order, Quadrature1<T> &q)

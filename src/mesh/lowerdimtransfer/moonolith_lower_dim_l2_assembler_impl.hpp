@@ -38,6 +38,7 @@ namespace moonolith {
         class QReferenceMaster,
         class QReferenceSlave,
         class QPhysical,
+        class QDomainOfIntegration,
         class MasterTransform,
         class SlaveTransform
     >
@@ -47,6 +48,7 @@ namespace moonolith {
         QReferenceMaster,
         QReferenceSlave,
         QPhysical,
+        QDomainOfIntegration,
         MasterTransform,
         SlaveTransform
     >::compute()

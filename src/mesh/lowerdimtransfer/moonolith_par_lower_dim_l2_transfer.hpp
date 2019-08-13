@@ -49,7 +49,7 @@ namespace moonolith {
         using T              = typename SlaveElem::T;
         static const int Dim = SlaveElem::Dim;
 
-        using QuadratureT = moonolith::Quadrature<T, Dim>;
+        using QuadratureT = moonolith::Quadrature<T, Dim-1>;
         using L2TransferT = moonolith::LowerDimL2Transfer<MasterElem, SlaveElem>;
 
         template<class Elem>

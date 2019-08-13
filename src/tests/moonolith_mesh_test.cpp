@@ -922,7 +922,7 @@ namespace moonolith {
 
 	void test_l2_transfer_lower_dim_2()
 	{
-		logger() << "test_l2_transfer_vol2surf2_polymorphic " << std::endl;
+		logger() << "test_l2_transfer_lower_dim_2 " << std::endl;
 
 		using MasterElem = moonolith::Edge2<double, 2>;
 		using SlaveElem  = moonolith::Edge2<double, 2>;
@@ -951,15 +951,54 @@ namespace moonolith {
 		    assert(false);
 		}
 
+		// algo.describe(logger());
+		// algo.mass_matrix().describe(logger());
+
+		assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
+	}
+
+
+	void test_l2_transfer_lower_dim_3()
+	{
+		logger() << "test_l2_transfer_lower_dim_3 " << std::endl;
+
+		using MasterElem = moonolith::Tri3<double, 3>;
+		using SlaveElem  = moonolith::Tri3<double, 3>;
+
+		MasterElem master;
+		SlaveElem slave;
+
+		master.make_reference();
+		slave.make_reference();
+
+		for(int i = 0; i < 3; ++i) {
+			auto &p = slave.node(i);
+
+			p.z = p.y;
+			p.y = 0.5;
+		}
+
+		Quadrature1<double> q_rule;
+		Gauss::get(2, q_rule);
+
+		//Intersection is a point
+		LowerDimL2Transfer<MasterElem, SlaveElem> algo;
+		algo.set_quadrature(q_rule);
+
+		if(!algo.assemble(master, slave)) {
+		    assert(false);
+		}
+
 		algo.describe(logger());
 		algo.mass_matrix().describe(logger());
 
-		assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
+		// assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
 	}
 
 	void run_mesh_test()
 	{
 		std::cout << "running mesh_test" << std::endl;
+		
 		test_affine_trafo_2();
 		test_affine_trafo_3();
 		test_affine_trafo_43();
@@ -985,6 +1024,7 @@ namespace moonolith {
 		test_l2_transfer_2_id();
 
 		test_l2_transfer_lower_dim_2();
+		test_l2_transfer_lower_dim_3();
 	}
 
 }

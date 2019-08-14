@@ -5,4 +5,7 @@
 namespace moonolith {
     template class VolumeSurfaceL2Assembler<Elem<double, 2, 2>, Elem<double, 1, 2>>;
     template class VolumeSurfaceL2Assembler<Elem<double, 3, 3>, Elem<double, 2, 3>>;
+
+    template class BuildQuadratureWithDuplicateAvoidance<double, 2>;
+    template class BuildQuadratureWithDuplicateAvoidance<double, 3>;
 }

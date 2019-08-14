@@ -122,7 +122,7 @@ namespace moonolith {
 			return true;
 		}
 
-		bool is_valid() const
+		bool is_slave_covered() const
 		{
 			auto slave_measure = measure(slave_poly);
 			T master_overall_measure = 0.0;

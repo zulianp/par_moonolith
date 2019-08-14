@@ -201,7 +201,7 @@ namespace moonolith {
 
             init_quadrature();
 
-            if(!build_q_.apply(q_rule, masters, slave)) {
+            if(!build_q_.apply(q_rule, master_elem, slave_elem)) {
                 return false;
             }
 

@@ -133,7 +133,7 @@ namespace moonolith {
 
         static const int MasterDim    = MasterElem::Dim;
         static const int SlaveDim     = SlaveElem::Dim;
-        static const int PhysicalDim        = SlaveElem::PhysicalDim;
+        static const int PhysicalDim  = SlaveElem::PhysicalDim;
         static const int NMasterNodes = MasterElem::NNodes;
         static const int NSlaveNodes  = SlaveElem::NNodes;
 

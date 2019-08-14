@@ -22,8 +22,8 @@ namespace moonolith {
     template<typename T, int PhysicalDim>
     class BuildQuadratureWithDuplicateAvoidance {
     public:
-        using MasterTransform = moonolith::Transform<T, PhysicalDim, PhysicalDim>;
-        using SlaveTransform  = moonolith::Transform<T, PhysicalDim-1, PhysicalDim>;
+        using MasterTransform = moonolith::AffineTransform<T, PhysicalDim, PhysicalDim>;
+        using SlaveTransform  = moonolith::AffineTransform<T, PhysicalDim-1, PhysicalDim>;
         using QMaster = moonolith::Quadrature<T, PhysicalDim>;
         using QSlave  = moonolith::Quadrature<T, PhysicalDim-1>;
 
@@ -51,14 +51,14 @@ namespace moonolith {
 
             resize_q(n_masters);
 
-            make_transform(slave, *trafo_slave_);
+            make_transform(*slave, trafo_slave_);
 
-            auto measure_slave = measure(dia_.slave_poly);
+            const auto measure_slave = measure(dia_.slave_poly);
 
             for(std::size_t i = 0; i < n_masters; ++i) {
                 if(dia_.intersected[i]) {
                     map(q_ref, 1., dia_.isect[i], q_physical_[i]);
-                    make_transform(*masters[i], *trafo_master_);
+                    make_transform(*masters[i], trafo_master_);
                     map_quadrature(measure_slave, i);
 
                 } else {
@@ -89,8 +89,8 @@ namespace moonolith {
     private:
         DuplicateIntersectionAvoidanceFromDim<T, PhysicalDim> dia_;
 
-        std::shared_ptr<MasterTransform> trafo_master_;
-        std::shared_ptr<SlaveTransform>  trafo_slave_;
+        MasterTransform trafo_master_;
+        SlaveTransform  trafo_slave_;
 
         Storage<QMaster> q_physical_;
         Storage<QMaster> q_master_;
@@ -122,8 +122,8 @@ namespace moonolith {
             bool ok_master = true, ok_slave = true, ok = true;
 
             for(std::size_t k = 0; k < n_qp; ++k) {
-                ok_master = trafo_master_->apply_inverse(q_physical.point(k), q_master.point(k)); assert(ok_master);
-                ok_slave  = trafo_slave_->apply_inverse(q_physical.point(k), q_slave.point(k)); assert(ok_slave);
+                ok_master = trafo_master_.apply_inverse(q_physical.point(k), q_master.point(k)); assert(ok_master);
+                ok_slave  = trafo_slave_.apply_inverse(q_physical.point(k), q_slave.point(k)); assert(ok_slave);
                 
                 q_master.weights[k] = q_physical.weights[k]/measure_master;
                 q_slave.weights[k]  = q_physical.weights[k]/measure_slave;
@@ -187,10 +187,14 @@ namespace moonolith {
         template<class ElemAdapter>
         inline bool operator()(const Storage<ElemAdapter> &masters, const ElemAdapter &slave)
         {
-            for(const auto &master : masters) {
-                auto &e_m = master.elem();
-                auto &m_m = master.collection();
-                make(m_m, e_m, master_elem);
+            const std::size_t n_masters = masters.size();
+
+            master_elem.resize(n_masters);
+
+            for(std::size_t i = 0; i < n_masters; ++i) {
+                auto &e_m = masters[i].elem();
+                auto &m_m = masters[i].collection();
+                make(m_m, e_m, master_elem[i]);
             }
 
             auto &e_s = slave.elem();
@@ -207,7 +211,7 @@ namespace moonolith {
 
             bool had_intersection = false;
 
-            const std::size_t n_masters = masters.size();
+            
             for(std::size_t i = 0; i < n_masters; ++i) {
                 if(!build_q_.intersected(i)) continue;
 

@@ -54,6 +54,12 @@ namespace moonolith {
 			return points[i];
 		}
 
+		void clear()
+		{
+			points.clear();
+			weights.clear();
+		}
+
 		Storage<Point> points;
 		Storage<T>	   weights;
 	};

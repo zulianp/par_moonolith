@@ -5,8 +5,33 @@
 #include <cmath>
 
 namespace moonolith {
+
+	void test_allgatherv()
+	{
+		Communicator world;
+		ByteOutputBuffer os;
+		ByteInputBuffer is;
+
+		int rank = world.rank();
+
+		os << rank;
+
+		world.all_gatherv(os, is);
+
+		int recv_rank = -1;
+
+		for(int i = 0; i < world.size(); ++i) {
+			recv_rank << is;
+
+			assert(i == recv_rank);
+		}
+	}
+
+
 	void run_test_mpi()
 	{
+		test_allgatherv();
+
 		Communicator world;
 		srand(world.rank());
 

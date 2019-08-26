@@ -29,6 +29,8 @@ namespace moonolith {
 
 		~Logger() 
 		{
+			stream() << std::flush;
+
 			if(use_file_stream_) {
 				file_stream_.close();
 			}

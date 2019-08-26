@@ -37,8 +37,10 @@ namespace moonolith {
 	}
 
 	template<class TreeT, int DIM>
-	void test_lookup_table_builder(const bool verbose = false)
+	void test_lookup_table_builder(const bool verbose = true)
 	{
+		logger() << "test_lookup_table_builder" << std::endl;
+
 		Communicator world;
 		world.barrier();
 
@@ -97,6 +99,8 @@ namespace moonolith {
 	bool test_exchange()
 	{
 		typedef typename TreeT::DataType DataT;
+
+		logger() << "test_exchange" << std::endl;
 
 		bool print_all_info = false;
 

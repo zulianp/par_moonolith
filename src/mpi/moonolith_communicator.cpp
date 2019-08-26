@@ -2,6 +2,8 @@
 #include "moonolith_communicator.hpp"
 #include "moonolith_stream_utils.hpp"
 
+#include <numeric>
+
 #define MOONOLITH_MPI_CATCH_ERROR(expr)  { int ret = (expr); if(MPI_SUCCESS != ret)  std::cerr << "[" << world_rank() << "][Error] mpi error " << mpi_error_2_string(ret) << " code: " << ret << "(" << __FILE__ << ":" << __LINE__ << ")" << std::endl; }
 
 namespace moonolith {
@@ -234,6 +236,48 @@ namespace moonolith {
 		return true;
 	}
 
+	bool Communicator::all_gatherv(ByteOutputStream &send_buffer, ByteInputBuffer &recv_buffer)
+	{
+		const std::size_t n = size();
+
+		int sendcount = send_buffer.size();
+		std::vector<int> recvcounts(n, 0);
+		recvcounts[rank()] = n;
+
+		all_reduce(&recvcounts[0], size(), MPISum());
+
+		std::vector<int> displs(n, 0);
+
+		for(std::size_t i = 1; i < n; ++i) {
+			displs[i] = recvcounts[i-1] + displs[i-1];
+			logger() << displs[i] << std::endl;
+
+		}
+
+		std::size_t recv_size = displs.back() + recvcounts.back();
+
+		logger() << recv_size << std::endl;
+
+		assert(recv_size > 0);
+
+		recv_buffer.reserve(recv_size);
+
+		MOONOLITH_MPI_CATCH_ERROR( 
+			MPI_Allgatherv(
+				send_buffer.pointer(),
+				sendcount,
+				mpi_data_type_byte(),
+		        recv_buffer.pointer(), 
+		        &recvcounts[0], 
+		        &displs[0],
+				mpi_data_type_byte(),
+				get()
+			)
+		);
+
+		return true;
+	}
+
 	void Communicator::recv(void *buffer, const int size, const int from, const int tag, MPI_Datatype type)
 	{
 		MOONOLITH_MPI_CATCH_ERROR( MPI_Recv(buffer, size, type, from, tag, mpi_comm_, MPI_STATUS_IGNORE) );
@@ -248,6 +292,7 @@ namespace moonolith {
 	{
 		MOONOLITH_MPI_CATCH_ERROR(MPI_Allgather(send_buffer, size, type, recv_buffer, size, type, mpi_comm_));
 	}
+
 
 	void Communicator::broadcast(void * buffer, const int size, const int root, MPI_Datatype type) const
 	{

@@ -399,7 +399,7 @@ namespace moonolith {
 		inline Integer proc(const Integer &hash)
 		{
 			std::array<Integer, Dimension> index;
-			hash_to_tensor_index(hash, index);
+			return hash_to_tensor_index(hash, index);
 		}
 
 		inline DistributionTensor<Dimension> &distro()

@@ -5,21 +5,21 @@
 
 namespace moonolith {
 
-    template<typename T_, int CoDim_ = 2>
-    class Tri6 final : public Tri<T_, 2, CoDim_> {
+    template<typename T_, int PhysicalDim_ = 2>
+    class Tri6 final : public Tri<T_, 2, PhysicalDim_> {
     public:
         static const int Order = 2;
         static const int Dim   = 2;
-        static const int CoDim = CoDim_;
+        static const int PhysicalDim = PhysicalDim_;
         static const int NNodes = 6;
 
         using T = T_;
 
         using Vector   = moonolith::Vector<T, Dim>;
-        using CoVector = moonolith::Vector<T, CoDim>;
+        using CoVector = moonolith::Vector<T, PhysicalDim>;
 
         using Point   = moonolith::Vector<T, Dim>;
-        using CoPoint = moonolith::Vector<T, CoDim>;
+        using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
     private:
 
@@ -176,7 +176,7 @@ namespace moonolith {
             hessian_.f[i](p, H);
         }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+        void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
         {
             if(is_affine()) {
                 affine_approx_jacobian(J);
@@ -186,7 +186,7 @@ namespace moonolith {
             IsoParametric<Tri6>::jacobian(*this, p, J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+        void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
         {
            Affine<Tri6>::jacobian(*this, J);
         }
@@ -257,7 +257,7 @@ namespace moonolith {
 
         inline T reference_measure() const override { return 0.5; }
 
-        inline void make(Polygon<T, CoDim> &poly) const override
+        inline void make(Polygon<T, PhysicalDim> &poly) const override
         {
             if(is_affine()) {
                 poly.resize(3);
@@ -285,10 +285,10 @@ namespace moonolith {
         const Hessian hessian_;
     };
 
-    template<typename T, int CoDim>
-    class Reference<Tri6<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class Reference<Tri6<T, PhysicalDim>> {
     public:
-        // using Point = typename Tri6<T, 2, CoDim>::Point;
+        // using Point = typename Tri6<T, 2, PhysicalDim>::Point;
         static const int NNodes = 6;
         
         template<class Point, std::size_t Size>
@@ -296,7 +296,7 @@ namespace moonolith {
         {
             static_assert(Size >= 6, "size must be at least 6");
           
-             Reference<Tri3<T, CoDim>>::points(nodes);
+             Reference<Tri3<T, PhysicalDim>>::points(nodes);
 
              //p3
              nodes[3].x = 0.5;
@@ -314,19 +314,19 @@ namespace moonolith {
         inline static T measure() { return 0.5; }
     };
 
-    template<typename T, int CoDim>
-    class InvertOrientation< Tri6<T, CoDim> > {
+    template<typename T, int PhysicalDim>
+    class InvertOrientation< Tri6<T, PhysicalDim> > {
     public:
         
-        inline static void apply(Tri6<T, CoDim> &elem)
+        inline static void apply(Tri6<T, PhysicalDim> &elem)
         {
             std::swap(elem.node(1), elem.node(2));
             std::swap(elem.node(3), elem.node(5));
         }
     };
 
-    template<typename T, int CoDim>
-    class GaussQRule< Tri6<T, CoDim> > {
+    template<typename T, int PhysicalDim>
+    class GaussQRule< Tri6<T, PhysicalDim> > {
     public:
         static bool get(const Integer order, Quadrature2<T> &q) {
             return Gauss::get(order, q);

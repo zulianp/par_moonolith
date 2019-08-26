@@ -13,11 +13,14 @@ namespace moonolith {
 		using Point = typename Line::Point;
 		using Vector = typename Line::Point;
 
+		///@brief only colliner lines are considered valid
 		bool apply(const Line &line1, const Line &line2, Line &result);
+
+		///@brief also considers lower dimensional intersections (i.e., points)
+		bool apply(const Line &line1, const Line &line2, Storage<Point> &line_or_point);
 
 	private:
 		Vector u, v, w;
-
 	};
 }
 

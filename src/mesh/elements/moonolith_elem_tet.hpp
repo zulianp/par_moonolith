@@ -8,15 +8,15 @@
 
 namespace moonolith {
 
-    template<typename T, int Order_, int CoDim_ = 3>
-    class Tet : public PolyhedralElement<T, CoDim_> {
+    template<typename T, int Order_, int PhysicalDim_ = 3>
+    class Tet : public PolyhedralElement<T, PhysicalDim_> {
     public:
         static const int Order = Order_;
         virtual ~Tet() {}
     };
 
-    template<typename T, int Order, int CoDim>
-    class GaussQRule< Tet<T, Order, CoDim> > {
+    template<typename T, int Order, int PhysicalDim>
+    class GaussQRule< Tet<T, Order, PhysicalDim> > {
     public:
         static bool get(const Integer order, Quadrature3<T> &q) {
             return Gauss::get(order, q);

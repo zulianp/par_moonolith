@@ -6,21 +6,21 @@
 
 namespace moonolith {
     
-    template<typename T_, int CoDim_ = 2>
-    class Quad9 final : public Quad<T_, 2, CoDim_> {
+    template<typename T_, int PhysicalDim_ = 2>
+    class Quad9 final : public Quad<T_, 2, PhysicalDim_> {
     public:
         static const int Order = 2;
         static const int Dim   = 2;
-        static const int CoDim = CoDim_;
+        static const int PhysicalDim = PhysicalDim_;
         static const int NNodes = 9;
 
         using T = T_;
 
         using Vector   = moonolith::Vector<T, Dim>;
-        using CoVector = moonolith::Vector<T, CoDim>;
+        using CoVector = moonolith::Vector<T, PhysicalDim>;
 
         using Point   = moonolith::Vector<T, Dim>;
-        using CoPoint = moonolith::Vector<T, CoDim>;
+        using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
     private:
 
@@ -184,7 +184,7 @@ namespace moonolith {
             assert(false);
         }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+        void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
         {
             if(is_affine()) {
                 affine_approx_jacobian(J);
@@ -194,11 +194,11 @@ namespace moonolith {
             IsoParametric<Quad9>::jacobian(*this, p, J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+        void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
         {
            const auto &p0 = node(0);
 
-           for(int i = 0; i < CoDim; ++i) {
+           for(int i = 0; i < PhysicalDim; ++i) {
                const int i_offset = i * Dim;
                 J[i_offset]     = node(1)[i] - p0[i];
                 J[i_offset + 1] = node(3)[i] - p0[i];
@@ -261,7 +261,7 @@ namespace moonolith {
             if(is_affine()) {
                 return trapezoid_area(nodes_[0], nodes_[1], nodes_[3]);
             } else {
-                Polygon<T, CoDim> poly(false);
+                Polygon<T, PhysicalDim> poly(false);
                 make(poly);
                 return poly.area();
             }
@@ -269,7 +269,7 @@ namespace moonolith {
 
         inline T reference_measure() const override { return 1.0; }
 
-        inline void make(Polygon<T, CoDim> &poly) const override
+        inline void make(Polygon<T, PhysicalDim> &poly) const override
         {
             if(is_affine()) {
                 poly.resize(4);
@@ -296,10 +296,10 @@ namespace moonolith {
         // const Hessian hessian_;
     };
 
-    template<typename T, int CoDim>
-    class Reference<Quad9<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class Reference<Quad9<T, PhysicalDim>> {
     public:
-        // using Point = typename Quad9<T, 2, CoDim>::Point;
+        // using Point = typename Quad9<T, 2, PhysicalDim>::Point;
         static const int NNodes = 9;
         
         template<class Point, std::size_t Size>
@@ -307,7 +307,7 @@ namespace moonolith {
         {
             static_assert(Size >= 9, "size must be at least 8");
             
-            Reference<Quad8<T, CoDim>>::points(nodes);
+            Reference<Quad8<T, PhysicalDim>>::points(nodes);
             
             //p8
             nodes[8].x = 0.5;
@@ -317,8 +317,8 @@ namespace moonolith {
         inline constexpr static T measure() { return 1.0; }
     };
 
-    template<typename T, int CoDim>
-    class GaussQRule< Quad9<T, CoDim> > {
+    template<typename T, int PhysicalDim>
+    class GaussQRule< Quad9<T, PhysicalDim> > {
     public:
         static bool get(const Integer order, Quadrature2<T> &q) {
             return Gauss::Quad::get(order, q);

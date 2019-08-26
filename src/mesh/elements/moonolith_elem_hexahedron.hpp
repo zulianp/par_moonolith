@@ -23,25 +23,25 @@
 //         return l1*l2*l3;
 //     }
 
-//     template<typename T, int Order_, int CoDim_ = 3>
-//     class Hexahedron : public Elem<T, 3, CoDim_> {};
+//     template<typename T, int Order_, int PhysicalDim_ = 3>
+//     class Hexahedron : public Elem<T, 3, PhysicalDim_> {};
 
 //     //Only affine case
-//     template<typename T_, int CoDim_>
-//     class Hexahedron<T_, 0, CoDim_> final : public Elem<T_, 3, CoDim_> {
+//     template<typename T_, int PhysicalDim_>
+//     class Hexahedron<T_, 0, PhysicalDim_> final : public Elem<T_, 3, PhysicalDim_> {
 //     public:
 //         static const int Order = 0;
 //         static const int Dim   = 3;
-//         static const int CoDim = CoDim_;
+//         static const int PhysicalDim = PhysicalDim_;
 //         static const int NNodes = 1;
 
 //         using T = T_;
 
 //         using Vector   = moonolith::Vector<T, Dim>;
-//         using CoVector = moonolith::Vector<T, CoDim>;
+//         using CoVector = moonolith::Vector<T, PhysicalDim>;
 
 //         using Point   = moonolith::Vector<T, Dim>;
-//         using CoPoint = moonolith::Vector<T, CoDim>;
+//         using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
 //     private:
 
@@ -89,15 +89,15 @@
 //            std::fill(std::begin(H), std::end(H), 0.0);
 //        }
 
-//         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+//         void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             (void)p;
 //             affine_approx_jacobian(J);
 //         }
 
-//         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+//         void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
 //         {
-//             Affine<Hexahedron<T, 1, CoDim>>::jacobian(points_, {0, 1, 3, 4}, J);
+//             Affine<Hexahedron<T, 1, PhysicalDim>>::jacobian(points_, {0, 1, 3, 4}, J);
 //         }
 
 //         CoPoint &node(const Integer i) override
@@ -142,7 +142,7 @@
 //         inline void make_reference()
 //         {
 //             Reference<Hexahedron>::points(nodes_);
-//             Reference<Hexahedron<T, 1, CoDim>>::points(points_);
+//             Reference<Hexahedron<T, 1, PhysicalDim>>::points(points_);
 //         }
 
 //         inline ElemType type() const override
@@ -172,8 +172,8 @@
 //         const Grad grad_;
 //     };
 
-//     template<typename T, int CoDim>
-//     class Reference<Hexahedron<T, 0, CoDim>> {
+//     template<typename T, int PhysicalDim>
+//     class Reference<Hexahedron<T, 0, PhysicalDim>> {
 //     public:
 //         static const int NNodes = 1;
         
@@ -191,16 +191,16 @@
 //         static T measure() { return 1.0; }
 //     };
 
-//     template<typename T, int CoDim>
-//     class MakePolyhedron< Hexahedron<T, 0, CoDim> > {
+//     template<typename T, int PhysicalDim>
+//     class MakePolyhedron< Hexahedron<T, 0, PhysicalDim> > {
 //     public:
-//         static void apply(const Hexahedron<T, 0, CoDim> &elem, Polyhedron<T> &poly)
+//         static void apply(const Hexahedron<T, 0, PhysicalDim> &elem, Polyhedron<T> &poly)
 //         {
 //             assert(elem.is_affine());
-//             ConvexDecomposition<T, CoDim>::make_hex(elem.points(), 0, 1, 2, 3, 4, 5, 6, 7, poly);
+//             ConvexDecomposition<T, PhysicalDim>::make_hex(elem.points(), 0, 1, 2, 3, 4, 5, 6, 7, poly);
 //         }
 
-//         static void apply(const Hexahedron<T, 0, CoDim> &elem, Storage<Polyhedron<T>> &poly)
+//         static void apply(const Hexahedron<T, 0, PhysicalDim> &elem, Storage<Polyhedron<T>> &poly)
 //         {
 //             assert(elem.is_affine());
 //             poly.resize(1);
@@ -208,9 +208,9 @@
 //         }
 
 //         template<class Any>
-//         static void apply(const Elem<T, 3, CoDim> &e, Any &poly)
+//         static void apply(const Elem<T, 3, PhysicalDim> &e, Any &poly)
 //         {
-//             auto e_ptr = dynamic_cast<const Hexahedron<T, 0, CoDim> *>(&e); assert(e_ptr);
+//             auto e_ptr = dynamic_cast<const Hexahedron<T, 0, PhysicalDim> *>(&e); assert(e_ptr);
 //             if(e_ptr) {
 //                 apply(*e_ptr, poly);
 //             }
@@ -219,21 +219,21 @@
 
 
 
-//     template<typename T_, int CoDim_>
-//     class Hexahedron<T_, 1, CoDim_> final : public Elem<T_, 3, CoDim_> {
+//     template<typename T_, int PhysicalDim_>
+//     class Hexahedron<T_, 1, PhysicalDim_> final : public Elem<T_, 3, PhysicalDim_> {
 //     public:
 //         static const int Order = 1;
 //         static const int Dim   = 3;
-//         static const int CoDim = CoDim_;
+//         static const int PhysicalDim = PhysicalDim_;
 //         static const int NNodes = 8;
 
 //         using T = T_;
 
 //         using Vector   = moonolith::Vector<T, Dim>;
-//         using CoVector = moonolith::Vector<T, CoDim>;
+//         using CoVector = moonolith::Vector<T, PhysicalDim>;
 
 //         using Point   = moonolith::Vector<T, Dim>;
-//         using CoPoint = moonolith::Vector<T, CoDim>;
+//         using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
 //     private:
 
@@ -360,7 +360,7 @@
 //            std::fill(std::begin(H), std::end(H), 0.0);
 //        }
 
-//         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+//         void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             if(is_affine()) {
 //                 affine_approx_jacobian(J);
@@ -369,7 +369,7 @@
 //             }
 //         }
 
-//         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+//         void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             Affine<Hexahedron>::jacobian(*this, {0, 1, 3, 4}, J);
 //         }
@@ -445,40 +445,40 @@
 //         const Grad grad_;
 //     };
 
-//     template<typename T, int CoDim>
-//     class MakePolyhedron< Hexahedron<T, 1, CoDim> > {
+//     template<typename T, int PhysicalDim>
+//     class MakePolyhedron< Hexahedron<T, 1, PhysicalDim> > {
 //     public:
-//         static void apply(const Hexahedron<T, 1, CoDim> &elem, Polyhedron<T> &poly)
+//         static void apply(const Hexahedron<T, 1, PhysicalDim> &elem, Polyhedron<T> &poly)
 //         {
 //             assert(elem.is_affine());
-//             ConvexDecomposition<T, CoDim>::make_hex(elem.nodes(), 0, 1, 2, 3, 4, 5, 6, 7, poly);
+//             ConvexDecomposition<T, PhysicalDim>::make_hex(elem.nodes(), 0, 1, 2, 3, 4, 5, 6, 7, poly);
 //         }
 
-//         static void apply(const Hexahedron<T, 1, CoDim> &elem, Storage<Polyhedron<T>> &poly)
+//         static void apply(const Hexahedron<T, 1, PhysicalDim> &elem, Storage<Polyhedron<T>> &poly)
 //         {
 //             if(elem.is_affine()) {
 //                 poly.resize(1);
 //                 apply(elem, poly[0]);
 //             } else {
-//                 // ConvexDecomposition<T, CoDim>::split_hex8(elem.nodes(), poly);
+//                 // ConvexDecomposition<T, PhysicalDim>::split_hex8(elem.nodes(), poly);
 //                 assert(false && "implement me");
 //             }
 //         }
 
 //         template<class Any>
-//         static void apply(const Elem<T, 3, CoDim> &e, Any &poly)
+//         static void apply(const Elem<T, 3, PhysicalDim> &e, Any &poly)
 //         {
-//             auto e_ptr = dynamic_cast<const Hexahedron<T, 1, CoDim> *>(&e); assert(e_ptr);
+//             auto e_ptr = dynamic_cast<const Hexahedron<T, 1, PhysicalDim> *>(&e); assert(e_ptr);
 //             if(e_ptr) {
 //                 apply(*e_ptr, poly);
 //             }
 //         }
 //     };
 
-//     template<typename T, int CoDim>
-//     class Reference<Hexahedron<T, 1, CoDim>> {
+//     template<typename T, int PhysicalDim>
+//     class Reference<Hexahedron<T, 1, PhysicalDim>> {
 //     public:
-//         using Point = typename Hexahedron<T, 1, CoDim>::Point;
+//         using Point = typename Hexahedron<T, 1, PhysicalDim>::Point;
 //         static const int NNodes = 8;
         
 //         template<std::size_t Size>
@@ -540,21 +540,21 @@
 
 //     /////////////////////////////////////////////////////////////////////////////////////
 
-//     template<typename T_, int CoDim_>
-//     class Hexahedron<T_, 2, CoDim_> final : public Elem<T_, 3, CoDim_> {
+//     template<typename T_, int PhysicalDim_>
+//     class Hexahedron<T_, 2, PhysicalDim_> final : public Elem<T_, 3, PhysicalDim_> {
 //     public:
 //         static const int Order = 2;
 //         static const int Dim   = 3;
-//         static const int CoDim = CoDim_;
+//         static const int PhysicalDim = PhysicalDim_;
 //         static const int NNodes = 27;
 
 //         using T = T_;
 
 //         using Vector   = moonolith::Vector<T, Dim>;
-//         using CoVector = moonolith::Vector<T, CoDim>;
+//         using CoVector = moonolith::Vector<T, PhysicalDim>;
 
 //         using Point   = moonolith::Vector<T, Dim>;
-//         using CoPoint = moonolith::Vector<T, CoDim>;
+//         using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
 //     private:
 
@@ -919,7 +919,7 @@
 //            std::fill(std::begin(H), std::end(H), 0.0);
 //        }
 
-//         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+//         void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             if(is_affine()) {
 //                 affine_approx_jacobian(J);
@@ -928,7 +928,7 @@
 //             }
 //         }
 
-//         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+//         void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             Affine<Hexahedron>::jacobian(*this, {0, 1, 3, 4}, J);
 //         }
@@ -1004,8 +1004,8 @@
 //         const Grad grad_;
 //     };
 
-//     template<typename T, int CoDim>
-//     class Reference<Hexahedron<T, 2, CoDim>> {
+//     template<typename T, int PhysicalDim>
+//     class Reference<Hexahedron<T, 2, PhysicalDim>> {
 //     public:
 //         static const int NNodes = 27;
         
@@ -1015,7 +1015,7 @@
 //             static_assert(Size >= NNodes, "size must be at least NNodes");
 //             ///////////////////////
 
-//             Reference<Hexahedron<T, 1, CoDim>>::points(nodes);
+//             Reference<Hexahedron<T, 1, PhysicalDim>>::points(nodes);
             
 //             //p8
 //             nodes[8].x = 0.5;
@@ -1129,37 +1129,37 @@
 //         static T measure() { return 1.0; }
 //     };
 
-//     template<typename T, int CoDim>
-//     class MakePolyhedron< Hexahedron<T, 2, CoDim> > {
+//     template<typename T, int PhysicalDim>
+//     class MakePolyhedron< Hexahedron<T, 2, PhysicalDim> > {
 //     public:
-//         static void apply(const Hexahedron<T, 2, CoDim> &elem, Polyhedron<T> &poly)
+//         static void apply(const Hexahedron<T, 2, PhysicalDim> &elem, Polyhedron<T> &poly)
 //         {
 //             assert(elem.is_affine());
-//             ConvexDecomposition<T, CoDim>::make_hex(elem.nodes(), 0, 1, 2, 3, 4, 5, 6, 7, poly);
+//             ConvexDecomposition<T, PhysicalDim>::make_hex(elem.nodes(), 0, 1, 2, 3, 4, 5, 6, 7, poly);
 //         }
 
-//         static void apply(const Hexahedron<T, 2, CoDim> &elem, Storage<Polyhedron<T>> &poly)
+//         static void apply(const Hexahedron<T, 2, PhysicalDim> &elem, Storage<Polyhedron<T>> &poly)
 //         {
 //             if(elem.is_affine()) {
 //                 poly.resize(1);
 //                 apply(elem, poly[0]);
 //             } else {
-//                 ConvexDecomposition<T, CoDim>::decompose_hex27(elem.nodes(), poly);
+//                 ConvexDecomposition<T, PhysicalDim>::decompose_hex27(elem.nodes(), poly);
 //             }
 //         }
 
 //         template<class Any>
-//         static void apply(const Elem<T, 3, CoDim> &e, Any &poly)
+//         static void apply(const Elem<T, 3, PhysicalDim> &e, Any &poly)
 //         {
-//             auto e_ptr = dynamic_cast<const Hexahedron<T, 2, CoDim> *>(&e); assert(e_ptr);
+//             auto e_ptr = dynamic_cast<const Hexahedron<T, 2, PhysicalDim> *>(&e); assert(e_ptr);
 //             if(e_ptr) {
 //                 apply(*e_ptr, poly);
 //             }
 //         }
 //     };
 
-//     template<typename T, int Order, int CoDim>
-//     class GaussQRule< Hexahedron<T, Order, CoDim> > {
+//     template<typename T, int Order, int PhysicalDim>
+//     class GaussQRule< Hexahedron<T, Order, PhysicalDim> > {
 //     public:
 //         static bool get(const Integer order, Quadrature3<T> &q) {
 //             return Gauss::Hex::get(order, q);

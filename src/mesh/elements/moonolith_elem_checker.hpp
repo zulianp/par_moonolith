@@ -12,11 +12,11 @@ namespace moonolith {
     class ElemChecker {
     public:
         static const int Dim    = Elem::Dim;
-        static const int CoDim  = Elem::CoDim;
+        static const int PhysicalDim  = Elem::PhysicalDim;
         static const std::size_t NNodes = Elem::NNodes;
         static const int Order  = Elem::Order;
 
-        static_assert(Dim == CoDim, "check only done for Dim == Codim");
+        static_assert(Dim == PhysicalDim, "check only done for Dim == Codim");
 
         using T       = typename Elem::T;
         using Point   = typename Elem::Point;
@@ -167,10 +167,10 @@ namespace moonolith {
                 failed = failed || !ok;
             }
 
-            std::array<T, CoDim * Dim> J;
+            std::array<T, PhysicalDim * Dim> J;
             e.jacobian(b, J);
 
-            for(int i = 0; i < CoDim; ++i) {
+            for(int i = 0; i < PhysicalDim; ++i) {
                 ok = approxeq(J[i*Dim + i], 1.0, 10*tol); assert(ok);
 
                 for(int j = 0; j < Dim; ++j) {

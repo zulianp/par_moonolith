@@ -6,24 +6,24 @@
 
 // namespace moonolith {
 
-//     template<typename T, int Order_, int CoDim_ = 1>
-//     class Segment : public Elem<T, 1, CoDim_> {};
+//     template<typename T, int Order_, int PhysicalDim_ = 1>
+//     class Segment : public Elem<T, 1, PhysicalDim_> {};
 
-//     template<typename T_, int CoDim_>
-//     class Segment<T_, 0, CoDim_> final : public Elem<T_, 1, CoDim_> {
+//     template<typename T_, int PhysicalDim_>
+//     class Segment<T_, 0, PhysicalDim_> final : public Elem<T_, 1, PhysicalDim_> {
 //     public:
 //         static const int Order = 1;
 //         static const int Dim   = 1;
-//         static const int CoDim = CoDim_;
+//         static const int PhysicalDim = PhysicalDim_;
 //         static const int NNodes = 1;
 
 //         using T = T_;
 
 //         using Vector   = moonolith::Vector<T, Dim>;
-//         using CoVector = moonolith::Vector<T, CoDim>;
+//         using CoVector = moonolith::Vector<T, PhysicalDim>;
 
 //         using Point   = moonolith::Vector<T, Dim>;
-//         using CoPoint = moonolith::Vector<T, CoDim>;
+//         using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
 //     private:
 
@@ -69,13 +69,13 @@
 //             grad_.f[i](p, g);
 //         }
 
-//         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+//         void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             (void)p;
 //             affine_approx_jacobian(J);
 //         }
 
-//         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+//         void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             Affine<Segment>::jacobian(points_, J);
 //         }
@@ -124,7 +124,7 @@
 //         void make_reference()
 //         {
 //             Reference<Segment>::points(nodes_);
-//             Reference<Segment<T, 1, CoDim>>::points(points_);
+//             Reference<Segment<T, 1, PhysicalDim>>::points(points_);
 //         }
 
 //         inline ElemType type() const override
@@ -147,8 +147,8 @@
 //     };
 
 
-//     template<typename T, int CoDim>
-//     class Reference<Segment<T, 0, CoDim>> {
+//     template<typename T, int PhysicalDim>
+//     class Reference<Segment<T, 0, PhysicalDim>> {
 //     public:
 //         static const int NNodes = 1;
         
@@ -163,14 +163,14 @@
 //         static T measure() { return 1.0; }
 //     };
 
-//     template<typename T, int CoDim>
-//     inline void make(const Segment<T, 0, CoDim> &elem, Line<T, CoDim> &poly) {
+//     template<typename T, int PhysicalDim>
+//     inline void make(const Segment<T, 0, PhysicalDim> &elem, Line<T, PhysicalDim> &poly) {
 //         poly.p0 = elem.points()[0];
 //         poly.p1 = elem.points()[1];
 //     }
 
-//     template<typename T, int CoDim>
-//     inline void make(const Segment<T, 0, CoDim> &elem, PolyLine<T, CoDim> &poly_line) {
+//     template<typename T, int PhysicalDim>
+//     inline void make(const Segment<T, 0, PhysicalDim> &elem, PolyLine<T, PhysicalDim> &poly_line) {
 //         poly_line.points.resize(2);
 //         poly_line.points[0] = elem.point(0);
 //         poly_line.points[1] = elem.point(2);
@@ -178,21 +178,21 @@
 
 //     //////////////////////////////////////////////////////////////////////////////////////////
 
-//     template<typename T_, int CoDim_>
-//     class Segment<T_, 1, CoDim_> final : public Elem<T_, 1, CoDim_> {
+//     template<typename T_, int PhysicalDim_>
+//     class Segment<T_, 1, PhysicalDim_> final : public Elem<T_, 1, PhysicalDim_> {
 //     public:
 //         static const int Order = 1;
 //         static const int Dim   = 1;
-//         static const int CoDim = CoDim_;
+//         static const int PhysicalDim = PhysicalDim_;
 //         static const int NNodes = 2;
 
 //         using T = T_;
 
 //         using Vector   = moonolith::Vector<T, Dim>;
-//         using CoVector = moonolith::Vector<T, CoDim>;
+//         using CoVector = moonolith::Vector<T, PhysicalDim>;
 
 //         using Point   = moonolith::Vector<T, Dim>;
-//         using CoPoint = moonolith::Vector<T, CoDim>;
+//         using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
 //     private:
 
@@ -246,13 +246,13 @@
 //             grad_.f[i](p, g);
 //         }
 
-//         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+//         void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             (void)p;
 //             affine_approx_jacobian(J);
 //         }
 
-//         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+//         void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             Affine<Segment>::jacobian(*this, J);
 //         }
@@ -307,8 +307,8 @@
 //     };
 
 
-//     template<typename T, int CoDim>
-//     class Reference<Segment<T, 1, CoDim>> {
+//     template<typename T, int PhysicalDim>
+//     class Reference<Segment<T, 1, PhysicalDim>> {
 //     public:
 //         static const int NNodes = 2;
         
@@ -326,8 +326,8 @@
 //         static T measure() { return 1.0; }
 //     };
 
-//     template<typename T, int CoDim>
-//     inline void make(const Segment<T, 1, CoDim> &elem, PolyLine<T, CoDim> &poly_line) {
+//     template<typename T, int PhysicalDim>
+//     inline void make(const Segment<T, 1, PhysicalDim> &elem, PolyLine<T, PhysicalDim> &poly_line) {
 //         poly_line.points.resize(2);
 //         poly_line.points[0] = elem.node(0);
 //         poly_line.points[1] = elem.node(1);
@@ -335,21 +335,21 @@
 
 //     //////////////////////////////////////////////////////////////////////////////////////////
 
-//     template<typename T_, int CoDim_>
-//     class Segment<T_, 2, CoDim_> final : public Elem<T_, 1, CoDim_> {
+//     template<typename T_, int PhysicalDim_>
+//     class Segment<T_, 2, PhysicalDim_> final : public Elem<T_, 1, PhysicalDim_> {
 //     public:
 //         static const int Order = 2;
 //         static const int Dim   = 1;
-//         static const int CoDim = CoDim_;
+//         static const int PhysicalDim = PhysicalDim_;
 //         static const int NNodes = 3;
 
 //         using T = T_;
 
 //         using Vector   = moonolith::Vector<T, Dim>;
-//         using CoVector = moonolith::Vector<T, CoDim>;
+//         using CoVector = moonolith::Vector<T, PhysicalDim>;
 
 //         using Point   = moonolith::Vector<T, Dim>;
-//         using CoPoint = moonolith::Vector<T, CoDim>;
+//         using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
 //     private:
 
@@ -437,12 +437,12 @@
 //             hessian_.f[i](p, H);
 //         }
 
-//         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+//         void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             IsoParametric<Segment>::jacobian(*this, p, J);
 //         }
 
-//         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+//         void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             Affine<Segment>::jacobian(*this, J);
 //         }
@@ -516,8 +516,8 @@
 //         const Hessian hessian_;
 //     };
 
-//     template<typename T, int CoDim>
-//     class Reference<Segment<T, 2, CoDim>> {
+//     template<typename T, int PhysicalDim>
+//     class Reference<Segment<T, 2, PhysicalDim>> {
 //     public:
 //         static const int NNodes = 3;
         
@@ -538,29 +538,29 @@
 //         static T measure() { return 1.0; }
 //     };
 
-//     template<typename T, int CoDim>
-//     inline void make(const Segment<T, 2, CoDim> &elem, PolyLine<T, CoDim> &poly_line) {
+//     template<typename T, int PhysicalDim>
+//     inline void make(const Segment<T, 2, PhysicalDim> &elem, PolyLine<T, PhysicalDim> &poly_line) {
 //         poly_line.points.resize(3);
 //         poly_line.points[0] = elem.node(0);
 //         poly_line.points[1] = elem.node(2);
 //         poly_line.points[2] = elem.node(1);
 //     }
 
-//     template<typename T, int CoDim>
-//     inline void make(const Elem<T, 1, CoDim> &elem, PolyLine<T, CoDim> &poly_line) {
-//         auto p0 = dynamic_cast<const Segment<T, 0, CoDim> *>(&elem);
+//     template<typename T, int PhysicalDim>
+//     inline void make(const Elem<T, 1, PhysicalDim> &elem, PolyLine<T, PhysicalDim> &poly_line) {
+//         auto p0 = dynamic_cast<const Segment<T, 0, PhysicalDim> *>(&elem);
 //         if(p0) {
 //             make(*p0, poly_line);
 //             return;
 //         }
 
-//         auto p1 = dynamic_cast<const Segment<T, 1, CoDim> *>(&elem);
+//         auto p1 = dynamic_cast<const Segment<T, 1, PhysicalDim> *>(&elem);
 //         if(p1) {
 //             make(*p1, poly_line);
 //             return;
 //         }
 
-//         auto p2 = dynamic_cast<const Segment<T, 2, CoDim> *>(&elem);
+//         auto p2 = dynamic_cast<const Segment<T, 2, PhysicalDim> *>(&elem);
 //         if(p2) {
 //             make(*p2, poly_line);
 //             return;
@@ -569,8 +569,8 @@
 //         assert(false);
 //     }   
 
-//     template<typename T, int Order, int CoDim>
-//     class GaussQRule< Segment<T, Order, CoDim> > {
+//     template<typename T, int Order, int PhysicalDim>
+//     class GaussQRule< Segment<T, Order, PhysicalDim> > {
 //     public:
 //         static bool get(const Integer order, Quadrature1<T> &q) {
 //             return Gauss::get(order, q);

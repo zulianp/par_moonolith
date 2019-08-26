@@ -30,13 +30,13 @@
 namespace moonolith {
 
     template<class Elem>
-    class ElemShape final : public Shape<typename Elem::T, Elem::Dim, Elem::CoDim> {
+    class ElemShape final : public Shape<typename Elem::T, Elem::Dim, Elem::PhysicalDim> {
     public:
         static const int Dim = Elem::Dim;
-        static const int CoDim = Elem::CoDim;
+        static const int PhysicalDim = Elem::PhysicalDim;
         using T = typename Elem::T;
 
-        using super = Shape<T, Dim, CoDim>;
+        using super = Shape<T, Dim, PhysicalDim>;
         
         using Point   = typename super::Point;
         using CoPoint = typename super::CoPoint;
@@ -44,9 +44,9 @@ namespace moonolith {
         using Vector   = typename super::Vector;
         using CoVector = typename super::CoVector;
 
-        using Jacobian = std::array<T, CoDim*Dim>;
-        using SolutionVector = moonolith::Vector<T, CoDim>;
-        using SolutionMatrix = std::array<T, CoDim * CoDim>;
+        using Jacobian = std::array<T, PhysicalDim*Dim>;
+        using SolutionVector = moonolith::Vector<T, PhysicalDim>;
+        using SolutionMatrix = std::array<T, PhysicalDim * PhysicalDim>;
 
         ~ElemShape() {}
 
@@ -68,7 +68,7 @@ namespace moonolith {
         }
 
         bool intersect(
-            const Ray<T, CoDim> &ray,
+            const Ray<T, PhysicalDim> &ray,
             T &t) override
         {
             Point x_param;
@@ -76,7 +76,7 @@ namespace moonolith {
         }
 
         bool intersect(
-            const Ray<T, CoDim> &ray,
+            const Ray<T, PhysicalDim> &ray,
             T &t,
             Point &x_param) override
         {
@@ -109,13 +109,13 @@ namespace moonolith {
 
         //g is the difference between the intersection and the point on the surface
         void assemble_gradient(
-            const Ray<T, CoDim> &ray,
+            const Ray<T, PhysicalDim> &ray,
             const CoVector &g, 
             const Jacobian &J,
             SolutionVector &b
             )
         {
-            mat_T_vec_mul<T, CoDim, Dim>(J, g, Jtg);
+            mat_T_vec_mul<T, PhysicalDim, Dim>(J, g, Jtg);
 
             for(int i = 0; i < Dim; ++i) {
                 b[i] = Jtg[i];
@@ -125,22 +125,22 @@ namespace moonolith {
         }
 
         void assemble_hessian(
-            const Ray<T, CoDim> &ray,
+            const Ray<T, PhysicalDim> &ray,
             const Jacobian &J,
             const CoVector &g,
             const T nTn,
             const Point &x_param,
             SolutionMatrix &A)
         {
-            A[Dim * CoDim + Dim] = nTn;
+            A[Dim * PhysicalDim + Dim] = nTn;
 
-            mat_T_mat_mul<T, Dim, CoDim>(J, JtJ);
+            mat_T_mat_mul<T, Dim, PhysicalDim>(J, JtJ);
             mat_T_vec_mul(J, ray.dir, Jtndir);
 
             Jtndir *= -1.0;
             for(int i = 0; i < Dim; ++i) {
-                A[i * CoDim + Dim] = Jtndir[i];
-                A[Dim * CoDim + i] = Jtndir[i];
+                A[i * PhysicalDim + Dim] = Jtndir[i];
+                A[Dim * PhysicalDim + i] = Jtndir[i];
             }
 
             for(int i = 0; i < Elem::NNodes; ++i) {
@@ -156,7 +156,7 @@ namespace moonolith {
 
             for(int i = 0; i < Dim; ++i) {
                 const auto offset_i_dim   = i * Dim;
-                const auto offset_i_codim = i * CoDim;
+                const auto offset_i_codim = i * PhysicalDim;
 
                 for(int j = 0; j < Dim; ++j) {
                     const auto offset_ij = offset_i_dim + j;
@@ -166,7 +166,7 @@ namespace moonolith {
         }
 
         bool intersect_gradient_descent(
-            const Ray<T, CoDim> &ray,
+            const Ray<T, PhysicalDim> &ray,
             T &t,
             Point &x_param)
         {
@@ -213,7 +213,7 @@ namespace moonolith {
         }   
 
         void set_initial_guess(
-            const Ray<T, CoDim> &ray,
+            const Ray<T, PhysicalDim> &ray,
             T &t,
             Point &x_param)
         {
@@ -249,19 +249,19 @@ namespace moonolith {
         }
     };
 
-    template<typename T, int CoDim>
-    class MakeShape< Elem<T, 1, CoDim> > {
+    template<typename T, int PhysicalDim>
+    class MakeShape< Elem<T, 1, PhysicalDim> > {
     public:
-        inline static std::unique_ptr<Shape<T, 1, CoDim>> apply(Elem<T, 1, CoDim> &elem)
+        inline static std::unique_ptr<Shape<T, 1, PhysicalDim>> apply(Elem<T, 1, PhysicalDim> &elem)
         {
             switch(elem.type()) {
                 case EDGE2: {
-                    auto e_ptr = dynamic_cast< Edge2<T, CoDim> *>(&elem); assert(e_ptr);
-                    return moonolith::make_unique< ElemShape<Edge2<T, CoDim>> >(*e_ptr);
+                    auto e_ptr = dynamic_cast< Edge2<T, PhysicalDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Edge2<T, PhysicalDim>> >(*e_ptr);
                 }
                 case EDGE3: {
-                    auto e_ptr = dynamic_cast< Edge3<T, CoDim> *>(&elem); assert(e_ptr);
-                    return moonolith::make_unique< ElemShape<Edge3<T, CoDim>> >(*e_ptr);
+                    auto e_ptr = dynamic_cast< Edge3<T, PhysicalDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Edge3<T, PhysicalDim>> >(*e_ptr);
                 }
                 default: {
                     assert(false && "implement me");
@@ -271,27 +271,27 @@ namespace moonolith {
         }
     };
 
-    template<typename T, int CoDim>
-    class MakeShape< Elem<T, 2, CoDim> > {
+    template<typename T, int PhysicalDim>
+    class MakeShape< Elem<T, 2, PhysicalDim> > {
     public:
-        inline static std::unique_ptr< Shape<T, 2, CoDim> > apply(Elem<T, 2, CoDim> &elem)
+        inline static std::unique_ptr< Shape<T, 2, PhysicalDim> > apply(Elem<T, 2, PhysicalDim> &elem)
         {
             switch(elem.type()) {
                 case TRI3: {
-                    auto e_ptr = dynamic_cast< Tri3<T, CoDim> *>(&elem); assert(e_ptr);
-                    return moonolith::make_unique< ElemShape<Tri3<T, CoDim>> >(*e_ptr);
+                    auto e_ptr = dynamic_cast< Tri3<T, PhysicalDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Tri3<T, PhysicalDim>> >(*e_ptr);
                 }
                 case TRI6: {
-                    auto e_ptr = dynamic_cast< Tri6<T, CoDim> *>(&elem); assert(e_ptr);
-                    return moonolith::make_unique< ElemShape<Tri6<T, CoDim>> >(*e_ptr);
+                    auto e_ptr = dynamic_cast< Tri6<T, PhysicalDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Tri6<T, PhysicalDim>> >(*e_ptr);
                 }
                 case QUAD4: {
-                    auto e_ptr = dynamic_cast< Quad4<T, CoDim> *>(&elem); assert(e_ptr);
-                    return moonolith::make_unique< ElemShape<Quad4<T, CoDim>> >(*e_ptr);
+                    auto e_ptr = dynamic_cast< Quad4<T, PhysicalDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Quad4<T, PhysicalDim>> >(*e_ptr);
                 }
                 case QUAD8: {
-                    auto e_ptr = dynamic_cast< Quad8<T, CoDim> *>(&elem); assert(e_ptr);
-                    return moonolith::make_unique< ElemShape<Quad8<T, CoDim>> >(*e_ptr);
+                    auto e_ptr = dynamic_cast< Quad8<T, PhysicalDim> *>(&elem); assert(e_ptr);
+                    return moonolith::make_unique< ElemShape<Quad8<T, PhysicalDim>> >(*e_ptr);
                 }
                 default: {
                     assert(false && "implement me");
@@ -308,24 +308,24 @@ namespace moonolith {
     }
 
     template<class Elem>
-    class OwnedElemShape final : public Shape<typename Elem::T, Elem::Dim, Elem::CoDim> {
+    class OwnedElemShape final : public Shape<typename Elem::T, Elem::Dim, Elem::PhysicalDim> {
     public:
         static const int Dim = Elem::Dim;
-        static const int CoDim = Elem::CoDim;
+        static const int PhysicalDim = Elem::PhysicalDim;
         using T = typename Elem::T;      
-        using super = Shape<T, Dim, CoDim>;
+        using super = Shape<T, Dim, PhysicalDim>;
         using Point   = typename super::Point;
         using CoPoint = typename super::CoPoint;
 
         bool intersect(
-            const Ray<T, CoDim> &ray,
+            const Ray<T, PhysicalDim> &ray,
             T &t) override
         {
            return shape_.intersect(ray, t);
         }
 
         bool intersect(
-            const Ray<T, CoDim> &ray,
+            const Ray<T, PhysicalDim> &ray,
             T &t,
             Point &x_param) override
         {

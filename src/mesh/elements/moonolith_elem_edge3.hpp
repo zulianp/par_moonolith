@@ -5,21 +5,21 @@
 
 namespace moonolith {
 
-    template<typename T_, int CoDim_ = 1>
-    class Edge3 final : public Edge<T_, 2, CoDim_> {
+    template<typename T_, int PhysicalDim_ = 1>
+    class Edge3 final : public Edge<T_, 2, PhysicalDim_> {
     public:
         static const int Order = 2;
         static const int Dim   = 1;
-        static const int CoDim = CoDim_;
+        static const int PhysicalDim = PhysicalDim_;
         static const int NNodes = 3;
 
         using T = T_;
 
         using Vector   = moonolith::Vector<T, Dim>;
-        using CoVector = moonolith::Vector<T, CoDim>;
+        using CoVector = moonolith::Vector<T, PhysicalDim>;
 
         using Point   = moonolith::Vector<T, Dim>;
-        using CoPoint = moonolith::Vector<T, CoDim>;
+        using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
     private:
 
@@ -106,12 +106,12 @@ namespace moonolith {
             hessian_.f[i](p, H);
         }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+        void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
         {
             IsoParametric<Edge3>::jacobian(*this, p, J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+        void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
         {
             Affine<Edge3>::jacobian(*this, J);
         }
@@ -177,13 +177,13 @@ namespace moonolith {
 
         inline T reference_measure() const override { return 1.0; }
 
-        inline void make(Line<T, CoDim_> &line) const override
+        inline void make(Line<T, PhysicalDim_> &line) const override
         {
             line.p0 = node(0);
             line.p1 = node(1);
         }
 
-        inline void make(PolyLine<T, CoDim_> &poly_line) const override
+        inline void make(PolyLine<T, PhysicalDim_> &poly_line) const override
         {
             poly_line.points.resize(3);
             poly_line.points[0] = node(0);
@@ -199,8 +199,8 @@ namespace moonolith {
         const Hessian hessian_;
     };
 
-    template<typename T, int CoDim>
-    class Reference<Edge3<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class Reference<Edge3<T, PhysicalDim>> {
     public:
         static const int NNodes = 3;
         
@@ -221,8 +221,8 @@ namespace moonolith {
         static T measure() { return 1.0; }
     };
 
-    template<typename T, int CoDim>
-    class GaussQRule< Edge3<T, CoDim> > {
+    template<typename T, int PhysicalDim>
+    class GaussQRule< Edge3<T, PhysicalDim> > {
     public:
         static bool get(const Integer order, Quadrature1<T> &q) {
             return Gauss::get(order, q);

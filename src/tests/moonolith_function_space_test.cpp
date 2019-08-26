@@ -1,5 +1,6 @@
 #include "moonolith_function_space_test.hpp"
 #include "moonolith_par_l2_transfer.hpp"
+#include "moonolith_par_volume_surface_l2_transfer.hpp"
 
 namespace moonolith {
     void run_function_space_test()
@@ -80,9 +81,8 @@ namespace moonolith {
         master_mesh->finalize();
         slave_mesh->finalize();
 
-        ParL2Transfer<double, 2, 2, 1> transfer(comm);
-
+        // ParL2Transfer<double, 2, 2, 1> transfer(comm);
+        ParVolumeSurfaceL2Transfer<double, 2> transfer(comm);
         transfer.assemble(master, slave);
-
     }
 }

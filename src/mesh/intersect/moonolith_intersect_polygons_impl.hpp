@@ -6,6 +6,7 @@
 #include "moonolith_make_unique.hpp"
 #include "moonolith_householder.hpp"
 #include "moonolith_geo_algebra.hpp"
+#include "moonolith_intersect_polyline_with_convex_polygon.hpp"
 
 #include "clipper/clipper.hpp"
 
@@ -556,6 +557,149 @@ namespace moonolith {
             trafo.apply(v, result[i]);
         }
 
+        return true;
+    }
+
+
+    template<typename T>
+    bool IntersectConvexPolygons<T, 3>::apply(
+        const Polygon &poly1,
+        const Polygon &poly2,
+        Line<T, 3> &result,
+        const T &tol)
+    {   
+        const auto &p0 = poly1[0];
+        const auto &p1 = poly1[1];
+        const auto &p2 = poly1[2];
+        
+        u = p1 - p0;
+        v = p2 - p0;
+        n = cross(u, v);
+        n /= length(n);
+        
+        const auto &q0 = poly2[0];
+        const auto &q1 = poly2[1];
+        const auto &q2 = poly2[2];
+
+        Vector qu = q1 - q0;
+        Vector qv = q2 - q0;
+        Vector qn = cross(qu, qv);
+        qn /= length(qn);
+
+        auto cos_angle = dot(n, qn);
+
+        if(approxeq(abs(cos_angle), 1.0, 1e-14)) {
+            //coplanar skip
+            return false;
+        }
+
+        n += p0;
+
+        if(!make(
+            p0,
+            p1,
+            p2,
+            n,
+            trafo)) {
+            assert(false);
+            std::cerr << "[Error] bad element" << std::endl;
+            return false;
+        }
+
+        // Vector qn_ref;
+        // trafo.apply_inverse_to_direction(qn, qn_ref);
+
+        Polygon trafo_poly_2;
+
+        // trafo.apply_inverse(poly1.points, trafo_poly_1.points);
+        trafo.apply_inverse(poly2.points, trafo_poly_2.points);
+
+        Plane<T, 3> plane;
+        plane.p.zero();
+        plane.n = {0.0, 0.0, 1.0};
+
+        Ray<T, 3> ray;
+
+        const auto n2 = poly2.size();
+
+        Storage<Point> isects;
+        for(std::size_t i = 0; i < n2; ++i) {
+            const auto ip1 = (i + 1 == n2)? 0 : i + 1;
+
+            ray.o   = trafo_poly_2[i];
+            ray.dir = trafo_poly_2[ip1] - ray.o;
+
+            auto len_dir = length(ray.dir);
+            ray.dir /= len_dir;
+
+            T t = 0.0;
+            if(!plane.intersect(ray, t)) {
+                continue;
+            }
+
+            if(t > len_dir || t < 0) {
+                continue;
+            }
+
+            qu = ray.o + t * ray.dir;
+
+            if(!approxeq(qu.z, 0.0, tol)) {
+                assert(false);
+            }
+
+            isects.push_back(qu);
+
+            if(approxeq(t, len_dir, 100*tol)) {
+                //skip next ray
+                i += 1;
+            }
+        }
+
+        rdp.apply(isects, 100*tol);
+
+        const auto n_isect = isects.size();
+
+        if(n_isect < 2) {
+            return false;
+        }
+
+        if(n_isect > 2) {
+            assert(false && "handle me");
+        }
+
+        Line<T, 2> line2, result2;
+        line2.p0.x = isects[0].x;
+        line2.p0.y = isects[0].y;
+
+        line2.p1.x = isects[1].x;
+        line2.p1.y = isects[1].y;
+
+        //if intersection with x-y plane
+        const auto n_points_1 = poly1.size();
+
+        ref_poly_1.resize(n_points_1);
+
+        for(std::size_t i = 0; i < n_points_1; ++i) {
+            trafo.apply_inverse(poly1[i], v);
+            ref_poly_1[i].x = v.x;
+            ref_poly_1[i].y = v.y;
+        }
+
+        IntersectPolylineWithConvexPolygon2<T> isect_line_with_polygon;
+        if(!isect_line_with_polygon.apply(line2, ref_poly_1, result2, tol)) {
+            return false;
+        }
+
+        qu.x = result2.p0.x;
+        qu.y = result2.p0.y;
+        qu.z = 0.0;
+
+        qv.x = result2.p1.x;
+        qv.y = result2.p1.y;
+        qv.z = 0.0;
+
+        trafo.apply(qu, result.p0);
+        trafo.apply(qv, result.p1);
         return true;
     }
   

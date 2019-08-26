@@ -11,13 +11,13 @@
 
 namespace moonolith {
 
-    template<typename T, int Dim_, int CoDim_>
+    template<typename T, int Dim_, int PhysicalDim_>
     class FEInterface {
     public:
         static const int Dim = Dim_;
-        static const int CoDim = CoDim_;
+        static const int PhysicalDim = PhysicalDim_;
 
-        using Jacobian = moonolith::Matrix<T, CoDim, Dim>;
+        using Jacobian = moonolith::Matrix<T, PhysicalDim, Dim>;
 
         virtual ~FEInterface() {}
 
@@ -37,10 +37,10 @@ namespace moonolith {
     };
 
     template<class Elem>
-    class FE final : public FEInterface<typename Elem::T, Elem::Dim, Elem::CoDim> {
+    class FE final : public FEInterface<typename Elem::T, Elem::Dim, Elem::PhysicalDim> {
     public:
        static const int Dim    = Elem::Dim;
-       static const int CoDim  = Elem::CoDim;
+       static const int PhysicalDim  = Elem::PhysicalDim;
        static const int NNodes = Elem::NNodes;
 
        using T        = typename Elem::T;
@@ -50,7 +50,7 @@ namespace moonolith {
        using CoPoint  = typename Elem::CoPoint;
        using CoVector = typename Elem::CoVector;
 
-       using Jacobian = moonolith::Matrix<T, CoDim, Dim>;
+       using Jacobian = moonolith::Matrix<T, PhysicalDim, Dim>;
 
        template<typename E>
        using Array = typename StorageTraits<E, NNodes>::Type;

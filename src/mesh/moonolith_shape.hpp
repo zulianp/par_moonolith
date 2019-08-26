@@ -5,19 +5,19 @@
 
 namespace moonolith {
 
-	template<typename T, int Dim, int CoDim = Dim>
+	template<typename T, int Dim, int PhysicalDim = Dim>
 	class Shape {
 	public:
-        using CoPoint = moonolith::Vector<T, CoDim>;
+        using CoPoint = moonolith::Vector<T, PhysicalDim>;
         using Point   = moonolith::Vector<T, Dim>;
 
-        using CoVector = moonolith::Vector<T, CoDim>;
+        using CoVector = moonolith::Vector<T, PhysicalDim>;
         using Vector   = moonolith::Vector<T, Dim>;
 
 		virtual ~Shape() {}
 
 		virtual bool intersect(
-			const Ray<T, CoDim> &ray,
+			const Ray<T, PhysicalDim> &ray,
 			T &t) 
         {
             Point x_param;
@@ -25,7 +25,7 @@ namespace moonolith {
         }
 
         virtual bool intersect(
-            const Ray<T, CoDim> &ray,
+            const Ray<T, PhysicalDim> &ray,
             T &t,
             Point &x_param) = 0;
 	};

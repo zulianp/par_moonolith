@@ -5,21 +5,21 @@
 
 namespace moonolith {
 
-    template<typename T_, int CoDim_ = 2>
-    class Quad4 final : public Quad<T_, 1, CoDim_> {
+    template<typename T_, int PhysicalDim_ = 2>
+    class Quad4 final : public Quad<T_, 1, PhysicalDim_> {
     public:
         static const int Order = 1;
         static const int Dim   = 2;
-        static const int CoDim = CoDim_;
+        static const int PhysicalDim = PhysicalDim_;
         static const int NNodes = 4;
 
         using T = T_;
 
         using Vector   = moonolith::Vector<T, Dim>;
-        using CoVector = moonolith::Vector<T, CoDim>;
+        using CoVector = moonolith::Vector<T, PhysicalDim>;
 
         using Point   = moonolith::Vector<T, Dim>;
-        using CoPoint = moonolith::Vector<T, CoDim>;
+        using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
     private:
 
@@ -146,7 +146,7 @@ namespace moonolith {
         }
 
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+        void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
         {
             if(is_affine()) {
                 affine_approx_jacobian(J);
@@ -156,11 +156,11 @@ namespace moonolith {
             IsoParametric<Quad4>::jacobian(*this, p, J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+        void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
         {
            const auto &p0 = node(0);
 
-           for(int i = 0; i < CoDim; ++i) {
+           for(int i = 0; i < PhysicalDim; ++i) {
                const int i_offset = i * Dim;
                 J[i_offset]     = node(1)[i] - p0[i];
                 J[i_offset + 1] = node(3)[i] - p0[i];
@@ -224,7 +224,7 @@ namespace moonolith {
 
         inline T reference_measure() const override { return 1.0; }
 
-        inline void make(Polygon<T, CoDim> &poly) const override
+        inline void make(Polygon<T, PhysicalDim> &poly) const override
         {
             poly.resize(4);
 
@@ -232,6 +232,8 @@ namespace moonolith {
                 poly[i] = node(i);
             }  
         }
+
+        inline std::array<CoPoint, 4> &nodes() { return nodes_; }
 
     private:
         std::array<CoPoint, 4> nodes_;
@@ -242,10 +244,10 @@ namespace moonolith {
     };
 
 
-    template<typename T, int CoDim>
-    class Reference<Quad4<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class Reference<Quad4<T, PhysicalDim>> {
     public:
-        // using Point = typename Quad4<T, 1, CoDim>::Point;
+        // using Point = typename Quad4<T, 1, PhysicalDim>::Point;
         static const int NNodes = 4;
         
         template<class Point, std::size_t Size>
@@ -272,8 +274,8 @@ namespace moonolith {
         inline static T measure() { return 1.0; }
     };
 
-    template<typename T, int CoDim>
-    class GaussQRule< Quad4<T, CoDim> > {
+    template<typename T, int PhysicalDim>
+    class GaussQRule< Quad4<T, PhysicalDim> > {
     public:
         static bool get(const Integer order, Quadrature2<T> &q) {
             return Gauss::Quad::get(order, q);

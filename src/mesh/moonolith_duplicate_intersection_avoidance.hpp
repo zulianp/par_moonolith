@@ -15,8 +15,8 @@ namespace moonolith {
 
 	template<typename T,
 			 Integer Dim,
-	         class VolumeElement,
-			 class SurfaceElement,
+	         class VolumePoly,
+			 class SurfacePoly,
 			 class Algorithm>
 	class DuplicateIntersectionAvoidanceAux {
 	public:
@@ -122,12 +122,31 @@ namespace moonolith {
 			return true;
 		}
 
-		//set these from outside then call apply
-		Storage<VolumeElement> master_poly;
-		SurfaceElement slave_poly;
+		bool is_slave_covered() const
+		{
+			auto slave_measure = measure(slave_poly);
+			T master_overall_measure = 0.0;
 
+			const std::size_t n = measures.size();
+			for(std::size_t i = 0; i < n; ++i) {
+				if(intersected[i]) {
+					master_overall_measure += measures[i];
+				}
+			}
+
+			assert( approxeq(slave_measure, master_overall_measure, 1e-8) );
+			return approxeq(slave_measure, master_overall_measure, 1e-8);
+		}
+
+		//INPUT
+		//set these from outside then call apply
+		Storage<VolumePoly> master_poly;
+		SurfacePoly slave_poly;
+
+
+		//OUTPUT
 		//results will be stored here
-		Storage<SurfaceElement> isect;
+		Storage<SurfacePoly> isect;
 		Storage<bool>  intersected;
 		Storage<T> measures;
 
@@ -149,6 +168,16 @@ namespace moonolith {
 	class DuplicateIntersectionAvoidance<Polyhedron<T>, Polygon<T, 3>> 
 	: public DuplicateIntersectionAvoidanceAux<T, 3, Polyhedron<T>, Polygon<T, 3>, IntersectPolygonWithHPolyhedron<T> > {};
 
+
+	template<typename T, Integer Dim>
+	class DuplicateIntersectionAvoidanceFromDim {};
+
+	template<typename T>
+	class DuplicateIntersectionAvoidanceFromDim<T, 2> : public DuplicateIntersectionAvoidance< Polygon<T, 2>, Line<T, 2> > {};
+
+
+	template<typename T>
+	class DuplicateIntersectionAvoidanceFromDim<T, 3> : public DuplicateIntersectionAvoidance< Polyhedron<T>, Polygon<T, 3> > {};
 }
 
 #endif //MOONOLITH_DUPLICATE_INTERSECTION_AVOIDANCE_HPP

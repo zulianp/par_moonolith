@@ -11,23 +11,23 @@ namespace moonolith {
 
 
     //Only affine case
-    template<typename T_, int CoDim_ = 3>
-    class Hex1 final : public Hex<T_, 0, CoDim_> {
+    template<typename T_, int PhysicalDim_ = 3>
+    class Hex1 final : public Hex<T_, 0, PhysicalDim_> {
     public:
         static const int Order = 0;
         static const int Dim   = 3;
-        static const int CoDim = CoDim_;
+        static const int PhysicalDim = PhysicalDim_;
         static const int NNodes = 1;
 
         using T = T_;
 
         using Vector   = moonolith::Vector<T, Dim>;
-        using CoVector = moonolith::Vector<T, CoDim>;
+        using CoVector = moonolith::Vector<T, PhysicalDim>;
 
         using Point   = moonolith::Vector<T, Dim>;
-        using CoPoint = moonolith::Vector<T, CoDim>;
+        using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
-        using Super = moonolith::Hex<T_, 0, CoDim_>;
+        using Super = moonolith::Hex<T_, 0, PhysicalDim_>;
         using Super::make;
 
     private:
@@ -76,15 +76,15 @@ namespace moonolith {
            std::fill(std::begin(H), std::end(H), 0.0);
        }
 
-        void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+        void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
         {
             (void)p;
             affine_approx_jacobian(J);
         }
 
-        void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+        void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
         {
-            Affine<Hex8<T, CoDim>>::jacobian(points_, {0, 1, 3, 4}, J);
+            Affine<Hex8<T, PhysicalDim>>::jacobian(points_, {0, 1, 3, 4}, J);
         }
 
         CoPoint &node(const Integer i) override
@@ -129,7 +129,7 @@ namespace moonolith {
         inline void make_reference()
         {
             Reference<Hex1>::points(nodes_);
-            Reference<Hex8<T, CoDim>>::points(points_);
+            Reference<Hex8<T, PhysicalDim>>::points(points_);
         }
 
         inline ElemType type() const override
@@ -154,7 +154,7 @@ namespace moonolith {
         inline void make(Polyhedron<T> &poly) const override
         {
             assert(is_affine());
-            ConvexDecomposition<T, CoDim>::make_hex(points(), 0, 1, 2, 3, 4, 5, 6, 7, poly);
+            ConvexDecomposition<T, PhysicalDim>::make_hex(points(), 0, 1, 2, 3, 4, 5, 6, 7, poly);
         }
 
     private:
@@ -165,8 +165,8 @@ namespace moonolith {
         const Grad grad_;
     };
 
-    template<typename T, int CoDim>
-    class Reference<Hex1<T, CoDim>> {
+    template<typename T, int PhysicalDim>
+    class Reference<Hex1<T, PhysicalDim>> {
     public:
         static const int NNodes = 1;
         
@@ -184,8 +184,8 @@ namespace moonolith {
         static T measure() { return 1.0; }
     };
 
-    template<typename T, int CoDim>
-    class GaussQRule< Hex1<T, CoDim> > {
+    template<typename T, int PhysicalDim>
+    class GaussQRule< Hex1<T, PhysicalDim> > {
     public:
          static bool get(const Integer order, Quadrature3<T> &q) {
             return Gauss::Hex::get(order, q);

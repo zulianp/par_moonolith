@@ -64,7 +64,7 @@ namespace moonolith {
     public:
         using T                = typename SlaveElem::T;
         static const int Dim   = SlaveElem::Dim;
-        // static const int CoDim = SlaveElem::CoDim;
+        // static const int PhysicalDim = SlaveElem::PhysicalDim;
 
         using QuadratureT    = moonolith::Quadrature<T, Dim>;
         using ContactMortarT = moonolith::ContactMortar<MasterElem, SlaveElem>;
@@ -182,20 +182,20 @@ namespace moonolith {
         std::shared_ptr<IsGlue> is_glue_;
     };
 
-    template<typename T, Integer CoDim>
+    template<typename T, Integer PhysicalDim>
     class ParContact {
     public:
-        using MeshT  = moonolith::Mesh<T, CoDim>;
+        using MeshT  = moonolith::Mesh<T, PhysicalDim>;
         using SpaceT = moonolith::FunctionSpace<MeshT>;
 
-        using SpaceAlgorithmT       = moonolith::OneMasterOneSlaveAlgorithm<CoDim, SpaceT>;
-        using SingleSpaceAlgorithmT = moonolith::SingleCollectionOneMasterOneSlaveAlgorithm<CoDim, SpaceT>;
+        using SpaceAlgorithmT       = moonolith::OneMasterOneSlaveAlgorithm<PhysicalDim, SpaceT>;
+        using SingleSpaceAlgorithmT = moonolith::SingleCollectionOneMasterOneSlaveAlgorithm<PhysicalDim, SpaceT>;
 
         using ElemAdapter        = typename SpaceAlgorithmT::Adapter;
         using SingleElemAdapter  = typename SingleSpaceAlgorithmT::Adapter;
 
-        using MasterElem        = moonolith::Elem<T, CoDim-1, CoDim>;
-        using SlaveElem         = moonolith::Elem<T, CoDim-1,  CoDim>;
+        using MasterElem        = moonolith::Elem<T, PhysicalDim-1, PhysicalDim>;
+        using SlaveElem         = moonolith::Elem<T, PhysicalDim-1,  PhysicalDim>;
     
         ParContact(Communicator &comm, const bool invert_plane_dir) : comm(comm), buffers(comm), local_assembler(buffers, invert_plane_dir) {}
 
@@ -214,7 +214,7 @@ namespace moonolith {
             buffers.B.finalize(n_local_dofs, n_local_dofs);
             buffers.gap.finalize(n_local_dofs);
             buffers.is_glue.finalize(n_local_dofs);
-            buffers.normal.finalize(n_local_dofs * CoDim);
+            buffers.normal.finalize(n_local_dofs * PhysicalDim);
 
             remover.remove_incomplete(buffers.B.get());
             remover.remove_incomplete(buffers.D.get());
@@ -222,7 +222,7 @@ namespace moonolith {
             remover.remove_incomplete(buffers.Q_inv.get());
             remover.remove_incomplete(buffers.gap.get());
             remover.remove_incomplete(buffers.is_glue.get());
-            remover.remove_incomplete_tensor_product(CoDim, buffers.normal.get());
+            remover.remove_incomplete_tensor_product(PhysicalDim, buffers.normal.get());
 
             remover.mark_complete(space, buffers.is_contact);
         }

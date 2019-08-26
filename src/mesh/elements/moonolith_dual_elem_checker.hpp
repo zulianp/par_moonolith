@@ -18,11 +18,11 @@ namespace moonolith {
     class DualElemChecker {
     public:
         static const int Dim    = Elem::Dim;
-        static const int CoDim  = Elem::CoDim;
+        static const int PhysicalDim  = Elem::PhysicalDim;
         static const std::size_t NNodes = Elem::NNodes;
         static const int Order  = Elem::Order;
 
-        static_assert(Dim == CoDim, "check only done for Dim == Codim");
+        static_assert(Dim == PhysicalDim, "check only done for Dim == Codim");
 
         using T       = typename Elem::T;
         using Point   = typename Elem::Point;

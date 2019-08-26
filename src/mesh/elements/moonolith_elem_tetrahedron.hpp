@@ -7,25 +7,25 @@
 
 // namespace moonolith {
 
-//     template<typename T, int Order_, int CoDim_ = 3>
-//     class Tetrahedron : public Elem<T, 3, CoDim_> {};
+//     template<typename T, int Order_, int PhysicalDim_ = 3>
+//     class Tetrahedron : public Elem<T, 3, PhysicalDim_> {};
 
 
-//     template<typename T_, int CoDim_>
-//     class Tetrahedron<T_, 0, CoDim_> final : public Elem<T_, 3, CoDim_> {
+//     template<typename T_, int PhysicalDim_>
+//     class Tetrahedron<T_, 0, PhysicalDim_> final : public Elem<T_, 3, PhysicalDim_> {
 //     public:
 //         static const int Order = 0;
 //         static const int Dim   = 3;
-//         static const int CoDim = CoDim_;
+//         static const int PhysicalDim = PhysicalDim_;
 //         static const int NNodes = 1;
 
 //         using T = T_;
 
 //         using Vector   = moonolith::Vector<T, Dim>;
-//         using CoVector = moonolith::Vector<T, CoDim>;
+//         using CoVector = moonolith::Vector<T, PhysicalDim>;
 
 //         using Point   = moonolith::Vector<T, Dim>;
-//         using CoPoint = moonolith::Vector<T, CoDim>;
+//         using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
 //     private:
 
@@ -73,13 +73,13 @@
 //            std::fill(std::begin(H), std::end(H), 0.0);
 //        }
 
-//         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+//         void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             (void)p;
 //             affine_approx_jacobian(J);
 //         }
 
-//         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+//         void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             Affine<Tetrahedron>::jacobian(points_, J);
 //         }
@@ -123,7 +123,7 @@
 
 //         inline void make_reference()
 //         {
-//             Reference<Tetrahedron<T, 1, CoDim>>::points(points_);
+//             Reference<Tetrahedron<T, 1, PhysicalDim>>::points(points_);
 //             Reference<Tetrahedron>::points(nodes_);
 //         }
 
@@ -153,10 +153,10 @@
 
 
 
-//     template<typename T, int CoDim>
-//     class Reference<Tetrahedron<T, 0, CoDim>> {
+//     template<typename T, int PhysicalDim>
+//     class Reference<Tetrahedron<T, 0, PhysicalDim>> {
 //     public:
-//         using Point = typename Tetrahedron<T, 0, CoDim>::Point;
+//         using Point = typename Tetrahedron<T, 0, PhysicalDim>::Point;
 //         static const int NNodes = 1;
         
 //         template<std::size_t Size>
@@ -176,45 +176,45 @@
 //         }
 //     };
 
-//     template<typename T, int CoDim>
-//     class MakePolyhedron< Tetrahedron<T, 0, CoDim> > {
+//     template<typename T, int PhysicalDim>
+//     class MakePolyhedron< Tetrahedron<T, 0, PhysicalDim> > {
 //     public:
-//         static void apply(const Tetrahedron<T, 0, CoDim> &elem, Polyhedron<T> &poly)
+//         static void apply(const Tetrahedron<T, 0, PhysicalDim> &elem, Polyhedron<T> &poly)
 //         {
-//             ConvexDecomposition<T, CoDim>::make_tet(elem.points(), 0, 1, 2, 3, poly);
+//             ConvexDecomposition<T, PhysicalDim>::make_tet(elem.points(), 0, 1, 2, 3, poly);
 //         }
 
-//         static void apply(const Tetrahedron<T, 0, CoDim> &elem, Storage<Polyhedron<T>> &poly)
+//         static void apply(const Tetrahedron<T, 0, PhysicalDim> &elem, Storage<Polyhedron<T>> &poly)
 //         {
 //             poly.resize(1);
 //             apply(elem, poly[0]);
 //         }
 
 //         template<class Any>
-//         static void apply(const Elem<T, 3, CoDim> &e, Any &poly)
+//         static void apply(const Elem<T, 3, PhysicalDim> &e, Any &poly)
 //         {
-//             auto e_ptr = dynamic_cast<const Tetrahedron<T, 0, CoDim> *>(&e); assert(e_ptr);
+//             auto e_ptr = dynamic_cast<const Tetrahedron<T, 0, PhysicalDim> *>(&e); assert(e_ptr);
 //             if(e_ptr) {
 //                 apply(*e_ptr, poly);
 //             }
 //         }
 //     };
 
-//     template<typename T_, int CoDim_>
-//     class Tetrahedron<T_, 1, CoDim_> final : public Elem<T_, 3, CoDim_> {
+//     template<typename T_, int PhysicalDim_>
+//     class Tetrahedron<T_, 1, PhysicalDim_> final : public Elem<T_, 3, PhysicalDim_> {
 //     public:
 //         static const int Order = 1;
 //         static const int Dim   = 3;
-//         static const int CoDim = CoDim_;
+//         static const int PhysicalDim = PhysicalDim_;
 //         static const int NNodes = 4;
 
 //         using T = T_;
 
 //         using Vector   = moonolith::Vector<T, Dim>;
-//         using CoVector = moonolith::Vector<T, CoDim>;
+//         using CoVector = moonolith::Vector<T, PhysicalDim>;
 
 //         using Point   = moonolith::Vector<T, Dim>;
-//         using CoPoint = moonolith::Vector<T, CoDim>;
+//         using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
 //     private:
 
@@ -292,13 +292,13 @@
 //            std::fill(std::begin(H), std::end(H), 0.0);
 //        }
 
-//         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+//         void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             (void)p;
 //             affine_approx_jacobian(J);
 //         }
 
-//         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+//         void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             Affine<Tetrahedron>::jacobian(*this, J);
 //         }
@@ -353,10 +353,10 @@
 //     };
 
 
-//     template<typename T, int CoDim>
-//     class Reference<Tetrahedron<T, 1, CoDim>> {
+//     template<typename T, int PhysicalDim>
+//     class Reference<Tetrahedron<T, 1, PhysicalDim>> {
 //     public:
-//         using Point = typename Tetrahedron<T, 1, CoDim>::Point;
+//         using Point = typename Tetrahedron<T, 1, PhysicalDim>::Point;
 //         static const int NNodes = 4;
         
 //         template<std::size_t Size>
@@ -390,24 +390,24 @@
 //         }
 //     };
 
-//     template<typename T, int CoDim>
-//     class MakePolyhedron< Tetrahedron<T, 1, CoDim> > {
+//     template<typename T, int PhysicalDim>
+//     class MakePolyhedron< Tetrahedron<T, 1, PhysicalDim> > {
 //     public:
-//         static void apply(const Tetrahedron<T, 1, CoDim> &elem, Polyhedron<T> &poly)
+//         static void apply(const Tetrahedron<T, 1, PhysicalDim> &elem, Polyhedron<T> &poly)
 //         {
-//             ConvexDecomposition<T, CoDim>::make_tet(elem.nodes(), 0, 1, 2, 3, poly);
+//             ConvexDecomposition<T, PhysicalDim>::make_tet(elem.nodes(), 0, 1, 2, 3, poly);
 //         }
 
-//         static void apply(const Tetrahedron<T, 1, CoDim> &elem, Storage<Polyhedron<T>> &poly)
+//         static void apply(const Tetrahedron<T, 1, PhysicalDim> &elem, Storage<Polyhedron<T>> &poly)
 //         {
 //             poly.resize(1);
 //             apply(elem, poly[0]);
 //         }
 
 //         template<class Any>
-//         static void apply(const Elem<T, 3, CoDim> &e, Any &poly)
+//         static void apply(const Elem<T, 3, PhysicalDim> &e, Any &poly)
 //         {
-//             auto e_ptr = dynamic_cast<const Tetrahedron<T, 1, CoDim> *>(&e); assert(e_ptr);
+//             auto e_ptr = dynamic_cast<const Tetrahedron<T, 1, PhysicalDim> *>(&e); assert(e_ptr);
 //             if(e_ptr) {
 //                 apply(*e_ptr, poly);
 //             }
@@ -416,21 +416,21 @@
 
 //     /////////////////////////////////////////////////////////////////////////////////////
 
-//     template<typename T_, int CoDim_>
-//     class Tetrahedron<T_, 2, CoDim_> final : public Elem<T_, 3, CoDim_> {
+//     template<typename T_, int PhysicalDim_>
+//     class Tetrahedron<T_, 2, PhysicalDim_> final : public Elem<T_, 3, PhysicalDim_> {
 //     public:
 //         static const int Order = 2;
 //         static const int Dim   = 3;
-//         static const int CoDim = CoDim_;
+//         static const int PhysicalDim = PhysicalDim_;
 //         static const int NNodes = 10;
 
 //         using T = T_;
 
 //         using Vector   = moonolith::Vector<T, Dim>;
-//         using CoVector = moonolith::Vector<T, CoDim>;
+//         using CoVector = moonolith::Vector<T, PhysicalDim>;
 
 //         using Point   = moonolith::Vector<T, Dim>;
-//         using CoPoint = moonolith::Vector<T, CoDim>;
+//         using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
 //     private:
 
@@ -602,7 +602,7 @@
 //            std::fill(std::begin(H), std::end(H), 0.0);
 //        }
 
-//         void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const override
+//         void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             if(is_affine()) {
 //                 affine_approx_jacobian(J);
@@ -611,7 +611,7 @@
 //             }
 //         }
 
-//         void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const override
+//         void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const override
 //         {
 //             Affine<Tetrahedron>::jacobian(*this, J);
 //         }
@@ -685,10 +685,10 @@
 //     };
 
 
-//     template<typename T, int CoDim>
-//     class Reference<Tetrahedron<T, 2, CoDim>> {
+//     template<typename T, int PhysicalDim>
+//     class Reference<Tetrahedron<T, 2, PhysicalDim>> {
 //     public:
-//         using Point = typename Tetrahedron<T, 2, CoDim>::Point;
+//         using Point = typename Tetrahedron<T, 2, PhysicalDim>::Point;
 //         static const int NNodes = 10;
         
 //         template<std::size_t Size>
@@ -696,7 +696,7 @@
 //         {
 //             static_assert(Size >= NNodes, "size must be at least 10");
 
-//             Reference<Tetrahedron<T, 1, CoDim>>::points(nodes);
+//             Reference<Tetrahedron<T, 1, PhysicalDim>>::points(nodes);
 
 //             //p4
 //             nodes[4].x = 0.5;
@@ -735,37 +735,37 @@
 //         }
 //     };
 
-//     template<typename T, int CoDim>
-//     class MakePolyhedron< Tetrahedron<T, 2, CoDim> > {
+//     template<typename T, int PhysicalDim>
+//     class MakePolyhedron< Tetrahedron<T, 2, PhysicalDim> > {
 //     public:
-//         static void apply(const Tetrahedron<T, 2, CoDim> &elem, Polyhedron<T> &poly)
+//         static void apply(const Tetrahedron<T, 2, PhysicalDim> &elem, Polyhedron<T> &poly)
 //         {
 //             assert(elem.is_affine());
-//             ConvexDecomposition<T, CoDim>::make_tet(elem.nodes(), 0, 1, 2, 3, poly);
+//             ConvexDecomposition<T, PhysicalDim>::make_tet(elem.nodes(), 0, 1, 2, 3, poly);
 //         }
 
-//         static void apply(const Tetrahedron<T, 2, CoDim> &elem, Storage<Polyhedron<T>> &poly)
+//         static void apply(const Tetrahedron<T, 2, PhysicalDim> &elem, Storage<Polyhedron<T>> &poly)
 //         {
 //             if(elem.is_affine()) {
 //                 poly.resize(1);
-//                 ConvexDecomposition<T, CoDim>::make_tet(elem.nodes(), 0, 1, 2, 3, poly[0]);
+//                 ConvexDecomposition<T, PhysicalDim>::make_tet(elem.nodes(), 0, 1, 2, 3, poly[0]);
 //             } else {
-//                 ConvexDecomposition<T, CoDim>::decompose_tet10(elem.nodes(), poly);
+//                 ConvexDecomposition<T, PhysicalDim>::decompose_tet10(elem.nodes(), poly);
 //             }
 //         }
 
 //         template<class Any>
-//         static void apply(const Elem<T, 3, CoDim> &e, Any &poly)
+//         static void apply(const Elem<T, 3, PhysicalDim> &e, Any &poly)
 //         {
-//             auto e_ptr = dynamic_cast<const Tetrahedron<T, 2, CoDim> *>(&e); assert(e_ptr);
+//             auto e_ptr = dynamic_cast<const Tetrahedron<T, 2, PhysicalDim> *>(&e); assert(e_ptr);
 //             if(e_ptr) {
 //                 apply(*e_ptr, poly);
 //             }
 //         }
 //     };
 
-//     template<typename T, int Order, int CoDim>
-//     class GaussQRule< Tetrahedron<T, Order, CoDim> > {
+//     template<typename T, int Order, int PhysicalDim>
+//     class GaussQRule< Tetrahedron<T, Order, PhysicalDim> > {
 //     public:
 //         static bool get(const Integer order, Quadrature3<T> &q) {
 //             return Gauss::get(order, q);

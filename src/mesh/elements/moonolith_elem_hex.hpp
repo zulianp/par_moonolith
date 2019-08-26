@@ -7,8 +7,8 @@
 
 namespace moonolith {
     
-    template<typename T, int Order_, int CoDim_ = 3>
-    class Hex : public PolyhedralElement<T, CoDim_> {
+    template<typename T, int Order_, int PhysicalDim_ = 3>
+    class Hex : public PolyhedralElement<T, PhysicalDim_> {
     public:
         virtual ~Hex() {}
     };
@@ -29,8 +29,8 @@ namespace moonolith {
     }
 
 
-    template<typename T, int Order, int CoDim>
-    class GaussQRule< Hex<T, Order, CoDim> > {
+    template<typename T, int Order, int PhysicalDim>
+    class GaussQRule< Hex<T, Order, PhysicalDim> > {
     public:
         static bool get(const Integer order, Quadrature3<T> &q) {
             return Gauss::Hex::get(order, q);

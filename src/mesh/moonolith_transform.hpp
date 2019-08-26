@@ -8,13 +8,13 @@
 
 namespace moonolith {
 	
-	template<typename T, int Dim, int CoDim = Dim>
+	template<typename T, int Dim, int PhysicalDim = Dim>
 	class Transform {
 	public:
 		using Vector   = moonolith::Vector<T, Dim>;
-		using CoVector = moonolith::Vector<T, CoDim>;
+		using CoVector = moonolith::Vector<T, PhysicalDim>;
 
-		using CoPoint  = moonolith::Vector<T, CoDim>;
+		using CoPoint  = moonolith::Vector<T, PhysicalDim>;
 		using Point    = moonolith::Vector<T, Dim>;
 
 		virtual ~Transform() {}
@@ -23,13 +23,13 @@ namespace moonolith {
 		virtual bool apply_inverse(const CoPoint &in, Point &out) = 0;
 	};
 
-	template<typename T, int CoDim>
-	class Transform<T, 1, CoDim> {
+	template<typename T, int PhysicalDim>
+	class Transform<T, 1, PhysicalDim> {
 	public:
 		using Vector   = moonolith::Vector<T, 1>;
-		using CoVector = moonolith::Vector<T, CoDim>;
+		using CoVector = moonolith::Vector<T, PhysicalDim>;
 
-		using CoPoint = moonolith::Vector<T, CoDim>;
+		using CoPoint = moonolith::Vector<T, PhysicalDim>;
 		using Point   = moonolith::Vector<T, 1>;
 
 		virtual ~Transform() {}

@@ -14,16 +14,16 @@
 
 namespace moonolith {
 
-    template<typename T_, int CoDim_>
+    template<typename T_, int PhysicalDim_>
     class PhysicalElem {
     public:
         using T = T_;
 
         //dyanmic number of nodes
         static const int NNodes = -1;
-        static const int CoDim = CoDim_;
+        static const int PhysicalDim = PhysicalDim_;
 
-        using CoPoint = moonolith::Vector<T, CoDim>;
+        using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
         virtual ~PhysicalElem() {}
 
@@ -40,13 +40,13 @@ namespace moonolith {
         virtual int dim() const = 0;
         inline int codim() const 
         {
-            return CoDim;
+            return PhysicalDim;
         }
 
     };
 
-    template<typename T_, int Dim_, int CoDim_>
-    class Elem : public PhysicalElem<T_, CoDim_> {
+    template<typename T_, int Dim_, int PhysicalDim_>
+    class Elem : public PhysicalElem<T_, PhysicalDim_> {
     public:
         using T = T_;
 
@@ -54,20 +54,20 @@ namespace moonolith {
         static const int NNodes = -1;
 
         static const int Dim = Dim_;
-        static const int CoDim = CoDim_;
+        static const int PhysicalDim = PhysicalDim_;
         
         using Vector   = moonolith::Vector<T, Dim>;
-        using CoVector = moonolith::Vector<T, CoDim>;
+        using CoVector = moonolith::Vector<T, PhysicalDim>;
         
         using Point   = moonolith::Vector<T, Dim>;
-        using CoPoint = moonolith::Vector<T, CoDim>;
+        using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
         virtual ~Elem() {}
 
         virtual T fun(const Integer i, const Point &p) const = 0;
         virtual void grad(const Integer i, const Point &p, Vector &g) const = 0;
-        virtual void jacobian(const Point &p, std::array<T, CoDim*Dim> &J) const = 0;
-        virtual void affine_approx_jacobian(std::array<T, CoDim*Dim> &J) const = 0;
+        virtual void jacobian(const Point &p, std::array<T, PhysicalDim*Dim> &J) const = 0;
+        virtual void affine_approx_jacobian(std::array<T, PhysicalDim*Dim> &J) const = 0;
         virtual void point(const Point &p, CoPoint &q) const = 0;
         
         inline int dim() const override
@@ -90,24 +90,24 @@ namespace moonolith {
     public:
 
         static const int Dim    = Elem::Dim;
-        static const int CoDim  = Elem::CoDim;
+        static const int PhysicalDim  = Elem::PhysicalDim;
         static const int NNodes = Elem::NNodes;
 
         using T = typename Elem::T;
 
         using Vector   = moonolith::Vector<T, Dim>;
-        using CoVector = moonolith::Vector<T, CoDim>;
+        using CoVector = moonolith::Vector<T, PhysicalDim>;
         
         using Point   = moonolith::Vector<T, Dim>;
-        using CoPoint = moonolith::Vector<T, CoDim>;
+        using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
         inline static void jacobian(
             const Elem &elem,
-            std::array<T, CoDim*Dim> &J)
+            std::array<T, PhysicalDim*Dim> &J)
         {
             const auto &p0 = elem.node(0);
 
-            for(int i = 0; i < CoDim; ++i) {
+            for(int i = 0; i < PhysicalDim; ++i) {
                 const int i_offset = i * Dim;
 
                 for(int j = 1; j < Dim + 1; ++j) {
@@ -121,11 +121,11 @@ namespace moonolith {
         template<class CoPointT>
         inline static void jacobian(
             const std::array<CoPointT, Dim + 1> &points,
-            std::array<T, CoDim*Dim> &J)
+            std::array<T, PhysicalDim*Dim> &J)
         {
             const auto &p0 = points[0];
 
-            for(int i = 0; i < CoDim; ++i) {
+            for(int i = 0; i < PhysicalDim; ++i) {
                 const int i_offset = i * Dim;
 
                 for(int j = 1; j < Dim + 1; ++j) {
@@ -140,11 +140,11 @@ namespace moonolith {
         inline static void jacobian(
             const std::array<CoPointT, Size> &points,
             const std::array<int, Dim+1> &node_idx,
-            std::array<T, CoDim*Dim> &J)
+            std::array<T, PhysicalDim*Dim> &J)
         {
             const auto &p0 = points[node_idx[0]];
 
-            for(int i = 0; i < CoDim; ++i) {
+            for(int i = 0; i < PhysicalDim; ++i) {
                 const int i_offset = i * Dim;
 
                 for(int j = 1; j < Dim + 1; ++j) {
@@ -185,11 +185,11 @@ namespace moonolith {
         inline static void jacobian(
             const Elem &elem,
             const std::array<int, Dim+1> &node_idx,
-            std::array<T, CoDim*Dim> &J)
+            std::array<T, PhysicalDim*Dim> &J)
         {
             // const auto &p0 = elem.node(node_idx[0]);
 
-            // for(int i = 0; i < CoDim; ++i) {
+            // for(int i = 0; i < PhysicalDim; ++i) {
             //     const int i_offset = i * Dim;
 
             //     for(int j = 1; j < Dim + 1; ++j) {
@@ -200,7 +200,7 @@ namespace moonolith {
             jacobian(elem.nodes(), node_idx, J);
         }
 
-        inline static void make(const Elem &elem, AffineTransform<T, Dim, CoDim> &trafo)
+        inline static void make(const Elem &elem, AffineTransform<T, Dim, PhysicalDim> &trafo)
         {
             elem.affine_approx_jacobian(trafo.mat);
             trafo.b = elem.node(0);
@@ -209,7 +209,7 @@ namespace moonolith {
     };
 
     template<class Elem>
-    inline void make_transform(Elem &elem, AffineTransform<typename Elem::T, Elem::Dim, Elem::CoDim> &trafo)
+    inline void make_transform(Elem &elem, AffineTransform<typename Elem::T, Elem::Dim, Elem::PhysicalDim> &trafo)
     {
         Affine<Elem>::make(elem, trafo);
     }
@@ -218,21 +218,21 @@ namespace moonolith {
     class IsoParametric {
     public:
         static const int Dim    = Elem::Dim;
-        static const int CoDim  = Elem::CoDim;
+        static const int PhysicalDim  = Elem::PhysicalDim;
         static const int NNodes = Elem::NNodes;
 
         using T = typename Elem::T;
 
         using Vector   = moonolith::Vector<T, Dim>;
-        using CoVector = moonolith::Vector<T, CoDim>;
+        using CoVector = moonolith::Vector<T, PhysicalDim>;
         
         using Point   = moonolith::Vector<T, Dim>;
-        using CoPoint = moonolith::Vector<T, CoDim>;
+        using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
         inline static void jacobian(
             const Elem &elem,
             const Point &p,
-            std::array<T, CoDim*Dim> &J)
+            std::array<T, PhysicalDim*Dim> &J)
         {
             std::fill(std::begin(J), std::end(J), 0.);
 
@@ -240,7 +240,7 @@ namespace moonolith {
             for(int k = 0; k < NNodes; ++k) {
                 elem.grad(k, p, g);
 
-                for(int i = 0; i < CoDim; ++i) {
+                for(int i = 0; i < PhysicalDim; ++i) {
                     const int i_offset = i * Dim;
 
                     for(int j = 0; j < Dim; ++j) {
@@ -306,7 +306,7 @@ namespace moonolith {
 
         inline static T measure(const Elem &elem, const Quadrature<T, Dim> &q)
         {
-            Matrix<T, CoDim, Dim> J;
+            Matrix<T, PhysicalDim, Dim> J;
 
             T meas = 0.0;
             const auto n_qp = q.n_points();
@@ -319,8 +319,8 @@ namespace moonolith {
         }
     };
 
-    template<typename T, int Dim, int CoDim>
-    class Reference< Elem<T, Dim, CoDim> > {
+    template<typename T, int Dim, int PhysicalDim>
+    class Reference< Elem<T, Dim, PhysicalDim> > {
     public:
         static T measure() {
             assert(false && "implement me");
@@ -331,8 +331,8 @@ namespace moonolith {
     template<class ElemT>
     class InvertOrientation {
     public:
-        template<typename T, int CoDim>
-        inline static void apply(Elem<T, 2, CoDim> &elem)
+        template<typename T, int PhysicalDim>
+        inline static void apply(Elem<T, 2, PhysicalDim> &elem)
         {
             const auto n_nodes = elem.n_nodes();
             for(int i = 0; i < n_nodes/2; ++i) {

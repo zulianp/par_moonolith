@@ -37,7 +37,7 @@ namespace moonolith {
 	}
 
 	template<class TreeT, int DIM>
-	void test_lookup_table_builder(const bool verbose = true)
+	void test_lookup_table_builder(const bool verbose = false)
 	{
 		logger() << "test_lookup_table_builder" << std::endl;
 

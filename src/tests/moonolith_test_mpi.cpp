@@ -30,7 +30,7 @@ namespace moonolith {
 
 	void run_test_mpi()
 	{
-		test_allgatherv();
+		// test_allgatherv();
 
 		Communicator world;
 		srand(world.rank());

@@ -160,9 +160,9 @@ namespace moonolith {
 	template<class MasterPoly, class SlavePoly>
 	class DuplicateIntersectionAvoidance {};
 
-	template<typename T, Integer Dim>
-	class DuplicateIntersectionAvoidance<Polygon<T, Dim>, Line<T, Dim>> 
-	: public DuplicateIntersectionAvoidanceAux<T, Dim, Polygon<T, Dim>, Line<T, Dim>, IntersectPolylineWithConvexPolygon2<T> > {};
+	template<typename T>
+	class DuplicateIntersectionAvoidance<Polygon<T, 2>, Line<T, 2>> 
+	: public DuplicateIntersectionAvoidanceAux<T, 2, Polygon<T, 2>, Line<T, 2>, IntersectPolylineWithConvexPolygon2<T> > {};
 
 	template<typename T>
 	class DuplicateIntersectionAvoidance<Polyhedron<T>, Polygon<T, 3>> 

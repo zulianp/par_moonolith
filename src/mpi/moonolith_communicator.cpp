@@ -242,7 +242,7 @@ namespace moonolith {
 
 		int sendcount = send_buffer.size();
 		std::vector<int> recvcounts(n, 0);
-		recvcounts[rank()] = n;
+		recvcounts[rank()] = send_buffer.size();
 
 		all_reduce(&recvcounts[0], size(), MPISum());
 

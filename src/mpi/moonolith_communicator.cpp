@@ -256,7 +256,7 @@ namespace moonolith {
 
 		std::size_t recv_size = displs.back() + recvcounts.back();
 
-		logger() << recv_size << std::endl;
+		// logger() << recv_size << std::endl;
 
 		assert(recv_size > 0);
 

@@ -586,9 +586,9 @@ namespace moonolith {
         Vector qn = cross(qu, qv);
         qn /= length(qn);
 
-        auto cos_angle = dot(n, qn);
+        T cos_angle = dot(n, qn);
 
-        if(approxeq(abs(cos_angle), 1.0, 1e-14)) {
+        if(moonolith::approxeq(std::abs(cos_angle), static_cast<T>(1.0), static_cast<T>(1e-14))) {
             //coplanar skip
             return false;
         }

@@ -47,6 +47,22 @@ namespace moonolith {
 				}
 
 			} else {
+
+// #if MPI_VERSION >= 3
+
+// 				if(this->verbose() && comm.is_root()) {
+// 					logger() << comm << "[Status] Using dynamic size bound synch (new)" << std::endl;
+// 				}
+
+// 				ByteInputBuffer is;
+// 				is.reserve(os.size() * comm.size());
+// 				comm.all_gatherv(os, is);
+
+// 				for(Integer rank = 0; rank < comm.size(); ++rank) {
+// 					bound_synchronize.read_merge_for(rank, is);
+// 				}
+
+// #else
 				if(this->verbose() && comm.is_root()) {
 					logger() << comm << "[Status] Using dynamic size bound synch" << std::endl;
 				}
@@ -58,13 +74,14 @@ namespace moonolith {
 				for(Integer i = 0; i < n_incoming; ++i) {
 					Integer rank, index;
 					while (!comm.test_recv_any( &rank, &index )) {}
-						ByteInputBuffer &is(recv_buffers[rank]);
-
+					
+					ByteInputBuffer &is(recv_buffers[rank]);
 					bound_synchronize.read_merge_for(rank, is);
 				}
 
 				comm.wait_all();
 				comm.clear();
+// #endif //MPI_VERSION >= 3
 			}
 
 			if(this->verbose()) { bound_synchronize.describe(logger()); }
@@ -79,6 +96,10 @@ namespace moonolith {
 				std::cerr << "[Error] Bound expansion unsuccessfull" << std::endl;
 				assert(false);
 				return false;
+			}
+
+			if(this->verbose() && comm.is_root()) {
+				logger() << comm << "[Status] Broad-phase detection END" << std::endl;
 			}
 
 			return true;

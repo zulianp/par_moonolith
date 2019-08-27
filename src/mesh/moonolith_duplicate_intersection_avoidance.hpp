@@ -160,9 +160,9 @@ namespace moonolith {
 	template<class MasterPoly, class SlavePoly>
 	class DuplicateIntersectionAvoidance {};
 
-	template<typename T, Integer Dim>
-	class DuplicateIntersectionAvoidance<Polygon<T, Dim>, Line<T, Dim>> 
-	: public DuplicateIntersectionAvoidanceAux<T, Dim, Polygon<T, Dim>, Line<T, Dim>, IntersectPolylineWithConvexPolygon2<T> > {};
+	template<typename T>
+	class DuplicateIntersectionAvoidance<Polygon<T, 2>, Line<T, 2>> 
+	: public DuplicateIntersectionAvoidanceAux<T, 2, Polygon<T, 2>, Line<T, 2>, IntersectPolylineWithConvexPolygon2<T> > {};
 
 	template<typename T>
 	class DuplicateIntersectionAvoidance<Polyhedron<T>, Polygon<T, 3>> 
@@ -170,14 +170,20 @@ namespace moonolith {
 
 
 	template<typename T, Integer Dim>
-	class DuplicateIntersectionAvoidanceFromDim {};
+	class DuplicateIntersectionAvoidanceFromDim {
+	private:
+
+		DuplicateIntersectionAvoidanceFromDim() {
+			// static_assert(false, "should instantiate the specialization!");
+		}
+	};
 
 	template<typename T>
-	class DuplicateIntersectionAvoidanceFromDim<T, 2> : public DuplicateIntersectionAvoidance< Polygon<T, 2>, Line<T, 2> > {};
+	class DuplicateIntersectionAvoidanceFromDim<T, 2> : public DuplicateIntersectionAvoidanceAux<T, 2, Polygon<T, 2>, Line<T, 2>, IntersectPolylineWithConvexPolygon2<T> > {};
 
 
 	template<typename T>
-	class DuplicateIntersectionAvoidanceFromDim<T, 3> : public DuplicateIntersectionAvoidance< Polyhedron<T>, Polygon<T, 3> > {};
+	class DuplicateIntersectionAvoidanceFromDim<T, 3> : public DuplicateIntersectionAvoidanceAux<T, 3, Polyhedron<T>, Polygon<T, 3>, IntersectPolygonWithHPolyhedron<T> > {};
 }
 
 #endif //MOONOLITH_DUPLICATE_INTERSECTION_AVOIDANCE_HPP

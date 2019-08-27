@@ -484,6 +484,7 @@ namespace moonolith {
 		}
 
 		bool unstructured_all_gather(ByteOutputStream &send_buffer, std::vector<ByteInputBuffer> &recv_buffer, const bool blocking);
+		bool all_gatherv(ByteOutputStream &send_buffer, ByteInputBuffer &recv_buffer);
 	};
 }
 

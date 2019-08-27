@@ -48,21 +48,21 @@ namespace moonolith {
 
 			} else {
 
-// #if MPI_VERSION >= 3
+#if MPI_VERSION >= 3
 
-// 				if(this->verbose() && comm.is_root()) {
-// 					logger() << comm << "[Status] Using dynamic size bound synch (new)" << std::endl;
-// 				}
+				if(this->verbose() && comm.is_root()) {
+					logger() << comm << "[Status] Using dynamic size bound synch (new)" << std::endl;
+				}
 
-// 				ByteInputBuffer is;
-// 				is.reserve(os.size() * comm.size());
-// 				comm.all_gatherv(os, is);
+				ByteInputBuffer is;
+				is.reserve(os.size() * comm.size());
+				comm.all_gatherv(os, is);
 
-// 				for(Integer rank = 0; rank < comm.size(); ++rank) {
-// 					bound_synchronize.read_merge_for(rank, is);
-// 				}
+				for(Integer rank = 0; rank < comm.size(); ++rank) {
+					bound_synchronize.read_merge_for(rank, is);
+				}
 
-// #else
+#else
 				if(this->verbose() && comm.is_root()) {
 					logger() << comm << "[Status] Using dynamic size bound synch" << std::endl;
 				}
@@ -81,7 +81,7 @@ namespace moonolith {
 
 				comm.wait_all();
 				comm.clear();
-// #endif //MPI_VERSION >= 3
+#endif //MPI_VERSION >= 3
 			}
 
 			if(this->verbose()) { bound_synchronize.describe(logger()); }

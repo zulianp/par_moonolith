@@ -62,7 +62,7 @@ namespace moonolith {
 					bound_synchronize.read_merge_for(rank, is);
 				}
 
-#else
+#else //MPI_VERSION >= 3
 				if(this->verbose() && comm.is_root()) {
 					logger() << comm << "[Status] Using dynamic size bound synch" << std::endl;
 				}

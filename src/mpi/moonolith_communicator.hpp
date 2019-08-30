@@ -335,10 +335,10 @@ namespace moonolith {
 
 		///@brief returns the number of incoming recv (use either wait_all_recv or i_probe to ensure recvs are completed)
 		template<class OutputBuffer, class InputBuffer>
-		Integer i_send_recv_all(
-								std::vector<OutputBuffer> &send_buffer,
+		Integer i_send_recv_all(std::vector<OutputBuffer> &send_buffer,
 								std::vector<InputBuffer>  &recv_buffer)
 		{
+			// std::cout << (*this) << " i_send_recv_all: begin" << std::endl;
 			std::vector<Integer> connected(size(), 0);
 
 			const Integer n_buffers = send_buffer.size();
@@ -363,6 +363,7 @@ namespace moonolith {
 				i_recv(recv_buffer[rank].raw_ptr(), size, rank, this->rank());
 			}
 
+			// std::cout << (*this) << " i_send_recv_all: end" << std::endl;
 			return n_incoming;
 		}
 

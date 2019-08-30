@@ -9,6 +9,9 @@ namespace moonolith {
 	void test_allgatherv()
 	{
 		Communicator world;
+		// logger() << world << "test_allgatherv: begin" << std::endl;
+
+		
 		ByteOutputBuffer os;
 		ByteInputBuffer is;
 
@@ -25,14 +28,17 @@ namespace moonolith {
 
 			assert(i == recv_rank);
 		}
+
+
+		// logger() << world << "test_allgatherv: end" << std::endl;
 	}
-
-
-	void run_test_mpi()
+	
+	void test_sparse_matrix()
 	{
-		test_allgatherv();
-
 		Communicator world;
+
+		// logger() << world << "test_sparse_matrix: begin" << std::endl;
+
 		srand(world.rank());
 
 		const Integer local_rows = 4;
@@ -54,14 +60,43 @@ namespace moonolith {
 			expected_total += value;
 		}
 
-		mat.finalize(AddAssign<Real>());
+		// mat.synch_describe(logger());
+		// // root_describe("---------------", world, logger());
+		// logger() << std::flush;
 
-		mat.synch_describe(logger());
+		// mat.finalize(AddAssign<Real>());
+
+		// mat.synch_describe(logger());
+		// // root_describe("---------------", world, logger());
+
+		// logger() << std::flush;
+
+		// world.barrier();
+
 		world.all_reduce(&expected_total, 1, MPISum());
 
 		const Real actual = mat.sum();
+		
+		// root_describe("---------------", world, logger());
+		// root_describe(expected_total, world, logger());
+		// root_describe("---------------", world, logger());
+		// root_describe(actual, world, logger());
+		// root_describe("---------------", world, logger());
+
+		// world.barrier();
+
 		assert(std::abs(actual - expected_total) < 1e-16);
 
-		root_describe(actual, world, logger());
+		// logger() << world << "test_sparse_matrix: end" << std::endl;
+		// world.barrier();
+		// world.abort();
+	}
+
+
+
+	void run_test_mpi()
+	{
+		test_allgatherv();
+		test_sparse_matrix();
 	}
 }

@@ -16,6 +16,7 @@ namespace moonolith {
     public:
         static const int Dim = Dim_;
         static const int PhysicalDim = PhysicalDim_;
+        using uint = unsigned int;
 
         using Jacobian = moonolith::Matrix<T, PhysicalDim, Dim>;
 

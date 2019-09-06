@@ -12,6 +12,8 @@ namespace moonolith {
         static const int PhysicalDim  = Elem::PhysicalDim;
         static const int NNodes = Elem::NNodes;
 
+        using uint = unsigned int;
+
         using T        = typename Elem::T;
         using FE       = moonolith::FEInterface<T, Dim, PhysicalDim>;        
 

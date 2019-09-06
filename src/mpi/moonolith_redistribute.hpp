@@ -76,6 +76,7 @@ namespace moonolith {
 		{
 			if(comm_.is_alone()) return true;
 
+			assert(!comm_.has_pending_requests());
 			assert(std::is_sorted(offsets.begin(), offsets.end()));
 
 			const Integer rank = comm_.rank();
@@ -130,7 +131,11 @@ namespace moonolith {
 			for(Integer i = 0; i < n_incoming; ++i) {
 				Integer rank, index;
 				while (!comm_.test_recv_any( &rank, &index )) {}
-					ByteInputBuffer &is(recv_buffers[rank]);
+				
+
+				ByteInputBuffer &is(recv_buffers[rank]);
+
+				// logger() << comm_ << " " << i << "/" << n_incoming << std::endl;
 
 				while(is.good()) {
 					EntryType val;
@@ -141,7 +146,8 @@ namespace moonolith {
 				}
 			}
 
-			comm_.wait_all();
+			// logger() << comm_ << " HERE " << std::endl;
+			comm_.clear();
 			return true;
 		}
 

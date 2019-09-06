@@ -184,7 +184,9 @@ namespace moonolith {
 
 	bool Communicator::test_recv_any(Integer * source, Integer * index)
 	{
-		if(recv_reqs_.empty()) return false;
+		if(recv_reqs_.empty()) {
+			return false;
+		}
 
 		*source = MPI_PROC_NULL;
 		int flag(0);
@@ -192,12 +194,36 @@ namespace moonolith {
 		MPI_Status status;
 		MOONOLITH_MPI_CATCH_ERROR( MPI_Testany( static_cast< int >( recv_reqs_.size() ), &recv_reqs_[0], &m_index, &flag, &status) );
 		*index = m_index;
-		if(!flag)
+		
+		if(!flag) {
+			// logger() << "[Error] " << mpi_error_2_string(status.MPI_ERROR) << std::endl;
 			return false;
+		}
+
+		// recv_reqs_.erase(recv_reqs_.begin() + m_index);
 
 		*source = status.MPI_SOURCE;
 
-		return *source>= 0;
+		// const std::size_t n_reqs = recv_reqs_.size();
+		
+		// MPI_Status status;
+		// *source = MPI_PROC_NULL;
+		// int flag = 0;
+		
+		// for(std::size_t i = 0; i < n_reqs; ++i) {
+		// 	MPI_Test(&recv_reqs_[i], &flag, &status);
+			
+		// 	if(flag) {
+		// 		*index = i;
+		// 		*source = status.MPI_SOURCE;
+		// 		recv_reqs_.erase(recv_reqs_.begin() + i);
+		// 		break;
+		// 	} else {
+		// 		logger() << "[Error] " << mpi_error_2_string(status.MPI_ERROR) << std::endl;
+		// 	}
+		// }
+
+		return *source >= 0;
 	}
 
 	bool Communicator::unstructured_all_gather(ByteOutputStream &send_buffer, std::vector<ByteInputBuffer> &recv_buffer, const bool blocking)
@@ -250,7 +276,7 @@ namespace moonolith {
 
 		for(std::size_t i = 1; i < n; ++i) {
 			displs[i] = recvcounts[i-1] + displs[i-1];
-			logger() << displs[i] << std::endl;
+			// logger() << displs[i] << std::endl;
 
 		}
 

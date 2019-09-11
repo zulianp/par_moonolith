@@ -184,7 +184,7 @@ namespace moonolith {
             make_transpose(trafo_);
         } else {
             assemble_mass_matrix(master_fe_, slave_fe_, coupling_mat_);
-            assemble_mass_matrix(slave_fe_,  dual_fe_,  mass_mat_);
+            assemble_mass_matrix(slave_fe_,  slave_fe_, mass_mat_);
             // Resize<Matrix>::apply(trafo_, slave_fe_.n_shape_functions(), master_fe_.n_shape_functions());
             // trafo_.identity();
         }

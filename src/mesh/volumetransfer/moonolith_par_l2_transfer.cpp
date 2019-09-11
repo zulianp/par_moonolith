@@ -1,4 +1,4 @@
-#include "moonolith_par_l2_transfer.hpp"
+#include "moonolith_par_l2_transfer_impl.hpp"
 
 namespace moonolith {
     template class ParL2Transfer<double, 1, 1, 1>;

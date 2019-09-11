@@ -171,15 +171,23 @@ namespace moonolith {
     {
         master_fe_.init(master, q_master, true, false, false);
         slave_fe_.init(slave,   q_slave,  true, false, true);
-        dual_fe_.init(slave_fe_);
-        trafo_fe_.init(slave_fe_);
-        
-        assemble_mass_matrix(master_fe_, dual_fe_, coupling_mat_);
-        assemble_mass_matrix(trafo_fe_,  dual_fe_,  mass_mat_);
-        
-        trafo_ = trafo_fe_.transformation();
-        //!!! The global transformation needs the transpose of the basis transform
-        make_transpose(trafo_);
+
+        if(dual_lagrange_multiplier_) {
+            dual_fe_.init(slave_fe_);
+            trafo_fe_.init(slave_fe_);
+            
+            assemble_mass_matrix(master_fe_, dual_fe_, coupling_mat_);
+            assemble_mass_matrix(trafo_fe_,  dual_fe_,  mass_mat_);
+            
+            trafo_ = trafo_fe_.transformation();
+            //!!! The global transformation needs the transpose of the basis transform
+            make_transpose(trafo_);
+        } else {
+            assemble_mass_matrix(master_fe_, slave_fe_, coupling_mat_);
+            assemble_mass_matrix(slave_fe_,  dual_fe_,  mass_mat_);
+            // Resize<Matrix>::apply(trafo_, slave_fe_.n_shape_functions(), master_fe_.n_shape_functions());
+            // trafo_.identity();
+        }
         
         intersection_measure_ += mass_mat_.sum();
         assert(intersection_measure_ > 0.0);
@@ -187,7 +195,7 @@ namespace moonolith {
     
     template<class MasterElem, class SlaveElem>
     L2Transfer<MasterElem, SlaveElem>::L2Transfer()
-    : intersection_measure_(0) {
+    : intersection_measure_(0), dual_lagrange_multiplier_(true) {
         trafo_master = std::make_shared<MasterAffineTrafo>();
         trafo_slave  = std::make_shared<SlaveAffineTrafo>();
     }

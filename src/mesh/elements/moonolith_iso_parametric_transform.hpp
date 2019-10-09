@@ -98,7 +98,7 @@ namespace moonolith {
             const Integer max_it = 10000,
             const T accept_tol = 1e-6,
             const bool verbose = false)
-        : elem_(elem), tol_(tol), max_it_(max_it), accept_tol_(accept_tol), verbose_(verbose)
+        : elem_(elem), tol_(tol), accept_tol_(accept_tol), max_it_(max_it), verbose_(verbose)
         {
             elem_.affine_approx_jacobian(J);
             p_inv.apply(J, J_inv);

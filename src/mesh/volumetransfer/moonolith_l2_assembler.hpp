@@ -200,6 +200,16 @@ namespace moonolith {
 
         void describe(std::ostream &os) const override;
 
+        inline bool dual_lagrange_multiplier() const
+        {
+            return dual_lagrange_multiplier_;
+        }
+
+        inline void dual_lagrange_multiplier(const bool val)
+        {
+            dual_lagrange_multiplier_ = val;
+        }
+
     private:
         Algo algo_;
         T intersection_measure_;
@@ -218,6 +228,8 @@ namespace moonolith {
 
         std::shared_ptr<Transform<T, MasterDim, PhysicalDim>>  iso_trafo_master;
         std::shared_ptr<Transform<T, SlaveDim, PhysicalDim>>   iso_trafo_slave;
+
+        bool dual_lagrange_multiplier_;
     };
 
 }

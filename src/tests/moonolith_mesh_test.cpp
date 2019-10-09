@@ -377,6 +377,42 @@ namespace moonolith {
 		assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
 	}
 
+	void test_full_l2_transfer_2()
+	{
+		logger() << "test_full_l2_transfer_2 " << std::endl;
+
+		using MasterElem = moonolith::Quad8<double>;
+		using SlaveElem  = moonolith::Tri6<double>;
+
+
+		//dummy quad rule
+		Quadrature2<double> q_rule;
+		// q_rule.points  = { { 0., 0.}, {1.0, 0.0}, {0.0, 1.0} };
+		// q_rule.weights = { 1./3., 1./3., 1./3.};
+		Gauss::get(6, q_rule);
+
+		MasterElem master;
+		SlaveElem slave;
+
+		master.make_reference();
+		slave.make_reference();
+
+		L2Transfer<MasterElem, SlaveElem> algo;
+		algo.dual_lagrange_multiplier(false);
+
+		//always initialize both rules
+		algo.set_quadrature(q_rule);
+		// algo.set_quadrature_warped(q_rule);
+
+		if(!algo.assemble(master, slave)) {
+		    assert(false);
+		}
+
+		// algo.mass_matrix().describe(logger());
+
+		assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
+	}
+
 	void test_l2_transfer_2_id()
 	{
 		logger() << "test_l2_transfer_2_id " << std::endl;
@@ -1088,6 +1124,9 @@ namespace moonolith {
 		test_l2_transfer_lower_dim_2();
 		test_l2_transfer_lower_dim_3();
 		test_l2_transfer_lower_dim_3_quad();
+
+		//global l2 projection
+		test_full_l2_transfer_2();
 	}
 
 }

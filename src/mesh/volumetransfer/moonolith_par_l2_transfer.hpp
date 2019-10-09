@@ -24,8 +24,6 @@
 
 namespace moonolith {
 
-
-
     template<class MasterElem, class SlaveElem>
     class LocalL2Assembler {
     public:
@@ -36,7 +34,7 @@ namespace moonolith {
         using L2TransferT = moonolith::L2Transfer<MasterElem, SlaveElem>;
 
         template<class Elem>
-        static int order_of_quadrature(const Elem &e)
+        inline static int order_of_quadrature(const Elem &e)
         {
             if(e.is_simplex()) {
                 return e.order();
@@ -45,24 +43,7 @@ namespace moonolith {
             }
         }
 
-        void init_quadrature()
-        {
-            int master_order = order_of_quadrature(*master_elem);
-            int slave_order  = order_of_quadrature(*slave_elem);
-
-            int order = 0;
-            if(slave_elem->is_affine()) {
-                order = master_order + slave_order;
-            } else {
-                //assumes tensor product
-                order = master_order + slave_order + (slave_order - 1) * 2;
-            }
-
-            if(order == current_quadrature_order_) return;
-
-            Gauss::get(order, q_rule);
-            algo.set_quadrature(q_rule);
-        }
+        void init_quadrature();
 
         template<class ElemAdapter>
         inline bool operator()(const ElemAdapter &master, const ElemAdapter &slave)
@@ -86,26 +67,29 @@ namespace moonolith {
             if(algo.assemble(*master_elem, *slave_elem)) {
                 const auto &B_e = algo.coupling_matrix();
                 const auto &D_e = algo.mass_matrix();
-                const auto &Q_e = algo.transformation();
-
+                
                 buffers.B.insert(dof_s, dof_m, B_e);
                 buffers.D.insert(dof_s, dof_s, D_e);
-                buffers.Q.insert(dof_s, dof_s, Q_e);
                 buffers.measure().insert(dof_obj_s.element_dof, D_e.sum());
+
+                if(dual_lagrange_multiplier()) {
+                    const auto &Q_e = algo.transformation();
+                    buffers.Q.insert(dof_s, dof_s, Q_e);
+                }
+
                 return true;
             } else {
                 return false;
             }
         }
 
-        void clear()
-        {
-            algo.clear();
-        }
+        void clear();
 
-        LocalL2Assembler(MatrixBuffers<T> &buffers)
-        : buffers(buffers), current_quadrature_order_(-1)
-        {}
+        LocalL2Assembler(MatrixBuffers<T> &buffers);
+
+        void dual_lagrange_multiplier(const bool val);
+
+        inline bool dual_lagrange_multiplier() const;
 
         L2TransferT algo;
 
@@ -132,178 +116,36 @@ namespace moonolith {
         using MasterElem        = moonolith::Elem<T, MasterDim, PhysicalDim>;
         using SlaveElem         = moonolith::Elem<T, SlaveDim,  PhysicalDim>;
     
-        ParL2Transfer(Communicator &comm) : comm(comm), buffers(comm), local_assembler(buffers), remove_incomplete_intersections_(false) {}
+        ParL2Transfer(Communicator &comm);
 
         void post_process(
             const SpaceT &master,
-            const SpaceT &slave)
-        {
-            auto n_master_dofs = master.dof_map().n_local_dofs();
-            auto n_slave_dofs  = slave.dof_map().n_local_dofs();
-
-            buffers.B.finalize(n_slave_dofs, n_master_dofs);
-            buffers.D.finalize(n_slave_dofs, n_slave_dofs);
-            buffers.Q.finalize(n_slave_dofs, n_slave_dofs);
-
-            if(remove_incomplete_intersections_) {
-                auto &remover = buffers.incomplete_remover;
-                remover.determine_complete(slave);
-
-                remover.remove_incomplete(buffers.B.get());
-                remover.remove_incomplete(buffers.D.get());
-                remover.remove_incomplete(buffers.Q.get());
-            }
-        }
+            const SpaceT &slave);
 
         bool assemble(
             const SpaceT &master,
             const SpaceT &slave,
-            const T box_tol = 0.0)
-        {
-            double elapsed = MPI_Wtime();
-
-            SpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>(comm, true));
-
-            algo.init_simple(
-                master,
-                slave,
-                box_tol
-            );
-
-            elapsed = MPI_Wtime() - elapsed;
-            logger() << "init: " << elapsed  << std::endl;
-
-            ////////////////////////////////////////////////////
-            /////////////////// pair-wise method ///////////////////////
-            elapsed = MPI_Wtime();
-
-            local_assembler.clear();
-
-            algo.compute([&](const ElemAdapter &master, const ElemAdapter &slave) -> bool {
-                if(local_assembler(master, slave)) {
-                    return true;
-                }
-
-                return false;
-            });
-
-            double vol = local_assembler.algo.intersection_measure();
-
-            comm.all_reduce(&vol, 1, MPISum());
-
-            double sum_mat_B = buffers.B.m_matrix.sum();
-            double sum_mat_D = buffers.D.m_matrix.sum();
-
-            post_process(master, slave);
-
-            elapsed = MPI_Wtime() - elapsed;
-            logger() << "time ParL2Transfer::assemble: " << elapsed  << std::endl;
-            logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
-            return vol > 0.0;
-        }
+            const T box_tol = 0.0);
 
         bool assemble(
             const SpaceT &master,
             const SpaceT &slave,
             const std::vector<std::pair<int, int>> &tags,
-            const T box_tol = 0.0)
-        {
-            double elapsed = MPI_Wtime();
-
-            SpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>(comm, false));
-
-            algo.init(
-                master,
-                slave,
-                tags,
-                box_tol
-            );
-
-            elapsed = MPI_Wtime() - elapsed;
-            logger() << "init: " << elapsed  << std::endl;
-
-            ////////////////////////////////////////////////////
-            /////////////////// pair-wise method ///////////////////////
-            elapsed = MPI_Wtime();
-
-            local_assembler.clear();
-
-            algo.compute([&](const ElemAdapter &master, const ElemAdapter &slave) -> bool {
-                if(local_assembler(master, slave)) {
-                    return true;
-                }
-
-                return false;
-            });
-
-            double vol = local_assembler.algo.intersection_measure();
-
-            comm.all_reduce(&vol, 1, MPISum());
-
-            double sum_mat_B = buffers.B.m_matrix.sum();
-            double sum_mat_D = buffers.D.m_matrix.sum();
-
-            post_process(master, slave);
-
-            elapsed = MPI_Wtime() - elapsed;
-            logger() << "time ParL2Transfer::assemble: " << elapsed  << std::endl;
-            logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
-            return vol > 0.0;
-        }
-
+            const T box_tol = 0.0);
 
         bool assemble(
             const SpaceT &space,
             const std::vector<std::pair<int, int>> &tags,
             const T box_tol = 0.0
-            )
-        {
-            double elapsed = MPI_Wtime();
-
-            SingleSpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>(comm));
-
-            algo.init(
-                space,
-                tags,
-                box_tol
             );
-
-            elapsed = MPI_Wtime() - elapsed;
-            logger() << "init: " << elapsed  << std::endl;
-
-            ////////////////////////////////////////////////////
-            /////////////////// pair-wise method ///////////////////////
-            elapsed = MPI_Wtime();
-
-            local_assembler.clear();
-            
-            algo.compute([&](const ElemAdapter &master, const ElemAdapter &slave) -> bool {
-                if(local_assembler(master, slave)) {
-                    return true;
-                }
-
-                return false;
-            });
-
-            double vol = local_assembler.algo.intersection_measure();
-
-            comm.all_reduce(&vol, 1, MPISum());
-
-            double sum_mat_B = buffers.B.m_matrix.sum();
-            double sum_mat_D = buffers.D.m_matrix.sum();
-
-            post_process(space, space);
-
-            elapsed = MPI_Wtime() - elapsed;
-            logger() << "time ParL2Transfer::assemble: " << elapsed  << std::endl;
-            logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
-            return vol > 0.0;
-        }
 
         inline void remove_incomplete_intersections(const bool val)
         {
             remove_incomplete_intersections_ = val;
         }
+
+        void dual_lagrange_multiplier(const bool val);
+        bool dual_lagrange_multiplier() const;
 
         Communicator &comm;
         MatrixBuffers<T> buffers;

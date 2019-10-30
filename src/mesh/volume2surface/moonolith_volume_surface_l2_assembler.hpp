@@ -54,6 +54,7 @@ namespace moonolith {
             make_transform(*slave, trafo_slave_);
 
             const auto measure_slave = measure(dia_.slave_poly);
+            auto isect_measure = 0.0 * measure_slave;
 
             for(std::size_t i = 0; i < n_masters; ++i) {
                 if(dia_.intersected[i]) {
@@ -61,11 +62,17 @@ namespace moonolith {
                     make_transform(*masters[i], trafo_master_);
                     map_quadrature(measure_slave, i);
 
+                    isect_measure += dia_.measures[i];
+
                 } else {
                     q_master_[i].clear();
                     q_slave_[i].clear();
                     q_physical_[i].clear();
                 }
+            }
+
+            if(!approxeq(measure_slave, isect_measure, 1e-6)) {
+                logger() << "[Warning] " << measure_slave << " != " << isect_measure << std::endl;
             }
 
             return true;

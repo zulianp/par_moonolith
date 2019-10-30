@@ -44,6 +44,8 @@ namespace moonolith {
        static const int PhysicalDim  = Elem::PhysicalDim;
        static const int NNodes = Elem::NNodes;
 
+       using uint = unsigned int;
+
        using T        = typename Elem::T;
        using Point    = typename Elem::Point;
        using Vector   = typename Elem::Vector;

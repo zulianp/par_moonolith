@@ -1,4 +1,5 @@
 #include "moonolith_volume_surface_l2_assembler.hpp"
+#include "moonolith_map_quadrature_impl.hpp"
 
 #include "moonolith_elem.hpp"
 

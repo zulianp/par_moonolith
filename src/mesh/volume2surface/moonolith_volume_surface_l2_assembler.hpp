@@ -5,6 +5,7 @@
 #include "moonolith_duplicate_intersection_avoidance.hpp"
 #include "moonolith_matrix_buffers.hpp"
 #include "moonolith_map_quadrature.hpp"
+#include "moonolith_map_quadrature_impl.hpp"
 #include "moonolith_expanding_array.hpp"
 
 #include "moonolith_l2_assembler.hpp"

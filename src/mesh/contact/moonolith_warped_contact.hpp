@@ -2,6 +2,7 @@
 #define MOONOLITH_WARPED_CONTACT_HPP
 
 #include "moonolith_map_quadrature.hpp"
+#include "moonolith_map_quadrature_impl.hpp"
 #include "moonolith_project_polygons.hpp"
 #include "moonolith_project_convex_polygons.hpp"
 #include "moonolith_transform.hpp"

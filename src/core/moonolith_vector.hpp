@@ -11,7 +11,7 @@
 namespace moonolith {
 
 	template<typename T, int Dim>
-	class Vector { 
+	class Vector {
 	public:
 
 		static_assert(Dim > 0, "vector size must be positive");
@@ -199,7 +199,7 @@ namespace moonolith {
 
 
 	template<typename T>
-	class Vector<T, 1> { 
+	class Vector<T, 1> {
 	public:
 		T x;
 
@@ -319,7 +319,7 @@ namespace moonolith {
 	};
 
 	template<typename T>
-	class Vector<T, 2> { 
+	class Vector<T, 2> {
 	public:
 		T x, y;
 
@@ -445,7 +445,7 @@ namespace moonolith {
 	};
 
 	template<typename T>
-	class Vector<T, 3> { 
+	class Vector<T, 3> {
 	public:
 		T x, y, z;
 
@@ -564,7 +564,7 @@ namespace moonolith {
 		{
 			return Vector( (left.y * right.z) - ( right.y * left.z ),
 				(left.z * right.x) - ( right.z * left.x ),
-				(left.x * right.y) - ( right.x * left.y ) ); 
+				(left.x * right.y) - ( right.x * left.y ) );
 		}
 
 		inline friend Vector normalize(const Vector &v)
@@ -587,7 +587,7 @@ namespace moonolith {
 
 
 	template<typename T>
-	class Vector<T, 4> { 
+	class Vector<T, 4> {
 	public:
 		T x, y, z, w;
 
@@ -710,7 +710,7 @@ namespace moonolith {
 		// {
 		// 	return Vector( (left.y * right.z) - ( right.y * left.z ),
 		// 		(left.z * right.x) - ( right.z * left.x ),
-		// 		(left.x * right.y) - ( right.x * left.y ) ); 
+		// 		(left.x * right.y) - ( right.x * left.y ) );
 		// }
 
 		inline friend Vector normalize(const Vector &v)
@@ -740,7 +740,7 @@ namespace moonolith {
 		}
 
 		return true;
-	} 
+	}
 
 	inline static double distance(const double &left, const double &right)
 	{
@@ -773,7 +773,7 @@ namespace moonolith {
 	//////////////////////////////////////////////////////////////////////////////////////
 
 	template<typename T>
-	class Vector<T, -1> { 
+	class Vector<T, -1> {
 	public:
 
 		inline int size() const { return values_.size(); }
@@ -1002,7 +1002,11 @@ namespace moonolith {
 
 	private:
 		Storage<T> values_;
-	};	
+	};
+
+	//specialization of zero
+	template<typename T>
+	class Vector<T, 0> {};
 
 	template<typename T, int N>
 	class Resize< Vector<T, N> > {

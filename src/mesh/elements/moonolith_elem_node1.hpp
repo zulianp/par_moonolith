@@ -20,7 +20,7 @@ namespace moonolith {
         static const int Order = 1;
         static const int Dim   = 0;
         static const int PhysicalDim = PhysicalDim_;
-        static const int NNodes = 2;
+        static const int NNodes = 1;
 
         using T = T_;
 
@@ -39,12 +39,12 @@ namespace moonolith {
 
         void hessian(const Integer, const Point &, std::array<T, Dim*Dim> &H)
         {
-            std::fill(std::begin(H), std::end(H), 0.0);
+            // std::fill(std::begin(H), std::end(H), 0.0);
         }
 
         void grad(const Integer, const Point &, Vector &g) const override
         {
-            g.set(0.0);
+            // g.set(0.0);
         }
 
         void jacobian(const Point &, std::array<T, PhysicalDim*Dim> &) const override

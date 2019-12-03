@@ -29,6 +29,7 @@ target_include_directories(par_moonolith_mesh PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/assembly
     ${CMAKE_CURRENT_SOURCE_DIR}/lowerdimtransfer
     ${CMAKE_CURRENT_SOURCE_DIR}/volume2surface
+    ${CMAKE_CURRENT_SOURCE_DIR}/interpolation
     ${CMAKE_CURRENT_SOURCE_DIR}/..
 )
 

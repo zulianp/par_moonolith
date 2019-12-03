@@ -6,10 +6,12 @@
 #include "moonolith_mesh_test.hpp"
 #include "moonolith_smoothing_test.hpp"
 #include "moonolith_function_space_test.hpp"
+#include "moonolith_test_interpolation.hpp"
 
 namespace moonolith {
 
 	void run_tests() {
+        run_test_interpolation();
         run_test_mpi();
 		run_test_trees();
 		run_test_spatial_hashing();

@@ -3,9 +3,76 @@
 
 //FIXME
 #include "moonolith_l2_assembler.hpp"
+#include "moonolith_h_polytope.hpp"
 #include <ostream>
 
 namespace moonolith {
+
+    template<typename T, int Dim, int PhysicalDim>
+    class Contains {};
+
+    template<typename T>
+    class Contains<T, 2, 2> {
+    public:
+        using Point = moonolith::Vector<T, 2>;
+
+        template<class Elem>
+        inline void init(const Elem &elem)
+        {
+            make(elem, poly_);
+            h_poly_.make(poly_);
+        }
+
+        template<class Elem>
+        inline bool apply(
+            const Elem &elem,
+            Vector<bool, Elem::NNodes> &is_contained,
+            const T &tol = 1e-10)
+        {
+            const std::size_t n_nodes = elem.n_nodes();
+            Resize<Vector<bool, Elem::NNodes>>::apply(is_contained, n_nodes);
+
+            bool ret = false;
+            for(std::size_t i = 0; i < n_nodes; ++i) {
+                is_contained[i] = contains(elem.node(i), tol);
+                ret = ret || is_contained[i];
+            }
+
+            return ret;
+        }
+
+    private:
+        HPolytope<T, 2> h_poly_;
+        Polygon<T, 2>   poly_;
+
+        inline bool contains(const Point &p, const T tol = 1e-10) const
+        {
+            return h_poly_.contains(p, tol);
+        }
+    };
+
+    // template<typename T>
+    // class Contains<T, 3, 3> {
+    // public:
+    //     using Point = moonolith::Vector<T, 3>;
+
+    //     template<class Elem>
+    //     inline void init(const Elem &elem)
+    //     {
+    //         make(elem, poly_);
+    //         h_poly_.make(poly_);
+    //     }
+
+
+    // private:
+    //     HPolytope<T, 3> h_poly_;
+    //     Polyhedron<T>   poly_;
+
+    //     inline bool contains(const Point &p, const T tol = 1e-10) const
+    //     {
+    //         return h_poly_.contains(p, tol);
+    //     }
+    // };
 
     template<class MasterElem, class SlaveElem>
     class Interpolator : public Transfer<typename SlaveElem::T, SlaveElem::PhysicalDim>, public Describable {
@@ -18,9 +85,11 @@ namespace moonolith {
         static const int NMasterNodes = MasterElem::NNodes;
         static const int NSlaveNodes  = SlaveElem::NNodes;
 
+        static_assert(PhysicalDim == MasterElem::PhysicalDim, "elements must have same physical dimension");
+
+        using MasterPoint       = moonolith::Vector<T, MasterDim>;
         using CoVector          = moonolith::Vector<T, PhysicalDim>;
         using MasterAffineTrafo = moonolith::AffineTransform<T, MasterDim, PhysicalDim>;
-        using SlaveAffineTrafo  = moonolith::AffineTransform<T, SlaveDim, PhysicalDim>;
 
         bool assemble(
             MasterElem &master,
@@ -40,15 +109,13 @@ namespace moonolith {
         void describe(std::ostream &os) const override;
 
     private:
-        FE<MasterElem>  master_fe_;
-        FE<SlaveElem>   slave_fe_;
+        Contains<T, MasterDim, PhysicalDim> contains_;
+        Vector<bool, NSlaveNodes> is_contained_;
+        MasterPoint p_ref;
 
         Matrix<T, NSlaveNodes, NMasterNodes> coupling_mat_;
         std::shared_ptr<MasterAffineTrafo> trafo_master;
-        std::shared_ptr<SlaveAffineTrafo>  trafo_slave;
-
         std::shared_ptr<Transform<T, MasterDim, PhysicalDim>>  iso_trafo_master;
-        std::shared_ptr<Transform<T, SlaveDim, PhysicalDim>>   iso_trafo_slave;
     };
 
 }

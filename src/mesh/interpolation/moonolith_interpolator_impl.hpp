@@ -42,8 +42,8 @@ namespace moonolith {
             make_transform(master, iso_trafo_master);
         }
 
-        std::size_t n = is_contained_.size();
-        std::size_t n_nodes_master = master.n_nodes();
+        const std::size_t n = is_contained_.size();
+        const std::size_t n_nodes_master = master.n_nodes();
 
         bool has_interp = false;
         for(std::size_t i = 0; i < n; ++i) {

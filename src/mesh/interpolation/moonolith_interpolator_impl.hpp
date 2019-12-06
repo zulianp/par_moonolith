@@ -31,6 +31,10 @@ namespace moonolith {
             return false;
         }
 
+        Resize<Matrix<T, NSlaveNodes, NMasterNodes> >::apply(
+            coupling_mat_, slave.n_nodes(), master.n_nodes()
+        );
+
         coupling_mat_.zero();
 
         const bool is_affine = master.is_affine();

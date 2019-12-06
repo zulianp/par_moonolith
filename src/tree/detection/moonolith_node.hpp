@@ -12,7 +12,7 @@
 
 namespace moonolith {
 
-	template<class _Traits> 
+	template<class _Traits>
 	class Node : public Describable {
 	private:
 		typedef std::vector<DataHandle> DataContainer;
@@ -102,12 +102,12 @@ namespace moonolith {
 		{
 			return _globalHandle;
 		}
-	
+
 		inline void set_global_handle(const NodeHandle &handle)
 		{
 			_globalHandle = handle;
 		}
-		
+
 		virtual std::string get_class() const
 		{
 			return "Node";
@@ -191,14 +191,14 @@ namespace moonolith {
 			return _tags;
 		}
 
-		inline bool has_tag(const Integer tag) const 
+		inline bool has_tag(const Integer tag) const
 		{
 			return std::find (tags().begin(), tags().end(), tag) != tags().end();
 		}
 
 	private:
 		DataContainer _data;
-		
+
 		NodeHandle _handle;
 		NodeHandle _parent;
 		NodeHandle _globalHandle;

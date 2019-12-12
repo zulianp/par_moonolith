@@ -36,7 +36,7 @@ namespace moonolith {
 
 
                 polygon.resize(n);
-                    
+
                 int idx = 0;
                 for(auto e = e_begin; e != e_end; ++e, ++idx) {
                     polygon[idx] = poly.points[poly.el_index[e]];
@@ -79,7 +79,7 @@ namespace moonolith {
             for(std::size_t i = 0; i < n_elems; ++i) {
                 auto e_begin = poly.el_ptr[i];
                 auto e_end   = poly.el_ptr[i+1];
-                
+
                 for(auto e = e_begin; e != e_end; ++e) {
                     ss_ << " " << poly.el_index[e] + 1;
                 }
@@ -102,7 +102,7 @@ namespace moonolith {
                 if(i + 1 < 3) {
                     ss_ << ",";
                 }
-            } 
+            }
 
             ss_ << ",\'FaceAlpha\', 0.4";
 
@@ -138,11 +138,11 @@ namespace moonolith {
                 ss_ << line.p1[i] << " ";
 
                 ss_ << "] ";
-                
+
                 if(i + 1 < Dim) {
                     ss_ << ",";
                 }
-            } 
+            }
 
             ss_ << ", \'" << modifier << "\'" << ");\n";
         }
@@ -174,7 +174,7 @@ namespace moonolith {
                 if(i + 1 < Dim) {
                     ss_ << ",";
                 }
-            } 
+            }
 
             ss_ << ", \'" << modifier << "\'" << ");\n";
         }
@@ -236,7 +236,7 @@ namespace moonolith {
                 if(i + 1 < Dim) {
                     ss_ << ",";
                 }
-            } 
+            }
 
             ss_ << ", \'" << modifier << "\'" << ");\n";
         }
@@ -268,7 +268,7 @@ namespace moonolith {
                 if(i + 1 < Dim) {
                     ss_ << ",";
                 }
-            } 
+            }
 
             ss_ << ", \'" << modifier << "\'" << ");\n";
         }
@@ -297,7 +297,7 @@ namespace moonolith {
                 if(i + 1 < Dim) {
                     ss_ << ",";
                 }
-            } 
+            }
 
             ss_ << ", \'" << modifier << "\'" << ");\n";
 
@@ -333,6 +333,11 @@ namespace moonolith {
             ss_ << "figure;";
         }
 
+        void comment(const std::string &line)
+        {
+            ss_ << "\%" << line << "\n";
+        }
+
         template<typename T, int Dim, std::size_t N>
         void quiver(const std::array<Vector<T, Dim>, N> &p, const std::array<Vector<T, Dim>, N> &v, const T scale = 1.)
         {
@@ -361,7 +366,7 @@ namespace moonolith {
                 }
 
                 ss_ <<  "],";
-            } 
+            }
 
             ss_ << scale << ");\n";
         }

@@ -21,6 +21,7 @@
 #include "moonolith_lower_dim_l2_assembler.hpp"
 
 #include <iostream>
+#include <csignal>
 
 namespace moonolith {
 
@@ -1093,10 +1094,188 @@ namespace moonolith {
 		assert(approxeq(0.1, algo.intersection_measure(), 1e-5));
 	}
 
+	void test_bug()
+	{
+		logger() << "test_bug" << std::endl;
+
+		using Tri   = moonolith::Tri3<double, 2>;
+		using Quad  = moonolith::Quad4<double, 2>;
+		using Point = moonolith::Vector<double, 2>;
+		using Poly  = moonolith::Polygon<double, 2>;
+
+		Storage<Point> ps(9);
+		ps[0] = { 8.04000e+02,1.06348e+02 };
+		ps[1] = { 8.09443e+02,1.06313e+02 };
+		ps[2] = { 8.09731e+02,1.10760e+02 };
+		ps[3] = { 8.04723e+02,1.11144e+02 };
+		ps[4] = { 8.09531e+02,1.02033e+02 };
+		ps[5] = { 8.05389e+02,1.02251e+02 };
+		ps[6] = { 8.13892e+02,1.01074e+02 };
+		ps[7] = { 8.14015e+02,1.05440e+02 };
+		ps[8] = { 8.14212e+02,1.09964e+02 };
+
+		Storage<Quad> elem_slave(4);
+		elem_slave[0].nodes() = { ps[0], ps[1], ps[2], ps[3]};
+		elem_slave[1].nodes() = { ps[4], ps[1], ps[0], ps[5]};
+		elem_slave[2].nodes() = { ps[6], ps[7], ps[1], ps[4]};
+		elem_slave[3].nodes() = { ps[2], ps[1], ps[7], ps[8]};
+
+		for(auto &e : elem_slave) {
+			e.set_affine(false);
+		}
+
+		Storage<Point> pm(16);
+		pm[0] = { 806.558,113.245 };
+		pm[1] = { 800.308,114.026 };
+		pm[2] = { 800.352,108.887 };
+		pm[3] = { 819.102,106.544 };
+		pm[4] = { 812.852,107.325 };
+		pm[5] = { 812.896,102.186 };
+		pm[6] = { 819.146,101.405 };
+		pm[7] = { 812.94,97.0467 };
+		pm[8] = { 806.602,108.106 };
+		pm[9] = { 806.646,102.967 };
+		pm[10] = { 800.396,103.748 };
+		pm[11] = { 800.44,98.6092 };
+		pm[12] = { 806.69,97.828 };
+		pm[13] = { 819.19,96.2655 };
+		pm[14] = { 812.808,112.464 };
+		pm[15] = { 819.058,111.683 };
+
+		Storage<Tri> elem_master(18);
+		elem_master[0].nodes()  = { pm[0], pm[1], pm[2] };
+		elem_master[1].nodes()  = { pm[3], pm[4], pm[5] };
+		elem_master[2].nodes()  = { pm[6], pm[5], pm[7] };
+		elem_master[3].nodes()  = { pm[3], pm[5], pm[6] };
+		elem_master[4].nodes()  = { pm[4], pm[8], pm[9] };
+		elem_master[5].nodes()  = { pm[8], pm[2], pm[10] };
+		elem_master[6].nodes()  = { pm[9], pm[10], pm[11] };
+		elem_master[7].nodes()  = { pm[8], pm[10], pm[9] };
+		elem_master[8].nodes()  = { pm[4], pm[9], pm[5] };
+		elem_master[9].nodes()  = { pm[9], pm[11], pm[12] };
+		elem_master[10].nodes() = { pm[5], pm[12], pm[7] };
+		elem_master[11].nodes() = { pm[9], pm[12], pm[5] };
+		elem_master[12].nodes() = { pm[6], pm[7], pm[13] };
+		elem_master[13].nodes() = { pm[0], pm[2], pm[8] };
+		elem_master[14].nodes() = { pm[14], pm[8], pm[4] };
+		elem_master[15].nodes() = { pm[0], pm[8], pm[14] };
+		elem_master[16].nodes() = { pm[15], pm[4], pm[3] };
+		elem_master[17].nodes() = { pm[14], pm[4], pm[15] };
+
+
+		// {
+		// 	MatlabScripter script;
+		// 	script.close_all();
+		// 	script.hold_on();
+		// 	script.axis_equal();
+
+		// 	for(auto &e : elem_master) {
+		// 		script.plot_polygon(e.nodes(), "b-");
+		// 	}
+
+		// 	for(auto &e : elem_slave) {
+		// 		script.plot_polygon(e.nodes(), "r-");
+		// 	}
+
+		// 	script.save("bug.m");
+		// }
+
+
+		{
+			// MatlabScripter script_all;
+
+			// script_all.close_all();
+			// script_all.hold_on();
+			// script_all.axis_equal();
+
+			const std::size_t n_slave  = elem_slave.size();
+			const std::size_t n_master = elem_master.size();
+
+			Quadrature2<double> q_rule, q_out, q_slave;
+			Gauss::get(6, q_rule);
+			L2Transfer<Tri, Quad> algo;
+			algo.set_quadrature(q_rule);
+
+			Poly p_master, p_slave, result;
+			IntersectConvexPolygons<double, 2> isect;
+
+			std::shared_ptr<Transform<double, 2, 2>>  trafo_slave;
+
+			BuildQuadrature<Poly> build_q;
+
+			for(std::size_t is = 0; is < n_slave; ++is) {
+				for(std::size_t im = 0; im < n_master; ++im) {
+				// auto im = 13;
+				// auto is = 0;
+
+					if(algo.assemble(elem_master[im], elem_slave[is])) {
+
+						{
+							elem_master[im].make(p_master);
+							elem_slave[is].make(p_slave);
+
+							isect.apply(p_master, p_slave, result);
+							build_q.apply(q_rule, p_master, p_slave, q_out);
+							make_transform(elem_slave[is], trafo_slave);
+
+							std::size_t n_qp = q_out.n_points();
+							q_slave.resize(n_qp);
+							for(std::size_t k = 0; k < n_qp; ++k) {
+								// if(k == 1) std::raise(SIGINT);
+
+								bool ok_slave = trafo_slave->apply_inverse(q_out.point(k), q_slave.point(k)); assert(ok_slave);
+
+								assert(q_slave.point(k).x >= 0.0);
+								assert(q_slave.point(k).y >= 0.0);
+
+								assert(q_slave.point(k).x <= 1.0);
+								assert(q_slave.point(k).y <= 1.0);
+
+							}
+
+							// MatlabScripter script;
+							// script.close_all();
+							// script.hold_on();
+							// script.axis_equal();
+
+							// script.plot(q_slave.points, "*k");
+							// script.save("ref.m");
+						}
+
+						// MatlabScripter script;
+						// script.close_all();
+						// script.hold_on();
+						// script.axis_equal();
+
+						// script.plot_polygon(elem_master[im].nodes(), "b-");
+						// script.plot_polygon(elem_slave[is].nodes(),  "r-");
+						// script.plot(result, "g-");
+
+						// script.plot(q_out.points, "*k");
+
+
+
+						// script.save("bug" + std::to_string(im) + "_" + std::to_string(is) + ".m");
+
+
+						// script_all.plot_polygon(elem_master[im].nodes(), "b-");
+						// script_all.plot_polygon(elem_slave[is].nodes(),  "r-");
+
+					}
+				}
+			}
+
+			// script_all.save("bug.m");
+		}
+
+		// exit(0);
+	}
+
 	void run_mesh_test()
 	{
 		std::cout << "running mesh_test" << std::endl;
 
+		test_bug();
 		test_affine_trafo_2();
 		test_affine_trafo_3();
 		test_affine_trafo_43();

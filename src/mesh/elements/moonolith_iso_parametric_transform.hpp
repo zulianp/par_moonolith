@@ -25,7 +25,7 @@ namespace moonolith {
 
         virtual ~IsoParametricTransform() {}
 
-        inline bool apply(const Point &in, CoPoint &out) override 
+        inline bool apply(const Point &in, CoPoint &out) override
         {
             elem_.point(in, out);
             return true;
@@ -35,15 +35,17 @@ namespace moonolith {
         {
             mat_vec_mul<T, Dim, PhysicalDim>(J_inv, in, out);
             out += b_inv;
-        } 
+        }
 
-        inline bool apply_inverse(const CoPoint &in, Point &out) override 
+        inline bool apply_inverse(const CoPoint &in, Point &out) override
         {
             affine_apply_inverse(in, out);
 
             if(elem_.is_affine()) {
                 return true;
             }
+
+            project(out);
 
             elem_.point(out, f_in);
             g = in - f_in;
@@ -104,10 +106,16 @@ namespace moonolith {
             p_inv.apply(J, J_inv);
 
             b = elem_.node(0);
-            
+
             mat_vec_mul<T, Dim, PhysicalDim>(J_inv, b, b_inv);
             b_inv *= -1.0;
+
+            lb.set(0.0);
+            ub.set(1.0);
         }
+
+        inline Vector &lower_bound() { return lb; }
+        inline Vector &upper_bound() { return ub; }
 
     private:
         Elem &elem_;
@@ -121,11 +129,20 @@ namespace moonolith {
         CoVector g;
         CoVector f_in;
         Vector h;
+        Vector lb, ub;
 
         PseudoInvert<T, PhysicalDim, Dim> p_inv;
 
         CoVector b;
         Vector b_inv;
+
+        inline void project(Vector &x) const
+        {
+            for(int i = 0; i < Dim; ++i) {
+                x = std::min(x[i], ub[i]);
+                x = std::max(x[i], lb[i]);
+            }
+        }
     };
 
     template<class Elem>

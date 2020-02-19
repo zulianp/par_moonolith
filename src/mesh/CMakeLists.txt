@@ -8,10 +8,10 @@ list(APPEND MESH_MODULES
 	contact
 	smoothing
 	volumetransfer
-    assembly
-    lowerdimtransfer
-    volume2surface
-    interpolation
+    	assembly
+    	lowerdimtransfer
+    	volume2surface
+    	interpolation
 )
 
 find_project_files(CMAKE_CURRENT_SOURCE_DIR MESH_MODULES LOCAL_HEADERS LOCAL_SOURCES)

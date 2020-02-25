@@ -158,6 +158,9 @@ namespace moonolith {
 
 				// logger() << comm_ << " " << i << "/" << n_incoming << std::endl;
 
+				const Integer this_begin = offsets[comm_.rank()];
+				const Integer this_end   = offsets[comm_.rank() + 1];
+
 				while(is.good()) {
 					EntryType val;
 					Integer row, col;
@@ -167,13 +170,11 @@ namespace moonolith {
 					
 					assert(row < matrix.rows());
 					assert(col < matrix.cols());
-					assert(in_range(row, offsets[comm_.rank()], offsets[comm_.rank() + 1]));
+					assert(in_range_check(row, this_begin, this_end));
 						
 					//FIXME highly inneficient (find cause and remove this)
-					if(row >= matrix.rows() || 
-					   col >= matrix.cols() || 
-					   row < 0 ||
-					   col < 0) {
+					if(!in_range(row, this_begin, this_end) ||
+					   col >= matrix.cols() || col < 0) {
 						++bad_values;
 					} else {
 						EntryType &val_ref = matrix.at(row, col);
@@ -188,8 +189,20 @@ namespace moonolith {
 			if(bad_values) {
 				error_logger() << comm_ << "Redistribute::apply(...) Bad values found. N = " << bad_values << std::endl;
 			}
-			
+
 			return true;
+		}
+
+		bool in_range_check(const Integer &idx, const Integer &begin, const Integer &end) const
+		{
+			if(in_range(idx, begin, end)) {
+				return true;
+			}
+
+			error_logger() << idx << " not in range [" << begin << ", " << end << ")" << std::endl;
+			assert(idx >= begin);
+			assert(idx < end);
+			return false;
 		}
 
 		bool in_range(const Integer &idx, const Integer &begin, const Integer &end) const
@@ -198,9 +211,6 @@ namespace moonolith {
 				return true;
 			}
 
-			error_logger() << idx << " not in range [" << begin << ", " << end << ")" << std::endl;
-			assert(idx >= begin);
-			assert(idx < end);
 			return false;
 		}
 

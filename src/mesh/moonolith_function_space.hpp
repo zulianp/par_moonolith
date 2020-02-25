@@ -24,6 +24,24 @@ namespace moonolith {
 
         Dofs() : global_idx(-1), element_dof(-1), block(-1) {}
 
+        bool is_valid() const
+        {
+            bool valid = true;
+            for(auto d : dofs) {
+                if(d >= 1e12) {
+                    valid = false;
+                    break;
+                }
+            }
+
+            if(!valid) {
+                describe(error_logger());
+                return false;
+            }
+
+            return true;
+        }
+
         inline void describe(std::ostream &os) const
         {
             os << "global_idx  : " << global_idx  << std::endl;
@@ -102,52 +120,53 @@ namespace moonolith {
 
         inline Storage<Integer> &dofs(const Integer &idx)
         {
-            return element_dofs_[idx].dofs;
+            return dof_object(idx).dofs;
         } 
 
         inline const Storage<Integer> &dofs(const Integer &idx) const
         {
-            return element_dofs_[idx].dofs;
+            return dof_object(idx).dofs;
         } 
 
         inline FEType &type(const Integer &idx)
         {
-            return element_dofs_[idx].type;
+            return dof_object(idx).type;
         } 
 
         inline const FEType &type(const Integer &idx) const
         {
-            return element_dofs_[idx].type;
+            return dof_object(idx).type;
         } 
 
         inline Integer &global_idx(const Integer &idx)
         {
-            return element_dofs_[idx].global_idx;
+            return dof_object(idx).global_idx;
         } 
 
         inline const Integer &global_idx(const Integer &idx) const
         {
-            return element_dofs_[idx].global_idx;
+            return dof_object(idx).global_idx;
         } 
 
         inline Integer &block(const Integer &idx)
         {
-            return element_dofs_[idx].block;
+            return dof_object(idx).block;
         } 
 
         inline const Integer &block(const Integer &idx) const
         {
-            return element_dofs_[idx].block;
+            return dof_object(idx).block;
         } 
-
 
         inline const Dofs &dof_object(const Integer &idx) const
         {
+            assert(idx < element_dofs_.size());
             return element_dofs_[idx];
         } 
 
         inline Dofs &dof_object(const Integer &idx)
         {
+            assert(idx < element_dofs_.size());
             return element_dofs_[idx];
         } 
 
@@ -169,7 +188,7 @@ namespace moonolith {
         }
 
         void build(InputStream &is) {
-            
+
             is >> n_dofs_;
             is >> n_local_dofs_;
             is >> max_nnz_;

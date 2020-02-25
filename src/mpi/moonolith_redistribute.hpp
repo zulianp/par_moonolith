@@ -121,6 +121,12 @@ namespace moonolith {
 
 				const EntryType val = *it;
 				const Integer col = it.col();
+
+				assert(row < matrix.rows());
+				assert(col < matrix.cols());
+				assert(row >= 0);
+				assert(col >= 0);
+
 				send_buffers[proc_start] << row << col << val;
 			}
 
@@ -141,6 +147,12 @@ namespace moonolith {
 					EntryType val;
 					Integer row, col;
 					is >> row >> col >> val;
+					
+					assert(row < matrix.rows());
+					assert(col < matrix.cols());
+					assert(in_range(row, offsets[comm_.rank()], offsets[comm_.rank() + 1]));
+					
+
 					EntryType &val_ref = matrix.at(row, col);
 					insert(val_ref, val);
 				}
@@ -149,6 +161,18 @@ namespace moonolith {
 			// logger() << comm_ << " HERE " << std::endl;
 			comm_.clear();
 			return true;
+		}
+
+		bool in_range(const Integer &idx, const Integer &begin, const Integer &end) const
+		{
+			if(idx >= begin && idx < end) {
+				return true;
+			}
+
+			error_logger() << idx << " not in range [" << begin << ", " << end << ")" << std::endl;
+			assert(idx >= begin);
+			assert(idx < end);
+			return false;
 		}
 
 

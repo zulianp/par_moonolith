@@ -8,6 +8,8 @@
 #include "moonolith_make_unique.hpp"
 #include "moonolith_communicator.hpp"
 
+#include "moonolith_stream_utils.hpp"
+
 #include <memory>
 
 namespace moonolith {
@@ -21,6 +23,22 @@ namespace moonolith {
         FEType type;
 
         Dofs() : global_idx(-1), element_dof(-1), block(-1) {}
+
+        inline void describe(std::ostream &os) const
+        {
+            os << "global_idx  : " << global_idx  << std::endl;
+            os << "element_dof : " << element_dof << std::endl;
+            os << "block       : " << block       << std::endl;
+            os << "type        : " << type        << std::endl;
+            os << "dofs        : [ ";
+
+            for(auto d : dofs) {
+                os << d << " ";
+            } 
+
+            os << " ]"<< std::endl;
+            os << std::flush;
+        }
 
         inline bool empty() const
         {
@@ -136,6 +154,12 @@ namespace moonolith {
 
         template<class Iterator>
         void serialize(const Iterator &begin, const Iterator &end, OutputStream &os) const {
+            assert(is_valid());
+
+            os << n_dofs_;
+            os << n_local_dofs_;
+            os << max_nnz_;
+
             std::size_t n = std::distance(begin, end);
             os << n;
             
@@ -145,6 +169,11 @@ namespace moonolith {
         }
 
         void build(InputStream &is) {
+            
+            is >> n_dofs_;
+            is >> n_local_dofs_;
+            is >> max_nnz_;
+
             std::size_t n;
             is >> n;
 
@@ -153,6 +182,8 @@ namespace moonolith {
             for(std::size_t i = 0; i < n; ++i) {
                 is >> element_dofs_[i];
             }
+
+            assert(is_valid());
         }
 
         void resize(const std::size_t &n_local_elements)
@@ -247,6 +278,8 @@ namespace moonolith {
 
             comm.all_reduce(&out.n_dofs_, 1, moonolith::MPISum());
         }
+
+        bool is_valid() const;
 
     public:
         Storage<Dofs> element_dofs_;

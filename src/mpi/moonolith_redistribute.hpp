@@ -5,6 +5,7 @@
 #include "moonolith_communicator.hpp"
 #include "moonolith_assign_functions.hpp"
 #include "moonolith_stream_utils.hpp"
+#include "moonolith_message_tag.hpp"
 
 #include <algorithm>
 
@@ -131,7 +132,7 @@ namespace moonolith {
 				send_buffers[proc_start] << row << col << val;
 			}
 
-			const int comm_tag = comm_.size() + REDISTRIBUTE_TAG_OFFSET;
+			const int comm_tag = MessageTag::next_unique_id();
 
 			const Integer n_incoming = comm_.i_send_recv_all(send_buffers, recv_buffers, comm_tag);
 

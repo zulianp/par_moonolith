@@ -363,7 +363,13 @@ namespace moonolith {
 
 			for(Integer i = 0; i < n_incoming; ++i) {
 				Integer rank, size;
-				while ( !i_probe_any<byte>( &rank, &size ) ) {}
+
+				if(tag == -1) {
+					while ( !i_probe_any<byte>( &rank, &size ) ) {}
+				} else {
+					while ( !i_probe_any_with_tag<byte>( &rank, &size, tag) ) {}
+				}
+
 				recv_buffer[rank].reserve(size);
 
 				if(tag == -1) {

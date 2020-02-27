@@ -15,7 +15,6 @@ namespace moonolith {
 	class Redistribute {
 	public:
 		typedef typename SparseMatrix::EntryType EntryType;
-		static const int REDISTRIBUTE_TAG_OFFSET = 1;
 
 		Redistribute(const Communicator &comm)
 		: comm_(comm)

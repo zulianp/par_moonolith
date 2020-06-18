@@ -10,6 +10,7 @@
 #include "moonolith_mesh_io.hpp"
 #include "moonolith_one_master_one_slave_algorithm.hpp"
 
+/// Compile examples with `make pm_examples`
 /// Run for instance with  `mpiexec -np 2 ./examples/example_mesh_intersection`
 int main(int argc, char *argv[]) {
     using namespace moonolith;
@@ -42,6 +43,8 @@ int main(int argc, char *argv[]) {
         }
     }
 
+    mesh.finalize();
+
     // Create a smaller mesh
     Real scale_factor = 0.25;
     MeshT mesh_smaller(comm);
@@ -62,7 +65,8 @@ int main(int argc, char *argv[]) {
 
     Real isect_area = 0.0;
 
-    // Compute user function
+    // Compute user function (in parallel execution data is migrated automatically from process to process, the task
+    // rearranging the result is left to the user)
     algo.compute([&](const Adapter &master, const Adapter &slave) -> bool {
         const ElemT &m = master.elem();
         const ElemT &s = slave.elem();

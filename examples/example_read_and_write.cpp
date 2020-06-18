@@ -10,6 +10,7 @@
 /// Moonolith is not a mesh manager so it does not provide IO or mesh generation
 /// Typically Meshes are converted from the client code to the our format
 /// Nevertheless, we have few functionalities for reading and writing for the purpose of debugging
+/// Compile examples with `make pm_examples`
 /// Run for instance with  `mpiexec -np 2 ./examples/example_read_and_write`
 int main(int argc, char *argv[]) {
     using namespace moonolith;

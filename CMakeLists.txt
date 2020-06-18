@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 2.8.8)
+cmake_minimum_required(VERSION 3.5)
 project(par_moonolith)
 
 if(NOT CMAKE_BUILD_TYPE)
@@ -30,6 +30,7 @@ if(LINUX)
 endif()
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+include(MoonolithCompilerFeatures)
 
 if(ENABLE_DEV_MODE)
 	set(MOONOLITH_DEV_FLAGS "-Wall -Wextra -pedantic -Werror ")
@@ -113,7 +114,8 @@ find_package(MPIExtended REQUIRED)
 set(CMAKE_CXX_COMPILER ${MPI_CXX_COMPILER})
 set(CMAKE_CXX_COMPILER_DEBUG ${MPI_CXX_COMPILER})
 
-add_subdirectory("src")
+add_subdirectory(src)
+add_subdirectory(examples)
 
 #################################################################################
 #################################################################################
@@ -130,7 +132,7 @@ include_directories(${CMAKE_SOURCE_DIR}/src/opencl/kernels)
 #################################################################################
 #################################################################################
 
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 ${MOONOLITH_DEV_FLAGS}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}  ${MOONOLITH_DEV_FLAGS}")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} ${MOONOLITH_SPECIAL_DEBUG_FLAGS}")
 
 configure_file(${MOONOLITH_ROOT_PATH}/par_moonolith_config.hpp.in ${CMAKE_BINARY_DIR}/par_moonolith_config.hpp)
@@ -138,10 +140,10 @@ configure_file(${MOONOLITH_ROOT_PATH}/par_moonolith_config.hpp.in ${CMAKE_BINARY
 add_executable(par_moonolith_exec ${MOONOLITH_ROOT_PATH}/main.cpp)
 target_link_libraries(par_moonolith_exec par_moonolith)
 
-install(TARGETS par_moonolith_exec 
-	RUNTIME DESTINATION bin 
-	LIBRARY DESTINATION lib 
-	ARCHIVE DESTINATION lib 
+install(TARGETS par_moonolith_exec
+	RUNTIME DESTINATION bin
+	LIBRARY DESTINATION lib
+	ARCHIVE DESTINATION lib
 	)
 
 install(FILES ${CMAKE_BINARY_DIR}/par_moonolith_config.hpp DESTINATION include)
@@ -157,9 +159,8 @@ target_include_directories(pm_test PRIVATE ${MOONOLITH_ROOT_PATH}/tests)
 
 
 
-
-
-
+add_custom_target(complete)
+add_dependencies(complete par_moonolith pm_test pm_examples)
 
 
 #--------------------------------------------------------------------------------------------------
@@ -172,8 +173,8 @@ function(append_list_to_string_for_makefile OUTPUT_STRING PRE_LIST POST_LIST ITE
 
 	SET(TEMPSTR ${${OUTPUT_STRING}} ${PRE_LIST})
 
-	FOREACH(LIST_EL ${LIST_OF_STRINGS}) 
-		
+	FOREACH(LIST_EL ${LIST_OF_STRINGS})
+
 		string(REGEX MATCH "(.*)framework" IS_FRAME_WORK "${LIST_EL}")
 		if(IS_FRAME_WORK)
 			get_filename_component(FRAMEWORK_NAME "${LIST_EL}" NAME)
@@ -184,7 +185,7 @@ function(append_list_to_string_for_makefile OUTPUT_STRING PRE_LIST POST_LIST ITE
 		else()
 	    	SET(TEMPSTR "${TEMPSTR}${ITEM_PREFIX}${LIST_EL} ")
 	    endif()
-	ENDFOREACH(LIST_EL) 
+	ENDFOREACH(LIST_EL)
 
 	SET(TEMPSTR "${TEMPSTR} ${POST_LIST}")
 	SET(${OUTPUT_STRING} ${TEMPSTR} PARENT_SCOPE)
@@ -197,8 +198,8 @@ function(append_list_to_string_for_makefile_with_postfix OUTPUT_STRING PRE_LIST 
 
 	SET(TEMPSTR ${${OUTPUT_STRING}} ${PRE_LIST})
 
-	FOREACH(LIST_EL ${LIST_OF_STRINGS}) 
-		
+	FOREACH(LIST_EL ${LIST_OF_STRINGS})
+
 		string(REGEX MATCH "(.*)framework" IS_FRAME_WORK "${LIST_EL}")
 		if(IS_FRAME_WORK)
 			get_filename_component(FRAMEWORK_NAME "${LIST_EL}" NAME)
@@ -209,7 +210,7 @@ function(append_list_to_string_for_makefile_with_postfix OUTPUT_STRING PRE_LIST 
 		else()
 	    	SET(TEMPSTR "${TEMPSTR}${ITEM_PREFIX}${LIST_EL}${ITEM_POSTFIX} ")
 	    endif()
-	ENDFOREACH(LIST_EL) 
+	ENDFOREACH(LIST_EL)
 
 	SET(TEMPSTR "${TEMPSTR} ${POST_LIST}")
 	SET(${OUTPUT_STRING} ${TEMPSTR} PARENT_SCOPE)
@@ -223,9 +224,9 @@ function(append_list_to_string_for_cmake OUTPUT_STRING PRE_LIST POST_LIST LIST_O
 
 	SET(TEMPSTR ${${OUTPUT_STRING}} ${PRE_LIST})
 
-	FOREACH(LIST_EL ${LIST_OF_STRINGS}) 
+	FOREACH(LIST_EL ${LIST_OF_STRINGS})
 	    SET(TEMPSTR "${TEMPSTR}\t\"${LIST_EL}\"\n")
-	ENDFOREACH(LIST_EL) 
+	ENDFOREACH(LIST_EL)
 
 	SET(TEMPSTR "${TEMPSTR} ${POST_LIST}")
 	SET(${OUTPUT_STRING} ${TEMPSTR} PARENT_SCOPE)

@@ -35,6 +35,8 @@ target_include_directories(par_moonolith_mesh PUBLIC
 
 target_link_libraries(par_moonolith_mesh par_moonolith_visual par_moonolith_utils par_moonolith_intersection moonolith_opencl par_moonolith_tree par_moonolith_mpi)
 
+set_compiler_features(par_moonolith_mesh)
+
 install(TARGETS par_moonolith_mesh
 	RUNTIME DESTINATION bin
 	LIBRARY DESTINATION lib
@@ -45,5 +47,5 @@ install(FILES ${LOCAL_HEADERS} DESTINATION include)
 
 set(MOONOLITH_LIBRARIES "${MOONOLITH_LIBRARIES};par_moonolith_mesh" PARENT_SCOPE)
 
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 ${MOONOLITH_DEV_FLAGS}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}  ${MOONOLITH_DEV_FLAGS}")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} ${MOONOLITH_SPECIAL_DEBUG_FLAGS}")

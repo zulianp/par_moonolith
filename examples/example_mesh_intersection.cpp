@@ -65,7 +65,7 @@ int main(int argc, char *argv[]) {
 
     Real isect_area = 0.0;
 
-    // Compute user function (in parallel execution data is migrated automatically from process to process, the task
+    // Compute user function (in parallel execution data is migrated automatically from process to process, the task of
     // rearranging the result is left to the user)
     algo.compute([&](const Adapter &master, const Adapter &slave) -> bool {
         const ElemT &m = master.elem();

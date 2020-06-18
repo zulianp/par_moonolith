@@ -9,6 +9,7 @@
 /// Run for instance with  `mpiexec -np 2 ./examples/example_variational_transfer`
 int main(int argc, char *argv[]) {
     using namespace moonolith;
+
     static const int Dim = 2;
     using MeshT = moonolith::Mesh<Real, Dim>;
 
@@ -46,6 +47,7 @@ int main(int argc, char *argv[]) {
     Integer n_slave_local_dofs = slave_mesh->n_nodes();
 
     // Same parametrization for the space as for the mesh
+    // In this case is linear triangular finite elements
     master.make_iso_parametric();
     slave.make_iso_parametric();
 

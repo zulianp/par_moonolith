@@ -15,7 +15,7 @@ int main(int argc, char *argv[]) {
     using namespace moonolith;
     static const int Dim = 2;
 
-    // Type of the mesh
+    // Type of the mesh (Custom meshes classes can be used but it requires some work)
     using MeshT = moonolith::Mesh<Real, Dim>;
 
     // Basic element type of the mesh
@@ -48,7 +48,7 @@ int main(int argc, char *argv[]) {
     mesh_smaller = mesh;
     mesh_smaller.scale(scale_factor);
 
-    // Create intersection-detection and load-balancing algorithm
+    // Create and run ntersection-detection and load-balancing algorithm
     AlgoT algo(comm);
     algo.init_simple(mesh, mesh_smaller, 0.0);
 
@@ -62,6 +62,7 @@ int main(int argc, char *argv[]) {
 
     Real isect_area = 0.0;
 
+    // Compute user function
     algo.compute([&](const Adapter &master, const Adapter &slave) -> bool {
         const ElemT &m = master.elem();
         const ElemT &s = slave.elem();
@@ -82,7 +83,7 @@ int main(int argc, char *argv[]) {
             // Let Moonolith know that the operation was ok
             return true;
         } else {
-            // Let Moonolith that the pair was a false positive
+            // Let Moonolith know that the pair was a false positive
             return false;
         }
     });

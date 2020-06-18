@@ -24,7 +24,7 @@ int main(int argc, char *argv[]) {
     MeshT mesh(comm);
 
     TriMeshReader<MeshT> reader;
-    if (!reader.read("../examples/data/square_2.tri", mesh)) {
+    if (!reader.read("../examples/data/triangle_4.tri", mesh)) {
         error_logger() << "Could not read mesh" << std::endl;
         Moonolith::Abort();
     }

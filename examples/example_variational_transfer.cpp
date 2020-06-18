@@ -14,6 +14,10 @@ int main(int argc, char *argv[]) {
 
     Moonolith::Init(argc, argv);
 
+    /////////////////////////////////////////////////
+    // Set-up (Usually the mesh is created by converting the client code representation)
+    /////////////////////////////////////////////////
+
     Communicator comm;
     auto master_mesh = std::make_shared<MeshT>(comm);
     auto slave_mesh = std::make_shared<MeshT>(comm);
@@ -40,14 +44,24 @@ int main(int argc, char *argv[]) {
     //! make sure that this refelects the dof paritioning of your function space
     Integer n_master_local_dofs = master_mesh->n_nodes();
     Integer n_slave_local_dofs = slave_mesh->n_nodes();
+
+    // Same parametrization for the space as for the mesh
     master.make_iso_parametric();
     slave.make_iso_parametric();
 
     master.dof_map().set_n_local_dofs(n_master_local_dofs);
     slave.dof_map().set_n_local_dofs(n_slave_local_dofs);
 
+    /////////////////////////////////////////////////
+    // Compute
+    /////////////////////////////////////////////////
+
     ParL2Transfer<double, 2> transfer(comm);
     transfer.assemble(master, slave);
+
+    /////////////////////////////////////////////////
+    // Post-process (Usually the matrices are converted and used in the client library representation)
+    /////////////////////////////////////////////////
 
     // For P1 elements, transformation_matrix is the identity, for higher order it is a basis transformation
     const auto &mass_matrix = transfer.mass_matrix();
@@ -69,8 +83,8 @@ int main(int argc, char *argv[]) {
 
     if (comm.is_root()) {
         // These conditions must be true
-        logger() << sum_mm << " == " << sum_cm << std::endl;
-        logger() << sum_tm << " == " << n_slave_local_dofs << std::endl;
+        logger() << sum_mm << " == " << sum_cm << " == expected_value: 0.5" << std::endl;
+        logger() << sum_tm << " == " << n_slave_local_dofs << " == expected_value: 6" << std::endl;
     }
 
     return Moonolith::Finalize();

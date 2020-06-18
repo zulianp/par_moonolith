@@ -1,0 +1,36 @@
+
+// general
+#include "par_moonolith.hpp"
+
+// specific
+#include "moonolith_matlab_scripter.hpp"
+#include "moonolith_mesh.hpp"
+#include "moonolith_mesh_io.hpp"
+
+/// Moonolith is not a mesh manager so it does not provide IO or mesh generation
+/// Typically Meshes are converted from the client code to the our format
+/// Nevertheless, we have few functionalities for reading and writing for the purpose of debugging
+/// Run for instance with  `mpiexec -np 2 ./examples/example_read_and_write`
+int main(int argc, char *argv[]) {
+    using namespace moonolith;
+    static const int Dim = 2;
+    using MeshT = moonolith::Mesh<Real, Dim>;
+
+    Moonolith::Init(argc, argv);
+
+    // World by default
+    Communicator comm;
+    MeshT mesh(comm);
+
+    TriMeshReader<MeshT> reader;
+    if (!reader.read("../examples/data/square_2.tri", mesh)) {
+        error_logger() << "Could not read mesh" << std::endl;
+        Moonolith::Abort();
+    }
+
+    // Visualize mesh with MatLab script
+    MatlabScripter script;
+    mesh.draw(script);
+    script.save("mesh_" + std::to_string(comm.rank()) + ".m");
+    return Moonolith::Finalize();
+}

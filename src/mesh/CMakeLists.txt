@@ -12,6 +12,7 @@ list(APPEND MESH_MODULES
     lowerdimtransfer
     volume2surface
     interpolation
+    io
 )
 
 find_project_files(CMAKE_CURRENT_SOURCE_DIR MESH_MODULES LOCAL_HEADERS LOCAL_SOURCES)
@@ -30,6 +31,7 @@ target_include_directories(par_moonolith_mesh PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/lowerdimtransfer
     ${CMAKE_CURRENT_SOURCE_DIR}/volume2surface
     ${CMAKE_CURRENT_SOURCE_DIR}/interpolation
+    ${CMAKE_CURRENT_SOURCE_DIR}/io
     ${CMAKE_CURRENT_SOURCE_DIR}/..
 )
 

@@ -143,6 +143,10 @@ namespace moonolith {
 
             auto meas = mass_mat_.sum();
 
+            // logger() << "################\n";
+            // mass_mat_.describe(logger());
+            // logger() << "################\n";
+
             intersection_measure_ += meas;
             buffers.measure().insert(dof_obj_s.element_dof, meas);
             return true;

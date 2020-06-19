@@ -47,6 +47,8 @@ namespace moonolith {
                 while (is.good()) {
                     std::getline(is, line);
 
+                    if (line.empty()) continue;
+
                     int n = 0;
                     T p_buff[3] = {T(0), T(0), T(0)};
                     std::sscanf(line.c_str(), "%lg %lg %lg", &p_buff[0], &p_buff[1], &p_buff[2]);
@@ -73,7 +75,7 @@ namespace moonolith {
                     std::getline(is, line);
 
                     int n = std::sscanf(line.c_str(), "%d %d %d", &t[0], &t[1], &t[2]);
-                    assert(n == 3);
+                    if (n != 3) continue;
 
                     triangles.push_back(t);
                 }
@@ -103,9 +105,11 @@ namespace moonolith {
                     e.block = 1;
                     e.global_idx = i;
                     e.nodes.resize(3);
-                    e.nodes[0] = t[0];
-                    e.nodes[1] = t[1];
-                    e.nodes[2] = t[2];
+
+                    // from index base 1 to 0
+                    e.nodes[0] = t[0] - 1;
+                    e.nodes[1] = t[1] - 1;
+                    e.nodes[2] = t[2] - 1;
 
                     e.is_affine = true;
                     ++i;

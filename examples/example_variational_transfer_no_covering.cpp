@@ -4,6 +4,7 @@
 // specific
 #include "moonolith_mesh_io.hpp"
 #include "moonolith_par_l2_assembler_no_covering.hpp"
+#include "moonolith_vtu_mesh_writer.hpp"
 
 /// Compile examples with `make pm_examples`
 /// Run for instance with  `mpiexec -np 2 ./examples/example_variational_transfer_no_covering`
@@ -14,6 +15,15 @@ int main(int argc, char *argv[]) {
     using MeshT = moonolith::Mesh<Real, Dim>;
 
     Moonolith::Init(argc, argv);
+
+    std::string master_path = "../examples/data/triangle_4.tri";
+    std::string slave_path = "../examples/data/square_2.tri";
+
+    if (argc == 3) {
+        master_path = argv[1];
+        slave_path = argv[2];
+        logger() << "using:\nmaster:\n" << master_path << "\nslave:\n" << slave_path << std::endl;
+    }
 
     /////////////////////////////////////////////////
     // Set-up (Usually the mesh is created by converting the client code representation)
@@ -27,16 +37,18 @@ int main(int argc, char *argv[]) {
     if (comm.is_root()) {
         TriMeshReader<MeshT> reader;
 
-        if (!reader.read("../examples/data/triangle_4.tri", *master_mesh)) {
+        if (!reader.read(master_path, *master_mesh)) {
             error_logger() << "Could not read mesh" << std::endl;
             Moonolith::Abort();
         }
 
-        if (!reader.read("../examples/data/square_2.tri", *slave_mesh)) {
+        if (!reader.read(slave_path, *slave_mesh)) {
             error_logger() << "Could not read mesh" << std::endl;
             Moonolith::Abort();
         }
     }
+
+    master_mesh->scale(1.05);
 
     master_mesh->finalize();
     slave_mesh->finalize();
@@ -71,10 +83,15 @@ int main(int argc, char *argv[]) {
     const auto &mass_matrix = transfer.mass_matrix();
     const auto &coupling_matrix = transfer.coupling_matrix();
 
+    auto inv_mass_matrix = mass_matrix;
+
+    inv_mass_matrix.remove_zeros(1e-16);
+    inv_mass_matrix.transform([](const Real &x) -> Real { return 1. / x; });
+
     // TODO
     // const auto &transformation_matrix = transfer.transformation_matrix();
 
-    mass_matrix.synch_describe(logger());
+    inv_mass_matrix.synch_describe(logger());
     coupling_matrix.synch_describe(logger());
 
     // TODO
@@ -97,6 +114,23 @@ int main(int argc, char *argv[]) {
 
         // TODO
         // logger() << sum_tm << " == " << n_slave_local_dofs << " == expected_value: 6" << std::endl;
+    }
+
+    // only for serial we can test this. No parallel matrix-vector multiplication is currently avaialble in moonolith
+    if (comm.is_alone()) {
+        std::vector<Real> from(n_master_local_dofs, 1.0);
+        std::vector<Real> to(n_slave_local_dofs, 0.0);
+        std::vector<Real> temp(n_slave_local_dofs, 0.0);
+
+        for (Integer i = 0; i < master_mesh->n_nodes(); ++i) {
+            from[i] = master_mesh->point(i)(0);
+        }
+
+        coupling_matrix.serial_multiply(from, temp);
+        inv_mass_matrix.serial_multiply(temp, to);
+
+        VTUMeshWriter<MeshT>().write("slave.vtu", *slave_mesh, to);
+        VTUMeshWriter<MeshT>().write("master.vtu", *master_mesh, from);
     }
 
     return Moonolith::Finalize();

@@ -24,11 +24,14 @@ namespace moonolith {
             resize(w, n, n);
             w.zero();
 
+            resize(mass_matrix_, n, n);
+            mass_matrix_.zero();
+
             for (const auto &q : qs) {
                 if (q.empty()) continue;
 
                 fe_.init(e, q, true, false, true);
-                assemble_mass_matrix(fe_, fe_, mass_matrix_);
+                assemble_mass_matrix_add(fe_, fe_, mass_matrix_);
             }
 
             mass_matrix_.sum_cols(diag_);

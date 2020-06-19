@@ -404,6 +404,13 @@ namespace moonolith {
             return ret;
         }
 
+        template <typename F>
+        inline void transform(F f) {
+            for (MapIter vIt = data_.begin(); vIt != data_.end(); ++vIt) {
+                vIt->second = f(vIt->second);
+            }
+        }
+
         class ConstIter : public std::iterator<std::forward_iterator_tag, EntryType> {
         public:
             typedef _EntryType EntryType;
@@ -585,9 +592,9 @@ namespace moonolith {
         }
 
         template <class VectorIn, class VectorOut>
-        void serial_multiply(const VectorIn &in, VectorOut &out) {
+        void serial_multiply(const VectorIn &in, VectorOut &out) const {
             assert(comm_.size() == 1 && "only works in serial");
-            asssrt(rows_ > 0 && "must have a structure");
+            assert(rows_ > 0 && "must have a structure");
 
             out.resize(rows_);
             for (auto &v : out) {

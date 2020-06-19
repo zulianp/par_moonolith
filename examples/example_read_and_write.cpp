@@ -24,8 +24,17 @@ int main(int argc, char *argv[]) {
     Communicator comm;
     MeshT mesh(comm);
 
+    std::string mesh_path = "../examples/data/triangle_4.tri";
+
+    if (argc == 2) {
+        mesh_path = argv[1];
+        logger() << "using:\nmesh:\n" << mesh_path << std::endl;
+    }
+
+    //////
+
     TriMeshReader<MeshT> reader;
-    if (!reader.read("../examples/data/triangle_4.tri", mesh)) {
+    if (!reader.read(mesh_path, mesh)) {
         error_logger() << "Could not read mesh" << std::endl;
         Moonolith::Abort();
     }

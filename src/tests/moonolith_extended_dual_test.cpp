@@ -58,6 +58,7 @@ namespace moonolith {
         using DualFET = moonolith::Dual<ElemT>;
         using Transform = moonolith::AffineTransform<Real, 2>;
 
+        //////////////////////////////////////////////////////////////////////////////
         // Create element and cut data
 
         ElemT slave_e, master_e;
@@ -108,6 +109,9 @@ namespace moonolith {
             q_slave[0].weights[k] = q_doi.weights[k] / slave_measure;
         }
 
+        //////////////////////////////////////////////////////////////////////////////
+        /////////// Biorthognal basis functions constructed using intersection ///////
+
         Matrix<Real, NNodes, NNodes> w;
         DualWeightsPartial<ElemT>().weights(slave_e, q_slave, w);
 
@@ -135,6 +139,9 @@ namespace moonolith {
         T.describe(logger());
         logger() << "---------------------\n";
 
+        //////////////////////////////////////////////////////////////////////////////
+        /////////// Usuall biorthognal basis functions, with row normalization ///////
+
         DualFET multiplier_fe_std;
         multiplier_fe_std.init(slave_fe);
 
@@ -149,6 +156,8 @@ namespace moonolith {
         logger() << "---------------------\n";
         T2.describe(logger());
         logger() << "---------------------\n";
+
+        //////////////////////////////////////////////////////////////////////////////
 
         Moonolith::Abort();
     }

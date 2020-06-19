@@ -20,16 +20,14 @@ namespace moonolith {
 
         void weights(Elem &e, const Storage<Quadrature> &qs, Matrix<T, NNodes, NNodes> &w) {
             for (const auto &q : qs) {
+                if (q.empty()) continue;
+
                 fe_.init(e, q, true, false, true);
                 assemble_mass_matrix(fe_, fe_, mass_matrix_);
             }
 
-            // mass_matrix_.describe(std::cout);
             mass_matrix_.sum_cols(diag_);
-
-            // resize(col_, e.n_nodes());
-            // col_.set(0.0);
-
+            resize(inv_mass_matrix_, mass_matrix_.rows(), mass_matrix_.cols());
             invert(mass_matrix_.values, inv_mass_matrix_.values);
 
             w = inv_mass_matrix_;

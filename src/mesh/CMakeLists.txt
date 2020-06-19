@@ -13,6 +13,7 @@ list(APPEND MESH_MODULES
     volume2surface
     interpolation
     io
+    nocovering
 )
 
 find_project_files(CMAKE_CURRENT_SOURCE_DIR MESH_MODULES LOCAL_HEADERS LOCAL_SOURCES)
@@ -32,6 +33,7 @@ target_include_directories(par_moonolith_mesh PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/volume2surface
     ${CMAKE_CURRENT_SOURCE_DIR}/interpolation
     ${CMAKE_CURRENT_SOURCE_DIR}/io
+    ${CMAKE_CURRENT_SOURCE_DIR}/nocovering
     ${CMAKE_CURRENT_SOURCE_DIR}/..
 )
 

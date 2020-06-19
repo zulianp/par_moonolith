@@ -1057,11 +1057,13 @@ namespace moonolith {
         }
 
         void init(FE &primal, const Matrix<T, NNodes, NNodes> &w) {
+            this->w = w;
+            init_with_stored_weights(primal);
+        }
+
+        void init_with_stored_weights(FE &primal) {
             primal_ = &primal;
             set_sizes(primal_->n_shape_functions());
-
-            this->w = w;
-
             reinit();
         }
 
@@ -1148,6 +1150,8 @@ namespace moonolith {
             assert(primal_);
             return primal_->type();
         }
+
+        inline Matrix<T, NNodes, NNodes> &weights() { return w; }
 
     private:
         FE *primal_;

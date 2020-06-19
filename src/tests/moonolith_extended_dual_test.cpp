@@ -8,6 +8,9 @@
 #include "moonolith_stream_utils.hpp"
 #include "par_moonolith_instance.hpp"
 
+#include "moonolith_l2_assembler_no_covering.hpp"
+#include "moonolith_par_l2_assembler_no_covering.hpp"
+
 namespace moonolith {
 
     template <typename T, int N>
@@ -19,7 +22,12 @@ namespace moonolith {
         return D_inv * coupling_matrix;
     }
 
-    void extended_dual_test() {
+    void extended_dual_assembler_test() {
+        Communicator comm;
+        ParL2TransferNoCovering<Real, 2> assembler(comm);
+    }
+
+    void extended_dual_test_compare() {
         static const int Dim = 2;
         static const int NNodes = 3;
         using ElemT = moonolith::Tri3<Real, Dim>;
@@ -131,6 +139,11 @@ namespace moonolith {
 
         //////////////////////////////////////////////////////////////////////////////
 
-        Moonolith::Abort();
+        // Moonolith::Abort();
+    }
+
+    void extended_dual_test() {
+        extended_dual_test_compare();
+        extended_dual_assembler_test();
     }
 }  // namespace moonolith

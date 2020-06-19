@@ -125,7 +125,7 @@ namespace moonolith {
                     os << sol[i] << "\n";
                 }
             } else {
-                os << "<DataArray type=\"Float32\"  Name=\"x\" NumberOfComponents=\"" << nc << "\">\n";
+                os << "<DataArray type=\"Float32\"  Name=\"solution\" NumberOfComponents=\"" << nc << "\">\n";
                 for (int i = 0; i < n_nodes; ++i) {
                     for (int j = 0; j < nc; ++j) {
                         os << sol[i] << " ";
@@ -143,7 +143,7 @@ namespace moonolith {
             os << "<CellData Scalars=\"scalars\">\n";
 
             if (nc == 1) {
-                os << "<DataArray type=\"Float32\"  Name=\"x_cell\" Format=\"ascii\">\n";
+                os << "<DataArray type=\"Float32\"  Name=\"solution_cell\" Format=\"ascii\">\n";
                 for (int i = 0; i < n_cells; ++i) {
                     os << sol[i] << "\n";
                 }

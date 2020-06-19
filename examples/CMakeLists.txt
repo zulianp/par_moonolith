@@ -15,6 +15,15 @@ target_link_libraries(example_read_and_write par_moonolith)
 add_executable(example_variational_transfer EXCLUDE_FROM_ALL example_variational_transfer.cpp)
 target_link_libraries(example_variational_transfer par_moonolith)
 
+# L2 projection example when master does not cover slave
+add_executable(example_variational_transfer_no_covering EXCLUDE_FROM_ALL example_variational_transfer_no_covering.cpp)
+target_link_libraries(example_variational_transfer_no_covering par_moonolith)
 
 add_custom_target(pm_examples)
-add_dependencies(pm_examples example_hello_world example_mesh_intersection example_read_and_write example_variational_transfer)
+add_dependencies(pm_examples
+    example_hello_world
+    example_mesh_intersection
+    example_read_and_write
+    example_variational_transfer
+    example_variational_transfer_no_covering
+)

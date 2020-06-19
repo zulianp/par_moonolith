@@ -610,6 +610,22 @@ namespace moonolith {
         return true;
     }
 
+    template <typename T, int N>
+    Matrix<T, N, N> diag(const Vector<T, N> &v) {
+        const int n = v.size();
+
+        Matrix<T, N, N> ret;
+        resize(ret, n, n);
+
+        ret.zero();
+
+        for (int i = 0; i < n; ++i) {
+            ret(i, i) = v[i];
+        }
+
+        return ret;
+    }
+
     // template<typename T>
     // class PseudoInvert<T, -1, -1> {
     // public:

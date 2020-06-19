@@ -11,35 +11,6 @@
 namespace moonolith {
 
     template <typename T, int N>
-    Matrix<T, N, N> diag(const Vector<T, N> &v) {
-        const int n = v.size();
-
-        Matrix<T, N, N> ret;
-        resize(ret, n, n);
-
-        ret.zero();
-
-        for (int i = 0; i < n; ++i) {
-            ret(i, i) = v[i];
-        }
-
-        return ret;
-    }
-
-    template <typename T, int N>
-    Vector<T, N> reciprocal(const Vector<T, N> &v, const T &num = 1.0) {
-        const int n = v.size();
-        Vector<T, N> ret;
-        resize(ret, n);
-
-        for (int i = 0; i < n; ++i) {
-            ret[i] = num / v[i];
-        }
-
-        return ret;
-    }
-
-    template <typename T, int N>
     Matrix<T, N, N> el_transfer_matrix(const Matrix<T, N, N> &mass_matrix, const Matrix<T, N, N> &coupling_matrix) {
         Vector<Real, N> mass_vec;
         mass_matrix.sum_cols(mass_vec);
@@ -57,6 +28,7 @@ namespace moonolith {
         using FET = moonolith::FE<ElemT>;
         using DualFET = moonolith::Dual<ElemT>;
         using Transform = moonolith::AffineTransform<Real, 2>;
+        using MatrixT = moonolith::Matrix<Real, NNodes, NNodes>;
 
         //////////////////////////////////////////////////////////////////////////////
         // Create element and cut data
@@ -112,7 +84,7 @@ namespace moonolith {
         //////////////////////////////////////////////////////////////////////////////
         /////////// Biorthognal basis functions constructed using intersection ///////
 
-        Matrix<Real, NNodes, NNodes> w;
+        MatrixT w;
         DualWeightsPartial<ElemT>().weights(slave_e, q_slave, w);
 
         FET slave_fe;
@@ -124,8 +96,8 @@ namespace moonolith {
         DualFET multiplier_fe;
         multiplier_fe.init(slave_fe, w);
 
-        Matrix<Real, NNodes, NNodes> mass_matrix;
-        Matrix<Real, NNodes, NNodes> coupling_matrix;
+        MatrixT mass_matrix;
+        MatrixT coupling_matrix;
 
         mass_matrix.zero();
         assemble_mass_matrix(slave_fe, multiplier_fe, mass_matrix);

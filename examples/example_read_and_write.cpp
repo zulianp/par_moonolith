@@ -6,6 +6,7 @@
 #include "moonolith_matlab_scripter.hpp"
 #include "moonolith_mesh.hpp"
 #include "moonolith_mesh_io.hpp"
+#include "moonolith_vtu_mesh_writer.hpp"
 
 /// Moonolith is not a mesh manager so it does not provide IO or mesh generation
 /// Typically Meshes are converted from the client code to the our format
@@ -33,5 +34,9 @@ int main(int argc, char *argv[]) {
     MatlabScripter script;
     mesh.draw(script);
     script.save("mesh_" + std::to_string(comm.rank()) + ".m");
+
+    // Save mesh in vtu format
+    VTUMeshWriter<MeshT> vtu;
+    vtu.write("mesh.vtu", mesh);
     return Moonolith::Finalize();
 }

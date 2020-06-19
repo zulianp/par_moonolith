@@ -111,7 +111,6 @@ namespace moonolith {
             dual_weights_partial_.weights(*slave_elem, q_slave, dual_fe_.weights());
 
             resize(mass_mat_, slave_elem->n_nodes(), slave_elem->n_nodes());
-
             mass_mat_.zero();
 
             for (std::size_t i = 0; i < n_masters; ++i) {
@@ -122,11 +121,11 @@ namespace moonolith {
                 dual_fe_.init_with_stored_weights(slave_fe_);
                 // trafo_fe_.init(slave_fe_);
 
-                resize(coupling_mat_, slave_elem->n_nodes(), master_elem[i]->n_nodes());
-                coupling_mat_.zero();
+                // resize(coupling_mat_, slave_elem->n_nodes(), master_elem[i]->n_nodes());
+                // coupling_mat_.zero();
 
                 assemble_mass_matrix(master_fe_, dual_fe_, coupling_mat_);
-                assemble_mass_matrix(slave_fe_, dual_fe_, mass_mat_);
+                assemble_mass_matrix_add(slave_fe_, dual_fe_, mass_mat_);
 
                 // trafo_ = trafo_fe_.transformation();
                 //!!! The global transformation needs the transpose of the basis transform
@@ -143,6 +142,7 @@ namespace moonolith {
             // buffers.Q.insert(dof_s, dof_s, Q_e);
 
             auto meas = mass_mat_.sum();
+
             intersection_measure_ += meas;
             buffers.measure().insert(dof_obj_s.element_dof, meas);
             return true;

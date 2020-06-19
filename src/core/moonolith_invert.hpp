@@ -56,6 +56,8 @@ namespace moonolith {
                 return det3(mat);
             default:
                 return -1.0;
+                // http://www.netlib.org/lapack/explore-html/dd/d9a/group__double_g_ecomputational_ga0019443faea08275ca60a734d0593e60.html
+                // DGETRF
         }
     }
 

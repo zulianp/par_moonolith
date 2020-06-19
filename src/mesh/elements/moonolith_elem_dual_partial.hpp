@@ -19,6 +19,11 @@ namespace moonolith {
         using Quadrature = moonolith::Quadrature<T, Dim>;
 
         void weights(Elem &e, const Storage<Quadrature> &qs, Matrix<T, NNodes, NNodes> &w) {
+            const int n = e.n_nodes();
+
+            resize(w, n, n);
+            w.zero();
+
             for (const auto &q : qs) {
                 if (q.empty()) continue;
 
@@ -32,8 +37,8 @@ namespace moonolith {
 
             w = inv_mass_matrix_;
 
-            for (int i = 0; i < NNodes; ++i) {
-                for (int j = 0; j < NNodes; ++j) {
+            for (int i = 0; i < n; ++i) {
+                for (int j = 0; j < n; ++j) {
                     w(i, j) *= diag_[i];
                 }
             }

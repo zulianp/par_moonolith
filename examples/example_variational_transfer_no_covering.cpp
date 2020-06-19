@@ -70,9 +70,14 @@ int main(int argc, char *argv[]) {
     // For P1 elements, transformation_matrix is the identity, for higher order it is a basis transformation
     const auto &mass_matrix = transfer.mass_matrix();
     const auto &coupling_matrix = transfer.coupling_matrix();
+
+    // TODO
     // const auto &transformation_matrix = transfer.transformation_matrix();
+
     mass_matrix.synch_describe(logger());
     coupling_matrix.synch_describe(logger());
+
+    // TODO
     // transformation_matrix.synch_describe(logger());
 
     // The client library will have to convert the three matrices to its format
@@ -82,11 +87,15 @@ int main(int argc, char *argv[]) {
 
     const Real sum_mm = mass_matrix.sum();
     const Real sum_cm = coupling_matrix.sum();
+
+    // TODO
     // const Real sum_tm = transformation_matrix.sum();
 
     if (comm.is_root()) {
         // These conditions must be true
         logger() << sum_mm << " == " << sum_cm << " == expected_value: 0.5" << std::endl;
+
+        // TODO
         // logger() << sum_tm << " == " << n_slave_local_dofs << " == expected_value: 6" << std::endl;
     }
 

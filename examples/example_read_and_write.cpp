@@ -38,5 +38,15 @@ int main(int argc, char *argv[]) {
     // Save mesh in vtu format
     VTUMeshWriter<MeshT> vtu;
     vtu.write("mesh.vtu", mesh);
+
+    const Integer n_nodes = mesh.n_nodes();
+    std::vector<Real> x(n_nodes);
+
+    for (Integer i = 0; i < n_nodes; ++i) {
+        x[i] = mesh.point(i)(0);
+    }
+
+    vtu.write("mesh_x.vtu", mesh, x);
+
     return Moonolith::Finalize();
 }

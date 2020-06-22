@@ -1,6 +1,6 @@
 
 
-# list(APPEND LOCAL_HEADERS 
+# list(APPEND LOCAL_HEADERS
 # 	moonolith_assert.hpp
 # 	moonolith_check_stream.hpp
 # 	moonolith_describable.hpp
@@ -15,7 +15,7 @@
 # 	moonolith_verbose_object.hpp
 # 	)
 
-# list(APPEND LOCAL_SOURCES 
+# list(APPEND LOCAL_SOURCES
 # 	moonolith_describable.cpp
 # 	moonolith_input_stream.cpp
 # 	# moonolith_output_stream.cpp
@@ -28,7 +28,7 @@
 # 	)
 
 
-list(APPEND UTILS_MODULES 
+list(APPEND UTILS_MODULES
 	.
 )
 
@@ -43,14 +43,16 @@ target_include_directories(par_moonolith_utils PUBLIC ${CMAKE_CURRENT_SOURCE_DIR
 target_include_directories(par_moonolith_utils PUBLIC ${CMAKE_BINARY_DIR})
 target_link_libraries(par_moonolith_utils par_moonolith_mpi)
 
+set_compiler_features(par_moonolith_utils)
+
 install(TARGETS par_moonolith_utils
-	RUNTIME DESTINATION bin 
-	LIBRARY DESTINATION lib 
-	ARCHIVE DESTINATION lib 
+	RUNTIME DESTINATION bin
+	LIBRARY DESTINATION lib
+	ARCHIVE DESTINATION lib
 	)
 
 install(FILES ${LOCAL_HEADERS} DESTINATION include)
 
 set(MOONOLITH_LIBRARIES "${MOONOLITH_LIBRARIES};par_moonolith_utils" PARENT_SCOPE)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 ${MOONOLITH_DEV_FLAGS}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}  ${MOONOLITH_DEV_FLAGS}")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} ${MOONOLITH_SPECIAL_DEBUG_FLAGS}")

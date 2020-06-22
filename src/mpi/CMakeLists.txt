@@ -1,4 +1,4 @@
-list(APPEND MPI_MODULES 
+list(APPEND MPI_MODULES
 	.
 )
 
@@ -21,13 +21,16 @@ if(MPI_CXX_INCLUDE_PATH)
 endif()
 
 
+set_compiler_features(par_moonolith_mpi)
+
+
 target_link_libraries(par_moonolith_mpi ${MPI_LIBRARIES})
 target_link_libraries(par_moonolith_mpi par_moonolith_utils)
 
 install(TARGETS par_moonolith_mpi
-	RUNTIME DESTINATION bin 
-	LIBRARY DESTINATION lib 
-	ARCHIVE DESTINATION lib 
+	RUNTIME DESTINATION bin
+	LIBRARY DESTINATION lib
+	ARCHIVE DESTINATION lib
 	)
 
 install(FILES ${LOCAL_HEADERS} DESTINATION include)
@@ -37,5 +40,5 @@ set(MOONOLITH_DEP_LIBRARIES "${MOONOLITH_DEP_LIBRARIES};${MPI_LIBRARIES}" PARENT
 
 
 
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 ${MOONOLITH_DEV_FLAGS}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}  ${MOONOLITH_DEV_FLAGS}")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} ${MOONOLITH_SPECIAL_DEBUG_FLAGS}")

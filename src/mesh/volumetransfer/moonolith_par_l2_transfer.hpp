@@ -1,42 +1,41 @@
 #ifndef MOONOLITH_PAR_L2_TRANSFER_HPP
 #define MOONOLITH_PAR_L2_TRANSFER_HPP
 
-#include "par_moonolith_config.hpp"
-#include "moonolith_sparse_matrix.hpp"
 #include "moonolith_duplicate_intersection_avoidance.hpp"
+#include "moonolith_many_masters_one_slave_algorithm.hpp"
 #include "moonolith_one_master_one_slave_algorithm.hpp"
 #include "moonolith_single_collection_one_master_one_slave_algorithm.hpp"
-#include "moonolith_many_masters_one_slave_algorithm.hpp"
+#include "moonolith_sparse_matrix.hpp"
+#include "par_moonolith_config.hpp"
 
-#include "moonolith_l2_assembler.hpp"
-#include "moonolith_keast_quadrature_rule.hpp"
-#include "moonolith_gauss_quadrature_rule.hpp"
-#include "moonolith_function_space.hpp"
 #include "moonolith_collection_manager.hpp"
-#include "moonolith_matrix_inserter.hpp"
+#include "moonolith_function_space.hpp"
+#include "moonolith_gauss_quadrature_rule.hpp"
 #include "moonolith_incomplete_intersection_remover.hpp"
+#include "moonolith_keast_quadrature_rule.hpp"
+#include "moonolith_l2_assembler.hpp"
 #include "moonolith_matrix_buffers.hpp"
+#include "moonolith_matrix_inserter.hpp"
 
-#include <vector>
 #include <tuple>
+#include <vector>
 
 #include <mpi.h>
 
 namespace moonolith {
 
-    template<class MasterElem, class SlaveElem>
+    template <class MasterElem, class SlaveElem>
     class LocalL2Assembler {
     public:
-        using T              = typename SlaveElem::T;
+        using T = typename SlaveElem::T;
         static const int Dim = SlaveElem::Dim;
 
         using QuadratureT = moonolith::Quadrature<T, Dim>;
         using L2TransferT = moonolith::L2Transfer<MasterElem, SlaveElem>;
 
-        template<class Elem>
-        inline static int order_of_quadrature(const Elem &e)
-        {
-            if(e.is_simplex()) {
+        template <class Elem>
+        inline static int order_of_quadrature(const Elem &e) {
+            if (e.is_simplex()) {
                 return e.order();
             } else {
                 return e.order() * Dim;
@@ -45,9 +44,8 @@ namespace moonolith {
 
         void init_quadrature();
 
-        template<class ElemAdapter>
-        inline bool operator()(const ElemAdapter &master, const ElemAdapter &slave)
-        {
+        template <class ElemAdapter>
+        inline bool operator()(const ElemAdapter &master, const ElemAdapter &slave) {
             auto &e_m = master.elem();
             auto &e_s = slave.elem();
 
@@ -66,16 +64,16 @@ namespace moonolith {
             make(m_s, e_s, slave_elem);
 
             init_quadrature();
-           
-            if(algo.assemble(*master_elem, *slave_elem)) {
+
+            if (algo.assemble(*master_elem, *slave_elem)) {
                 const auto &B_e = algo.coupling_matrix();
                 const auto &D_e = algo.mass_matrix();
-                
+
                 buffers.B.insert(dof_s, dof_m, B_e);
                 buffers.D.insert(dof_s, dof_s, D_e);
                 buffers.measure().insert(dof_obj_s.element_dof, D_e.sum());
 
-                if(dual_lagrange_multiplier()) {
+                if (dual_lagrange_multiplier()) {
                     const auto &Q_e = algo.transformation();
                     buffers.Q.insert(dof_s, dof_s, Q_e);
                 }
@@ -99,56 +97,49 @@ namespace moonolith {
     private:
         QuadratureT q_rule;
         std::shared_ptr<MasterElem> master_elem;
-        std::shared_ptr<SlaveElem>  slave_elem;
+        std::shared_ptr<SlaveElem> slave_elem;
         MatrixBuffers<T> &buffers;
         int current_quadrature_order_;
     };
 
-    template<typename T, Integer PhysicalDim, Integer MasterDim = PhysicalDim, Integer SlaveDim = PhysicalDim>
+    template <typename T, Integer PhysicalDim, Integer MasterDim = PhysicalDim, Integer SlaveDim = PhysicalDim>
     class ParL2Transfer {
     public:
-        using MeshT  = moonolith::Mesh<T, PhysicalDim>;
+        using MeshT = moonolith::Mesh<T, PhysicalDim>;
         using SpaceT = moonolith::FunctionSpace<MeshT>;
 
-        using SpaceAlgorithmT       = moonolith::OneMasterOneSlaveAlgorithm<PhysicalDim, SpaceT>;
+        using SpaceAlgorithmT = moonolith::OneMasterOneSlaveAlgorithm<PhysicalDim, SpaceT>;
         using SingleSpaceAlgorithmT = moonolith::SingleCollectionOneMasterOneSlaveAlgorithm<PhysicalDim, SpaceT>;
 
-        using ElemAdapter        = typename SpaceAlgorithmT::Adapter;
-        using SingleElemAdapter  = typename SingleSpaceAlgorithmT::Adapter;
+        using ElemAdapter = typename SpaceAlgorithmT::Adapter;
+        using SingleElemAdapter = typename SingleSpaceAlgorithmT::Adapter;
 
-        using MasterElem        = moonolith::Elem<T, MasterDim, PhysicalDim>;
-        using SlaveElem         = moonolith::Elem<T, SlaveDim,  PhysicalDim>;
-    
+        using MasterElem = moonolith::Elem<T, MasterDim, PhysicalDim>;
+        using SlaveElem = moonolith::Elem<T, SlaveDim, PhysicalDim>;
+
         ParL2Transfer(Communicator &comm);
 
-        void post_process(
-            const SpaceT &master,
-            const SpaceT &slave);
+        void post_process(const SpaceT &master, const SpaceT &slave);
 
-        bool assemble(
-            const SpaceT &master,
-            const SpaceT &slave,
-            const T box_tol = 0.0);
+        bool assemble(const SpaceT &master, const SpaceT &slave, const T box_tol = 0.0);
 
-        bool assemble(
-            const SpaceT &master,
-            const SpaceT &slave,
-            const std::vector<std::pair<int, int>> &tags,
-            const T box_tol = 0.0);
+        bool assemble(const SpaceT &master,
+                      const SpaceT &slave,
+                      const std::vector<std::pair<int, int>> &tags,
+                      const T box_tol = 0.0);
 
-        bool assemble(
-            const SpaceT &space,
-            const std::vector<std::pair<int, int>> &tags,
-            const T box_tol = 0.0
-            );
+        bool assemble(const SpaceT &space, const std::vector<std::pair<int, int>> &tags, const T box_tol = 0.0);
 
-        inline void remove_incomplete_intersections(const bool val)
-        {
-            remove_incomplete_intersections_ = val;
-        }
+        inline void remove_incomplete_intersections(const bool val) { remove_incomplete_intersections_ = val; }
 
         void dual_lagrange_multiplier(const bool val);
         bool dual_lagrange_multiplier() const;
+
+        inline const SparseMatrix<T> &coupling_matrix() const { return buffers.B.get(); }
+
+        inline const SparseMatrix<T> &mass_matrix() const { return buffers.D.get(); }
+
+        inline const SparseMatrix<T> &transformation_matrix() const { return buffers.Q.get(); }
 
         Communicator &comm;
         MatrixBuffers<T> buffers;
@@ -158,6 +149,6 @@ namespace moonolith {
         bool remove_incomplete_intersections_;
     };
 
-}
+}  // namespace moonolith
 
-#endif //MOONOLITH_PAR_L2_TRANSFER_HPP
+#endif  // MOONOLITH_PAR_L2_TRANSFER_HPP

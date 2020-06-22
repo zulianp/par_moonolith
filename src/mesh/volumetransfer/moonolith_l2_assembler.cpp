@@ -1,6 +1,6 @@
 #include "moonolith_l2_assembler_impl.hpp"
 #include "moonolith_elem_triangle.hpp"
-
+#include "moonolith_intersect_polyhedra_impl.hpp"
 #include "moonolith_elem_edge.hpp"
 #include "moonolith_elem_edge1.hpp"
 #include "moonolith_elem_edge2.hpp"

@@ -8,6 +8,8 @@
 #include "moonolith_make_unique.hpp"
 #include "moonolith_output_stream.hpp"
 
+#include "moonolith_stream_utils.hpp"
+
 #include <memory>
 
 namespace moonolith {
@@ -21,6 +23,38 @@ namespace moonolith {
         FEType type;
 
         Dofs() : global_idx(-1), element_dof(-1), block(-1) {}
+
+        bool is_valid() const {
+            bool valid = true;
+            for (auto d : dofs) {
+                if (d >= 1e12) {
+                    valid = false;
+                    break;
+                }
+            }
+
+            if (!valid) {
+                describe(error_logger());
+                return false;
+            }
+
+            return true;
+        }
+
+        inline void describe(std::ostream &os) const {
+            os << "global_idx  : " << global_idx << std::endl;
+            os << "element_dof : " << element_dof << std::endl;
+            os << "block       : " << block << std::endl;
+            os << "type        : " << type << std::endl;
+            os << "dofs        : [ ";
+
+            for (auto d : dofs) {
+                os << d << " ";
+            }
+
+            os << " ]" << std::endl;
+            os << std::flush;
+        }
 
         inline bool empty() const { return dofs.empty(); }
 
@@ -70,28 +104,40 @@ namespace moonolith {
 
         inline const Storage<Dofs> &dofs() const { return element_dofs_; }
 
-        inline Storage<Integer> &dofs(const Integer &idx) { return element_dofs_[idx].dofs; }
+        inline Storage<Integer> &dofs(const Integer &idx) { return dof_object(idx).dofs; }
 
-        inline const Storage<Integer> &dofs(const Integer &idx) const { return element_dofs_[idx].dofs; }
+        inline const Storage<Integer> &dofs(const Integer &idx) const { return dof_object(idx).dofs; }
 
-        inline FEType &type(const Integer &idx) { return element_dofs_[idx].type; }
+        inline FEType &type(const Integer &idx) { return dof_object(idx).type; }
 
-        inline const FEType &type(const Integer &idx) const { return element_dofs_[idx].type; }
+        inline const FEType &type(const Integer &idx) const { return dof_object(idx).type; }
 
-        inline Integer &global_idx(const Integer &idx) { return element_dofs_[idx].global_idx; }
+        inline Integer &global_idx(const Integer &idx) { return dof_object(idx).global_idx; }
 
-        inline const Integer &global_idx(const Integer &idx) const { return element_dofs_[idx].global_idx; }
+        inline const Integer &global_idx(const Integer &idx) const { return dof_object(idx).global_idx; }
 
-        inline Integer &block(const Integer &idx) { return element_dofs_[idx].block; }
+        inline Integer &block(const Integer &idx) { return dof_object(idx).block; }
 
-        inline const Integer &block(const Integer &idx) const { return element_dofs_[idx].block; }
+        inline const Integer &block(const Integer &idx) const { return dof_object(idx).block; }
 
-        inline const Dofs &dof_object(const Integer &idx) const { return element_dofs_[idx]; }
+        inline const Dofs &dof_object(const Integer &idx) const {
+            assert(idx < element_dofs_.size());
+            return element_dofs_[idx];
+        }
 
-        inline Dofs &dof_object(const Integer &idx) { return element_dofs_[idx]; }
+        inline Dofs &dof_object(const Integer &idx) {
+            assert(idx < element_dofs_.size());
+            return element_dofs_[idx];
+        }
 
         template <class Iterator>
         void serialize(const Iterator &begin, const Iterator &end, OutputStream &os) const {
+            assert(is_valid());
+
+            os << n_dofs_;
+            os << n_local_dofs_;
+            os << max_nnz_;
+
             std::size_t n = std::distance(begin, end);
             os << n;
 
@@ -101,6 +147,10 @@ namespace moonolith {
         }
 
         void build(InputStream &is) {
+            is >> n_dofs_;
+            is >> n_local_dofs_;
+            is >> max_nnz_;
+
             std::size_t n;
             is >> n;
 
@@ -109,6 +159,8 @@ namespace moonolith {
             for (std::size_t i = 0; i < n; ++i) {
                 is >> element_dofs_[i];
             }
+
+            assert(is_valid());
         }
 
         void resize(const std::size_t &n_local_elements) { element_dofs_.resize(n_local_elements); }
@@ -179,6 +231,8 @@ namespace moonolith {
 
             comm.all_reduce(&out.n_dofs_, 1, moonolith::MPISum());
         }
+
+        bool is_valid() const;
 
     public:
         Storage<Dofs> element_dofs_;

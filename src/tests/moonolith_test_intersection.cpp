@@ -7,7 +7,7 @@
 #include "moonolith_convex_decomposition.hpp"
 #include "moonolith_graham_scan.hpp"
 #include "moonolith_elem_polymorphic.hpp"
-
+#include "moonolith_intersect_polyhedra_impl.hpp"
 
 #include <cmath>
 #include "opencl_adapter.hpp"

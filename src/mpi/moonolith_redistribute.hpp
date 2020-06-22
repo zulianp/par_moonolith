@@ -5,6 +5,7 @@
 #include "moonolith_communicator.hpp"
 #include "moonolith_assign_functions.hpp"
 #include "moonolith_stream_utils.hpp"
+#include "moonolith_message_tag.hpp"
 
 #include <algorithm>
 
@@ -121,34 +122,96 @@ namespace moonolith {
 
 				const EntryType val = *it;
 				const Integer col = it.col();
+
+				assert(row < matrix.rows());
+				assert(col < matrix.cols());
+				assert(row >= 0);
+				assert(col >= 0);
+
 				send_buffers[proc_start] << row << col << val;
 			}
 
-			const Integer n_incoming = comm_.i_send_recv_all(send_buffers, recv_buffers);
+			const int comm_tag = MessageTag::next_unique_id();
+
+			const Integer n_incoming = comm_.i_send_recv_all(send_buffers, recv_buffers, comm_tag);
 
 			matrix.remove_rows(rows_to_remove.begin(), rows_to_remove.end());
+
+			Integer bad_values = 0;
 
 			for(Integer i = 0; i < n_incoming; ++i) {
 				Integer rank, index;
 				while (!comm_.test_recv_any( &rank, &index )) {}
+
+				assert(rank != comm_.rank());
+				assert(rank >= 0);
+				assert(rank < comm_.size());
+
+				if(rank == comm_.rank()) {
+					error_logger() << "[Error] message from same rank" << std::endl;
+					i--;
+				}
 				
+				assert(!recv_buffers[rank].empty());
 
 				ByteInputBuffer &is(recv_buffers[rank]);
 
 				// logger() << comm_ << " " << i << "/" << n_incoming << std::endl;
 
+				const Integer this_begin = offsets[comm_.rank()];
+				const Integer this_end   = offsets[comm_.rank() + 1];
+
 				while(is.good()) {
 					EntryType val;
 					Integer row, col;
-					is >> row >> col >> val;
-					EntryType &val_ref = matrix.at(row, col);
-					insert(val_ref, val);
+					is >> row; assert(is.good());
+					is >> col; assert(is.good());
+					is >> val;
+					
+					assert(row < matrix.rows());
+					assert(col < matrix.cols());
+					assert(in_range_check(row, this_begin, this_end));
+						
+					//FIXME highly inneficient (find cause and remove this)
+					if(!in_range(row, this_begin, this_end) ||
+					   col >= matrix.cols() || col < 0) {
+						++bad_values;
+					} else {
+						EntryType &val_ref = matrix.at(row, col);
+						insert(val_ref, val);
+					}
 				}
 			}
 
 			// logger() << comm_ << " HERE " << std::endl;
 			comm_.clear();
+
+			if(bad_values) {
+				error_logger() << comm_ << "Redistribute::apply(...) Bad values found. N = " << bad_values << std::endl;
+			}
+
 			return true;
+		}
+
+		bool in_range_check(const Integer &idx, const Integer &begin, const Integer &end) const
+		{
+			if(in_range(idx, begin, end)) {
+				return true;
+			}
+
+			error_logger() << idx << " not in range [" << begin << ", " << end << ")" << std::endl;
+			assert(idx >= begin);
+			assert(idx < end);
+			return false;
+		}
+
+		bool in_range(const Integer &idx, const Integer &begin, const Integer &end) const
+		{
+			if(idx >= begin && idx < end) {
+				return true;
+			}
+
+			return false;
 		}
 
 

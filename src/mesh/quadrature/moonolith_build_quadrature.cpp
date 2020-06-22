@@ -1,5 +1,6 @@
 #include "moonolith_build_quadrature.hpp"
 #include "moonolith_map_quadrature_impl.hpp"
+#include "moonolith_intersect_polyhedra_impl.hpp"
 
 namespace moonolith {
 

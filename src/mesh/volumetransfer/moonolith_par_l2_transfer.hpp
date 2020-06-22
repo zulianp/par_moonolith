@@ -54,6 +54,9 @@ namespace moonolith {
 
             auto &dof_obj_s = m_s.dof_map().dof_object(slave.element_handle());
 
+            assert(dof_obj_s.is_valid());
+            assert(m_m.dof_map().dof_object(master.element_handle()).is_valid());
+
             auto &dof_m = m_m.dof_map().dofs(master.element_handle());
             auto &dof_s = dof_obj_s.dofs;
 

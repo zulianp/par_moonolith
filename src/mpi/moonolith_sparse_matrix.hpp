@@ -49,6 +49,7 @@ namespace moonolith {
         // distribution is of size: rows() + 1
         template <class InsertMode>
         bool finalize(const InsertMode &insert_mode, const std::vector<Integer> &distribution) {
+            assert(is_valid());
             local_rows_ = distribution[comm_.rank() + 1];
             Redistribute<SparseMatrix> redist(comm_);
             return redist.apply(distribution, *this, insert_mode);
@@ -126,7 +127,7 @@ namespace moonolith {
             finalize_local_structure();
 
             Integer structure[2] = {rows_, cols_};
-            comm_.all_reduce(&structure, 2, MPIMax());
+            comm_.all_reduce(structure, 2, MPIMax());
 
             rows_ = structure[0];
             cols_ = structure[1];
@@ -207,7 +208,11 @@ namespace moonolith {
             }
         }
 
+        bool pedantic_check(const Integer i, const Integer j) const;
+        bool is_valid() const;
+
         inline EntryType &at(const Integer i, const Integer j) {
+            assert(pedantic_check(i, j));
             assert(i < rows() || rows() == 0);
             assert(j < cols() || cols() == 0);
             assert(i >= 0);
@@ -380,15 +385,16 @@ namespace moonolith {
 
         virtual const std::string name() const { return "SparseMatrix"; }
 
-        inline SparseMatrix lumped() const {
-            SparseMatrix ret(rows(), cols());
+        // inline SparseMatrix lumped() const
+        // {
+        //  SparseMatrix ret(rows(), cols());
 
-            for (ConstMapIter it = data_.begin(); it != data_.end(); ++it) {
-                ret.add(it->first.first, it->first.first, it->second);
-            }
+        //  for(ConstMapIter it = data_.begin(); it != data_.end(); ++it) {
+        //      ret.add(it->first.first, it->first.first, it->second);
+        //  }
 
-            return ret;
-        }
+        //  return ret;
+        // }
 
         inline std::vector<EntryType> sum_cols() const {
             std::vector<EntryType> ret(local_rows(), 0);
@@ -402,13 +408,6 @@ namespace moonolith {
             }
 
             return ret;
-        }
-
-        template <typename F>
-        inline void transform(F f) {
-            for (MapIter vIt = data_.begin(); vIt != data_.end(); ++vIt) {
-                vIt->second = f(vIt->second);
-            }
         }
 
         class ConstIter : public std::iterator<std::forward_iterator_tag, EntryType> {
@@ -449,7 +448,7 @@ namespace moonolith {
             inline ConstIter next_row() const {
                 Iter result = it_;
                 while (result != expr_.data().end()) {
-                    if (result.first.first != it_.first.first) {
+                    if (result->first.first != it_->first.first) {
                         break;
                     }
 
@@ -473,7 +472,7 @@ namespace moonolith {
 
             inline bool operator==(const ConstIter &other) const { return it_ == other.it_; }
 
-            inline bool operator<(const ConstIter &other) const { return it_ < other.it_; }
+            inline bool operator<(const ConstIter &other) const { return it_->first < other.it_->first; }
         };
 
         inline ConstIter iter() const { return ConstIter(*this); }
@@ -550,28 +549,34 @@ namespace moonolith {
             return result;
         }
 
-        inline EntryType local_max() const { return local_reduce(std::max<EntryType>); }
+        inline EntryType local_max() const {
+            return this->template local_reduce(
+                [](const EntryType left, const EntryType right) -> EntryType { return std::max(left, right); });
+        }
 
-        inline EntryType local_min() const { return local_reduce(std::min<EntryType>); }
+        inline EntryType local_min() const {
+            return this->template local_reduce(
+                [](const EntryType left, const EntryType right) -> EntryType { return std::min(left, right); });
+        }
 
         inline EntryType local_abs_max() const {
-            return local_reduce([](const EntryType left, const EntryType right) -> EntryType {
+            return this->template local_reduce([](const EntryType left, const EntryType right) -> EntryType {
                 return std::max(std::abs(left), std::abs(right));
             });
         }
 
         inline EntryType local_abs_min() const {
-            return local_reduce([](const EntryType left, const EntryType right) -> EntryType {
+            return this->template local_reduce([](const EntryType left, const EntryType right) -> EntryType {
                 return std::min(std::abs(left), std::abs(right));
             });
         }
 
         inline EntryType local_abs_sum() const {
-            return local_reduce(
+            return this->template local_reduce(
                 [](const EntryType left, const EntryType right) -> EntryType { return left + std::abs(right); });
         }
 
-        inline EntryType local_sum() const { return local_reduce(std::plus<EntryType>()); }
+        inline EntryType local_sum() const { return this->template local_reduce(std::plus<EntryType>()); }
 
         // synched
         inline EntryType sum() const {
@@ -603,6 +608,13 @@ namespace moonolith {
 
             for (auto it = iter(); it; ++it) {
                 out[it.row()] += (*it) * in[it.col()];
+            }
+        }
+
+        template <typename F>
+        inline void transform(F f) {
+            for (MapIter vIt = data_.begin(); vIt != data_.end(); ++vIt) {
+                vIt->second = f(vIt->second);
             }
         }
     };

@@ -336,7 +336,8 @@ namespace moonolith {
 		///@brief returns the number of incoming recv (use either wait_all_recv or i_probe to ensure recvs are completed)
 		template<class OutputBuffer, class InputBuffer>
 		Integer i_send_recv_all(std::vector<OutputBuffer> &send_buffer,
-								std::vector<InputBuffer>  &recv_buffer)
+								std::vector<InputBuffer>  &recv_buffer,
+								const int tag = -1)
 		{
 			// std::cout << (*this) << " i_send_recv_all: begin" << std::endl;
 			std::vector<Integer> connected(size(), 0);
@@ -353,14 +354,29 @@ namespace moonolith {
 			for(Integer i = 0; i < size(); ++i) {
 				if(send_buffer[i].empty()) continue;
 
-				i_send(send_buffer[i], i, i);
+				if(tag == -1) {
+					i_send(send_buffer[i], i, i);
+				} else {
+					i_send(send_buffer[i], i, tag);
+				}
 			}
 
 			for(Integer i = 0; i < n_incoming; ++i) {
 				Integer rank, size;
-				while ( !i_probe_any<byte>( &rank, &size ) ) {}
+
+				if(tag == -1) {
+					while ( !i_probe_any<byte>( &rank, &size ) ) {}
+				} else {
+					while ( !i_probe_any_with_tag<byte>( &rank, &size, tag) ) {}
+				}
+
 				recv_buffer[rank].reserve(size);
-				i_recv(recv_buffer[rank].raw_ptr(), size, rank, this->rank());
+
+				if(tag == -1) {
+					i_recv(recv_buffer[rank].raw_ptr(), size, rank, this->rank());
+				} else {
+					i_recv(recv_buffer[rank].raw_ptr(), size, rank, tag);
+				}
 			}
 
 			// std::cout << (*this) << " i_send_recv_all: end" << std::endl;

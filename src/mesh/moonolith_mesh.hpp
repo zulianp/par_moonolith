@@ -589,6 +589,11 @@ namespace moonolith {
 
             os << n_elements;
 
+            if (n_elements == 0) {
+                CHECK_STREAM_WRITE_END("serialize", os);
+                return;
+            }
+
             std::vector<Integer> node_index(this->n_nodes(), 0);
 
             for (auto it = begin; it != end; ++it) {
@@ -653,6 +658,12 @@ namespace moonolith {
 
             Integer n_elements, n_nodes;
             is >> n_elements;
+
+            if (n_elements == 0) {
+                CHECK_STREAM_READ_END("serialize", is);
+                return;
+            }
+
             is >> n_nodes;
 
             this->resize(n_elements, n_nodes);

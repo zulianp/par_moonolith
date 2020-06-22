@@ -116,14 +116,16 @@ int main(int argc, char *argv[]) {
         // logger() << sum_tm << " == " << n_slave_local_dofs << " == expected_value: 6" << std::endl;
     }
 
-    // only for serial we can test this. No parallel matrix-vector multiplication is currently avaialble in moonolith
-    if (comm.is_alone()) {
+    // only for serial meshes we can test this. No parallel matrix-vector multiplication is currently avaialble in
+    // moonolith. Since the mesh is completely owned by the root process we can do the following
+    if (comm.is_root()) {
         std::vector<Real> from(n_master_local_dofs, 1.0);
         std::vector<Real> to(n_slave_local_dofs, 0.0);
         std::vector<Real> temp(n_slave_local_dofs, 0.0);
 
         for (Integer i = 0; i < master_mesh->n_nodes(); ++i) {
-            from[i] = master_mesh->point(i)(0);
+            const auto &p = master_mesh->point(i);
+            from[i] = p(0) * p(0) + p(1) * p(1);
         }
 
         coupling_matrix.serial_multiply(from, temp);

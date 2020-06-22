@@ -593,7 +593,7 @@ namespace moonolith {
 
         template <class VectorIn, class VectorOut>
         void serial_multiply(const VectorIn &in, VectorOut &out) const {
-            assert(comm_.size() == 1 && "only works in serial");
+            // assert(comm_.size() == 1 && "only works in serial");
             assert(rows_ > 0 && "must have a structure");
 
             out.resize(rows_);

@@ -2,6 +2,7 @@
 #define MOONOLITH_L2_ASSEMBLER_NO_COVERING_HPP
 
 #include "moonolith_elem_dual_partial.hpp"
+#include "moonolith_intersect_polyhedra_impl.hpp"
 #include "moonolith_l2_assembler.hpp"
 #include "moonolith_matrix_buffers.hpp"
 

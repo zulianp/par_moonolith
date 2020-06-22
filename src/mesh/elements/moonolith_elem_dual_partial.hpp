@@ -6,6 +6,7 @@
 #include "moonolith_expanding_array.hpp"
 #include "moonolith_fe.hpp"
 #include "moonolith_matrix.hpp"
+#include "moonolith_transformed_fe.hpp"
 #include "moonolith_vector.hpp"
 
 namespace moonolith {
@@ -27,11 +28,22 @@ namespace moonolith {
             resize(mass_matrix_, n, n);
             mass_matrix_.zero();
 
-            for (const auto &q : qs) {
-                if (q.empty()) continue;
+            if (e.order() > 1) {
+                for (const auto &q : qs) {
+                    if (q.empty()) continue;
 
-                fe_.init(e, q, true, false, true);
-                assemble_mass_matrix_add(fe_, fe_, mass_matrix_);
+                    fe_.init(e, q, true, false, true);
+                    trafo_fe_.init(fe_);
+                    assemble_mass_matrix_add(trafo_fe_, trafo_fe_, mass_matrix_);
+                }
+
+            } else {
+                for (const auto &q : qs) {
+                    if (q.empty()) continue;
+
+                    fe_.init(e, q, true, false, true);
+                    assemble_mass_matrix_add(fe_, fe_, mass_matrix_);
+                }
             }
 
             mass_matrix_.sum_cols(diag_);
@@ -49,6 +61,7 @@ namespace moonolith {
 
     private:
         FE<Elem> fe_;
+        TransformedFE<Elem> trafo_fe_;
         Matrix<T, NNodes, NNodes> mass_matrix_;
         Matrix<T, NNodes, NNodes> inv_mass_matrix_;
         Vector<T, NNodes> diag_;

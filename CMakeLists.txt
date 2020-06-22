@@ -111,8 +111,17 @@ add_custom_target(docs COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_BINARY_DIR}/Doxyfil
 
 find_package(MPIExtended REQUIRED)
 
+
 set(CMAKE_CXX_COMPILER ${MPI_CXX_COMPILER})
 set(CMAKE_CXX_COMPILER_DEBUG ${MPI_CXX_COMPILER})
+
+
+find_package(LAPACK)
+if(LAPACK_FOUND)
+	set(MOONOLITH_HAVE_LAPACK ON)
+	set(MOONOLITH_LIBRARIES "${MOONOLITH_LIBRARIES};${LAPACK_LIBRARIES}")
+	# message(STATUS "LAPACK: ${LAPACK_LIBRARIES}")
+endif()
 
 add_subdirectory(src)
 add_subdirectory(examples)

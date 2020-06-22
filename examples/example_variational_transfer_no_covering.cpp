@@ -48,7 +48,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    master_mesh->scale(1.05);
+    // master_mesh->scale(1.05);
 
     master_mesh->finalize();
     slave_mesh->finalize();
@@ -85,17 +85,22 @@ int main(int argc, char *argv[]) {
 
     auto inv_mass_matrix = mass_matrix;
 
-    inv_mass_matrix.remove_zeros(1e-16);
-    inv_mass_matrix.transform([](const Real &x) -> Real { return 1. / x; });
+    inv_mass_matrix.remove_zeros(1e-14);
 
-    // TODO
-    // const auto &transformation_matrix = transfer.transformation_matrix();
+    inv_mass_matrix.transform([](const Real &x) -> Real {
+        if (x > 1e-14) {
+            return 1. / x;
+        } else {
+            return 0.0;
+        }
+    });
+
+    const auto &transformation_matrix = transfer.transformation_matrix();
 
     inv_mass_matrix.synch_describe(logger());
     coupling_matrix.synch_describe(logger());
 
-    // TODO
-    // transformation_matrix.synch_describe(logger());
+    transformation_matrix.synch_describe(logger());
 
     // The client library will have to convert the three matrices to its format
     // The transfer operator T(.) = transformation_matrix * (mass_matrix \ (coupling_matrix * ( . )))
@@ -104,16 +109,12 @@ int main(int argc, char *argv[]) {
 
     const Real sum_mm = mass_matrix.sum();
     const Real sum_cm = coupling_matrix.sum();
-
-    // TODO
-    // const Real sum_tm = transformation_matrix.sum();
+    const Real sum_tm = transformation_matrix.sum();
 
     if (comm.is_root()) {
         // These conditions must be true
         logger() << sum_mm << " == " << sum_cm << " == expected_value: 0.5" << std::endl;
-
-        // TODO
-        // logger() << sum_tm << " == " << n_slave_local_dofs << " == expected_value: 6" << std::endl;
+        logger() << sum_tm << " <= expected_value: " << slave_mesh->n_nodes() << std::endl;
     }
 
     // only for serial meshes we can test this. No parallel matrix-vector multiplication is currently avaialble in
@@ -122,6 +123,7 @@ int main(int argc, char *argv[]) {
         std::vector<Real> from(n_master_local_dofs, 1.0);
         std::vector<Real> to(n_slave_local_dofs, 0.0);
         std::vector<Real> temp(n_slave_local_dofs, 0.0);
+        std::vector<Real> temp2(n_slave_local_dofs, 0.0);
 
         for (Integer i = 0; i < master_mesh->n_nodes(); ++i) {
             const auto &p = master_mesh->point(i);
@@ -129,7 +131,8 @@ int main(int argc, char *argv[]) {
         }
 
         coupling_matrix.serial_multiply(from, temp);
-        inv_mass_matrix.serial_multiply(temp, to);
+        inv_mass_matrix.serial_multiply(temp, temp2);
+        transformation_matrix.serial_multiply(temp2, to);
 
         VTUMeshWriter<MeshT>().write("slave.vtu", *slave_mesh, to);
         VTUMeshWriter<MeshT>().write("master.vtu", *master_mesh, from);

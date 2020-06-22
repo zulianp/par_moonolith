@@ -1,9 +1,10 @@
 #ifndef PAR_MOONOLITH_CONFIG_HPP
-#define PAR_MOONOLITH_CONFIG_HPP 
+#define PAR_MOONOLITH_CONFIG_HPP
 
 
 #cmakedefine MOONOLITH_PROFILING_ENABLED
 // #define WITH_MPI
+#cmakedefine MOONOLITH_HAVE_LAPACK
 
 namespace moonolith {
 	typedef double Real;

@@ -20,7 +20,7 @@
 
 namespace moonolith {
 
-    template <typename T, Integer PhysicalDim>
+    template <typename T, Integer PhysicalDim, Integer MasterDim = PhysicalDim, Integer SlaveDim = PhysicalDim>
     class ParL2TransferNoCovering {
     public:
         using MeshT = moonolith::Mesh<T, PhysicalDim>;
@@ -30,8 +30,8 @@ namespace moonolith {
 
         using ElemAdapter = typename SpaceAlgorithmT::Adapter;
 
-        using MasterElem = moonolith::Elem<T, PhysicalDim, PhysicalDim>;
-        using SlaveElem = moonolith::Elem<T, PhysicalDim, PhysicalDim>;
+        using MasterElem = moonolith::Elem<T, MasterDim, PhysicalDim>;
+        using SlaveElem = moonolith::Elem<T, SlaveDim, PhysicalDim>;
 
         ParL2TransferNoCovering(Communicator &comm)
             : comm(comm), buffers(comm), local_assembler(), remove_incomplete_intersections_(false) {}

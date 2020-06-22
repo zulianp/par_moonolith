@@ -3,6 +3,7 @@
 
 #include <array>
 #include "moonolith_expanding_array.hpp"
+#include "moonolith_lapack.hpp"
 
 namespace moonolith {
     // determinant
@@ -166,6 +167,25 @@ namespace moonolith {
     inline bool invert(const Storage<T> &mat, Storage<T> &mat_inv) {
         const int n = mat.size();
         mat_inv.resize(n);
+
+        if (n > 16) {
+#ifdef MOONOLITH_HAVE_LAPACK
+            int n = std::sqrt(mat.size());
+            assert(n * n == mat.size());
+
+            std::fill(mat_inv.begin(), mat_inv.end(), 0.0);
+            for (int i = 0; i < n; ++i) {
+                mat_inv[i * n + i] = 1.0;
+            }
+
+            LapackInverse<T> lapack;
+            lapack.init(n, &mat[0]);
+            return lapack.apply(&mat_inv[0], &mat_inv[0], n);
+#else
+            assert(false);
+            return false;
+#endif
+        }
 
         if (n == 16) {
             T d;

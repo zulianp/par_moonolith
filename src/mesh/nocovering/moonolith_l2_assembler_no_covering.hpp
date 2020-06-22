@@ -64,37 +64,74 @@ namespace moonolith {
 
         template <class ElemAdapter>
         inline bool apply(const Storage<ElemAdapter> &masters, const ElemAdapter &slave, MatrixBuffers<T> &buffers) {
-            const std::size_t n_masters = masters.size();
-
-            master_elem.resize(n_masters);
-
-            for (std::size_t i = 0; i < n_masters; ++i) {
-                auto &e_m = masters[i].elem();
-                auto &m_m = masters[i].collection();
-                make(m_m, e_m, master_elem[i]);
-            }
-
+            //////////////////////////////////////////////////////////////////////
+            // Slave data
             auto &e_s = slave.elem();
             auto &m_s = slave.collection();
             auto &dof_obj_s = m_s.dof_map().dof_object(slave.element_handle());
             auto &dof_s = dof_obj_s.dofs;
             make(m_s, e_s, slave_elem);
 
+            bool is_affine = slave_elem->is_affine();
+
+            //////////////////////////////////////////////////////////////////////
+            // Master data
+            const std::size_t n_masters = masters.size();
+            master_elem.resize(n_masters);
+
+            for (std::size_t i = 0; i < n_masters; ++i) {
+                auto &e_m = masters[i].elem();
+                auto &m_m = masters[i].collection();
+                make(m_m, e_m, master_elem[i]);
+
+                is_affine = is_affine && master_elem[i]->is_affine();
+            }
+
+            //////////////////////////////////////////////////////////////////////
+
             init_quadrature();
 
             q_slave.resize(n_masters);
             q_master.resize(n_masters);
 
+            //////////////////////////////////////////////////////////////////////
+            // Intersection data slave
+
             make(*slave_elem, algo_.slave);
-            make_transform(*slave_elem, *trafo_slave);
-            algo_.trafo_slave = trafo_slave;
+
+            if (is_affine) {
+                make_transform(*slave_elem, *trafo_slave);
+                algo_.trafo_slave = trafo_slave;
+            }
+
+            //////////////////////////////////////////////////////////////////////
 
             bool ok = true;
             bool has_intersection = false;
             for (std::size_t i = 0; i < n_masters; ++i) {
                 make(*master_elem[i], algo_.master);
-                make_transform(*master_elem[i], *trafo_master);
-                algo_.trafo_master = trafo_master;
+
+                // If they are all affine we save some calculations
+                if (is_affine) {
+                    make_transform(*master_elem[i], *trafo_master);
+                    algo_.trafo_master = trafo_master;
+                } else {
+                    const bool is_pair_affine = slave_elem->is_affine() && master_elem[i]->is_affine();
+
+                    if (is_pair_affine) {
+                        make_transform(*master_elem[i], *trafo_master);
+                        make_transform(*slave_elem, *trafo_slave);
+
+                        algo_.trafo_master = trafo_master;
+                        algo_.trafo_slave = trafo_slave;
+                    } else {
+                        make_transform(*master_elem[i], iso_trafo_master);
+                        make_transform(*slave_elem, iso_trafo_slave);
+
+                        algo_.trafo_master = iso_trafo_master;
+                        algo_.trafo_slave = iso_trafo_slave;
+                    }
+                }
 
                 if (algo_.compute()) {
                     q_slave[i] = algo_.q_slave;
@@ -119,17 +156,13 @@ namespace moonolith {
                 master_fe_.init(*master_elem[i], q_master[i], true, false, false);
                 slave_fe_.init(*slave_elem, q_slave[i], true, false, true);
                 dual_fe_.init_with_stored_weights(slave_fe_);
-                // trafo_fe_.init(slave_fe_);
+                trafo_fe_.init(slave_fe_);
 
                 // resize(coupling_mat_, slave_elem->n_nodes(), master_elem[i]->n_nodes());
                 // coupling_mat_.zero();
 
                 assemble_mass_matrix(master_fe_, dual_fe_, coupling_mat_);
-                assemble_mass_matrix_add(slave_fe_, dual_fe_, mass_mat_);
-
-                // trafo_ = trafo_fe_.transformation();
-                //!!! The global transformation needs the transpose of the basis transform
-                // make_transpose(trafo_);
+                assemble_mass_matrix_add(trafo_fe_, dual_fe_, mass_mat_);
 
                 const auto &m = masters[i];
                 auto &m_m = m.collection();
@@ -138,8 +171,12 @@ namespace moonolith {
                 buffers.B.insert(dof_s, dof_m, coupling_mat_);
             }
 
+            trafo_ = trafo_fe_.transformation();
+            //!!! The global transformation needs the transpose of the basis transform
+            make_transpose(trafo_);
+
             buffers.D.insert(dof_s, dof_s, mass_mat_);
-            // buffers.Q.insert(dof_s, dof_s, Q_e);
+            buffers.Q.insert(dof_s, dof_s, trafo_);
 
             auto meas = mass_mat_.sum();
 
@@ -163,7 +200,7 @@ namespace moonolith {
         FE<MasterElem> master_fe_;
         FE<SlaveElem> slave_fe_;
         Dual<SlaveElem> dual_fe_;
-        // TransformedFE<SlaveElem> trafo_fe_;
+        TransformedFE<SlaveElem> trafo_fe_;
 
         Matrix<T, NSlaveNodes, NMasterNodes> coupling_mat_;
         Matrix<T, NSlaveNodes, NSlaveNodes> mass_mat_;
@@ -171,6 +208,9 @@ namespace moonolith {
 
         std::shared_ptr<MasterAffineTrafo> trafo_master;
         std::shared_ptr<SlaveAffineTrafo> trafo_slave;
+
+        std::shared_ptr<Transform<T, MasterDim, PhysicalDim>> iso_trafo_master;
+        std::shared_ptr<Transform<T, SlaveDim, PhysicalDim>> iso_trafo_slave;
 
         Storage<std::shared_ptr<MasterElem>> master_elem;
         std::shared_ptr<SlaveElem> slave_elem;

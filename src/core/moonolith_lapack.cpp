@@ -18,6 +18,7 @@ void dgesv_(const int* n,
 namespace moonolith {
 
     bool LapackInverse<double>::init(const int rows, const T* mat) {
+        rows_ = rows;
         this->mat_.resize(rows * rows);
         std::copy(mat, mat + this->mat_.size(), &this->mat_[0]);
         return true;

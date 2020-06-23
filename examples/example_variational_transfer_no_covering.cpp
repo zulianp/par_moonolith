@@ -71,7 +71,7 @@ int main(int argc, char *argv[]) {
     // Compute
     /////////////////////////////////////////////////
 
-    // ParL2Transfer<double, 2> transfer(comm);
+    // ParL2Transfer<double, 2> transfer(comm); // (If the source domain covers the destination domain, use this instead).
     ParL2TransferNoCovering<Real, 2> transfer(comm);
     transfer.assemble(master, slave);
 

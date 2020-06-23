@@ -13,7 +13,7 @@ http://epubs.siam.org/doi/abs/10.1137/15M1008361
 
 The software is realized with NO WARRANTY and it is licenzed under [BSD 3-Clause license](https://bitbucket.org/zulianp/par_moonolith/src/master/LICENSE.md).
 
-Please for any derived work or outcome using this librarty cite the following paper [http://epubs.siam.org/doi/abs/10.1137/15M1008361.](http://epubs.siam.org/doi/abs/10.1137/15M1008361.)
+cor any derived work or outcome using this library, please cite the following paper [http://epubs.siam.org/doi/abs/10.1137/15M1008361.](http://epubs.siam.org/doi/abs/10.1137/15M1008361.)
 
 
 # Installation

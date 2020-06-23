@@ -36,6 +36,10 @@ For running the examples/tests (change the build type to -DCMAKE_BUILD_TYPE=Debu
 - make pm_test
 - mpiexec -np <number of processes> ./pm_test 
 
+# Wiki
+
+For more information check out the [Wiki Page](https://bitbucket.org/zulianp/par_moonolith/wiki/Home)!
+
 # Citing ParMOONoLith
 
 Citing the paper

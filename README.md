@@ -1,6 +1,6 @@
 # README #
 
-Library for parallel intersection detection and automatic load-balancing developed at ICS (Institute of Computational Science, Università della Svizzera italiana).
+Library for parallel intersection detection and automatic load-balancing developed at ICS (Institute of Computational Science, Universita della Svizzera italiana).
 Funded partly by the Swiss National Science Foundation (SNF) under the project 156178 "Geometry-Aware FEM in Computational Mechanics".
 
 # Developer

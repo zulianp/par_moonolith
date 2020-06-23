@@ -6,8 +6,56 @@
 #include "moonolith_par_l2_assembler_no_covering.hpp"
 #include "moonolith_vtu_mesh_writer.hpp"
 
+// stl
+#include <fstream>
+#include <string>
+
+template <typename T>
+bool read_vector(const std::string &path, std::vector<T> &v) {
+    v.clear();
+
+    std::ifstream is(path.c_str());
+
+    if (!is.good()) {
+        is.close();
+        moonolith::error_logger() << "Failed to read from " << path << std::endl;
+        return false;
+    }
+
+    while (is.good()) {
+        std::string line;
+        std::getline(is, line);
+        if (line.empty()) continue;
+
+        v.push_back(atof(line.c_str()));
+    }
+
+    is.close();
+    return true;
+}
+
+template <typename T>
+bool write_vector(const std::string &path, std::vector<T> &v) {
+    std::ofstream os(path.c_str());
+
+    if (!os.good()) {
+        os.close();
+        moonolith::error_logger() << "Failed to write to " << path << std::endl;
+        return false;
+    }
+
+    for (auto val : v) {
+        os << val << "\n";
+    }
+
+    os.close();
+    return true;
+}
+
 /// Compile examples with `make pm_examples`
 /// Run for instance with  `mpiexec -np 2 ./examples/example_variational_transfer_no_covering`
+/// Or
+/// `./examples/example_variational_transfer_no_covering src_mesh.tri dest_mesh.tri src_function.txt dest_function.txt`
 int main(int argc, char *argv[]) {
     using namespace moonolith;
 
@@ -18,11 +66,20 @@ int main(int argc, char *argv[]) {
 
     std::string master_path = "../examples/data/triangle_4.tri";
     std::string slave_path = "../examples/data/square_2.tri";
+    std::string master_function_path = "";
+    std::string slave_function_path = "";
 
-    if (argc == 3) {
+    if (argc >= 3) {
         master_path = argv[1];
         slave_path = argv[2];
         logger() << "using:\nmaster:\n" << master_path << "\nslave:\n" << slave_path << std::endl;
+    }
+
+    bool function_io = false;
+    if (argc == 5) {
+        function_io = true;
+        master_function_path = argv[3];
+        slave_function_path = argv[4];
     }
 
     /////////////////////////////////////////////////
@@ -97,10 +154,9 @@ int main(int argc, char *argv[]) {
 
     const auto &transformation_matrix = transfer.transformation_matrix();
 
-    inv_mass_matrix.synch_describe(logger());
-    coupling_matrix.synch_describe(logger());
-
-    transformation_matrix.synch_describe(logger());
+    // inv_mass_matrix.synch_describe(logger());
+    // coupling_matrix.synch_describe(logger());
+    // transformation_matrix.synch_describe(logger());
 
     // The client library will have to convert the three matrices to its format
     // The transfer operator T(.) = transformation_matrix * (mass_matrix \ (coupling_matrix * ( . )))
@@ -125,9 +181,17 @@ int main(int argc, char *argv[]) {
         std::vector<Real> temp(n_slave_local_dofs, 0.0);
         std::vector<Real> temp2(n_slave_local_dofs, 0.0);
 
-        for (Integer i = 0; i < master_mesh->n_nodes(); ++i) {
-            const auto &p = master_mesh->point(i);
-            from[i] = p(0) * p(0) + p(1) * p(1);
+        if (master_function_path.empty()) {
+            for (Integer i = 0; i < master_mesh->n_nodes(); ++i) {
+                const auto &p = master_mesh->point(i);
+                from[i] = p(0) * p(0) + p(1) * p(1);
+            }
+        } else {
+            if (read_vector(master_function_path, from)) {
+                std::cout << "Read input from " << master_function_path << " n  = " << from.size()
+                          << " == " << n_master_local_dofs << std::endl;
+                assert(from.size() == n_master_local_dofs);
+            }
         }
 
         coupling_matrix.serial_multiply(from, temp);
@@ -136,6 +200,12 @@ int main(int argc, char *argv[]) {
 
         VTUMeshWriter<MeshT>().write("slave.vtu", *slave_mesh, to);
         VTUMeshWriter<MeshT>().write("master.vtu", *master_mesh, from);
+
+        if (!slave_function_path.empty()) {
+            if (write_vector(slave_function_path, to)) {
+                std::cout << "Wrote output to " << slave_function_path << std::endl;
+            }
+        }
     }
 
     return Moonolith::Finalize();

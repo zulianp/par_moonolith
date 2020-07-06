@@ -3,14 +3,19 @@
 #include "par_moonolith_config.hpp"
 
 #include "moonolith_communicator.hpp"
+#include "moonolith_make_unique.hpp"
 #include "moonolith_stream_utils.hpp"
 
 #include <mpi.h>
 #include <string>
 
 namespace moonolith {
-    void Moonolith::Init(int argc, char *argv[]) {
+
+    void Moonolith::Init(int argc, char *argv[], MPI_Comm comm) {
         MPI_Init(&argc, &argv);
+
+        instance().world_communicator_ = nullptr;
+        instance().world_communicator_ = std::make_shared<Communicator>(Communicator(comm, false).duplicate());
 
         const std::string log_file_opt = "--use_log_file";
         for (Integer i = 1; i < argc; ++i) {
@@ -20,11 +25,29 @@ namespace moonolith {
         }
     }
 
-    int Moonolith::Finalize() { return MPI_Finalize(); }
+    void Moonolith::Init(int argc, char *argv[]) { Init(argc, argv, MPI_COMM_WORLD); }
+
+    std::shared_ptr<Communicator> Moonolith::world_communicator() { return instance().world_communicator_; }
+
+    Moonolith &Moonolith::instance() {
+        static Moonolith instance_;
+        return instance_;
+    }
+
+    Moonolith::~Moonolith() {}
+
+    Moonolith::Moonolith()
+        // For retro compatibility if client code is not using Moonolith::Init and Moonolith::Finalize
+        : world_communicator_(std::make_shared<Communicator>(MPI_COMM_WORLD, false)) {}
+
+    int Moonolith::Finalize() {
+        instance().world_communicator_ = nullptr;
+        return MPI_Finalize();
+    }
 
     void Moonolith::Abort() {
         // FIXME
-        MPI_Abort(MPI_COMM_WORLD, -1);
+        MPI_Abort(world_communicator()->get(), -1);
     }
 
 }  // namespace moonolith

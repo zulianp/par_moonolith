@@ -101,7 +101,7 @@ namespace moonolith {
             Wrapper(const MPI_Comm &comm, const bool owned) : comm(comm), owned(owned) {}
             ~Wrapper() { destroy(); }
 
-            MPI_Comm comm{MPI_PROC_NULL};
+            MPI_Comm comm{MPI_COMM_NULL};
             bool owned{false};
 
             void wrap(const MPI_Comm &comm, const bool owned) {
@@ -113,7 +113,7 @@ namespace moonolith {
             void destroy() {
                 if (owned) {
                     MPI_Comm_free(&comm);
-                    comm = MPI_PROC_NULL;
+                    comm = MPI_COMM_NULL;
                     owned = false;
                 }
             }

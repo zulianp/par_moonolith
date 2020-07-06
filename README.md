@@ -1,6 +1,6 @@
 # README #
 
-Library for parallel intersection detection and automatic load-balancing developed at ICS (Institute of Computational Science, Università della Svizzera italiana).
+Library for parallel intersection detection and automatic load-balancing developed at ICS (Institute of Computational Science, Universita della Svizzera italiana).
 Funded partly by the Swiss National Science Foundation (SNF) under the project 156178 "Geometry-Aware FEM in Computational Mechanics".
 
 # Developer
@@ -10,8 +10,11 @@ Dr. Patrick Zulian
 http://epubs.siam.org/doi/abs/10.1137/15M1008361
 
 # License
-Free for accademic purposes with the condition that any derived work cites the related paper http://epubs.siam.org/doi/abs/10.1137/15M1008361.
-Not free for commmercial use. For commercial purposes please contact the developer (patrick.zulian@usi.ch).
+
+The software is realized with NO WARRANTY and it is licenzed under [BSD 3-Clause license](https://bitbucket.org/zulianp/par_moonolith/src/master/LICENSE.md).
+
+cor any derived work or outcome using this library, please cite the following paper [http://epubs.siam.org/doi/abs/10.1137/15M1008361.](http://epubs.siam.org/doi/abs/10.1137/15M1008361.)
+
 
 # Installation
 
@@ -32,6 +35,10 @@ For running the examples/tests (change the build type to -DCMAKE_BUILD_TYPE=Debu
 
 - make pm_test
 - mpiexec -np <number of processes> ./pm_test 
+
+# Wiki
+
+For more information check out the [Wiki Page](https://bitbucket.org/zulianp/par_moonolith/wiki/Home)!
 
 # Citing ParMOONoLith
 

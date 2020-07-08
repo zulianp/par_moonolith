@@ -114,7 +114,7 @@ namespace moonolith {
         MOONOLITH_MPI_CATCH_ERROR(MPI_Comm_size(get(), &num_procs_));
     }
 
-    Communicator Communicator::duplicate() {
+    Communicator Communicator::duplicate() const {
         MPI_Comm dup_comm;
         MPI_Comm_dup(get(), &dup_comm);
         return Communicator(dup_comm, true);

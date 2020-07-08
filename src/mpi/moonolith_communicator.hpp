@@ -132,7 +132,7 @@ namespace moonolith {
         Communicator(const Communicator &other);
         ~Communicator();
         Communicator &operator=(const Communicator &other);
-        Communicator duplicate();
+        Communicator duplicate() const;
         void clear();
 
         /**

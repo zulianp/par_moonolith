@@ -25,7 +25,7 @@ set_compiler_features(par_moonolith_mpi)
 
 
 target_link_libraries(par_moonolith_mpi ${MPI_LIBRARIES})
-target_link_libraries(par_moonolith_mpi par_moonolith_utils)
+target_link_libraries(par_moonolith_mpi par_moonolith_utils par_moonolith_configuration)
 
 install(TARGETS par_moonolith_mpi
 	RUNTIME DESTINATION bin

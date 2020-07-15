@@ -52,7 +52,7 @@ namespace moonolith {
                 os << d << " ";
             }
 
-            os << " ]" << std::endl;
+            os << "]" << std::endl;
             os << std::flush;
         }
 
@@ -168,6 +168,11 @@ namespace moonolith {
         inline std::size_t n_elements() const { return element_dofs_.size(); }
 
         inline void set_n_dofs(const Integer n) { n_dofs_ = n; }
+
+        inline void set_n_dofs(const Integer n_local, const Integer n) {
+            n_local_dofs_ = n_local;
+            n_dofs_ = n;
+        }
 
         inline void set_n_local_dofs(const Integer n) { n_local_dofs_ = n; }
 

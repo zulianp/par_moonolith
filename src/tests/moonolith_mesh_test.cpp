@@ -249,8 +249,12 @@ namespace moonolith {
         script.plot(poly, true);
         script.hold_on();
 
-        for (auto &p : decomposed_poly) {
-            assert(measure(p) > 0.);
+        const std::size_t n = decomposed_poly.size();
+
+        for (std::size_t i = 0; i < n; ++i) {
+            const auto &p = decomposed_poly[i];
+            auto m = measure(p);
+            assert(m > 0.);
             script.plot(p, false);
         }
 

@@ -231,9 +231,15 @@ namespace moonolith {
             make_hex(points, 26, 22, 14, 23, 25, 17, 6, 18, poly[7]);
         }
 
-        static void decompose_non_affine_hex8(const std::array<Point, 27> &points, Storage<Polyhedron<T>> &poly) {
+        static void decompose_non_affine_hex8(const std::array<Point, 8> &points, Storage<Polyhedron<T>> &poly) {
             // https://cecas.clemson.edu/cvel/modeling/EMAG/EMAP/emap4/Meshing.html#:~:text=While%20dividing%20a%20hexahedron%20into,between%20local%20and%20global%20numbering.
             // https://arxiv.org/pdf/1801.01288.pdf
+            poly.resize(5);
+            make_tet(points, 0, 1, 2, 5, poly[0]);
+            make_tet(points, 0, 5, 7, 4, poly[1]);
+            make_tet(points, 2, 5, 6, 7, poly[3]);
+            make_tet(points, 0, 2, 5, 7, poly[2]);
+            make_tet(points, 0, 2, 3, 7, poly[4]);
         }
 
         static void make_hex27_from_hex8(const std::array<Point, 8> &points_8, std::array<Point, 27> &points_27) {

@@ -190,9 +190,11 @@ namespace moonolith {
                 poly.resize(1);
                 make(poly[0]);
             } else {
-                std::array<CoPoint, 27> nodes_27;
-                ConvexDecomposition<T, PhysicalDim>::make_hex27_from_hex8(nodes(), nodes_27);
-                ConvexDecomposition<T, PhysicalDim>::decompose_hex27(nodes_27, poly);
+                ConvexDecomposition<T, PhysicalDim>::decompose_non_affine_hex8(nodes(), poly);
+
+                // std::array<CoPoint, 27> nodes_27;
+                // ConvexDecomposition<T, PhysicalDim>::make_hex27_from_hex8(nodes(), nodes_27);
+                // ConvexDecomposition<T, PhysicalDim>::decompose_hex27(nodes_27, poly);
             }
         }
 

@@ -19,6 +19,10 @@ target_link_libraries(example_variational_transfer par_moonolith)
 add_executable(example_variational_transfer_no_covering EXCLUDE_FROM_ALL example_variational_transfer_no_covering.cpp)
 target_link_libraries(example_variational_transfer_no_covering par_moonolith)
 
+# Example for depicting all elements and supported interactions
+add_executable(example_illustrate_intersections EXCLUDE_FROM_ALL example_illustrate_intersections.cpp)
+target_link_libraries(example_illustrate_intersections par_moonolith)
+
 add_custom_target(pm_examples)
 add_dependencies(pm_examples
     example_hello_world
@@ -26,4 +30,5 @@ add_dependencies(pm_examples
     example_read_and_write
     example_variational_transfer
     example_variational_transfer_no_covering
+    example_illustrate_intersections
 )

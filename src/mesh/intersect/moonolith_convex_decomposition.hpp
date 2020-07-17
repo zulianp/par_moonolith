@@ -154,7 +154,7 @@ namespace moonolith {
                                const Integer i4,
                                const Integer i5,
                                Polyhedron<T> &poly) {
-            poly.el_ptr.resize(6 + 1);
+            poly.el_ptr.resize(5 + 1);
             poly.el_index.resize(18);
             poly.points.resize(6);
 

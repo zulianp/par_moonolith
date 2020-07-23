@@ -119,6 +119,8 @@ namespace moonolith {
                 assert(row >= 0);
                 assert(col >= 0);
 
+                assert(in_range_check(row, offsets[proc_start], offsets[proc_start + 1]));
+
                 send_buffers[proc_start] << row << col << val;
             }
 
@@ -164,6 +166,9 @@ namespace moonolith {
 
                     assert(row < matrix.rows());
                     assert(col < matrix.cols());
+                    assert(row >= 0);
+                    assert(col >= 0);
+
                     assert(in_range_check(row, this_begin, this_end));
 
                     // FIXME highly inneficient (find cause and remove this)

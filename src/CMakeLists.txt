@@ -6,7 +6,7 @@
 add_library(par_moonolith ${LOCAL_SOURCES})
 set_compiler_features(par_moonolith)
 target_include_directories(par_moonolith BEFORE PUBLIC
-    $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}>
+    $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<INSTALL_INTERFACE:include>
     $<INSTALL_INTERFACE:include/kernels>

@@ -1,322 +1,384 @@
 cmake_minimum_required(VERSION 3.5)
 project(par_moonolith)
 
-if(NOT CMAKE_BUILD_TYPE)
-  set(CMAKE_BUILD_TYPE "Release" CACHE STRING
-      "Choose the type of build, options are: Debug Release
-RelWithDebInfo MinSizeRel."
-      FORCE)
+cmake_policy(SET CMP0079 NEW)
 
-  	message(STATUS "[Status] CMAKE_BUILD_TYPE=Release")
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE
+        "Release"
+        CACHE STRING "Choose the type of build, options are: Debug Release
+RelWithDebInfo MinSizeRel." FORCE)
+
+    message(STATUS "[Status] CMAKE_BUILD_TYPE=Release")
 endif(NOT CMAKE_BUILD_TYPE)
 
-#To kill the policy warning  (maybe not a good idea yet)
+# To kill the policy warning  (maybe not a good idea yet)
 set(CMAKE_MACOSX_RPATH 1)
 option(ENABLE_SANITIZER "check for memory access problems" OFF)
-option(ENABLE_GLIBCXX_DEBUG "uses flags -D_GLIBCXX_DEBUG when compiling in debug mode" OFF)
+option(ENABLE_GLIBCXX_DEBUG
+       "uses flags -D_GLIBCXX_DEBUG when compiling in debug mode" OFF)
 option(ENABLE_MOONOLITH_PROFILER "Allows producing profiles of the runs" OFF)
 option(ENABLE_DEV_MODE "Add additional flags for more strict compilation" OFF)
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
 
-#################################################################################
-#################################################################################
-#################################################################################
+# ##############################################################################
+# ##############################################################################
+# ##############################################################################
 
 if(UNIX AND NOT APPLE)
-       set(LINUX TRUE)
+    set(LINUX TRUE)
 endif()
 
 if(LINUX)
-	set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 endif()
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(MoonolithCompilerFeatures)
 
 if(ENABLE_DEV_MODE)
-	set(MOONOLITH_DEV_FLAGS "-Wall -Wextra -pedantic -Werror ")
+    set(MOONOLITH_DEV_FLAGS "-Wall -Wextra -pedantic -Werror ")
 endif()
 
 if(ENABLE_GLIBCXX_DEBUG)
-	set(MOONOLITH_SPECIAL_DEBUG_FLAGS "${MOONOLITH_SPECIAL_DEBUG_FLAGS} -D_GLIBCXX_DEBUG")
+    set(MOONOLITH_SPECIAL_DEBUG_FLAGS
+        "${MOONOLITH_SPECIAL_DEBUG_FLAGS} -D_GLIBCXX_DEBUG")
 endif()
 
-IF(WIN32)
-	SET(CMAKE_CXX_FLAGS_DEBUG   "${CMAKE_CXX_FLAGS_DEBUG}   -MP -DWIN32_LEAN_AND_MEAN -DNOMINMAX")
-	SET(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -MP -DWIN32_LEAN_AND_MEAN -DNOMINMAX")
-ENDIF()
+if(WIN32)
+    set(CMAKE_CXX_FLAGS_DEBUG
+        "${CMAKE_CXX_FLAGS_DEBUG}   -MP -DWIN32_LEAN_AND_MEAN -DNOMINMAX")
+    set(CMAKE_CXX_FLAGS_RELEASE
+        "${CMAKE_CXX_FLAGS_RELEASE} -MP -DWIN32_LEAN_AND_MEAN -DNOMINMAX")
+endif()
 
 set(MOONOLITH_ROOT_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${MOONOLITH_ROOT_PATH}/../cmake")
 
 message(STATUS "[Status] MOONOLITH_ROOT_PATH: ${MOONOLITH_ROOT_PATH}")
 
-if( CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR AND NOT MSVC_IDE )
+if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR AND NOT MSVC_IDE)
     message(FATAL_ERROR "In-source builds are not allowed.")
 endif()
 
-if (ENABLE_SANITIZER AND "${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
-	if(${CMAKE_CXX_COMPILER_VERSION} VERSION_GREATER "8.1")
-		SET(CMAKE_CXX_FLAGS_DEBUG  "${CMAKE_CXX_FLAGS_DEBUG} -fsanitize=address -fno-omit-frame-pointer -fno-optimize-sibling-calls ")
-	endif()
+if(ENABLE_SANITIZER AND "${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
+    if(${CMAKE_CXX_COMPILER_VERSION} VERSION_GREATER "8.1")
+        set(CMAKE_CXX_FLAGS_DEBUG
+            "${CMAKE_CXX_FLAGS_DEBUG} -fsanitize=address -fno-omit-frame-pointer -fno-optimize-sibling-calls "
+        )
+    endif()
 endif()
 
 if(ENABLE_MOONOLITH_PROFILER)
-	set(MOONOLITH_PROFILING_ENABLED TRUE)
+    set(MOONOLITH_PROFILING_ENABLED TRUE)
 endif()
 
-#################################################################################
-#################################################################################
-#################################################################################
+# ##############################################################################
+# ##############################################################################
+# ##############################################################################
 
 macro(par_moonolith_add_library libraryRootDir subDirs)
     set(LOCAL_HEADERS "")
     set(LOCAL_SOURCES "")
-    find_project_files(${libraryRootDir} "${subDirs}" LOCAL_HEADERS LOCAL_SOURCES)
+    find_project_files(${libraryRootDir} "${subDirs}" LOCAL_HEADERS
+                       LOCAL_SOURCES)
     target_sources(par_moonolith PRIVATE ${LOCAL_SOURCES})
     install(FILES ${LOCAL_HEADERS} DESTINATION include)
     foreach(MODULE ${subDirs})
-        target_include_directories(par_moonolith BEFORE PUBLIC $<BUILD_INTERFACE:${libraryRootDir}/${MODULE}>)
+        target_include_directories(
+            par_moonolith BEFORE
+            PUBLIC $<BUILD_INTERFACE:${libraryRootDir}/${MODULE}>)
     endforeach(MODULE)
 endmacro()
 
 function(find_project_files rootPath dirPaths headers sources)
-	SET(verbose TRUE)
+    set(verbose TRUE)
 
-	SET(theaders ${${headers}})
-	SET(tsources ${${sources}})
+    set(theaders ${${headers}})
+    set(tsources ${${sources}})
 
-	FOREACH(INCLUDE_PATH ${dirPaths})
-		INCLUDE_DIRECTORIES(${rootPath}/${INCLUDE_PATH})
+    foreach(INCLUDE_PATH ${dirPaths})
+        include_directories(${rootPath}/${INCLUDE_PATH})
 
-		file(GLOB TEMP_HPPSRC "${rootPath}/${INCLUDE_PATH}/*.cpp" )
-		file(GLOB TEMP_SRC "${rootPath}/${INCLUDE_PATH}/*.c" )
-		file(GLOB TEMP_HPPDR "${rootPath}/${INCLUDE_PATH}/*.hpp" )
-		file(GLOB TEMP_HDR "${rootPath}/${INCLUDE_PATH}/*.h" )
+        file(GLOB TEMP_HPPSRC "${rootPath}/${INCLUDE_PATH}/*.cpp")
+        file(GLOB TEMP_SRC "${rootPath}/${INCLUDE_PATH}/*.c")
+        file(GLOB TEMP_HPPDR "${rootPath}/${INCLUDE_PATH}/*.hpp")
+        file(GLOB TEMP_HDR "${rootPath}/${INCLUDE_PATH}/*.h")
 
-		SOURCE_GROUP(${INCLUDE_PATH} FILES ${TEMP_HPPDR}; ${TEMP_HDR}; ${TEMP_HPPSRC}; ${TEMP_SRC}; ${TEMP_UI})
+        source_group(
+            ${INCLUDE_PATH} FILES ${TEMP_HPPDR}; ${TEMP_HDR}; ${TEMP_HPPSRC};
+                                  ${TEMP_SRC}; ${TEMP_UI})
 
-		SET(tsources ${tsources}; ${TEMP_SRC}; ${TEMP_HPPSRC})
-		SET(theaders ${theaders}; ${TEMP_HDR}; ${TEMP_HPPDR})
-	ENDFOREACH(INCLUDE_PATH)
+        set(tsources ${tsources}; ${TEMP_SRC}; ${TEMP_HPPSRC})
+        set(theaders ${theaders}; ${TEMP_HDR}; ${TEMP_HPPDR})
+    endforeach(INCLUDE_PATH)
 
-	SET(${headers} ${theaders} PARENT_SCOPE)
-	SET(${sources} ${tsources} PARENT_SCOPE)
+    set(${headers}
+        ${theaders}
+        PARENT_SCOPE)
+    set(${sources}
+        ${tsources}
+        PARENT_SCOPE)
 endfunction()
 
-#################################################################################
-#################################################################################
-#################################################################################
+# ##############################################################################
+# ##############################################################################
+# ##############################################################################
 
 find_package(Doxygen)
-IF (NOT DOXYGEN_FOUND)
-	message(WARNING "Doxygen is needed to build the documentation. Please install it correctly")
-ENDIF()
+if(NOT DOXYGEN_FOUND)
+    message(
+        WARNING
+            "Doxygen is needed to build the documentation. Please install it correctly"
+    )
+endif()
 
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.txt  ${CMAKE_BINARY_DIR}  @ONLY IMMEDIATE)
-add_custom_target(docs COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_BINARY_DIR}/Doxyfile.txt SOURCES ${CMAKE_BINARY_DIR}/Doxyfile.txt)
-
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.txt ${CMAKE_BINARY_DIR}
+               @ONLY IMMEDIATE)
+add_custom_target(
+    docs
+    COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_BINARY_DIR}/Doxyfile.txt
+    SOURCES ${CMAKE_BINARY_DIR}/Doxyfile.txt)
 
 find_package(MPIExtended REQUIRED)
-
 
 set(CMAKE_CXX_COMPILER ${MPI_CXX_COMPILER})
 set(CMAKE_CXX_COMPILER_DEBUG ${MPI_CXX_COMPILER})
 
-
 find_package(LAPACK)
 if(LAPACK_FOUND)
-	set(MOONOLITH_HAVE_LAPACK ON)
-	link_libraries(${LAPACK_LIBRARIES})
-	# message(STATUS "LAPACK: ${LAPACK_LIBRARIES}")
+    set(MOONOLITH_HAVE_LAPACK ON)
+    link_libraries(${LAPACK_LIBRARIES})
+    # message(STATUS "LAPACK: ${LAPACK_LIBRARIES}")
 endif()
 
 add_subdirectory(src)
 add_subdirectory(examples)
 
-#################################################################################
-#################################################################################
-#################################################################################
+# ##############################################################################
+# ##############################################################################
+# ##############################################################################
 
-# add_definitions(${MOONOLITH_DEFS})
-# include_directories(${MOONOLITH_INCLUDES})
-# include_directories(${CMAKE_BINARY_DIR})
-# include_directories(.)
+# add_definitions(${MOONOLITH_DEFS}) include_directories(${MOONOLITH_INCLUDES})
+# include_directories(${CMAKE_BINARY_DIR}) include_directories(.)
 # include_directories(${CMAKE_SOURCE_DIR}/src/opencl/kernels)
 
-
-#################################################################################
-#################################################################################
-#################################################################################
+# ##############################################################################
+# ##############################################################################
+# ##############################################################################
 
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}  ${MOONOLITH_DEV_FLAGS}")
-set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} ${MOONOLITH_SPECIAL_DEBUG_FLAGS}")
+set(CMAKE_CXX_FLAGS_DEBUG
+    "${CMAKE_CXX_FLAGS_DEBUG} ${MOONOLITH_SPECIAL_DEBUG_FLAGS}")
 
-configure_file(${MOONOLITH_ROOT_PATH}/par_moonolith_config.hpp.in ${CMAKE_BINARY_DIR}/par_moonolith_config.hpp)
+configure_file(${MOONOLITH_ROOT_PATH}/par_moonolith_config.hpp.in
+               ${CMAKE_BINARY_DIR}/par_moonolith_config.hpp)
 
 add_executable(par_moonolith_exec ${MOONOLITH_ROOT_PATH}/main.cpp)
 target_link_libraries(par_moonolith_exec par_moonolith)
 
-install(TARGETS par_moonolith_exec
-	RUNTIME DESTINATION bin
-	LIBRARY DESTINATION lib
-	ARCHIVE DESTINATION lib
-	)
+install(
+    TARGETS par_moonolith_exec
+    RUNTIME DESTINATION bin
+    LIBRARY DESTINATION lib
+    ARCHIVE DESTINATION lib)
 
 install(FILES ${CMAKE_BINARY_DIR}/par_moonolith_config.hpp DESTINATION include)
 
-#################################################################################
-#################################################################################
-#################################################################################
+# ##############################################################################
+# ##############################################################################
+# ##############################################################################
 
-add_executable(pm_test EXCLUDE_FROM_ALL ${MOONOLITH_ROOT_PATH}/test.cpp ${UNIT_TESTS_SOURCES})
+add_executable(pm_test EXCLUDE_FROM_ALL ${MOONOLITH_ROOT_PATH}/test.cpp
+                                        ${UNIT_TESTS_SOURCES})
 target_link_libraries(pm_test par_moonolith)
 target_include_directories(pm_test PRIVATE ${MOONOLITH_ROOT_PATH}/tests)
-
-
-
 
 add_custom_target(complete)
 add_dependencies(complete par_moonolith pm_test pm_examples)
 
+# --------------------------------------------------------------------------------------------------
+# --------------------------------------------------------------------------------------------------
 
-#--------------------------------------------------------------------------------------------------
-#--------------------------------------------------------------------------------------------------
+function(append_list_to_string_for_makefile OUTPUT_STRING PRE_LIST POST_LIST
+         ITEM_PREFIX LIST_OF_STRINGS)
+    # http://stackoverflow.com/questions/5248749/passing-a-list-to-a-cmake-macro
 
-function(append_list_to_string_for_makefile OUTPUT_STRING PRE_LIST POST_LIST ITEM_PREFIX LIST_OF_STRINGS)
-	#http://stackoverflow.com/questions/5248749/passing-a-list-to-a-cmake-macro
+    list(REMOVE_DUPLICATES LIST_OF_STRINGS)
 
-	LIST(REMOVE_DUPLICATES LIST_OF_STRINGS)
+    set(TEMPSTR ${${OUTPUT_STRING}} ${PRE_LIST})
 
-	SET(TEMPSTR ${${OUTPUT_STRING}} ${PRE_LIST})
+    foreach(LIST_EL ${LIST_OF_STRINGS})
 
-	FOREACH(LIST_EL ${LIST_OF_STRINGS})
+        string(REGEX MATCH "(.*)framework" IS_FRAME_WORK "${LIST_EL}")
+        if(IS_FRAME_WORK)
+            get_filename_component(FRAMEWORK_NAME "${LIST_EL}" NAME)
+            string(REGEX REPLACE "/${FRAMEWORK_NAME}" "" FRAMEWORK_PATH
+                                 "${LIST_EL}")
+            string(REGEX REPLACE ".framework" "" FRAMEWORK_NAME
+                                 "${FRAMEWORK_NAME}")
 
-		string(REGEX MATCH "(.*)framework" IS_FRAME_WORK "${LIST_EL}")
-		if(IS_FRAME_WORK)
-			get_filename_component(FRAMEWORK_NAME "${LIST_EL}" NAME)
-			string(REGEX REPLACE "/${FRAMEWORK_NAME}" "" FRAMEWORK_PATH "${LIST_EL}")
-			string(REGEX REPLACE ".framework" "" FRAMEWORK_NAME "${FRAMEWORK_NAME}")
+            set(TEMPSTR
+                "${TEMPSTR}-F${FRAMEWORK_PATH} -framework ${FRAMEWORK_NAME} ")
+        else()
+            set(TEMPSTR "${TEMPSTR}${ITEM_PREFIX}${LIST_EL} ")
+        endif()
+    endforeach(LIST_EL)
 
-			SET(TEMPSTR "${TEMPSTR}-F${FRAMEWORK_PATH} -framework ${FRAMEWORK_NAME} ")
-		else()
-	    	SET(TEMPSTR "${TEMPSTR}${ITEM_PREFIX}${LIST_EL} ")
-	    endif()
-	ENDFOREACH(LIST_EL)
-
-	SET(TEMPSTR "${TEMPSTR} ${POST_LIST}")
-	SET(${OUTPUT_STRING} ${TEMPSTR} PARENT_SCOPE)
+    set(TEMPSTR "${TEMPSTR} ${POST_LIST}")
+    set(${OUTPUT_STRING}
+        ${TEMPSTR}
+        PARENT_SCOPE)
 endfunction()
 
-function(append_list_to_string_for_makefile_with_postfix OUTPUT_STRING PRE_LIST POST_LIST ITEM_PREFIX ITEM_POSTFIX LIST_OF_STRINGS)
-	#http://stackoverflow.com/questions/5248749/passing-a-list-to-a-cmake-macro
+function(
+    append_list_to_string_for_makefile_with_postfix
+    OUTPUT_STRING
+    PRE_LIST
+    POST_LIST
+    ITEM_PREFIX
+    ITEM_POSTFIX
+    LIST_OF_STRINGS)
+    # http://stackoverflow.com/questions/5248749/passing-a-list-to-a-cmake-macro
 
-	LIST(REMOVE_DUPLICATES LIST_OF_STRINGS)
+    list(REMOVE_DUPLICATES LIST_OF_STRINGS)
 
-	SET(TEMPSTR ${${OUTPUT_STRING}} ${PRE_LIST})
+    set(TEMPSTR ${${OUTPUT_STRING}} ${PRE_LIST})
 
-	FOREACH(LIST_EL ${LIST_OF_STRINGS})
+    foreach(LIST_EL ${LIST_OF_STRINGS})
 
-		string(REGEX MATCH "(.*)framework" IS_FRAME_WORK "${LIST_EL}")
-		if(IS_FRAME_WORK)
-			get_filename_component(FRAMEWORK_NAME "${LIST_EL}" NAME)
-			string(REGEX REPLACE "/${FRAMEWORK_NAME}" "" FRAMEWORK_PATH "${LIST_EL}")
-			string(REGEX REPLACE ".framework" "" FRAMEWORK_NAME "${FRAMEWORK_NAME}")
+        string(REGEX MATCH "(.*)framework" IS_FRAME_WORK "${LIST_EL}")
+        if(IS_FRAME_WORK)
+            get_filename_component(FRAMEWORK_NAME "${LIST_EL}" NAME)
+            string(REGEX REPLACE "/${FRAMEWORK_NAME}" "" FRAMEWORK_PATH
+                                 "${LIST_EL}")
+            string(REGEX REPLACE ".framework" "" FRAMEWORK_NAME
+                                 "${FRAMEWORK_NAME}")
 
-			SET(TEMPSTR "${TEMPSTR}-F${FRAMEWORK_PATH} -framework ${FRAMEWORK_NAME} ")
-		else()
-	    	SET(TEMPSTR "${TEMPSTR}${ITEM_PREFIX}${LIST_EL}${ITEM_POSTFIX} ")
-	    endif()
-	ENDFOREACH(LIST_EL)
+            set(TEMPSTR
+                "${TEMPSTR}-F${FRAMEWORK_PATH} -framework ${FRAMEWORK_NAME} ")
+        else()
+            set(TEMPSTR "${TEMPSTR}${ITEM_PREFIX}${LIST_EL}${ITEM_POSTFIX} ")
+        endif()
+    endforeach(LIST_EL)
 
-	SET(TEMPSTR "${TEMPSTR} ${POST_LIST}")
-	SET(${OUTPUT_STRING} ${TEMPSTR} PARENT_SCOPE)
+    set(TEMPSTR "${TEMPSTR} ${POST_LIST}")
+    set(${OUTPUT_STRING}
+        ${TEMPSTR}
+        PARENT_SCOPE)
 endfunction()
 
-#################################################################################
+# ##############################################################################
 
-function(append_list_to_string_for_cmake OUTPUT_STRING PRE_LIST POST_LIST LIST_OF_STRINGS)
-#http://stackoverflow.com/questions/5248749/passing-a-list-to-a-cmake-macro
-	LIST(REMOVE_DUPLICATES LIST_OF_STRINGS)
+function(append_list_to_string_for_cmake OUTPUT_STRING PRE_LIST POST_LIST
+         LIST_OF_STRINGS)
+    # http://stackoverflow.com/questions/5248749/passing-a-list-to-a-cmake-macro
+    list(REMOVE_DUPLICATES LIST_OF_STRINGS)
 
-	SET(TEMPSTR ${${OUTPUT_STRING}} ${PRE_LIST})
+    set(TEMPSTR ${${OUTPUT_STRING}} ${PRE_LIST})
 
-	FOREACH(LIST_EL ${LIST_OF_STRINGS})
-	    SET(TEMPSTR "${TEMPSTR}\t\"${LIST_EL}\"\n")
-	ENDFOREACH(LIST_EL)
+    foreach(LIST_EL ${LIST_OF_STRINGS})
+        set(TEMPSTR "${TEMPSTR}\t\"${LIST_EL}\"\n")
+    endforeach(LIST_EL)
 
-	SET(TEMPSTR "${TEMPSTR} ${POST_LIST}")
-	SET(${OUTPUT_STRING} ${TEMPSTR} PARENT_SCOPE)
+    set(TEMPSTR "${TEMPSTR} ${POST_LIST}")
+    set(${OUTPUT_STRING}
+        ${TEMPSTR}
+        PARENT_SCOPE)
 endfunction()
-
-
 
 # Generate files useful for dependent build systems
-set(CONFIG_CONTENT "#Automatically generated by par_moonolith CMakeLists.txt\n\n")
+set(CONFIG_CONTENT
+    "#Automatically generated by par_moonolith CMakeLists.txt\n\n")
 
-##############################################################################
+# ##############################################################################
 
-append_list_to_string_for_makefile(CONFIG_CONTENT "MOONOLITH_INCLUDES=-I${CMAKE_INSTALL_PREFIX}/include -I${CMAKE_INSTALL_PREFIX}/include/kernels " " " "-I" "${MOONOLITH_INCLUDES}")
-append_list_to_string_for_makefile(CONFIG_CONTENT "" "\n" "-I" "${MOONOLITH_DEP_INCLUDES}")
+append_list_to_string_for_makefile(
+    CONFIG_CONTENT
+    "MOONOLITH_INCLUDES=-I${CMAKE_INSTALL_PREFIX}/include -I${CMAKE_INSTALL_PREFIX}/include/kernels "
+    " "
+    "-I"
+    "${MOONOLITH_INCLUDES}")
+append_list_to_string_for_makefile(CONFIG_CONTENT "" "\n" "-I"
+                                   "${MOONOLITH_DEP_INCLUDES}")
 
-append_list_to_string_for_makefile(CONFIG_CONTENT "MOONOLITH_LIBRARIES=-L${CMAKE_INSTALL_PREFIX}/lib -lpar_moonolith ${LAPACK_LIBRARIES} " "\n" "-l" "${MOONOLITH_LIBRARIES}")
-
-
+append_list_to_string_for_makefile(
+    CONFIG_CONTENT
+    "MOONOLITH_LIBRARIES=-L${CMAKE_INSTALL_PREFIX}/lib -lpar_moonolith ${LAPACK_LIBRARIES} "
+    "\n"
+    "-l"
+    "${MOONOLITH_LIBRARIES}")
 
 set(CONFIG_CONTENT "${CONFIG_CONTENT}\n")
-append_list_to_string_for_makefile(CONFIG_CONTENT "MOONOLITH_DEFS=" "\n" "" "${MOONOLITH_DEFS}")
+append_list_to_string_for_makefile(CONFIG_CONTENT "MOONOLITH_DEFS=" "\n" ""
+                                   "${MOONOLITH_DEFS}")
 
 set(CONFIG_CONTENT "${CONFIG_CONTENT}MOONOLITH_CXX_FLAGS=${CMAKE_CXX_FLAGS}\n")
-set(CONFIG_CONTENT "${CONFIG_CONTENT}MOONOLITH_CXX_COMPILER=${CMAKE_CXX_COMPILER}\n")
-set(CONFIG_CONTENT "${CONFIG_CONTENT}MOONOLITH_C_COMPILER=${CMAKE_C_COMPILER}\n")
+set(CONFIG_CONTENT
+    "${CONFIG_CONTENT}MOONOLITH_CXX_COMPILER=${CMAKE_CXX_COMPILER}\n")
+set(CONFIG_CONTENT
+    "${CONFIG_CONTENT}MOONOLITH_C_COMPILER=${CMAKE_C_COMPILER}\n")
 
 file(WRITE ${CMAKE_BINARY_DIR}/moonolith_config.makefile ${CONFIG_CONTENT})
 
-
-##############################################################################
+# ##############################################################################
 
 set(MOONOLITH_ALL_INCLUDES "${MOONOLITH_INCLUDES};${MOONOLITH_DEP_INCLUDES}")
 
-set(CONFIG_CONTENT "#Automatically generated by par_moonolith CMakeLists.txt\n\n")
-append_list_to_string_for_cmake(CONFIG_CONTENT "LIST(APPEND MOONOLITH_INCLUDES\n\t${CMAKE_INSTALL_PREFIX}/include\n\t${CMAKE_INSTALL_PREFIX}/include/kernels\n" ")\n\n" "${MOONOLITH_ALL_INCLUDES}")
-append_list_to_string_for_makefile_with_postfix(CONFIG_CONTENT "LIST(APPEND MOONOLITH_LIBRARIES\n\t-L${CMAKE_INSTALL_PREFIX}/lib\n\t-lpar_moonolith" "" "\n\t\"" "\"" "${MOONOLITH_LIBRARIES}")
-append_list_to_string_for_makefile_with_postfix(CONFIG_CONTENT "" "\n)\n\n" "\n\t\"" "\"" "${MOONOLITH_DEP_LIBRARIES}")
+set(CONFIG_CONTENT
+    "#Automatically generated by par_moonolith CMakeLists.txt\n\n")
+append_list_to_string_for_cmake(
+    CONFIG_CONTENT
+    "LIST(APPEND MOONOLITH_INCLUDES\n\t${CMAKE_INSTALL_PREFIX}/include\n\t${CMAKE_INSTALL_PREFIX}/include/kernels\n"
+    ")\n\n"
+    "${MOONOLITH_ALL_INCLUDES}")
+append_list_to_string_for_makefile_with_postfix(
+    CONFIG_CONTENT
+    "LIST(APPEND MOONOLITH_LIBRARIES\n\t-L${CMAKE_INSTALL_PREFIX}/lib\n\t-lpar_moonolith"
+    ""
+    "\n\t\""
+    "\""
+    "${MOONOLITH_LIBRARIES}")
+append_list_to_string_for_makefile_with_postfix(
+    CONFIG_CONTENT "" "\n)\n\n" "\n\t\"" "\"" "${MOONOLITH_DEP_LIBRARIES}")
 
-
-
-append_list_to_string_for_cmake(CONFIG_CONTENT "LIST(APPEND MOONOLITH_DEFS\n" 		  ")\n\n" "${MOONOLITH_DEFS}")
-append_list_to_string_for_cmake(CONFIG_CONTENT "LIST(APPEND MOONOLITH_CXX_FLAGS\n"    ")\n\n" "${CMAKE_CXX_FLAGS}")
-append_list_to_string_for_cmake(CONFIG_CONTENT "LIST(APPEND MOONOLITH_C_COMPILER\n"   ")\n\n" "${CMAKE_C_COMPILER}")
-append_list_to_string_for_cmake(CONFIG_CONTENT "LIST(APPEND MOONOLITH_CXX_COMPILER\n" ")\n\n" "${CMAKE_CXX_COMPILER}")
-
+append_list_to_string_for_cmake(CONFIG_CONTENT "LIST(APPEND MOONOLITH_DEFS\n"
+                                ")\n\n" "${MOONOLITH_DEFS}")
+append_list_to_string_for_cmake(
+    CONFIG_CONTENT "LIST(APPEND MOONOLITH_CXX_FLAGS\n" ")\n\n"
+    "${CMAKE_CXX_FLAGS}")
+append_list_to_string_for_cmake(
+    CONFIG_CONTENT "LIST(APPEND MOONOLITH_C_COMPILER\n" ")\n\n"
+    "${CMAKE_C_COMPILER}")
+append_list_to_string_for_cmake(
+    CONFIG_CONTENT "LIST(APPEND MOONOLITH_CXX_COMPILER\n" ")\n\n"
+    "${CMAKE_CXX_COMPILER}")
 
 file(WRITE ${CMAKE_BINARY_DIR}/moonolith_config.cmake ${CONFIG_CONTENT})
 list(JOIN CONFIG_CONTENT "\n" OLD_CMAKE_CONFIG_CONTENT)
 
 install(FILES ${CMAKE_BINARY_DIR}/moonolith_config.makefile DESTINATION config)
-install(FILES ${CMAKE_BINARY_DIR}/moonolith_config.cmake 	DESTINATION config)
+install(FILES ${CMAKE_BINARY_DIR}/moonolith_config.cmake DESTINATION config)
 
-# new style exported targets, this allows to use target_link_libraries(my_target ParMoonolith::par_moonolith)
-install(EXPORT ParMoonolithTargets
+# new style exported targets, this allows to use target_link_libraries(my_target
+# ParMoonolith::par_moonolith)
+install(
+    EXPORT ParMoonolithTargets
     FILE ParMoonolithTargets.cmake
     NAMESPACE ParMoonolith::
-    DESTINATION lib/cmake
-)
+    DESTINATION lib/cmake)
 
 include(CMakePackageConfigHelpers)
 # generate the config file that is includes the exports
-configure_package_config_file(${CMAKE_CURRENT_SOURCE_DIR}/cmake/ParMoonolithConfig.cmake.in
+configure_package_config_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/ParMoonolithConfig.cmake.in
     "${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfig.cmake"
-    INSTALL_DESTINATION "lib/cmake"
-)
+    INSTALL_DESTINATION "lib/cmake")
 # generate the version file for the config file
 write_basic_package_version_file(
     "${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfigVersion.cmake"
     VERSION "${ParMoonolith_VERSION_MAJOR}.${ParMoonolith_VERSION_MINOR}"
-    COMPATIBILITY AnyNewerVersion
-)
+    COMPATIBILITY AnyNewerVersion)
 # install the configuration file
-install(FILES
-    ${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfig.cmake
-    DESTINATION lib/cmake/
-)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfig.cmake
+        DESTINATION lib/cmake/)

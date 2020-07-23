@@ -1,4 +1,5 @@
 #include "moonolith_interpolator.hpp"
+#include "moonolith_interpolator_impl.hpp"
 
 #include "moonolith_elem_triangle.hpp"
 

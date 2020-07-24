@@ -194,8 +194,11 @@ add_executable(pm_test EXCLUDE_FROM_ALL ${MOONOLITH_ROOT_PATH}/test.cpp
 target_link_libraries(pm_test par_moonolith)
 target_include_directories(pm_test PRIVATE ${MOONOLITH_ROOT_PATH}/tests)
 
-add_custom_target(complete)
-add_dependencies(complete par_moonolith pm_test pm_examples)
+if (PROJECT_BINARY_DIR STREQUAL CMAKE_BINARY_DIR)
+    # define complete target only when it is not used as FetchContent
+    add_custom_target(complete)
+    add_dependencies(complete par_moonolith pm_test pm_examples)
+endif()
 
 # --------------------------------------------------------------------------------------------------
 # --------------------------------------------------------------------------------------------------

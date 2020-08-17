@@ -16,7 +16,8 @@ namespace moonolith {
     public:
         typedef typename SparseMatrix::EntryType EntryType;
 
-        Redistribute(const Communicator &comm) : comm_(comm.duplicate()) {}
+        // Redistribute(const Communicator &comm) : comm_(comm.duplicate()) {}
+        Redistribute(const Communicator &comm) : comm_(comm) {}
 
         Redistribute() : comm_() {}
 

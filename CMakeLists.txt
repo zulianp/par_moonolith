@@ -20,8 +20,7 @@ option(MOONOLITH_ENABLE_DEV_MODE
 
 option(MOONOLITH_ENABLE_MPI "Enable MPI support" ON)
 
-# FIXME option(MOONOLITH_ENABLE_LAPACK "Enable Lapack for dense matrix
-# operations" ON)
+# option(MOONOLITH_ENABLE_LAPACK "Enable Lapack for dense matrix operations" ON)
 
 # ##############################################################################
 # Handle xSDK defaults
@@ -30,9 +29,8 @@ cmake_dependent_option(BUILD_SHARED_LIBS "Build shared libraries" OFF
                        "NOT USE_XSDK_DEFAULTS" ON)
 
 # FIXME and remove me
-cmake_dependent_option(
-    MOONOLITH_ENABLE_LAPACK "Enable Lapack for dense matrix operations" ON
-    "NOT BUILD_SHARED_LIBS" OFF)
+cmake_dependent_option(MOONOLITH_ENABLE_LAPACK "Enable
+Lapack for dense matrix operations" ON "NOT BUILD_SHARED_LIBS" OFF)
 
 # ############ XSDK_PRECISION ###################
 

@@ -3,12 +3,9 @@
 #include <stdlib.h>
 #include <iostream>
 
-// #ifndef NDEBUG
-#include "moonolith_run_tests.hpp"
-// #endif
-
 #include "moonolith_communicator.hpp"
 #include "moonolith_profiler.hpp"
+#include "moonolith_run_tests.hpp"
 #include "moonolith_stream_utils.hpp"
 
 #include "par_moonolith_instance.hpp"

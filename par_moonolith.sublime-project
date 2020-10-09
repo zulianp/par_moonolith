@@ -3,7 +3,7 @@
 	[
 		{
 			"path": ".",
-			 "folder_exclude_patterns": ["build", "bin", "lib", ".idea", "xcode", "doc/api", "bin_release", "bin_prof"],
+			 "folder_exclude_patterns": ["build", "bin", "lib", "build_*", "bin_*", ".idea", "xcode", "doc/api", "bin_release", "bin_prof"],
 			 "file_exclude_patterns": ["*.sublime-workspace"]
 		}
 	]

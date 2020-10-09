@@ -24,8 +24,14 @@ int main(int argc, char *argv[]) {
         auto slave_mesh = std::make_shared<MeshT>(comm);
 
         std::string data_path = "../examples/data/";
+        bool verbose = true;
+
         if (argc >= 2) {
             data_path = argv[1];
+        }
+
+        if (argc >= 3) {
+            verbose = atoi(argv[2]);
         }
 
         // Mesh is read only on one process
@@ -75,9 +81,11 @@ int main(int argc, char *argv[]) {
         const auto &coupling_matrix = transfer.coupling_matrix();
         const auto &transformation_matrix = transfer.transformation_matrix();
 
-        mass_matrix.synch_describe(logger());
-        coupling_matrix.synch_describe(logger());
-        transformation_matrix.synch_describe(logger());
+        if (verbose) {
+            mass_matrix.synch_describe(logger());
+            coupling_matrix.synch_describe(logger());
+            transformation_matrix.synch_describe(logger());
+        }
 
         // The client library will have to convert the three matrices to its format
         // The transfer operator T(.) = transformation_matrix * (mass_matrix \ (coupling_matrix * ( . )))
@@ -88,7 +96,7 @@ int main(int argc, char *argv[]) {
         const Real sum_cm = coupling_matrix.sum();
         const Real sum_tm = transformation_matrix.sum();
 
-        if (comm.is_root()) {
+        if (verbose && comm.is_root()) {
             // These conditions must be true
             logger() << sum_mm << " == " << sum_cm << " == expected_value: 0.5" << std::endl;
             logger() << sum_tm << " == " << n_slave_local_dofs << " == expected_value: 6" << std::endl;

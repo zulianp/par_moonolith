@@ -457,3 +457,5 @@ write_basic_package_version_file(
 # install the configuration file
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfig.cmake
         DESTINATION lib/cmake/)
+
+include(cmake/TestInstall.cmake)

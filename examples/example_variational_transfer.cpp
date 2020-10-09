@@ -23,16 +23,21 @@ int main(int argc, char *argv[]) {
         auto master_mesh = std::make_shared<MeshT>(comm);
         auto slave_mesh = std::make_shared<MeshT>(comm);
 
+        std::string data_path = "../examples/data/";
+        if (argc >= 2) {
+            data_path = argv[1];
+        }
+
         // Mesh is read only on one process
         if (comm.is_root()) {
             TriMeshReader<MeshT> reader;
-            if (!reader.read("../examples/data/square_2.tri", *master_mesh)) {
-                error_logger() << "Could not read mesh" << std::endl;
+            if (!reader.read(data_path + "/square_2.tri", *master_mesh)) {
+                error_logger() << "Could not read mesh at path: " << (data_path + "/square_2.tri") << std::endl;
                 Moonolith::Abort();
             }
 
-            if (!reader.read("../examples/data/triangle_4.tri", *slave_mesh)) {
-                error_logger() << "Could not read mesh" << std::endl;
+            if (!reader.read(data_path + "/triangle_4.tri", *slave_mesh)) {
+                error_logger() << "Could not read mesh at path: " << (data_path + "/triangle_4.tri") << std::endl;
                 Moonolith::Abort();
             }
         }
@@ -89,5 +94,6 @@ int main(int argc, char *argv[]) {
             logger() << sum_tm << " == " << n_slave_local_dofs << " == expected_value: 6" << std::endl;
         }
     }
+
     return Moonolith::Finalize();
 }

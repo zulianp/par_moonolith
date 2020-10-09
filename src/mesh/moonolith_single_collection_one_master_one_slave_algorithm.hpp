@@ -78,11 +78,11 @@ namespace moonolith {
             std::shared_ptr<CollectionManager<Collection>> cm;
             const SearchRadius<Real> &search_radius;
             std::shared_ptr<const Collection> local_collection;
-            std::map<long, std::shared_ptr<const Collection>> collections;
-            std::map<long, std::vector<std::shared_ptr<const Collection>>> migrated_collections;
+            std::map<Integer, std::shared_ptr<const Collection>> collections;
+            std::map<Integer, std::vector<std::shared_ptr<const Collection>>> migrated_collections;
 
-            void read(const long ownerrank,
-                      const long senderrank,
+            void read(const Integer ownerrank,
+                      const Integer senderrank,
                       bool is_forwarding,
                       DataContainer &data,
                       InputStream &in) {
@@ -115,10 +115,10 @@ namespace moonolith {
                 CHECK_STREAM_READ_END("serialize_deserialize", in);
             }
 
-            void write(const long ownerrank,
-                       const long recvrank,
-                       const std::vector<long>::const_iterator &begin,
-                       const std::vector<long>::const_iterator &end,
+            void write(const Integer ownerrank,
+                       const Integer recvrank,
+                       const std::vector<Integer>::const_iterator &begin,
+                       const std::vector<Integer>::const_iterator &end,
                        const DataContainer &data,
                        OutputStream &out) {
                 CHECK_STREAM_WRITE_BEGIN("serialize_deserialize", out);
@@ -151,18 +151,18 @@ namespace moonolith {
         bool compute(const std::function<bool(const Adapter &, const Adapter &)> &f) {
             SerializerDeserializer serializer_deserializer(comm, cm, local_collection, *search_radius_);
 
-            auto read = [&serializer_deserializer](const long ownerrank,
-                                                   const long senderrank,
+            auto read = [&serializer_deserializer](const Integer ownerrank,
+                                                   const Integer senderrank,
                                                    bool is_forwarding,
                                                    DataContainer &data,
                                                    InputStream &in) {
                 serializer_deserializer.read(ownerrank, senderrank, is_forwarding, data, in);
             };
 
-            auto write = [&serializer_deserializer](const long ownerrank,
-                                                    const long recvrank,
-                                                    const std::vector<long>::const_iterator &begin,
-                                                    const std::vector<long>::const_iterator &end,
+            auto write = [&serializer_deserializer](const Integer ownerrank,
+                                                    const Integer recvrank,
+                                                    const std::vector<Integer>::const_iterator &begin,
+                                                    const std::vector<Integer>::const_iterator &end,
                                                     const DataContainer &data,
                                                     OutputStream &out) {
                 serializer_deserializer.write(ownerrank, recvrank, begin, end, data, out);

@@ -1,7 +1,7 @@
 #include "moonolith_map_quadrature_impl.hpp"
 
 namespace moonolith {
-	template class Quadrature<double, 1>;
-	template class Quadrature<double, 2>;
-	template class Quadrature<double, 3>;
-}
+    template class Quadrature<Real, 1>;
+    template class Quadrature<Real, 2>;
+    template class Quadrature<Real, 3>;
+}  // namespace moonolith

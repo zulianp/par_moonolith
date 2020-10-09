@@ -21,20 +21,20 @@
 
 #include "moonolith_elem_tet.hpp"
 #include "moonolith_elem_tet1.hpp"
-#include "moonolith_elem_tet4.hpp"
 #include "moonolith_elem_tet10.hpp"
+#include "moonolith_elem_tet4.hpp"
 
 #include "moonolith_elem_hex.hpp"
 #include "moonolith_elem_hex1.hpp"
-#include "moonolith_elem_hex8.hpp"
 #include "moonolith_elem_hex27.hpp"
+#include "moonolith_elem_hex8.hpp"
 
 #include "moonolith_elem_node1.hpp"
 
 namespace moonolith {
-    template class Interpolator<Quad4<double>, Tri3<double>>;
-    template class Interpolator<Tri3<double>, Tri3<double>>;
+    template class Interpolator<Quad4<Real>, Tri3<Real>>;
+    template class Interpolator<Tri3<Real>, Tri3<Real>>;
 
-    template class Interpolator<Quad4<double>, Node1<double, 2>>;
-    template class Interpolator<Tri3<double>, Node1<double, 2>>;
-}
+    template class Interpolator<Quad4<Real>, Node1<Real, 2>>;
+    template class Interpolator<Tri3<Real>, Node1<Real, 2>>;
+}  // namespace moonolith

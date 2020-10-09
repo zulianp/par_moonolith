@@ -26,9 +26,9 @@
 namespace moonolith {
 
     void test_affine_trafo_2() {
-        using AT2 = moonolith::AffineTransform<double, 2>;
-        using Point2 = moonolith::Vector<double, 2>;
-        using Vector2 = moonolith::Vector<double, 2>;
+        using AT2 = moonolith::AffineTransform<Real, 2>;
+        using Point2 = moonolith::Vector<Real, 2>;
+        using Vector2 = moonolith::Vector<Real, 2>;
 
         AT2 t;
         make({0., 0.}, {1., 0.}, {0., 1.}, t);
@@ -41,8 +41,8 @@ namespace moonolith {
         t.apply_inverse(p_out, p_actual);
 
         // test identity
-        assert(approxeq(p_in, p_out, 1e-10));
-        assert(approxeq(p_in, p_actual, 1e-10));
+        assert(approxeq(p_in, p_out, static_cast<Real>(1e-10)));
+        assert(approxeq(p_in, p_actual, static_cast<Real>(1e-10)));
 
         Point2 p1 = {0.1, 0.};
         Point2 p2 = {1.1, 0.};
@@ -56,15 +56,15 @@ namespace moonolith {
         Point2 p_trafo(0.3, 0.1);
 
         // test actual transformation
-        assert(approxeq(p_trafo, p_out, 1e-10));
-        assert(approxeq(p_in, p_actual, 1e-10));
+        assert(approxeq(p_trafo, p_out, static_cast<Real>(1e-10)));
+        assert(approxeq(p_in, p_actual, static_cast<Real>(1e-10)));
 
         // test normal transformation
         Vector2 v = p3 - p2;
         Vector2 n(v.y, -v.x);
         n /= length(n);
 
-        assert(approxeq(n, {1., 0.}, 1e-10));
+        assert(approxeq(n, {1., 0.}, static_cast<Real>(1e-10)));
 
         Vector2 n_ref;
         t.apply_inverse_to_direction(n, n_ref);
@@ -73,13 +73,13 @@ namespace moonolith {
         Vector2 expected(1., 1.);
         expected /= length(expected);
 
-        assert(approxeq(n_ref, expected, 1e-10));
+        assert(approxeq(n_ref, expected, static_cast<Real>(1e-10)));
     }
 
     void test_affine_trafo_3() {
-        using AT3 = moonolith::AffineTransform<double, 3>;
-        using Point3 = moonolith::Vector<double, 3>;
-        using Vector3 = moonolith::Vector<double, 3>;
+        using AT3 = moonolith::AffineTransform<Real, 3>;
+        using Point3 = moonolith::Vector<Real, 3>;
+        using Vector3 = moonolith::Vector<Real, 3>;
 
         AT3 t;
         make({0., 0., 0.}, {1., 0., 0.}, {0., 1., 0.}, {0., 0., 1.}, t);
@@ -92,8 +92,8 @@ namespace moonolith {
         t.apply_inverse(p_out, p_actual);
 
         // test identity
-        assert(approxeq(p_in, p_out, 1e-10));
-        assert(approxeq(p_in, p_actual, 1e-10));
+        assert(approxeq(p_in, p_out, static_cast<Real>(1e-10)));
+        assert(approxeq(p_in, p_actual, static_cast<Real>(1e-10)));
 
         Point3 p1{0.1, 0., 0.}, p2{1.1, 0., 0.}, p3{0.1, 1., 0.}, p4{0.1, 0., 2.};
         make(p1, p2, p3, p4, t);
@@ -102,8 +102,8 @@ namespace moonolith {
         t.apply_inverse(p_out, p_actual);
 
         // test actual transformation
-        assert(!approxeq(p_in, p_out, 1e-10));
-        assert(approxeq(p_in, p_actual, 1e-10));
+        assert(!approxeq(p_in, p_out, static_cast<Real>(1e-10)));
+        assert(approxeq(p_in, p_actual, static_cast<Real>(1e-10)));
 
         // test normal transformation
         auto u = p3 - p2;
@@ -117,16 +117,16 @@ namespace moonolith {
         t.apply_inverse_to_direction(n, n_ref);
         n_ref /= length(n_ref);
 
-        assert(approxeq(n_ref, expected, 1e-10));
+        assert(approxeq(n_ref, expected, static_cast<Real>(1e-10)));
     }
 
     void test_affine_trafo_43() {
-        using AT43 = moonolith::AffineTransform<double, 3, 4>;
-        using Point3 = moonolith::Vector<double, 3>;
-        using Vector3 = moonolith::Vector<double, 3>;
+        using AT43 = moonolith::AffineTransform<Real, 3, 4>;
+        using Point3 = moonolith::Vector<Real, 3>;
+        using Vector3 = moonolith::Vector<Real, 3>;
 
-        using Point4 = moonolith::Vector<double, 4>;
-        using Vector4 = moonolith::Vector<double, 4>;
+        using Point4 = moonolith::Vector<Real, 4>;
+        using Vector4 = moonolith::Vector<Real, 4>;
 
         AT43 t;
         Point4 p1{0.1, 0., 0., 0.}, p2{1.1, 0., 0., 0.}, p3{0.1, 1., 0., 4.}, p4{0.1, 0., 2., 0.};
@@ -139,13 +139,13 @@ namespace moonolith {
         t.apply_inverse(p_out, p_actual);
 
         // test actual transformation
-        assert(approxeq(p_in, p_actual, 1e-10));
+        assert(approxeq(p_in, p_actual, static_cast<Real>(1e-10)));
     }
 
     void test_triangulate() {
-        using Polygon2 = moonolith::Polygon<double, 2>;
-        using Point2 = moonolith::Vector<double, 2>;
-        using Vector2 = moonolith::Vector<double, 2>;
+        using Polygon2 = moonolith::Polygon<Real, 2>;
+        using Point2 = moonolith::Vector<Real, 2>;
+        using Vector2 = moonolith::Vector<Real, 2>;
 
         Polygon2 p;
         // make non-convex quad
@@ -169,31 +169,31 @@ namespace moonolith {
         bool ok = false;
 
         // First order
-        ok = ElemChecker<Edge2<double>>::check();
+        ok = ElemChecker<Edge2<Real>>::check();
         assert(ok);
-        ok = ElemChecker<Tri3<double>>::check();
+        ok = ElemChecker<Tri3<Real>>::check();
         assert(ok);
-        ok = ElemChecker<Quad4<double>>::check();
+        ok = ElemChecker<Quad4<Real>>::check();
         assert(ok);
-        ok = ElemChecker<Tet4<double>>::check();
+        ok = ElemChecker<Tet4<Real>>::check();
         assert(ok);
-        ok = ElemChecker<Hex8<double>>::check();
+        ok = ElemChecker<Hex8<Real>>::check();
         assert(ok);
-        ok = ElemChecker<Prism6<double>>::check();
+        ok = ElemChecker<Prism6<Real>>::check();
         assert(ok);
 
         // Second order
-        ok = ElemChecker<Edge3<double>>::check();
+        ok = ElemChecker<Edge3<Real>>::check();
         assert(ok);
-        ok = ElemChecker<Tri6<double>>::check();
+        ok = ElemChecker<Tri6<Real>>::check();
         assert(ok);
-        ok = ElemChecker<Quad8<double>>::check();
+        ok = ElemChecker<Quad8<Real>>::check();
         assert(ok);
-        ok = ElemChecker<Quad9<double>>::check();
+        ok = ElemChecker<Quad9<Real>>::check();
         assert(ok);
-        ok = ElemChecker<Tet10<double>>::check();
+        ok = ElemChecker<Tet10<Real>>::check();
         assert(ok);
-        ok = ElemChecker<Hex27<double>>::check();
+        ok = ElemChecker<Hex27<Real>>::check();
         assert(ok);
     }
 
@@ -202,41 +202,41 @@ namespace moonolith {
         bool ok = false;
 
         // First order
-        ok = DualElemChecker<Edge2<double>>::check();
+        ok = DualElemChecker<Edge2<Real>>::check();
         assert(ok);
-        ok = DualElemChecker<Tri3<double>>::check();
+        ok = DualElemChecker<Tri3<Real>>::check();
         assert(ok);
-        ok = DualElemChecker<Quad4<double>>::check();
+        ok = DualElemChecker<Quad4<Real>>::check();
         assert(ok);
-        ok = DualElemChecker<Tet4<double>>::check();
+        ok = DualElemChecker<Tet4<Real>>::check();
         assert(ok);
-        ok = DualElemChecker<Hex8<double>>::check();
+        ok = DualElemChecker<Hex8<Real>>::check();
         assert(ok);
-        ok = DualElemChecker<Prism6<double>>::check();
+        ok = DualElemChecker<Prism6<Real>>::check();
         assert(ok);
 
         // Second order
-        ok = DualElemChecker<Edge3<double>>::check();
+        ok = DualElemChecker<Edge3<Real>>::check();
         assert(ok);
-        ok = DualElemChecker<Tri6<double>>::check();
+        ok = DualElemChecker<Tri6<Real>>::check();
         assert(ok);
-        ok = DualElemChecker<Quad8<double>>::check();
+        ok = DualElemChecker<Quad8<Real>>::check();
         assert(ok);
-        ok = DualElemChecker<Quad9<double>>::check();
+        ok = DualElemChecker<Quad9<Real>>::check();
         assert(ok);
-        ok = DualElemChecker<Tet10<double>>::check();
+        ok = DualElemChecker<Tet10<Real>>::check();
         assert(ok);
-        ok = DualElemChecker<Hex27<double>>::check();
+        ok = DualElemChecker<Hex27<Real>>::check();
         assert(ok);
     }
 
     void test_hex() {
-        Hex8<double> hex8;
+        Hex8<Real> hex8;
         hex8.make_reference();
         hex8.node(7) *= 0.75;
 
-        Polyhedron<double> poly;
-        Storage<Polyhedron<double>> decomposed_poly;
+        Polyhedron<Real> poly;
+        Storage<Polyhedron<Real>> decomposed_poly;
 
         hex8.set_affine(true);
         hex8.make(poly);
@@ -262,11 +262,11 @@ namespace moonolith {
     }
 
     void test_elem_shape_simple() {
-        using Point = moonolith::Vector<double, 2>;
-        using CoPoint = moonolith::Vector<double, 3>;
-        using E = moonolith::Quad4<double, 3>;
+        using Point = moonolith::Vector<Real, 2>;
+        using CoPoint = moonolith::Vector<Real, 3>;
+        using E = moonolith::Quad4<Real, 3>;
 
-        Ray<double, 3> ray;
+        Ray<Real, 3> ray;
         ray.o.x = 0.0;
         ray.o.y = 0.5;
         ray.dir.z = 1.;
@@ -289,25 +289,25 @@ namespace moonolith {
         // e.set_affine(true);
         ElemShape<E> shape(e, 1e-10, 100, 1e-6, false);
 
-        double t = 1.8;
+        Real t = 1.8;
         Point x;
         bool ok = shape.intersect(ray, t, x);
         assert(ok);
         CoPoint global_x;
 
         ray.make(t, global_x);
-        assert(approxeq(t, 2.0, 1e-7));
+        assert(approxeq(t, static_cast<Real>(2.0), static_cast<Real>(1e-7)));
 
         Point expected(0.0, 0.5);
-        assert(approxeq(expected, x, 1e-7));
+        assert(approxeq(expected, x, static_cast<Real>(1e-7)));
     }
 
     void test_elem_shape() {
-        using Point = moonolith::Vector<double, 2>;
-        using CoPoint = moonolith::Vector<double, 3>;
-        using E = moonolith::Tri6<double, 3>;
+        using Point = moonolith::Vector<Real, 2>;
+        using CoPoint = moonolith::Vector<Real, 3>;
+        using E = moonolith::Tri6<Real, 3>;
 
-        Ray<double, 3> ray;
+        Ray<Real, 3> ray;
         ray.o.x = 0.5;
         ray.o.y = 0.5;
         ray.dir.z = 1.;
@@ -332,25 +332,25 @@ namespace moonolith {
         // e.set_affine(false);
         ElemShape<E> shape(e, 1e-10, 100, 1e-6, false);
 
-        double t = 0.0;
+        Real t = 0.0;
         Point x;
         bool ok = shape.intersect(ray, t, x);
         assert(ok);
         CoPoint global_x;
 
         ray.make(t, global_x);
-        assert(approxeq(t, 2.0, 1e-7));
+        assert(approxeq(t, static_cast<Real>(2.0), static_cast<Real>(1e-7)));
 
         Point expected(0.5, 0.5);
-        assert(approxeq(expected, x, 1e-7));
+        assert(approxeq(expected, x, static_cast<Real>(1e-7)));
     }
 
     void test_elem_shape_difficult() {
-        using Point = moonolith::Vector<double, 2>;
-        using CoPoint = moonolith::Vector<double, 3>;
-        using E = moonolith::Tri6<double, 3>;
+        using Point = moonolith::Vector<Real, 2>;
+        using CoPoint = moonolith::Vector<Real, 3>;
+        using E = moonolith::Tri6<Real, 3>;
 
-        Ray<double, 3> ray;
+        Ray<Real, 3> ray;
         ray.o.x = 0.1;
         ray.o.y = 0.1;
 
@@ -379,7 +379,7 @@ namespace moonolith {
         // e.set_affine(false);
         ElemShape<E> shape(e, 1e-10, 100, 1e-6, false);
 
-        double t = 0.0;
+        Real t = 0.0;
         Point x;
         bool ok = shape.intersect(ray, t, x);
         assert(ok);
@@ -390,11 +390,11 @@ namespace moonolith {
     void test_l2_transfer_2() {
         logger() << "test_l2_transfer_2 " << std::endl;
 
-        using MasterElem = moonolith::Quad8<double>;
-        using SlaveElem = moonolith::Tri6<double>;
+        using MasterElem = moonolith::Quad8<Real>;
+        using SlaveElem = moonolith::Tri6<Real>;
 
         // dummy quad rule
-        Quadrature2<double> q_rule;
+        Quadrature2<Real> q_rule;
         // q_rule.points  = { { 0., 0.}, {1.0, 0.0}, {0.0, 1.0} };
         // q_rule.weights = { 1./3., 1./3., 1./3.};
         Gauss::get(6, q_rule);
@@ -417,17 +417,17 @@ namespace moonolith {
 
         algo.mass_matrix().describe(logger());
 
-        assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(0.5), algo.intersection_measure(), static_cast<Real>(1e-5)));
     }
 
     void test_full_l2_transfer_2() {
         logger() << "test_full_l2_transfer_2 " << std::endl;
 
-        using MasterElem = moonolith::Quad8<double>;
-        using SlaveElem = moonolith::Tri6<double>;
+        using MasterElem = moonolith::Quad8<Real>;
+        using SlaveElem = moonolith::Tri6<Real>;
 
         // dummy quad rule
-        Quadrature2<double> q_rule;
+        Quadrature2<Real> q_rule;
         // q_rule.points  = { { 0., 0.}, {1.0, 0.0}, {0.0, 1.0} };
         // q_rule.weights = { 1./3., 1./3., 1./3.};
         Gauss::get(6, q_rule);
@@ -451,17 +451,17 @@ namespace moonolith {
 
         // algo.mass_matrix().describe(logger());
 
-        assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(0.5), algo.intersection_measure(), static_cast<Real>(1e-5)));
     }
 
     void test_l2_transfer_2_id() {
         logger() << "test_l2_transfer_2_id " << std::endl;
 
-        using MasterElem = moonolith::Tri6<double, 3>;
-        using SlaveElem = moonolith::Tri6<double, 3>;
+        using MasterElem = moonolith::Tri6<Real, 3>;
+        using SlaveElem = moonolith::Tri6<Real, 3>;
 
         // dummy quad rule
-        Quadrature2<double> q_rule;
+        Quadrature2<Real> q_rule;
         // q_rule.points  = { { 0., 0.}, {1.0, 0.0}, {0.0, 1.0} };
         // q_rule.weights = { 1./3., 1./3., 1./3.};
         Gauss::get(4, q_rule);
@@ -484,16 +484,16 @@ namespace moonolith {
 
         // algo.mass_matrix().describe(logger());
 
-        assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(0.5), algo.intersection_measure(), static_cast<Real>(1e-5)));
     }
 
     void test_l2_transfer_3() {
         logger() << "test_l2_transfer_3 " << std::endl;
 
-        using MasterElem = moonolith::Tet10<double>;
-        using SlaveElem = moonolith::Tet10<double>;
+        using MasterElem = moonolith::Tet10<Real>;
+        using SlaveElem = moonolith::Tet10<Real>;
 
-        Quadrature3<double> q_rule;
+        Quadrature3<Real> q_rule;
         Gauss::get(6, q_rule);
         // q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
         // q_rule.weights = { 1./4., 1./4., 1./4., 1./4. };
@@ -514,16 +514,16 @@ namespace moonolith {
         // algo.describe(logger());
         // algo.mass_matrix().describe(logger());
 
-        assert(approxeq(1. / 6., algo.intersection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(1. / 6.), algo.intersection_measure(), static_cast<Real>(1e-5)));
     }
 
     void test_l2_transfer_vol2surf2() {
         logger() << "test_l2_transfer_vol2surf2 " << std::endl;
 
-        using MasterElem = moonolith::Tri6<double>;
-        using SlaveElem = moonolith::Edge3<double, 2>;
+        using MasterElem = moonolith::Tri6<Real>;
+        using SlaveElem = moonolith::Edge3<Real, 2>;
 
-        Quadrature1<double> q_rule;
+        Quadrature1<Real> q_rule;
         Gauss::get(6, q_rule);
         // q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
         // q_rule.weights = { 1./4., 1./4., 1./4., 1./4. };
@@ -546,16 +546,16 @@ namespace moonolith {
         // algo.describe(logger());
         // algo.mass_matrix().describe(logger());
 
-        assert(approxeq(1., algo.intersection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(1.), algo.intersection_measure(), static_cast<Real>(1e-5)));
     }
 
     void test_l2_transfer_vol2surf3() {
         logger() << "test_l2_transfer_vol2surf3 " << std::endl;
 
-        using MasterElem = moonolith::Tet10<double>;
-        using SlaveElem = moonolith::Tri6<double, 3>;
+        using MasterElem = moonolith::Tet10<Real>;
+        using SlaveElem = moonolith::Tri6<Real, 3>;
 
-        Quadrature2<double> q_rule;
+        Quadrature2<Real> q_rule;
         Gauss::get(6, q_rule);
         // q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
         // q_rule.weights = { 1./4., 1./4., 1./4., 1./4. };
@@ -578,18 +578,18 @@ namespace moonolith {
         // algo.describe(logger());
         // algo.mass_matrix().describe(logger());
 
-        assert(approxeq(1. / 2., algo.intersection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(1. / 2.), algo.intersection_measure(), static_cast<Real>(1e-5)));
     }
 
     void test_l2_transfer_vol2surf2_polymorphic() {
         logger() << "test_l2_transfer_vol2surf2_polymorphic " << std::endl;
 
-        using MasterElem = moonolith::Tri6<double>;
-        using SlaveElem = moonolith::Edge3<double, 2>;
-        using PolymorphicElemMaster = moonolith::Elem<double, 2, 2>;
-        using PolymorphicElemSlave = moonolith::Elem<double, 1, 2>;
+        using MasterElem = moonolith::Tri6<Real>;
+        using SlaveElem = moonolith::Edge3<Real, 2>;
+        using PolymorphicElemMaster = moonolith::Elem<Real, 2, 2>;
+        using PolymorphicElemSlave = moonolith::Elem<Real, 1, 2>;
 
-        Quadrature1<double> q_rule;
+        Quadrature1<Real> q_rule;
         Gauss::get(6, q_rule);
         // q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
         // q_rule.weights = { 1./4., 1./4., 1./4., 1./4. };
@@ -612,18 +612,18 @@ namespace moonolith {
         // algo.describe(logger());
         // algo.mass_matrix().describe(logger());
 
-        assert(approxeq(1., algo.intersection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(1.), algo.intersection_measure(), static_cast<Real>(1e-5)));
     }
 
     void test_l2_transfer_vol2surf3_polymorphic() {
         logger() << "test_l2_transfer_vol2surf3_polymorphic " << std::endl;
 
-        using MasterElem = moonolith::Tet10<double>;
-        using SlaveElem = moonolith::Tri6<double, 3>;
-        using PolymorphicElemMaster = moonolith::Elem<double, 3, 3>;
-        using PolymorphicElemSlave = moonolith::Elem<double, 2, 3>;
+        using MasterElem = moonolith::Tet10<Real>;
+        using SlaveElem = moonolith::Tri6<Real, 3>;
+        using PolymorphicElemMaster = moonolith::Elem<Real, 3, 3>;
+        using PolymorphicElemSlave = moonolith::Elem<Real, 2, 3>;
 
-        Quadrature2<double> q_rule;
+        Quadrature2<Real> q_rule;
         Gauss::get(6, q_rule);
         // q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
         // q_rule.weights = { 1./4., 1./4., 1./4., 1./4. };
@@ -646,16 +646,16 @@ namespace moonolith {
         // algo.describe(logger());
         // algo.mass_matrix().describe(logger());
 
-        assert(approxeq(1. / 2., algo.intersection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(1. / 2.), algo.intersection_measure(), static_cast<Real>(1e-5)));
     }
 
     void test_l2_transfer_hex_to_tet() {
         logger() << "test_l2_transfer_hex_to_tet " << std::endl;
 
-        using MasterElem = moonolith::Hex27<double>;
-        using SlaveElem = moonolith::Tet10<double>;
+        using MasterElem = moonolith::Hex27<Real>;
+        using SlaveElem = moonolith::Tet10<Real>;
 
-        Quadrature3<double> q_rule;
+        Quadrature3<Real> q_rule;
         Gauss::get(6, q_rule);
         // q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
         // q_rule.weights = { 1./4., 1./4., 1./4., 1./4. };
@@ -678,16 +678,16 @@ namespace moonolith {
         // algo.describe(logger());
         // algo.mass_matrix().describe(logger());
 
-        assert(approxeq(1. / 6., algo.intersection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(1. / 6.), algo.intersection_measure(), static_cast<Real>(1e-5)));
     }
 
     void test_l2_transfer_p0_2D() {
         logger() << "test_l2_transfer_p0_2D " << std::endl;
 
-        using MasterElem = moonolith::Tri1<double>;
-        using SlaveElem = moonolith::Tri1<double>;
+        using MasterElem = moonolith::Tri1<Real>;
+        using SlaveElem = moonolith::Tri1<Real>;
 
-        Quadrature2<double> q_rule;
+        Quadrature2<Real> q_rule;
         Gauss::get(6, q_rule);
         // q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
         // q_rule.weights = { 1./4., 1./4., 1./4., 1./4. };
@@ -710,16 +710,16 @@ namespace moonolith {
         // algo.describe(logger());
         // algo.mass_matrix().describe(logger());
 
-        assert(approxeq(1. / 2., algo.intersection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(1. / 2.), algo.intersection_measure(), static_cast<Real>(1e-5)));
     }
 
     void test_l2_transfer_p0() {
         logger() << "test_l2_transfer_p0 " << std::endl;
 
-        using MasterElem = moonolith::Hex1<double>;
-        using SlaveElem = moonolith::Tet1<double>;
+        using MasterElem = moonolith::Hex1<Real>;
+        using SlaveElem = moonolith::Tet1<Real>;
 
-        Quadrature3<double> q_rule;
+        Quadrature3<Real> q_rule;
         Gauss::get(6, q_rule);
 
         MasterElem master;
@@ -738,17 +738,17 @@ namespace moonolith {
         // algo.describe(logger());
         // algo.mass_matrix().describe(logger());
 
-        assert(approxeq(1. / 6., algo.intersection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(1. / 6.), algo.intersection_measure(), static_cast<Real>(1e-5)));
     }
 
     void test_l2_transfer_polymorphic() {
         logger() << "test_l2_transfer_polymorphic " << std::endl;
 
-        using MasterElem = moonolith::Hex27<double>;
-        using SlaveElem = moonolith::Tet10<double>;
-        using PolymorphicElem = moonolith::Elem<double, 3, 3>;
+        using MasterElem = moonolith::Hex27<Real>;
+        using SlaveElem = moonolith::Tet10<Real>;
+        using PolymorphicElem = moonolith::Elem<Real, 3, 3>;
 
-        Quadrature3<double> q_rule;
+        Quadrature3<Real> q_rule;
         Gauss::get(6, q_rule);
         // q_rule.points  = { { 0., 0., 0.}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0} };
         // q_rule.weights = { 1./4., 1./4., 1./4., 1./4. };
@@ -771,14 +771,14 @@ namespace moonolith {
         // algo.describe(logger());
         // algo.mass_matrix().describe(logger());
 
-        assert(approxeq(1. / 6., algo.intersection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(1. / 6.), algo.intersection_measure(), static_cast<Real>(1e-5)));
     }
 
     void contact_test() {
-        using MasterElem = moonolith::Tri6<double, 3>;
-        using SlaveElem = moonolith::Tri6<double, 3>;
+        using MasterElem = moonolith::Tri6<Real, 3>;
+        using SlaveElem = moonolith::Tri6<Real, 3>;
 
-        Quadrature2<double> q_rule;
+        Quadrature2<Real> q_rule;
         Gauss::get(4, q_rule);
 
         MasterElem master;
@@ -818,8 +818,8 @@ namespace moonolith {
         // algo.coupling_matrix().describe(logger());
         // logger() << "------------------" << std::endl;
 
-        assert(approxeq(0.5, algo.projection_measure(), 1e-5));
-        // assert(approxeq(algo.mass_matrix(), algo.coupling_matrix(), 1e-5));
+        assert(approxeq(static_cast<Real>(0.5), algo.projection_measure(), static_cast<Real>(1e-5)));
+        // assert(approxeq(algo.mass_matrix(), algo.coupling_matrix(),  static_cast<Real>(1e-5)));
 
         slave.set_affine(false);
 
@@ -835,18 +835,18 @@ namespace moonolith {
         // algo.coupling_matrix().describe(logger());
         // logger() << "------------------" << std::endl;
 
-        assert(approxeq(0.5, algo.projection_measure(), 1e-5));
-        // assert(approxeq(algo.mass_matrix(), algo.coupling_matrix(), 1e-5));
+        assert(approxeq(static_cast<Real>(0.5), algo.projection_measure(), static_cast<Real>(1e-5)));
+        // assert(approxeq(algo.mass_matrix(), algo.coupling_matrix(),  static_cast<Real>(1e-5)));
     }
 
     void contact_polymorphic_test() {
-        using MasterElem = moonolith::Tri3<double, 3>;
-        using SlaveElem = moonolith::Quad4<double, 3>;
+        using MasterElem = moonolith::Tri3<Real, 3>;
+        using SlaveElem = moonolith::Quad4<Real, 3>;
 
-        using PolymorphicElem = moonolith::Elem<double, 2, 3>;
+        using PolymorphicElem = moonolith::Elem<Real, 2, 3>;
 
         // dummy quad rule
-        Quadrature2<double> q_rule;
+        Quadrature2<Real> q_rule;
         q_rule.points = {{0., 0.}, {1.0, 0.0}, {0.0, 1.0}};
         q_rule.weights = {1. / 3., 1. / 3., 1. / 3.};
 
@@ -879,7 +879,7 @@ namespace moonolith {
         if (!algo.assemble(master, slave)) {
             assert(false);
         }
-        assert(approxeq(0.5, algo.projection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(0.5), algo.projection_measure(), static_cast<Real>(1e-5)));
 
         slave.set_affine(false);
 
@@ -888,7 +888,7 @@ namespace moonolith {
             assert(false);
         }
 
-        assert(approxeq(0.5, algo.projection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(0.5), algo.projection_measure(), static_cast<Real>(1e-5)));
         // algo.describe(logger());
     }
 
@@ -897,9 +897,9 @@ namespace moonolith {
 
         Communicator comm;
 
-        auto mesh = std::make_shared<Mesh<double, 2>>(comm);
+        auto mesh = std::make_shared<Mesh<Real, 2>>(comm);
 
-        FunctionSpace<Mesh<double, 2>> space(mesh);
+        FunctionSpace<Mesh<Real, 2>> space(mesh);
 
         if (comm.is_root()) {
             ///////////////////////////////////////////////////
@@ -968,15 +968,15 @@ namespace moonolith {
         mesh->draw(script);
         script.save("mesh_contact.m");
 
-        ParContact<double, 2> par_contact(comm, false);
-        par_contact.assemble({{1, 0}}, space, std::make_shared<moonolith::SearchRadius<double>>(0.2), nullptr);
+        ParContact<Real, 2> par_contact(comm, false);
+        par_contact.assemble({{1, 0}}, space, std::make_shared<moonolith::SearchRadius<Real>>(0.2), nullptr);
     }
 
     void test_l2_transfer_lower_dim_2() {
         logger() << "test_l2_transfer_lower_dim_2 " << std::endl;
 
-        using MasterElem = moonolith::Edge2<double, 2>;
-        using SlaveElem = moonolith::Edge2<double, 2>;
+        using MasterElem = moonolith::Edge2<Real, 2>;
+        using SlaveElem = moonolith::Edge2<Real, 2>;
 
         MasterElem master;
         SlaveElem slave;
@@ -1004,14 +1004,14 @@ namespace moonolith {
         // algo.describe(logger());
         // algo.mass_matrix().describe(logger());
 
-        assert(approxeq(1.0, algo.intersection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(1.0), algo.intersection_measure(), static_cast<Real>(1e-5)));
     }
 
     void test_l2_transfer_lower_dim_3() {
         logger() << "test_l2_transfer_lower_dim_3 " << std::endl;
 
-        using MasterElem = moonolith::Tri3<double, 3>;
-        using SlaveElem = moonolith::Tri3<double, 3>;
+        using MasterElem = moonolith::Tri3<Real, 3>;
+        using SlaveElem = moonolith::Tri3<Real, 3>;
 
         MasterElem master;
         SlaveElem slave;
@@ -1026,7 +1026,7 @@ namespace moonolith {
             p.y = 0.5;
         }
 
-        Quadrature1<double> q_rule;
+        Quadrature1<Real> q_rule;
         Gauss::get(2, q_rule);
 
         // Intersection is a line
@@ -1037,14 +1037,14 @@ namespace moonolith {
             assert(false);
         }
 
-        assert(approxeq(0.5, algo.intersection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(0.5), algo.intersection_measure(), static_cast<Real>(1e-5)));
     }
 
     void test_l2_transfer_lower_dim_3_quad() {
         logger() << "test_l2_transfer_lower_dim_3_quad " << std::endl;
 
-        using MasterElem = moonolith::Quad4<double, 3>;
-        using SlaveElem = moonolith::Quad4<double, 3>;
+        using MasterElem = moonolith::Quad4<Real, 3>;
+        using SlaveElem = moonolith::Quad4<Real, 3>;
 
         MasterElem master;
         SlaveElem slave;
@@ -1059,7 +1059,7 @@ namespace moonolith {
             p.y = 0.5;
         }
 
-        Quadrature1<double> q_rule;
+        Quadrature1<Real> q_rule;
         Gauss::get(2, q_rule);
 
         // Intersection is a line
@@ -1070,7 +1070,7 @@ namespace moonolith {
             assert(false);
         }
 
-        assert(approxeq(1.0, algo.intersection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(1.0), algo.intersection_measure(), static_cast<Real>(1e-5)));
 
         master.node(0) = {0.000000000000000013877787807814457, -0.3000000000000001, 0.0};
         master.node(1) = {-0.10000000000000002, -0.30000000000000004, 0};
@@ -1100,16 +1100,16 @@ namespace moonolith {
         // algo.describe(logger());
         // algo.mass_matrix().describe(logger());
 
-        assert(approxeq(0.1, algo.intersection_measure(), 1e-5));
+        assert(approxeq(static_cast<Real>(0.1), algo.intersection_measure(), static_cast<Real>(1e-5)));
     }
 
     void test_bug() {
         logger() << "test_bug" << std::endl;
 
-        using Tri = moonolith::Tri3<double, 2>;
-        using Quad = moonolith::Quad4<double, 2>;
-        using Point = moonolith::Vector<double, 2>;
-        using Poly = moonolith::Polygon<double, 2>;
+        using Tri = moonolith::Tri3<Real, 2>;
+        using Quad = moonolith::Quad4<Real, 2>;
+        using Point = moonolith::Vector<Real, 2>;
+        using Poly = moonolith::Polygon<Real, 2>;
 
         Storage<Point> ps(9);
         ps[0] = {8.04000e+02, 1.06348e+02};
@@ -1197,15 +1197,15 @@ namespace moonolith {
             const std::size_t n_slave = elem_slave.size();
             const std::size_t n_master = elem_master.size();
 
-            Quadrature2<double> q_rule, q_out, q_slave;
+            Quadrature2<Real> q_rule, q_out, q_slave;
             Gauss::get(6, q_rule);
             L2Transfer<Tri, Quad> algo;
             algo.set_quadrature(q_rule);
 
             Poly p_master, p_slave, result;
-            IntersectConvexPolygons<double, 2> isect;
+            IntersectConvexPolygons<Real, 2> isect;
 
-            std::shared_ptr<Transform<double, 2, 2>> trafo_slave;
+            std::shared_ptr<Transform<Real, 2, 2>> trafo_slave;
 
             BuildQuadrature<Poly> build_q;
 

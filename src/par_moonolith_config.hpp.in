@@ -12,11 +12,11 @@
 #cmakedefine MOONOLITH_HAVE_QUAD_PRECISION
 
 // Index size
-
 #cmakedefine MOONOLITH_INDEX_SIZE @MOONOLITH_INDEX_SIZE@
 
 
 namespace moonolith {
+
 #ifdef MOONOLITH_HAVE_DOUBLE_PRECISION
 	   using Real = double;
 #else
@@ -34,7 +34,7 @@ namespace moonolith {
 #if MOONOLITH_INDEX_SIZE == 64
 	using Integer = long;
 #elif MOONOLITH_INDEX_SIZE == 32
-#   warning "32 bit indices might not work properly for medium large problems"
+#   warning "32 bit indices might not work properly for medium-large to large problems"
     using Integer = int;
 #else
     using Integer = long;

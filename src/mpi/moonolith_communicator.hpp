@@ -26,6 +26,10 @@ namespace moonolith {
     MPI_Datatype mpi_data_type_char();
     MPI_Datatype mpi_data_type_byte();
 
+#ifdef MOONOLITH_HAVE_QUAD_PRECISION
+    MPI_Datatype mpi_data_type_long_double();
+#endif  // MOONOLITH_HAVE_QUAD_PRECISION
+
     /// General template for mpi datatypes
     template <typename T>
     static MPI_Datatype mpi_data_type();
@@ -59,6 +63,13 @@ namespace moonolith {
     inline MPI_Datatype mpi_data_type<byte>() {
         return mpi_data_type_byte();
     }
+
+#ifdef MOONOLITH_HAVE_QUAD_PRECISION
+    template <>
+    inline MPI_Datatype mpi_data_type<long double>() {
+        return mpi_data_type_double();
+    }
+#endif  // MOONOLITH_HAVE_QUAD_PRECISION
 
     class MPIOp {
     public:

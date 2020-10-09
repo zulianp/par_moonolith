@@ -16,7 +16,7 @@
 #include <iostream>
 #include <vector>
 
-#define USE_DOUBLE_PRECISION
+#define MOONOLITH_HAVE_DOUBLE_PRECISION
 #define DEFAULT_TOLLERANCE 1e-12
 
 namespace test_ {
@@ -186,7 +186,7 @@ namespace moonolith {
             5   //[23]
         };
 
-        Storage<double> points = {
+        Storage<Real> points = {
             -0.30000000000000004,  //[0]
             -0.30000000000000004,  //[1]
             0.30000000000000004,   //[2]
@@ -312,7 +312,7 @@ namespace moonolith {
         // std::cout << "-----------------------------\n";
     }
 
-    void test_convex_aux(Storage<Polyhedron<double>> &polys) {
+    void test_convex_aux(Storage<Polyhedron<Real>> &polys) {
         // MatlabScripter script;
         // script.close_all();
         for (std::size_t i = 0; i < polys.size(); ++i) {
@@ -332,7 +332,7 @@ namespace moonolith {
         // script.save("convex_decomp.m");
     }
 
-    static void plot_case(const moonolith::Polyhedron<double> &p1, const moonolith::Polyhedron<double> &p2) {
+    static void plot_case(const moonolith::Polyhedron<Real> &p1, const moonolith::Polyhedron<Real> &p2) {
         MatlabScripter script;
         script.close_all();
         script.hold_on();
@@ -341,9 +341,9 @@ namespace moonolith {
         script.save("bug_isect.m");
     }
 
-    static void plot_case(const moonolith::Polyhedron<double> &p1,
-                          const moonolith::Polyhedron<double> &p2,
-                          const moonolith::Polyhedron<double> &isect) {
+    static void plot_case(const moonolith::Polyhedron<Real> &p1,
+                          const moonolith::Polyhedron<Real> &p2,
+                          const moonolith::Polyhedron<Real> &isect) {
         MatlabScripter script;
         script.close_all();
         script.hold_on();
@@ -354,43 +354,43 @@ namespace moonolith {
     }
 
     void oop_convex_decomposition_test() {
-        using Point = moonolith::Vector<double, 3>;
+        using Point = moonolith::Vector<Real, 3>;
         std::array<Point, 10> points;
-        Reference<Tet10<double>>::points(points);
+        Reference<Tet10<Real>>::points(points);
 
-        Storage<Polyhedron<double>> polys;
-        ConvexDecomposition<double, 3>::decompose_tet10(points, polys);
+        Storage<Polyhedron<Real>> polys;
+        ConvexDecomposition<Real, 3>::decompose_tet10(points, polys);
         test_convex_aux(polys);
     }
 
     void oop_convex_decomposition_hex_test() {
-        Hex1<double> hex1;
+        Hex1<Real> hex1;
         hex1.make_reference();
 
-        Polyhedron<double> poly1;
+        Polyhedron<Real> poly1;
         make(hex1, poly1);
 
         assert(poly1.valid());
 
-        using Point = moonolith::Vector<double, 3>;
+        using Point = moonolith::Vector<Real, 3>;
         std::array<Point, 27> points;
-        Reference<Hex27<double>>::points(points);
+        Reference<Hex27<Real>>::points(points);
 
-        Storage<Polyhedron<double>> polys;
-        ConvexDecomposition<double, 3>::decompose_hex27(points, polys);
+        Storage<Polyhedron<Real>> polys;
+        ConvexDecomposition<Real, 3>::decompose_hex27(points, polys);
         test_convex_aux(polys);
     }
 
     void oop_intersect_convex_polyhedra_with_halfspace_test() {
-        moonolith::Polyhedron<double> p1, p2, result;
-        moonolith::HPolytope<double, 3> h_poly;
+        moonolith::Polyhedron<Real> p1, p2, result;
+        moonolith::HPolytope<Real, 3> h_poly;
 
         make_polyhedron_1(p1.el_ptr, p1.el_index, p1.points);
         make_polyhedron_2(p2.el_ptr, p2.el_index, p2.points);
 
         h_poly.make(p2);
 
-        moonolith::Polyhedron<double> in = p1;
+        moonolith::Polyhedron<Real> in = p1;
 
         // MatlabScripter script;
         // script.close_all();
@@ -406,7 +406,7 @@ namespace moonolith {
 
             std::cout << ret << std::endl;
 
-            if (ret == IntersectPolyhedronWithHalfSpace<double>::INTERSECTED) {
+            if (ret == IntersectPolyhedronWithHalfSpace<Real>::INTERSECTED) {
                 in = result;
             }
         }
@@ -418,14 +418,14 @@ namespace moonolith {
     }
 
     void oop_intersect_convex_polyhedra_test() {
-        using Vector3 = moonolith::Vector<double, 3>;
+        using Vector3 = moonolith::Vector<Real, 3>;
 
-        moonolith::Polyhedron<double> p1, p2, result;
+        moonolith::Polyhedron<Real> p1, p2, result;
 
         make_polyhedron_1(p1.el_ptr, p1.el_index, p1.points);
         make_polyhedron_2(p2.el_ptr, p2.el_index, p2.points);
 
-        IntersectConvexPolyhedra<double> icp;  // this has an optimized memory re-allocation strategy
+        IntersectConvexPolyhedra<Real> icp;  // this has an optimized memory re-allocation strategy
         for (int i = 0; i < repeat_test; ++i) {
             // bool ok = moonolith::intersect_convex_polyhedra(p1, p2, result); //This is slower than
             bool ok = icp.apply(p1, p2, result);  // this
@@ -438,8 +438,8 @@ namespace moonolith {
 
     void graham_scan_test() {
         Storage<Integer> order;
-        GrahamScan<double> graham;
-        Polygon<double, 2> p, hull;
+        GrahamScan<Real> graham;
+        Polygon<Real, 2> p, hull;
 
         p.points = {{0, 0}, {0.0015, -0.0430}, {1.8168, -0.5624}, {1.8468, 0.5461}, {0.0383, -0.2600}};
 
@@ -460,7 +460,7 @@ namespace moonolith {
 
         assert(is_ccw(hull));
 
-        Polygon<double, 3> p3, hull3;
+        Polygon<Real, 3> p3, hull3;
 
         p3.points = {{-0.2650, -0.2000, 0.3536},
                      {-0.2268, -0.2000, 0.3000},
@@ -470,9 +470,9 @@ namespace moonolith {
                      {-0.2650, -0.2596, 0.3519},
                      {-0.2650, -0.2000, 0.3536}};
 
-        RotatePointsToXYPlane<double> rotate;
+        RotatePointsToXYPlane<Real> rotate;
         rotate.apply(p3.points, {-0.8142, 0.0166, -0.5803}, p.points);
-        MapToSphere<double, 2>::apply(p.points);
+        MapToSphere<Real, 2>::apply(p.points);
         graham.apply(p.points, hull.points);
 
         assert(is_ccw(hull));
@@ -486,7 +486,7 @@ namespace moonolith {
                      {-0.0094, -0.0073, -0.0262}};
 
         rotate.apply(p3.points, {-0.1890, 0.1890, 0.1890}, p.points);
-        MapToSphere<double, 2>::apply(p.points);
+        MapToSphere<Real, 2>::apply(p.points);
         graham.apply(p.points, hull.points);
 
         assert(is_ccw(hull));
@@ -498,7 +498,7 @@ namespace moonolith {
                      {-0.0093304898573554357, -0.0075383009173034124, -0.025833582293665197}};
 
         rotate.apply(p3.points, {-0.75960624461057991, -0.65021005885865413, -0.015007748253390199}, p.points);
-        MapToSphere<double, 2>::apply(p.points);
+        MapToSphere<Real, 2>::apply(p.points);
         graham.apply(p.points, hull.points);
 
         assert(is_ccw(hull));
@@ -511,7 +511,7 @@ namespace moonolith {
                      {-0.0093, -0.0076, -0.0257}};
 
         rotate.apply(p3.points, {0.0439, -0.0219, -0.0219}, p.points);
-        MapToSphere<double, 2>::apply(p.points);
+        MapToSphere<Real, 2>::apply(p.points);
         graham.apply(p.points, hull.points);
 
         assert(is_ccw(hull));
@@ -540,7 +540,7 @@ namespace moonolith {
     }
 
     void oop_intersect_convex_polyhedra_test_2() {
-        moonolith::Polyhedron<double> p1, p2, result;
+        moonolith::Polyhedron<Real> p1, p2, result;
 
         p1.el_ptr = {0, 3, 6, 9, 12};
         p1.el_index = {0, 2, 1, 0, 3, 2, 0, 1, 3, 1, 2, 3};
@@ -606,8 +606,8 @@ namespace moonolith {
     }
 
     void oop_intersect_cubes_test() {
-        using Vector3 = moonolith::Vector<double, 3>;
-        moonolith::Polyhedron<double> p1, p2, result;
+        using Vector3 = moonolith::Vector<Real, 3>;
+        moonolith::Polyhedron<Real> p1, p2, result;
 
         make_cube({0., 0., 0.}, {1., 0.9, 1.}, p1);
         make_cube({0.0, 0., 0.1}, {0.9, 1., 1.}, p2);
@@ -623,28 +623,28 @@ namespace moonolith {
         assert(result.n_elements() == 6);
 
         const auto vol = moonolith::measure(result);
-        assert(std::abs(vol - 0.9 * 0.9 * 0.9) < 1e-6);
+        assert(std::abs(vol - static_cast<Real>(0.9 * 0.9 * 0.9)) < 1e-6);
     }
 
     void test_quadrature_2() {
-        using Polygon2 = moonolith::Polygon<double, 2>;
+        using Polygon2 = moonolith::Polygon<Real, 2>;
         BuildQuadrature<Polygon2> build_q;
 
-        Quadrature2<double> in_q;
-        Quadrature2<double> out_q;
+        Quadrature2<Real> in_q;
+        Quadrature2<Real> out_q;
         Polygon2 p1, p2;
         build_q.apply(in_q, p1, p2, out_q);
     }
 
     void test_quadrature_3() {
-        using Polyhedron = moonolith::Polyhedron<double>;
+        using Polyhedron = moonolith::Polyhedron<Real>;
         BuildQuadrature<Polyhedron> build_q;
 
-        Quadrature3<double> in_q;
+        Quadrature3<Real> in_q;
         in_q.points.push_back({0.5, 0.5, 0.5});
         in_q.weights.push_back(1.);
 
-        Quadrature3<double> out_q;
+        Quadrature3<Real> out_q;
         Polyhedron p1, p2;
 
         make_cube({0., 0., 0.}, {1., 1., 1.}, p1);
@@ -656,7 +656,7 @@ namespace moonolith {
         bool ok = build_q.apply(in_q, p1, p2, out_q);
         assert(ok);
 
-        double vol = 0.;
+        Real vol = 0.;
         for (auto w : out_q.weights) {
             vol += w;
         }
@@ -671,25 +671,25 @@ namespace moonolith {
         isect.save_obj("isect.obj");
 
         assert(isect.n_elements() == 6);
-        assert(approxeq(vol_isect, 0.9 * 0.9 * 0.9, 1e-8));
-        assert(approxeq(vol, 0.9 * 0.9 * 0.9, 1e-8));
+        assert(approxeq(vol_isect, static_cast<Real>(0.9 * 0.9 * 0.9), static_cast<Real>(1e-8)));
+        assert(approxeq(vol, static_cast<Real>(0.9 * 0.9 * 0.9), static_cast<Real>(1e-8)));
     }
 
     void test_quadrature_23() {
-        using Polygon3 = moonolith::Polygon<double, 3>;
-        using Polyhedron = moonolith::Polyhedron<double>;
+        using Polygon3 = moonolith::Polygon<Real, 3>;
+        using Polyhedron = moonolith::Polyhedron<Real>;
         BuildQuadrature<Polygon3, Polyhedron> build_q;
 
-        Quadrature2<double> in_q;
+        Quadrature2<Real> in_q;
         in_q.points.push_back({0.1767, 0.1767});
         in_q.weights.push_back(1.);
 
-        Quadrature3<double> out_q;
+        Quadrature3<Real> out_q;
 
         Polygon3 p1;
         Polyhedron p2;
 
-        make_quad<double, 3>({0., 0., 0.}, {1., 0., 1.}, {1., 1., 1.}, {0., 1., 0.}, p1);
+        make_quad<Real, 3>({0., 0., 0.}, {1., 0., 1.}, {1., 1., 1.}, {0., 1., 0.}, p1);
 
         make_cube({0.0, 0.0, 0.0}, {1., 1., 1.}, p2);
 
@@ -700,7 +700,7 @@ namespace moonolith {
         auto a = p1.area();
         auto b = out_q.weights[0] + out_q.weights[1];
 
-        assert(approxeq(a, b, 1e-8));
+        assert(approxeq(a, b, static_cast<Real>(1e-8)));
 
         make_cube({0.0, 0.0, 0.0}, {0.5, 0.5, 0.5}, p2);
 
@@ -712,16 +712,16 @@ namespace moonolith {
         a = 0.25 * p1.area();
         b = out_q.weights[0] + out_q.weights[1];
 
-        assert(approxeq(a, b, 1e-8));
+        assert(approxeq(a, b, static_cast<Real>(1e-8)));
     }
 
     void test_point_intersection_2() {
-        using Polygon2 = moonolith::Polygon<double, 2>;
-        using HPolytope2 = moonolith::HPolytope<double, 2>;
-        using Point2 = moonolith::Vector<double, 2>;
+        using Polygon2 = moonolith::Polygon<Real, 2>;
+        using HPolytope2 = moonolith::HPolytope<Real, 2>;
+        using Point2 = moonolith::Vector<Real, 2>;
 
         Polygon2 p1;
-        make_quad<double, 2>({0., 0.}, {1., 0.}, {1., 1.}, {0., 1.}, p1);
+        make_quad<Real, 2>({0., 0.}, {1., 0.}, {1., 1.}, {0., 1.}, p1);
 
         Point2 p2(0.5, 0.5);
 
@@ -732,9 +732,9 @@ namespace moonolith {
     }
 
     void test_point_intersection_3() {
-        using Polyhedron = moonolith::Polyhedron<double>;
-        using HPolytope3 = moonolith::HPolytope<double, 3>;
-        using Point3 = moonolith::Vector<double, 3>;
+        using Polyhedron = moonolith::Polyhedron<Real>;
+        using HPolytope3 = moonolith::HPolytope<Real, 3>;
+        using Point3 = moonolith::Vector<Real, 3>;
 
         Polyhedron p1;
         make_cube({0.0, 0.0, 0.0}, {1., 1., 1.}, p1);

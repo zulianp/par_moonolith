@@ -254,7 +254,9 @@ namespace moonolith {
                 case 1: {
                     return y;
                 }
-                default: { assert(false); }
+                default: {
+                    assert(false);
+                }
             }
             return 0;
         }
@@ -268,7 +270,9 @@ namespace moonolith {
                 case 1: {
                     return y;
                 }
-                default: { assert(false); }
+                default: {
+                    assert(false);
+                }
             }
             return null_object;
         }
@@ -362,7 +366,9 @@ namespace moonolith {
                 case 2: {
                     return z;
                 }
-                default: { assert(false); }
+                default: {
+                    assert(false);
+                }
             }
             return 0;
         }
@@ -379,7 +385,9 @@ namespace moonolith {
                 case 2: {
                     return z;
                 }
-                default: { assert(false); }
+                default: {
+                    assert(false);
+                }
             }
             return null_object;
         }
@@ -491,7 +499,9 @@ namespace moonolith {
                 case 3: {
                     return w;
                 }
-                default: { assert(false); }
+                default: {
+                    assert(false);
+                }
             }
             return 0;
         }
@@ -511,7 +521,9 @@ namespace moonolith {
                 case 3: {
                     return w;
                 }
-                default: { assert(false); }
+                default: {
+                    assert(false);
+                }
             }
             return null_object;
         }
@@ -617,6 +629,10 @@ namespace moonolith {
     }
 
     inline static double distance(const double &left, const double &right) { return std::abs(left - right); }
+
+    inline static long double distance(const long double &left, const long double &right) {
+        return std::abs(left - right);
+    }
 
     inline static float distance(const float &left, const float &right) { return std::abs(left - right); }
 

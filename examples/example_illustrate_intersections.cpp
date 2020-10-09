@@ -18,7 +18,7 @@ void show_2D_affine(const std::string &name, Elem &e) {
     script.close_all();
     script.hold_on();
 
-    Polygon<double, 2> poly;
+    Polygon<Real, 2> poly;
     e.make(poly);
 
     script.plot(poly, "\'k\',\'LineWidth\',2");
@@ -33,11 +33,11 @@ void show_2D_affine(const std::string &name, Elem &e) {
 }
 
 void show_2D() {
-    Tri3<double> tri3;
+    Tri3<Real> tri3;
     tri3.make_reference();
     show_2D_affine("tri3", tri3);
 
-    Tri6<double> tri6;
+    Tri6<Real> tri6;
     tri6.make_reference();
     show_2D_affine("tri6", tri6);
 
@@ -46,11 +46,11 @@ void show_2D() {
 
     show_2D_affine("warped_tri6", tri6);
 
-    Quad4<double> quad4;
+    Quad4<Real> quad4;
     quad4.make_reference();
     show_2D_affine("quad4", quad4);
 
-    Quad8<double> quad8;
+    Quad8<Real> quad8;
     quad8.make_reference();
     show_2D_affine("quad8", quad8);
 
@@ -59,7 +59,7 @@ void show_2D() {
 
     show_2D_affine("warped_quad8", quad8);
 
-    Quad9<double> quad9;
+    Quad9<Real> quad9;
     quad9.make_reference();
     show_2D_affine("quad9", quad9);
 
@@ -75,7 +75,7 @@ void show_3D_affine(const std::string &name, Elem &e) {
     script.close_all();
     script.hold_on();
 
-    Polyhedron<double> poly;
+    Polyhedron<Real> poly;
     e.make(poly);
 
     script.plot(poly, false, "\'LineWidth\', 2, \'EdgeColor\', \'k\'");
@@ -94,7 +94,7 @@ void show_3D_affine(const std::string &name, Elem &e) {
     script.save(name + ".m");
 }
 
-void plot_polyhedra(Storage<Polyhedron<double>> &poly, MatlabScripter &script) {
+void plot_polyhedra(Storage<Polyhedron<Real>> &poly, MatlabScripter &script) {
     for (const auto &p : poly) {
         script.plot(p, false, "\'LineWidth\', 2, \'EdgeColor\', \'k\'");
     }
@@ -107,7 +107,7 @@ void show_3D_warped(const std::string &name, Elem &e) {
     script.hold_on();
 
     {
-        Storage<Polyhedron<double>> decomposed_poly;
+        Storage<Polyhedron<Real>> decomposed_poly;
         e.set_affine(false);
         e.make(decomposed_poly);
 
@@ -125,7 +125,7 @@ void show_3D_warped(const std::string &name, Elem &e) {
 
         script.plot(e.nodes(), "\'.k\', \'MarkerSize\', 30");
 
-        Polyhedron<double> poly;
+        Polyhedron<Real> poly;
         e.set_affine(true);
         e.make(poly);
         script.plot(poly, false, "\'FaceAlpha\', 0.4,\'LineWidth\', 3, \'EdgeColor\', \'k\'");
@@ -145,14 +145,14 @@ void show_3D_warped(const std::string &name, Elem &e) {
 
 void show_3D() {
     ////////////////////////////////////////
-    Tet4<double> tet4;
+    Tet4<Real> tet4;
     tet4.make_reference();
 
     show_3D_affine("tet4", tet4);
 
     ////////////////////////////////////////
 
-    Tet10<double> tet10;
+    Tet10<Real> tet10;
     tet10.make_reference();
 
     tet10.set_affine(true);
@@ -169,7 +169,7 @@ void show_3D() {
 
     ////////////////////////////////////////
 
-    Hex8<double> hex8;
+    Hex8<Real> hex8;
     hex8.make_reference();
 
     hex8.set_affine(true);
@@ -181,18 +181,18 @@ void show_3D() {
     show_3D_warped("warped_hex8", hex8);
     ////////////////////////////////////////
 
-    Hex27<double> hex27;
+    Hex27<Real> hex27;
     hex27.make_reference();
 
     show_3D_affine("hex27", hex27);
 
-    ConvexDecomposition<double, 3>::make_hex27_from_hex8(hex8.nodes(), hex27.nodes());
+    ConvexDecomposition<Real, 3>::make_hex27_from_hex8(hex8.nodes(), hex27.nodes());
 
     show_3D_warped("warped_hex27", hex27);
 
     ////////////////////////////////////////
 
-    Prism6<double> prism6;
+    Prism6<Real> prism6;
     prism6.make_reference();
 
     show_3D_affine("prism6", prism6);

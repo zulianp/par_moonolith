@@ -27,6 +27,10 @@ namespace moonolith {
 
     MPI_Datatype mpi_data_type_byte() { return MPI_BYTE; }
 
+#ifdef MOONOLITH_HAVE_QUAD_PRECISION
+    MPI_Datatype mpi_data_type_long_double() { return MPI_LONG_DOUBLE; }
+#endif  // MOONOLITH_HAVE_QUAD_PRECISION
+
     static int N_UNSTRUCTURED_ALL_GATHER = 0;
     static int COMMUNICATOR_N_BARRIERS = 0;
     const static int COMMUNICATOR_CHECK_BARRIERS = 0;

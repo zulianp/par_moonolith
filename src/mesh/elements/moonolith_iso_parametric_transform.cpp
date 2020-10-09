@@ -3,6 +3,6 @@
 #include "moonolith_elem_tri3.hpp"
 
 namespace moonolith {
-    template class IsoParametricTransform<Tri3<double, 2>>;
-    template class IsoParametricTransform<Tri3<double, 3>>;
-}
+    template class IsoParametricTransform<Tri3<Real, 2>>;
+    template class IsoParametricTransform<Tri3<Real, 3>>;
+}  // namespace moonolith

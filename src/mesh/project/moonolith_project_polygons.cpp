@@ -1,5 +1,5 @@
 #include "moonolith_project_polygons_impl.hpp"
 
 namespace moonolith {
-	template class ProjectPolygons<double>;
+    template class ProjectPolygons<Real>;
 }

@@ -2,5 +2,5 @@
 #include "moonolith_elem_edge2.hpp"
 
 namespace moonolith {
-    template class FE<Edge2<double>>;
+    template class FE<Edge2<Real>>;
 }

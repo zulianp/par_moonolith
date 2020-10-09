@@ -46,7 +46,7 @@ namespace moonolith {
         }
 
         bool assemble(const SpaceT &master, const SpaceT &slave, const T box_tol = 0.0) {
-            double elapsed = MPI_Wtime();
+            Real elapsed = MPI_Wtime();
 
             SpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>(comm, true));
 
@@ -69,12 +69,12 @@ namespace moonolith {
                 return false;
             });
 
-            double vol = local_assembler.intersection_measure();
+            Real vol = local_assembler.intersection_measure();
 
             comm.all_reduce(&vol, 1, MPISum());
 
-            double sum_mat_B = buffers.B.m_matrix.sum();
-            double sum_mat_D = buffers.D.m_matrix.sum();
+            Real sum_mat_B = buffers.B.m_matrix.sum();
+            Real sum_mat_D = buffers.D.m_matrix.sum();
 
             post_process(master, slave);
 

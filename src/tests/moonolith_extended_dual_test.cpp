@@ -59,7 +59,7 @@ namespace moonolith {
         Quadrature q_doi;
         map(q_rule,
             // rescale by inverse volume of e
-            1.,
+            static_cast<Real>(1.),
             doi,
             q_doi);
 

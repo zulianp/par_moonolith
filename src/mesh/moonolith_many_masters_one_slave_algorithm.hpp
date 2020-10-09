@@ -31,7 +31,7 @@ namespace moonolith {
     template <Integer Dimension_, class Collection>
     class ManyMastersOneSlaveAlgorithm {
     public:
-        typedef moonolith::AABBWithKDOPSpan<Dimension_, double> Bound;
+        typedef moonolith::AABBWithKDOPSpan<Dimension_, Real> Bound;
         using CM = moonolith::CollectionManager<Collection>;
         using Elem = typename CM::Elem;
         using Adapter = moonolith::ElementAdapter<Bound, Collection>;
@@ -39,7 +39,7 @@ namespace moonolith {
         struct Traits {
             enum { Dimension = Dimension_ };
 
-            typedef moonolith::AABBWithKDOPSpan<Dimension, double> Bound;
+            typedef moonolith::AABBWithKDOPSpan<Dimension, Real> Bound;
             typedef Adapter DataType;
         };
 
@@ -68,7 +68,7 @@ namespace moonolith {
                       const Integer element_handle,
                       const Integer handle,
                       const Integer tag,
-                      const double blow_up) {
+                      const Real blow_up) {
             (*tree) += Adapter(collection, element_handle, handle, tag, blow_up);
         }
 
@@ -120,13 +120,13 @@ namespace moonolith {
             return found_matches > 0;
         }
 
-        bool init_simple(const Collection &master, const Collection &slave, const double blow_up) {
-            return init_simple(master, slave, std::make_shared<SearchRadius<double>>(blow_up));
+        bool init_simple(const Collection &master, const Collection &slave, const Real blow_up) {
+            return init_simple(master, slave, std::make_shared<SearchRadius<Real>>(blow_up));
         }
 
         bool init_simple(const Collection &master,
                          const Collection &slave,
-                         const std::shared_ptr<SearchRadius<double>> &search_radius) {
+                         const std::shared_ptr<SearchRadius<Real>> &search_radius) {
             // search_radius_ = search_radius;
 
             auto master_end = cm->elements_end(master);

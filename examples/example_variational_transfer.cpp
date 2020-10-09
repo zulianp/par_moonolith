@@ -58,7 +58,7 @@ int main(int argc, char *argv[]) {
         // Compute
         /////////////////////////////////////////////////
 
-        ParL2Transfer<double, 2> transfer(comm);
+        ParL2Transfer<Real, 2> transfer(comm);
         transfer.assemble(master, slave);
 
         /////////////////////////////////////////////////

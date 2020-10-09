@@ -1,42 +1,40 @@
 #ifndef MOONOLITH_DUAL_ELEM_CHECKER_HPP
 #define MOONOLITH_DUAL_ELEM_CHECKER_HPP
 
+#include "moonolith_assembly.hpp"
 #include "moonolith_elem.hpp"
 #include "moonolith_elem_dual.hpp"
-#include "moonolith_transformed_fe.hpp"
 #include "moonolith_gauss_quadrature_rule.hpp"
-#include "moonolith_assembly.hpp"
 #include "moonolith_geo_algebra.hpp"
+#include "moonolith_transformed_fe.hpp"
 
-#include <limits>
 #include <cassert>
-
+#include <limits>
 
 namespace moonolith {
 
-    template<class Elem>
+    template <class Elem>
     class DualElemChecker {
     public:
-        static const int Dim    = Elem::Dim;
-        static const int PhysicalDim  = Elem::PhysicalDim;
+        static const int Dim = Elem::Dim;
+        static const int PhysicalDim = Elem::PhysicalDim;
         static const std::size_t NNodes = Elem::NNodes;
-        static const int Order  = Elem::Order;
+        static const int Order = Elem::Order;
 
         static_assert(Dim == PhysicalDim, "check only done for Dim == Codim");
 
-        using T       = typename Elem::T;
-        using Point   = typename Elem::Point;
-        using Vector  = typename Elem::Vector;
+        using T = typename Elem::T;
+        using Point = typename Elem::Point;
+        using Vector = typename Elem::Vector;
         using CoPoint = typename Elem::CoPoint;
 
-        static bool check(const T tol = 1e-10)
-        {
+        static bool check(const T tol = 1e-10) {
             auto ref_measure = Reference<Elem>::measure();
 
             Elem elem;
             elem.make_reference();
 
-            Quadrature<double, Dim> q_rule;
+            Quadrature<T, Dim> q_rule;
             GaussQRule<Elem>::get(Order + Order, q_rule);
 
             FE<Elem> fe;
@@ -50,8 +48,8 @@ namespace moonolith {
 
             Matrix<T, NNodes, NNodes> coupling_mat, mass_mat, inv_mass_mat;
 
-            assemble_mass_matrix(fe,        dual_fe,  coupling_mat);
-            assemble_mass_matrix(trafo_fe,  dual_fe,  mass_mat);
+            assemble_mass_matrix(fe, dual_fe, coupling_mat);
+            assemble_mass_matrix(trafo_fe, dual_fe, mass_mat);
 
             auto mm_sum = mass_mat.sum();
             auto cm_sum = coupling_mat.sum();
@@ -62,21 +60,21 @@ namespace moonolith {
             assert(approxeq(sum_trafo, static_cast<T>(NNodes), tol));
 
             inv_mass_mat.zero();
-            for(std::size_t i = 0; i < NNodes; ++i) {
-                inv_mass_mat(i, i) = 1./mass_mat(i, i);
+            for (std::size_t i = 0; i < NNodes; ++i) {
+                inv_mass_mat(i, i) = static_cast<T>(1.) / mass_mat(i, i);
             }
 
             auto trafo = trafo_fe.transformation();
             make_transpose(trafo);
             auto transfer = trafo * inv_mass_mat * coupling_mat;
-            
+
             moonolith::Vector<T, NNodes> sum_T;
 
             transfer.sum_cols(sum_T);
 
-            for(std::size_t i = 0; i < NNodes; ++i) {
-                bool ok = approxeq(sum_T[i], 1.0, tol);
-                if(!ok) {
+            for (std::size_t i = 0; i < NNodes; ++i) {
+                bool ok = approxeq(sum_T[i], static_cast<T>(1.0), tol);
+                if (!ok) {
                     std::cout << "---------------------------\n";
                     coupling_mat.describe(std::cout);
                     std::cout << "---------------------------\n";
@@ -92,18 +90,18 @@ namespace moonolith {
                 }
             }
 
-            for(std::size_t i = 0; i < NNodes; ++i) {
-                for(std::size_t j = 0; j < NNodes; ++j) {
+            for (std::size_t i = 0; i < NNodes; ++i) {
+                for (std::size_t j = 0; j < NNodes; ++j) {
                     auto val = transfer(i, j);
 
                     bool ok = true;
-                    if(i == j) {
-                        ok = approxeq(val, 1.0, tol);
+                    if (i == j) {
+                        ok = approxeq(val, static_cast<T>(1.0), tol);
                     } else {
-                        ok = approxeq(val, 0.0, tol);
+                        ok = approxeq(val, static_cast<T>(0.0), tol);
                     }
 
-                    if(!ok) {
+                    if (!ok) {
                         std::cout << "---------------------------\n";
                         transfer.describe(std::cout);
                         std::cout << "---------------------------\n";
@@ -117,6 +115,6 @@ namespace moonolith {
         }
     };
 
-}
+}  // namespace moonolith
 
-#endif //MOONOLITH_DUAL_ELEM_CHECKER_HPP
+#endif  // MOONOLITH_DUAL_ELEM_CHECKER_HPP

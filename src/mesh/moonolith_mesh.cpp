@@ -1,7 +1,7 @@
 #include "moonolith_mesh.hpp"
 
 namespace moonolith {
-    template class Mesh<double, 1>;
-    template class Mesh<double, 2>;
-    template class Mesh<double, 3>;
-}
+    template class Mesh<Real, 1>;
+    template class Mesh<Real, 2>;
+    template class Mesh<Real, 3>;
+}  // namespace moonolith

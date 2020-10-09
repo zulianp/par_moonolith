@@ -35,7 +35,7 @@ namespace moonolith {
     template <Integer Dimension_, class Collection>
     class OneMasterOneSlaveAlgorithm {
     public:
-        typedef moonolith::AABBWithKDOPSpan<Dimension_, double> Bound;
+        typedef moonolith::AABBWithKDOPSpan<Dimension_, Real> Bound;
         using CM = moonolith::CollectionManager<Collection>;
         using Elem = typename CM::Elem;
 
@@ -44,7 +44,7 @@ namespace moonolith {
         struct Traits {
             enum { Dimension = Dimension_ };
 
-            typedef moonolith::AABBWithKDOPSpan<Dimension, double> Bound;
+            typedef moonolith::AABBWithKDOPSpan<Dimension, Real> Bound;
             typedef Adapter DataType;
         };
 
@@ -148,7 +148,7 @@ namespace moonolith {
         public:
             SerializerDeserializer(const Communicator &comm,
                                    const std::shared_ptr<MasterAndSlaveCollections> &local_collections_in,
-                                   const SearchRadius<double> &search_radius)
+                                   const SearchRadius<Real> &search_radius)
                 : comm(comm),
                   cm(local_collections_in->cm),
                   search_radius(search_radius),
@@ -156,7 +156,7 @@ namespace moonolith {
 
             Communicator comm;
             std::shared_ptr<CollectionManager<Collection>> cm;
-            SearchRadius<double> search_radius;
+            SearchRadius<Real> search_radius;
             std::shared_ptr<MasterAndSlaveCollections> local_collections;
             std::map<long, std::shared_ptr<MasterAndSlaveCollections>> collections;
             std::map<long, std::vector<std::shared_ptr<MasterAndSlaveCollections>>> migrated_collections;
@@ -246,7 +246,7 @@ namespace moonolith {
                             const Integer element_handle,
                             const Integer handle,
                             const Integer tag,
-                            const double blow_up) {
+                            const Real blow_up) {
             return tree->insert(Adapter(collection, element_handle, handle, tag, blow_up));
         }
 
@@ -292,14 +292,14 @@ namespace moonolith {
         bool init(const Collection &master,
                   const Collection &slave,
                   const std::vector<std::pair<int, int>> &master_slave_tags,
-                  const double blow_up) {
-            return init(master, slave, master_slave_tags, std::make_shared<SearchRadius<double>>(blow_up));
+                  const Real blow_up) {
+            return init(master, slave, master_slave_tags, std::make_shared<SearchRadius<Real>>(blow_up));
         }
 
         bool init(const Collection &master,
                   const Collection &slave,
                   const std::vector<std::pair<int, int>> &master_slave_tags,
-                  const std::shared_ptr<SearchRadius<double>> &search_radius) {
+                  const std::shared_ptr<SearchRadius<Real>> &search_radius) {
             search_radius_ = search_radius;
 
             for (const auto &mst : master_slave_tags) {
@@ -348,13 +348,13 @@ namespace moonolith {
             return true;
         }
 
-        bool init_simple(const Collection &master, const Collection &slave, const double blow_up) {
-            return init_simple(master, slave, std::make_shared<SearchRadius<double>>(blow_up));
+        bool init_simple(const Collection &master, const Collection &slave, const Real blow_up) {
+            return init_simple(master, slave, std::make_shared<SearchRadius<Real>>(blow_up));
         }
 
         bool init_simple(const Collection &master,
                          const Collection &slave,
-                         const std::shared_ptr<SearchRadius<double>> &search_radius) {
+                         const std::shared_ptr<SearchRadius<Real>> &search_radius) {
             search_radius_ = search_radius;
             local_collections = std::make_shared<MasterAndSlaveCollections>(
                 cm, moonolith::make_ref(master), moonolith::make_ref(slave));
@@ -401,7 +401,7 @@ namespace moonolith {
               predicate(std::make_shared<moonolith::MasterAndSlave>()),
               cm(cm),
               settings(settings),
-              search_radius_(std::make_shared<SearchRadius<double>>(0.0)) {
+              search_radius_(std::make_shared<SearchRadius<Real>>(0.0)) {
             tree = OneMasterOneSlaveTree::New(predicate);
         }
 
@@ -410,7 +410,7 @@ namespace moonolith {
               predicate(std::make_shared<moonolith::MasterAndSlave>()),
               cm(moonolith::make_unique<CollectionManager<Collection>>(comm, true)),
               settings(settings),
-              search_radius_(std::make_shared<SearchRadius<double>>(0.0)) {
+              search_radius_(std::make_shared<SearchRadius<Real>>(0.0)) {
             tree = OneMasterOneSlaveTree::New(predicate);
         }
 
@@ -423,7 +423,7 @@ namespace moonolith {
         std::vector<std::set<Integer>> candidates;
         std::shared_ptr<CollectionManager<Collection>> cm;
         SearchSettings settings;
-        std::shared_ptr<SearchRadius<double>> search_radius_;
+        std::shared_ptr<SearchRadius<Real>> search_radius_;
 
         bool build_look_up_table() {
             table = std::make_shared<LookUpTable>();

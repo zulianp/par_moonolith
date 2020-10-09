@@ -150,7 +150,9 @@ namespace moonolith {
                     elem = temp_elem;
                     return;
                 }
-                default: { assert(false); }
+                default: {
+                    assert(false);
+                }
             }
         }
 
@@ -172,7 +174,9 @@ namespace moonolith {
                     elem = temp_elem;
                     return;
                 }
-                default: { assert(false); }
+                default: {
+                    assert(false);
+                }
             }
         }
 
@@ -233,7 +237,9 @@ namespace moonolith {
                     break;
                 }
 
-                default: { assert(false && "implement me"); }
+                default: {
+                    assert(false && "implement me");
+                }
             }
         }
 
@@ -538,7 +544,9 @@ namespace moonolith {
                         return 2;
                     }
 
-                    default: { return 3; }
+                    default: {
+                        return 3;
+                    }
                 }
             }
         };
@@ -552,7 +560,7 @@ namespace moonolith {
                 Point p, q;
 
                 Vector<T, Dim> nn;
-                fill(nn, 1.0);
+                fill(nn, static_cast<T>(1.0));
 
                 e.normal(this->nodes_, nn);
 

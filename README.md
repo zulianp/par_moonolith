@@ -4,10 +4,10 @@ Library for parallel intersection detection and automatic load-balancing develop
 Funded partly by the Swiss National Science Foundation (SNF) under the project 156178 "Geometry-Aware FEM in Computational Mechanics".
 
 # Main Developer
-Patrick Zulian (USI/ICS https://www.ics.usi.ch)
+Patrick Zulian ([USI/ICS](https://www.ics.usi.ch))
 
 # Contributors #
-Andreas Fink (CSCS https://www.cscs.ch)
+Andreas Fink ([CSCS](https://www.cscs.ch))
 
 # Paper:
 http://epubs.siam.org/doi/abs/10.1137/15M1008361

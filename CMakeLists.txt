@@ -1,6 +1,13 @@
 cmake_minimum_required(VERSION 3.5)
 project(par_moonolith)
 
+set(MOONOLITH_VERSION_MAJOR 0)
+set(MOONOLITH_VERSION_MINOR 1)
+set(MOONOLITH_VERSION_PATCH 0)
+set(MOONOLITH_VERSION
+    "${MOONOLITH_VERSION_MAJOR}.${MOONOLITH_VERSION_MINOR}.${MOONOLITH_VERSION_PATCH}"
+)
+
 # ##############################################################################
 # CMake policies
 
@@ -9,7 +16,7 @@ cmake_policy(SET CMP0079 NEW)
 set(CMAKE_MACOSX_RPATH 1)
 
 # ##############################################################################
-option(BUILD_SHARED_LIBS "build shared libraries" ON)
+option(BUILD_SHARED_LIBS "build shared libraries" OFF)
 option(USE_XSDK_DEFAULTS "XSDK mode" OFF)
 
 option(MOONOLITH_ENABLE_SANITIZER "check for memory access problems" OFF)
@@ -99,6 +106,8 @@ endif(NOT CMAKE_BUILD_TYPE)
 # ##############################################################################
 # ##############################################################################
 # ##############################################################################
+
+include(cmake/MoonolithVersion.cmake)
 
 if(UNIX AND NOT APPLE)
     set(LINUX TRUE)
@@ -449,10 +458,11 @@ configure_package_config_file(
 # generate the version file for the config file
 write_basic_package_version_file(
     "${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfigVersion.cmake"
-    VERSION "${ParMoonolith_VERSION_MAJOR}.${ParMoonolith_VERSION_MINOR}"
+    VERSION "${MOONOLITH_VERSION}"
     COMPATIBILITY AnyNewerVersion)
 # install the configuration file
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfig.cmake
+              ${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfigVersion.cmake
         DESTINATION lib/cmake/)
 
 include(cmake/TestInstall.cmake)

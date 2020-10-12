@@ -9,6 +9,7 @@ cmake_policy(SET CMP0079 NEW)
 set(CMAKE_MACOSX_RPATH 1)
 
 # ##############################################################################
+option(BUILD_SHARED_LIBS "build shared libraries" ON)
 option(USE_XSDK_DEFAULTS "XSDK mode" OFF)
 
 option(MOONOLITH_ENABLE_SANITIZER "check for memory access problems" OFF)
@@ -23,16 +24,8 @@ option(MOONOLITH_ENABLE_MPI "Enable MPI support" ON)
 # option(MOONOLITH_ENABLE_LAPACK "Enable Lapack for dense matrix operations" ON)
 
 # ##############################################################################
-# Handle xSDK defaults
-include(CMakeDependentOption)
-cmake_dependent_option(BUILD_SHARED_LIBS "Build shared libraries" OFF
-                       "NOT USE_XSDK_DEFAULTS" ON)
-
-# FIXME and remove me
-cmake_dependent_option(MOONOLITH_ENABLE_LAPACK "Enable
-Lapack for dense matrix operations" ON "NOT BUILD_SHARED_LIBS" OFF)
-
-# ############ XSDK_PRECISION ###################
+# XSDK_PRECISION
+# ##############################################################################
 
 if(NOT XSDK_PRECISION OR USE_XSDK_DEFAULTS)
     set(XSDK_PRECISION "DOUBLE")
@@ -53,7 +46,10 @@ string(COMPARE EQUAL ${XSDK_PRECISION} "QUAD" MOONOLITH_HAVE_QUAD_PRECISION)
 # message(STATUS
 # "MOONOLITH_HAVE_QUAD_PRECISION=${MOONOLITH_HAVE_QUAD_PRECISION}")
 
-# ############ XSDK_INDEX_SIZE ###################
+# ##############################################################################
+# XSDK_INDEX_SIZE
+# ##############################################################################
+
 if(USE_XSDK_DEFAULTS)
     set(XSDK_INDEX_SIZE 32)
 else()
@@ -65,6 +61,16 @@ endif()
 set(MOONOLITH_INDEX_SIZE ${XSDK_INDEX_SIZE})
 
 # ##############################################################################
+# Handle xSDK defaults
+# ##############################################################################
+
+include(CMakeDependentOption)
+cmake_dependent_option(BUILD_SHARED_LIBS "Build shared libraries" OFF
+                       "NOT USE_XSDK_DEFAULTS" ON)
+
+# FIXME: LAPACK supporting long double?
+cmake_dependent_option(MOONOLITH_ENABLE_LAPACK "Enable
+Lapack for dense matrix operations" ON "NOT MOONOLITH_HAVE_QUAD_PRECISION" OFF)
 
 if(NOT CMAKE_BUILD_TYPE)
     if(USE_XSDK_DEFAULTS)
@@ -219,15 +225,6 @@ if(MOONOLITH_ENABLE_MPI OR TPL_ENABLE_MPI)
     endif()
 else()
     message(WARNING "NO Proper MPI installation")
-endif()
-# ##############################################################################
-
-if(MOONOLITH_ENABLE_LAPACK OR TPL_ENABLE_LAPACK)
-    find_package(LAPACK)
-    if(LAPACK_FOUND)
-        set(MOONOLITH_HAVE_LAPACK TRUE)
-        list(APPEND MOONOLITH_DEP_LIBRARIES ${LAPACK_LIBRARIES})
-    endif()
 endif()
 
 # ##############################################################################

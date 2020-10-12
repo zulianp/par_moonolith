@@ -34,7 +34,7 @@ namespace moonolith {
 #if MOONOLITH_INDEX_SIZE == 64
 	using Integer = long;
 #elif MOONOLITH_INDEX_SIZE == 32
-#   warning "32 bit indices might not work properly for medium-large to large problems"
+#   warning "32 bit indices might not work properly. 64 bit indices are recommended!"
     using Integer = int;
 #else
     using Integer = long;

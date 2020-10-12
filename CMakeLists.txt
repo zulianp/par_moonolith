@@ -14,6 +14,7 @@ set(MOONOLITH_VERSION
 cmake_policy(SET CMP0079 NEW)
 # To kill the policy warning  (maybe not a good idea yet)
 set(CMAKE_MACOSX_RPATH 1)
+set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 # ##############################################################################
 option(BUILD_SHARED_LIBS "build shared libraries" OFF)
@@ -26,10 +27,6 @@ option(MOONOLITH_ENABLE_PROFILER "Allows producing profiles of the runs" OFF)
 option(MOONOLITH_ENABLE_DEV_MODE
        "Add additional flags for more strict compilation" OFF)
 
-option(MOONOLITH_ENABLE_MPI "Enable MPI support" ON)
-
-# option(MOONOLITH_ENABLE_LAPACK "Enable Lapack for dense matrix operations" ON)
-
 # ##############################################################################
 # XSDK_PRECISION
 # ##############################################################################
@@ -37,8 +34,6 @@ option(MOONOLITH_ENABLE_MPI "Enable MPI support" ON)
 if(NOT XSDK_PRECISION OR USE_XSDK_DEFAULTS)
     set(XSDK_PRECISION "DOUBLE")
 endif()
-
-message(STATUS "XSDK_PRECISION=${XSDK_PRECISION}")
 
 string(COMPARE EQUAL ${XSDK_PRECISION} "DOUBLE" MOONOLITH_HAVE_DOUBLE_PRECISION)
 string(COMPARE EQUAL ${XSDK_PRECISION} "SINGLE" MOONOLITH_HAVE_SINGLE_PRECISION)
@@ -78,6 +73,9 @@ cmake_dependent_option(BUILD_SHARED_LIBS "Build shared libraries" OFF
 # FIXME: LAPACK supporting long double?
 cmake_dependent_option(MOONOLITH_ENABLE_LAPACK "Enable
 Lapack for dense matrix operations" ON "NOT MOONOLITH_HAVE_QUAD_PRECISION" OFF)
+
+# MPI is required cmake_dependent_option(MOONOLITH_ENABLE_MPI "Enable MPI
+# support" ON "NOT TPL_ENABLE_MPI" OFF)
 
 if(NOT CMAKE_BUILD_TYPE)
     if(USE_XSDK_DEFAULTS)
@@ -184,10 +182,12 @@ function(find_project_files rootPath dirPaths headers sources)
     foreach(INCLUDE_PATH ${dirPaths})
         include_directories(${rootPath}/${INCLUDE_PATH})
 
-        file(GLOB TEMP_HPPSRC "${rootPath}/${INCLUDE_PATH}/*.cpp")
-        file(GLOB TEMP_SRC "${rootPath}/${INCLUDE_PATH}/*.c")
-        file(GLOB TEMP_HPPDR "${rootPath}/${INCLUDE_PATH}/*.hpp")
-        file(GLOB TEMP_HDR "${rootPath}/${INCLUDE_PATH}/*.h")
+        file(GLOB TEMP_HPPSRC CONFIGURE_DEPENDS
+             "${rootPath}/${INCLUDE_PATH}/*.cpp")
+        file(GLOB TEMP_SRC CONFIGURE_DEPENDS "${rootPath}/${INCLUDE_PATH}/*.c")
+        file(GLOB TEMP_HPPDR CONFIGURE_DEPENDS
+             "${rootPath}/${INCLUDE_PATH}/*.hpp")
+        file(GLOB TEMP_HDR CONFIGURE_DEPENDS "${rootPath}/${INCLUDE_PATH}/*.h")
 
         source_group(
             ${INCLUDE_PATH} FILES ${TEMP_HPPDR}; ${TEMP_HDR}; ${TEMP_HPPSRC};
@@ -210,30 +210,24 @@ endfunction()
 # ##############################################################################
 
 find_package(Doxygen)
-if(NOT DOXYGEN_FOUND)
-    message(
-        WARNING
-            "Doxygen is needed to build the documentation. Please install it correctly"
-    )
+
+if(DOXYGEN_FOUND)
+    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.txt ${CMAKE_BINARY_DIR}
+                   @ONLY IMMEDIATE)
+    add_custom_target(
+        docs
+        COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_BINARY_DIR}/Doxyfile.txt
+        SOURCES ${CMAKE_BINARY_DIR}/Doxyfile.txt)
+
 endif()
 
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.txt ${CMAKE_BINARY_DIR}
-               @ONLY IMMEDIATE)
-add_custom_target(
-    docs
-    COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_BINARY_DIR}/Doxyfile.txt
-    SOURCES ${CMAKE_BINARY_DIR}/Doxyfile.txt)
-
 # ##############################################################################
-find_package(MPIExtended)
-if(MOONOLITH_ENABLE_MPI OR TPL_ENABLE_MPI)
-    if(MPI_FOUND)
-        list(APPEND MOONOLITH_DEP_INCLUDES ${MPI_CXX_INCLUDE_PATH})
-        list(APPEND MOONOLITH_DEP_LIBRARIES ${MPI_CXX_LIBRARIES})
-        set(MOONOLITH_HAVE_MPI TRUE)
-    endif()
-else()
-    message(WARNING "NO Proper MPI installation")
+find_package(MPIExtended REQUIRED)
+
+if(MPI_FOUND)
+    list(APPEND MOONOLITH_DEP_INCLUDES ${MPI_CXX_INCLUDE_PATH})
+    list(APPEND MOONOLITH_DEP_LIBRARIES ${MPI_CXX_LIBRARIES})
+    set(MOONOLITH_HAVE_MPI TRUE)
 endif()
 
 # ##############################################################################
@@ -449,20 +443,27 @@ install(
     NAMESPACE ParMoonolith::
     DESTINATION lib/cmake)
 
+# ##############################################################################
+
 include(CMakePackageConfigHelpers)
+
 # generate the config file that is includes the exports
 configure_package_config_file(
     ${CMAKE_CURRENT_SOURCE_DIR}/cmake/ParMoonolithConfig.cmake.in
     "${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfig.cmake"
     INSTALL_DESTINATION "lib/cmake")
+
 # generate the version file for the config file
 write_basic_package_version_file(
     "${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfigVersion.cmake"
     VERSION "${MOONOLITH_VERSION}"
     COMPATIBILITY AnyNewerVersion)
+
 # install the configuration file
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfig.cmake
               ${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfigVersion.cmake
         DESTINATION lib/cmake/)
 
 include(cmake/TestInstall.cmake)
+
+# ##############################################################################

@@ -39,28 +39,21 @@ string(COMPARE EQUAL ${XSDK_PRECISION} "DOUBLE" MOONOLITH_HAVE_DOUBLE_PRECISION)
 string(COMPARE EQUAL ${XSDK_PRECISION} "SINGLE" MOONOLITH_HAVE_SINGLE_PRECISION)
 string(COMPARE EQUAL ${XSDK_PRECISION} "QUAD" MOONOLITH_HAVE_QUAD_PRECISION)
 
-# message( STATUS
-# "MOONOLITH_HAVE_DOUBLE_PRECISION=${MOONOLITH_HAVE_DOUBLE_PRECISION}")
-
-# message( STATUS
-# "MOONOLITH_HAVE_SINGLE_PRECISION=${MOONOLITH_HAVE_SINGLE_PRECISION}")
-
-# message(STATUS
-# "MOONOLITH_HAVE_QUAD_PRECISION=${MOONOLITH_HAVE_QUAD_PRECISION}")
-
 # ##############################################################################
 # XSDK_INDEX_SIZE
 # ##############################################################################
 
 if(USE_XSDK_DEFAULTS)
     set(XSDK_INDEX_SIZE 32)
+    set(MOONOLITH_INDEX_SIZE 32)
 else()
-    if(NOT XSDK_INDEX_SIZE)
+    if(XSDK_INDEX_SIZE)
+        set(MOONOLITH_INDEX_SIZE ${XSDK_INDEX_SIZE})
+    elseif(NOT MOONOLITH_INDEX_SIZE)
         set(XSDK_INDEX_SIZE 64)
+        set(MOONOLITH_INDEX_SIZE 64)
     endif()
 endif()
-
-set(MOONOLITH_INDEX_SIZE ${XSDK_INDEX_SIZE})
 
 # ##############################################################################
 # Handle xSDK defaults

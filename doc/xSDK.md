@@ -37,6 +37,5 @@ Policies
 # ##############################################################################
 # 9) TPL_ENABLE_<package>
 # TODO
-# TPL_ENABLE_MPI
 # TPL_ENABLE_LAPACK
 

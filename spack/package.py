@@ -24,42 +24,57 @@ from spack import *
 
 
 class ParMoonolith(CMakePackage):
-    """Library for parallel intersection detection, automatic load-balancing, and variational transfer."""
+    """ParMoonolith: Library for parallel intersection detection, automatic load-balancing, and variational transfer."""
 
     homepage = "https://bitbucket.org/zulianp/par_moonolith"
     url      = "https://bitbucket.org/zulianp/par_moonolith/get/v1.tar.gz"
     git      = "https://bitbucket.org/zulianp/par_moonolith/"
 
     maintainers = ['patrick zulian']
+
+    #####################################
+    # VERSIONS
+    #####################################
+
     version('1', sha256='6854b4001c8db95e1088f9bd3db85014c8a011d6fcfd3f81741ba4f8813037c3')
     version('development', branch='development')
     version('master', branch='master')
+
+    #####################################
+    # DEPENDENCIES
+    #####################################
 
     depends_on('cmake', type='build')
     depends_on('mpi')
     depends_on('lapack')
 
     #####################################
+    # VARIANTS
+    #####################################
     variant("shared", default=True, description="build as shared library")
-    variant('double', default=True, description='Switches between single and double precision')
-    variant('int64',  default=True, description='Compile with 64bit indices')
+
+    variant('precision', default='double', values=('single', 'double', 'quad'), multi=False, description='Switches between single and double precision')
+    variant('int64',  default=True,  description='Index size')
+    variant('build_type', default='release',  values=('debug', 'release', 'relwithdebinfo', 'minsizerel'), multi=False, description='Build type')
+    variant('pic',  default=True,  description='Position independent code')
+
     #####################################
 
     def cmake_args(self):
         spec = self.spec
-        options = []
+        variants = spec.variants;
 
-        if "+pic" in spec:
-            options.append("-DCMAKE_POSITION_INDEPENDENT_CODE=ON")
+        options = [
+            self.define_from_variant('BUILD_SHARED_LIBS', 'shared'),
+            self.define_from_variant('CMAKE_POSITION_INDEPENDENT_CODE', 'pic'),
+            self.define_from_variant('CMAKE_BUILD_TYPE', 'build_type')
+        ]
 
-        options.append('-DBUILD_SHARED_LIBS=%s' % ('+shared' in self.spec))
-        options.append('-DMOONOLITH_HAVE_DOUBLE_PRECISION=%s' % ('+double' in self.spec))
-        options.append('-DMOONOLITH_HAVE_SINGLE_PRECISION=%s' % ('+double' not in self.spec))
+        options.append('-DMOONOLITH_HAVE_%s_PRECISION=ON' % (variants['precision'].value).upper())
 
-        if "+int32" in spec or "~int64" in spec:
+        if "+int64" in spec:
+            options.append("-DMOONOLITH_INDEX_SIZE=64")
+        else:
             options.append("-DMOONOLITH_INDEX_SIZE=32")
 
         return options
-
-
-

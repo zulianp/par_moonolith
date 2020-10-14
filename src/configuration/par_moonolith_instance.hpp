@@ -14,6 +14,7 @@ namespace moonolith {
         static void Init(int argc, char *argv[], MPI_Comm comm);
         static int Finalize();
         static void Abort();
+        static const char *version();
 
         static std::shared_ptr<Communicator> world_communicator();
         static Moonolith &instance();

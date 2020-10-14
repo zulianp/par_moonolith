@@ -6,10 +6,14 @@
 #include "moonolith_make_unique.hpp"
 #include "moonolith_stream_utils.hpp"
 
+#include "moonolith_version.hpp"
+
 #include <mpi.h>
 #include <string>
 
 namespace moonolith {
+
+    const char *Moonolith::version() { return MOONOLITH_VERSION; }
 
     void Moonolith::Init(int argc, char *argv[], MPI_Comm comm) {
         MPI_Init(&argc, &argv);
@@ -17,6 +21,16 @@ namespace moonolith {
         instance().world_communicator_ = nullptr;
         instance().world_communicator_ = std::make_shared<Communicator>(Communicator(comm, false).duplicate());
 
+        const std::string version_opt = "--version";
+
+        // App options
+        for (Integer i = 1; i < argc; ++i) {
+            if (version_opt == argv[i]) {
+                logger() << "Moonolith version: " << version() << std::endl;
+            }
+        }
+
+        // Library options
         const std::string log_file_opt = "--use_log_file";
         for (Integer i = 1; i < argc; ++i) {
             if (log_file_opt == argv[i]) {

@@ -457,4 +457,6 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfig.cmake
 
 include(cmake/TestInstall.cmake)
 
+# include(cmake/GenerateMakeConfig.cmake) generate_make_config(cippo
+# par_moonolith)
 # ##############################################################################

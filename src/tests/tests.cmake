@@ -31,8 +31,6 @@ if(PACKAGE_TESTS)
     set_target_properties(gmock PROPERTIES FOLDER extern)
     set_target_properties(gmock_main PROPERTIES FOLDER extern)
 
-    message(STATUS "googletest_SOURCE_DIR=${googletest_SOURCE_DIR}")
-
     macro(moonolith_add_test TESTNAME)
         add_executable(${TESTNAME} ${ARGN})
         add_test(${TESTNAME} ${TESTNAME})

@@ -25,19 +25,36 @@ It requires mpi (openmpi or mpich) installed on your system.
 
 After downloading par_moonolith:
 
-- cd par_moonolith
-- mkdir build
-- cd build
-- cmake .. -DCMAKE_INSTALL_PREFIX=<your installation directory> -DCMAKE_BUILD_TYPE=Release
-- make
-- make install
+```
+cd par_moonolith
+mkdir build
+cd build
+cmake .. -DCMAKE_INSTALL_PREFIX=<your installation directory> -DCMAKE_BUILD_TYPE=Release
+make
+make install
+```
 
+For checking that everything compiled fine
+```
+make test
+```
 
+For checking that the installation is ok
+```
+make test_install
+```
 
-For running the examples/tests (change the build type to -DCMAKE_BUILD_TYPE=Debug):
+For running the examples
 
-- make pm_test
-- mpiexec -np <number of processes> ./pm_test 
+```
+make pm_examples
+
+# list the examples
+ls examples
+
+# run for instance
+mpiexec -np <number of processes> ./examples/example_variational_transfer 
+```
 
 # Wiki
 

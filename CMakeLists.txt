@@ -27,6 +27,13 @@ option(MOONOLITH_ENABLE_PROFILER "Allows producing profiles of the runs" OFF)
 option(MOONOLITH_ENABLE_DEV_MODE
        "Add additional flags for more strict compilation" OFF)
 
+get_directory_property(HAS_PARENT PARENT_DIRECTORY)
+if(HAS_PARENT)
+    option(PACKAGE_TESTS "Build the tests" OFF)
+else()
+    option(PACKAGE_TESTS "Build the tests" ON)
+endif()
+
 # ##############################################################################
 # XSDK_PRECISION
 # ##############################################################################
@@ -254,16 +261,7 @@ install(FILES ${CMAKE_BINARY_DIR}/par_moonolith_config.hpp DESTINATION include)
 # ##############################################################################
 # ##############################################################################
 
-add_executable(pm_test EXCLUDE_FROM_ALL ${MOONOLITH_ROOT_PATH}/test.cpp
-                                        ${UNIT_TESTS_SOURCES})
-target_link_libraries(pm_test par_moonolith)
-target_include_directories(pm_test PRIVATE ${MOONOLITH_ROOT_PATH}/tests)
-
-if(PROJECT_BINARY_DIR STREQUAL CMAKE_BINARY_DIR)
-    # define complete target only when it is not used as FetchContent
-    add_custom_target(complete)
-    add_dependencies(complete par_moonolith pm_test pm_examples)
-endif()
+include(src/tests/tests.cmake)
 
 # --------------------------------------------------------------------------------------------------
 # --------------------------------------------------------------------------------------------------

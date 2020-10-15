@@ -1,6 +1,8 @@
 #ifndef MOONOLITH_DUAL_ELEM_CHECKER_HPP
 #define MOONOLITH_DUAL_ELEM_CHECKER_HPP
 
+#include "moonolith_base.hpp"
+
 #include "moonolith_assembly.hpp"
 #include "moonolith_elem.hpp"
 #include "moonolith_elem_dual.hpp"
@@ -55,9 +57,9 @@ namespace moonolith {
             auto cm_sum = coupling_mat.sum();
             auto sum_trafo = trafo_fe.transformation().sum();
 
-            assert(approxeq(cm_sum, ref_measure, tol));
-            assert(approxeq(mm_sum, ref_measure, tol));
-            assert(approxeq(sum_trafo, static_cast<T>(NNodes), tol));
+            moonolith_test_assert(approxeq(cm_sum, ref_measure, tol));
+            moonolith_test_assert(approxeq(mm_sum, ref_measure, tol));
+            moonolith_test_assert(approxeq(sum_trafo, static_cast<T>(NNodes), tol));
 
             inv_mass_mat.zero();
             for (std::size_t i = 0; i < NNodes; ++i) {
@@ -85,7 +87,7 @@ namespace moonolith {
                     transfer.describe(std::cout);
                     std::cout << "---------------------------\n";
 
-                    assert(false);
+                    moonolith_test_assert(false);
                     return false;
                 }
             }
@@ -105,7 +107,7 @@ namespace moonolith {
                         std::cout << "---------------------------\n";
                         transfer.describe(std::cout);
                         std::cout << "---------------------------\n";
-                        assert(false);
+                        moonolith_test_assert(false);
                         return false;
                     }
                 }

@@ -1,7 +1,7 @@
 #ifndef MOONOLITH_MATRIX_HPP
 #define MOONOLITH_MATRIX_HPP
 
-#include "par_moonolith_config.hpp"
+#include "moonolith_base.hpp"
 
 #include "moonolith_expanding_array.hpp"
 #include "moonolith_geo_algebra.hpp"
@@ -312,6 +312,9 @@ namespace moonolith {
         void static apply(const Matrix<T, Rows, Cols> &, const int rows, const int cols) {
             assert(rows == Rows);
             assert(cols == Cols);
+
+            MOONOLITH_UNUSED(rows);
+            MOONOLITH_UNUSED(cols);
         }
     };
 

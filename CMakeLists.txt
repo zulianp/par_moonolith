@@ -119,7 +119,9 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(MoonolithCompilerFeatures)
 
 if(MOONOLITH_ENABLE_DEV_MODE)
-    set(MOONOLITH_DEV_FLAGS "-Wall -Wextra -pedantic -Werror ")
+    set(MOONOLITH_DEV_FLAGS
+        "-Wall -Wextra -pedantic -Werror -Werror=enum-compare -Werror=delete-non-virtual-dtor -Werror=reorder -Werror=return-type" # -Werror=uninitialized
+    )
 endif()
 
 if(MOONOLITH_ENABLE_GLIBCXX_DEBUG)

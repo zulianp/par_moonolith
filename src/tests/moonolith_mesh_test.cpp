@@ -124,10 +124,8 @@ TEST(MeshTest, test_affine_trafo_3) {
 TEST(MeshTest, test_affine_trafo_43) {
     using AT43 = moonolith::AffineTransform<Real, 3, 4>;
     using Point3 = moonolith::Vector<Real, 3>;
-    using Vector3 = moonolith::Vector<Real, 3>;
 
     using Point4 = moonolith::Vector<Real, 4>;
-    using Vector4 = moonolith::Vector<Real, 4>;
 
     AT43 t;
     Point4 p1{0.1, 0., 0., 0.}, p2{1.1, 0., 0., 0.}, p3{0.1, 1., 0., 4.}, p4{0.1, 0., 2., 0.};
@@ -145,8 +143,6 @@ TEST(MeshTest, test_affine_trafo_43) {
 
 TEST(MeshTest, test_triangulate) {
     using Polygon2 = moonolith::Polygon<Real, 2>;
-    using Point2 = moonolith::Vector<Real, 2>;
-    using Vector2 = moonolith::Vector<Real, 2>;
 
     Polygon2 p;
     // make non-convex quad

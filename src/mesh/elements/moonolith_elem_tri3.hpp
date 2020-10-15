@@ -27,17 +27,17 @@ namespace moonolith {
         class Grad final {
         public:
             Grad() {
-                f[0] = [](const Point &p, Vector &g) {
+                f[0] = [](const Point &, Vector &g) {
                     g.x = -1.0;
                     g.y = -1.0;
                 };
 
-                f[1] = [](const Point &p, Vector &g) {
+                f[1] = [](const Point &, Vector &g) {
                     g.x = 1;
                     g.y = 0.0;
                 };
 
-                f[2] = [](const Point &p, Vector &g) {
+                f[2] = [](const Point &, Vector &g) {
                     g.x = 0.0;
                     g.y = 1.0;
                 };

@@ -6,6 +6,7 @@
 #include <cmath>
 #include <iostream>
 
+#include "moonolith_base.hpp"
 #include "moonolith_expanding_array.hpp"
 
 namespace moonolith {
@@ -177,11 +178,13 @@ namespace moonolith {
 
         inline T operator[](const int i) const {
             assert(i == 0);
+            MOONOLITH_UNUSED(i);
             return x;
         }
 
         inline T &operator[](const int i) {
             assert(i == 0);
+            MOONOLITH_UNUSED(i);
             return x;
         }
 
@@ -856,7 +859,10 @@ namespace moonolith {
     template <typename T, int N>
     class Resize<Vector<T, N> > {
     public:
-        void static apply(const Vector<T, N> &, const int n) { assert(n == N); }
+        void static apply(const Vector<T, N> &, const int n) {
+            assert(n == N);
+            MOONOLITH_UNUSED(n);
+        }
     };
 
     template <typename T>

@@ -1,6 +1,7 @@
 #ifndef MOONOLITH_ELEM_CHECKER_HPP
 #define MOONOLITH_ELEM_CHECKER_HPP
 
+#include "moonolith_base.hpp"
 #include "moonolith_elem.hpp"
 
 #include <cassert>
@@ -57,7 +58,7 @@ namespace moonolith {
 
             Point b;
             Elem e;
-            for (int i = 0; i < NNodes; ++i) {
+            for (std::size_t i = 0; i < NNodes; ++i) {
                 e.node(i) = ref_nodes[i];
                 b += ref_nodes[i];
             }
@@ -67,7 +68,7 @@ namespace moonolith {
             bool failed = false;
             bool ok = false;
             ok = check_at_point(b, tol, false);
-            assert(ok);
+            moonolith_test_assert(ok);
             failed = failed || !ok;
 
             // discover problems if not symmetric
@@ -76,7 +77,7 @@ namespace moonolith {
             }
 
             ok = check_at_point(b, tol, false);
-            assert(ok);
+            moonolith_test_assert(ok);
             failed = failed || !ok;
             return !failed;
         }
@@ -89,18 +90,18 @@ namespace moonolith {
             Reference<Elem>::points(ref_nodes);
 
             Elem e;
-            for (int i = 0; i < NNodes; ++i) {
+            for (std::size_t i = 0; i < NNodes; ++i) {
                 e.node(i) = ref_nodes[i];
             }
 
             // check Lagrange property
-            for (int i = 0; i < NNodes; ++i) {
+            for (std::size_t i = 0; i < NNodes; ++i) {
                 const T f = e.fun(i, ref_nodes[i]);
                 ok = approxeq(f, static_cast<T>(1.0), tol);
 
                 if (!ok) {
                     std::cerr << "[Error] f(" << i << ", " << i << ") != 1" << std::endl;
-                    assert(ok);
+                    moonolith_test_assert(ok);
                 }
 
                 failed = failed || !ok;
@@ -113,7 +114,7 @@ namespace moonolith {
 
                     if (!ok) {
                         std::cerr << "[Error] f(" << i << ", " << j << ") != 0.0" << std::endl;
-                        assert(ok);
+                        moonolith_test_assert(ok);
                     }
 
                     failed = failed || !ok;
@@ -124,7 +125,7 @@ namespace moonolith {
 
             // check gradients
             Vector fd_g, g;
-            for (int i = 0; i < NNodes; ++i) {
+            for (std::size_t i = 0; i < NNodes; ++i) {
                 auto f = e.fun(i, b);
                 for (int d = 0; d < Dim; ++d) {
                     Point p = b;
@@ -141,7 +142,7 @@ namespace moonolith {
 
                 if (!ok) {
                     std::cerr << "[Error] grad(" << i << ") is wrong!" << std::endl;
-                    assert(ok);
+                    moonolith_test_assert(ok);
                 }
 
                 failed = failed || !ok;
@@ -152,13 +153,13 @@ namespace moonolith {
 
             for (int i = 0; i < PhysicalDim; ++i) {
                 ok = approxeq(J[i * Dim + i], static_cast<T>(1.0), 10 * tol);
-                assert(ok);
+                moonolith_test_assert(ok);
 
                 for (int j = 0; j < Dim; ++j) {
                     if (i == j) continue;
 
                     ok = approxeq(J[i * Dim + j], static_cast<T>(0.0), 10 * tol);
-                    assert(ok);
+                    moonolith_test_assert(ok);
                 }
             }
 
@@ -167,13 +168,13 @@ namespace moonolith {
             if (check_hessian) {
                 std::array<T, Dim * Dim> fd_H, H;
 
-                for (int i = 0; i < NNodes; ++i) {
+                for (std::size_t i = 0; i < NNodes; ++i) {
                     e.hessian(i, b, H);
 
                     if (Order < 1) {
                         for (int k = 0; k < Dim * Dim; ++k) {
                             ok = approxeq(H[k], static_cast<T>(0.0), tol);
-                            assert(ok);
+                            moonolith_test_assert(ok);
                         }
                     }
 
@@ -199,7 +200,7 @@ namespace moonolith {
 
                             std::cerr << "]" << std::endl;
                             std::cerr << "---------------------------------\n";
-                            assert(ok);
+                            moonolith_test_assert(ok);
                         }
                     }
                 }

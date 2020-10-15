@@ -34,13 +34,13 @@ namespace moonolith {
 
         static Integer n_elements(const Mesh &mesh) { return mesh.n_elements(); }
 
-        static Integer elements_begin(const Mesh &mesh) { return 0; }
+        static Integer elements_begin(const Mesh &) { return 0; }
 
         static Integer elements_end(const Mesh &mesh) { return mesh.n_elements(); }
 
-        static Integer handle(const Mesh &mesh, const Integer element_index) { return element_index; }
+        static Integer handle(const Mesh &, const Integer element_index) { return element_index; }
 
-        static bool skip(const Mesh &mesh, const Integer &element_index) { return false; }
+        static bool skip(const Mesh &, const Integer &) { return false; }
 
         template <class Bound>
         static void fill_bound(const Mesh &mesh, const Integer handle, Bound &bound, const Real blow_up) {

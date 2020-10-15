@@ -31,15 +31,19 @@ if(PACKAGE_TESTS)
     set_target_properties(gmock PROPERTIES FOLDER extern)
     set_target_properties(gmock_main PROPERTIES FOLDER extern)
 
-    macro(moonolith_add_test TESTNAME)
-        add_executable(${TESTNAME} ${ARGN})
-        add_test(${TESTNAME} ${TESTNAME})
-
+    macro(moonolith_add_test TESTNAME TEST_FILE TEST_SOURCES)
+        add_executable(${TESTNAME} ${TEST_FILE} ${ARGN})
         target_link_libraries(${TESTNAME} gtest gmock par_moonolith)
-        gtest_discover_tests(
-            ${TESTNAME}
-            WORKING_DIRECTORY ${PROJECT_DIR}
-            PROPERTIES VS_DEBUGGER_WORKING_DIRECTORY "${PROJECT_DIR}")
+        # add_test(${TESTNAME} ${TESTNAME})
+        gtest_add_tests(TARGET ${TESTNAME} SOURCES ${TEST_SOURCES})
+
+        # target_link_libraries(${TESTNAME} gtest gmock par_moonolith)
+
+        # Does not work on cluster env
+
+        # gtest_discover_tests( ${TESTNAME} WORKING_DIRECTORY ${PROJECT_DIR}
+        # PROPERTIES VS_DEBUGGER_WORKING_DIRECTORY "${PROJECT_DIR}")
+
         set_target_properties(${TESTNAME} PROPERTIES FOLDER tests)
     endmacro()
 

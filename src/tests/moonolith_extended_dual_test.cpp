@@ -1,4 +1,5 @@
 
+#include "moonolith_base.hpp"
 #include "moonolith_elem_dual.hpp"
 #include "moonolith_elem_dual_partial.hpp"
 #include "moonolith_gauss_quadrature_rule.hpp"
@@ -116,6 +117,8 @@ TEST(ExtendedDualTest, CompareAssemblers) {
 
     auto T = el_transfer_matrix(mass_matrix, coupling_matrix);
 
+    MOONOLITH_UNUSED(T);  // FIXME
+
     // logger() << "---------------------\n";
     // T.describe(logger());
     // logger() << "---------------------\n";
@@ -133,6 +136,8 @@ TEST(ExtendedDualTest, CompareAssemblers) {
     assemble_mass_matrix(master_fe, multiplier_fe_std, coupling_matrix);
 
     auto T2 = el_transfer_matrix(mass_matrix, coupling_matrix);
+
+    MOONOLITH_UNUSED(T2);  // FIXME
 
     // logger() << "---------------------\n";
     // T2.describe(logger());

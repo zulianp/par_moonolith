@@ -336,7 +336,7 @@ namespace moonolith {
 
         void figure() { ss_ << "figure;"; }
 
-        void comment(const std::string &line) { ss_ << "\%" << line << "\n"; }
+        void comment(const std::string &line) { ss_ << "%" << line << "\n"; }
 
         template <typename T, int Dim, std::size_t N>
         void quiver(const std::array<Vector<T, Dim>, N> &p,

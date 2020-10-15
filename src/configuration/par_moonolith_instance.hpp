@@ -2,8 +2,9 @@
 #define PAR_MOONOLITH_INSTANCE_HPP
 
 #include <mpi.h>
-
 #include <memory>
+
+#include "par_moonolith_config.hpp"
 
 namespace moonolith {
     class Communicator;

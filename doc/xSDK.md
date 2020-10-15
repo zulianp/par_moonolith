@@ -35,7 +35,7 @@ For current xSDK member packages: If you were not fully compatible at some point
 ### TODOs
 
 Missing mandatory policies:
-    
+    - M1 fix tests for `single` precision
     - M4 Support for Windows Visual studio
     - M8
     - M11
@@ -47,7 +47,7 @@ Missing mandatory policies:
 
 | Policy                 |Support| Notes                   |
 |------------------------|-------|-------------------------|
-| **R1.** | Full | Duplicate of **M10**. |
+| **R1.** | Full | See notes of **M10**. |
 | **R2**   It is recommended that all packages make it possible to run their test suite under valgrind in order to test for memory corruption issues. | Missing | |
 | **R3** It is recommended that each package adopt and document a consistent system for propagating/returning error conditions/exceptions and provide an API for changing the behavior | Partial | Error states cause the program to crash with `MPI_Abort()`. |
 | **R4** It is recommended that each package free all system resources it has acquired as soon as they are no longer needed. | Full | Resources are bounded to the lifetime of objects and released once the objects are destroyed. No `new` or `delete` functions are called directly, every allocated resource is handled with decorators (i.e., `make_shared` and `make_unique`), smart pointers, or STL containers. |

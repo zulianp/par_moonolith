@@ -24,7 +24,7 @@ function(list_to_makefile_def output_string pre_list post_list item_prefix
             string(REGEX MATCH ";" is_trash "${list_el}")
 
             if(is_gen_expr OR is_trash)
-                message("${list_el}")
+                # message("${list_el}")
             else()
                 set(tempstr "${tempstr}${item_prefix}${list_el} ")
             endif()
@@ -73,17 +73,17 @@ function(generate_make_config prefix target)
     list_to_makefile_def(link_str "\n${var_prefix}_LIBRARIES=${LOCATION} " "\n"
                          "" "${INTERFACE_LINK_LIBRARIES}")
 
-    set(config_content "${header_str} ${include_str} ${link_str}")
+    set(config_content
+        "${header_str}MOONOLITH_C_COMPILER=${CMAKE_C_COMPILER}\n\nMOONOLITH_CXX_COMPILER=${CMAKE_CXX_COMPILER}\n${include_str} ${link_str}"
+    )
 
     # ##########################################################################
 
-    set(filename "${CMAKE_BINARY_DIR}/${file_prefix}_config.makefile")
+    set(filename "${CMAKE_BINARY_DIR}/${file_prefix}-config.makefile")
 
-    message("${filename}")
-    message("${config_content}")
     file(WRITE ${filename} "${config_content}")
 
-    install(FILES "${CMAKE_BINARY_DIR}/${file_prefix}_config.makefile"
+    install(FILES "${CMAKE_BINARY_DIR}/${file_prefix}-config.makefile"
             DESTINATION config)
 
 endfunction()

@@ -8,8 +8,8 @@ namespace moonolith {
 
     template <class TrialFE, class TestFE, class Matrix>
     static void assemble_mass_matrix_add(TrialFE &trial, TestFE &test, Matrix &mat) {
-        assert(trial.n_shape_functions() == mat.cols());
-        assert(test.n_shape_functions() == mat.rows());
+        assert(static_cast<Integer>(trial.n_shape_functions()) == static_cast<Integer>(mat.cols()));
+        assert(static_cast<Integer>(test.n_shape_functions()) == static_cast<Integer>(mat.rows()));
 
         const int n_qps = test.n_quad_points();
 

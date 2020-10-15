@@ -121,12 +121,12 @@ namespace moonolith {
         inline const Integer &block(const Integer &idx) const { return dof_object(idx).block; }
 
         inline const Dofs &dof_object(const Integer &idx) const {
-            assert(idx < element_dofs_.size());
+            assert(idx < static_cast<Integer>(element_dofs_.size()));
             return element_dofs_[idx];
         }
 
         inline Dofs &dof_object(const Integer &idx) {
-            assert(idx < element_dofs_.size());
+            assert(idx < static_cast<Integer>(element_dofs_.size()));
             return element_dofs_[idx];
         }
 

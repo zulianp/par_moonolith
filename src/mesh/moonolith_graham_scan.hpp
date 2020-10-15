@@ -187,7 +187,7 @@ namespace moonolith {
         }
 
         inline void apply(const Storage<Point2> &p, Storage<Integer> &order) {
-            const auto n = p.size();
+            const std::size_t n = p.size();
             order.resize(n);
 
             std::size_t lowest_rightmost_point = 0;
@@ -211,7 +211,7 @@ namespace moonolith {
             CCWComparator comp(lowest_rightmost_point, p);
             std::sort(order.begin(), order.end(), comp);
 
-            assert(order[0] == lowest_rightmost_point);
+            assert(order[0] == static_cast<Integer>(lowest_rightmost_point));
         }
 
     private:

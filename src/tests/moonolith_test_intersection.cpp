@@ -296,6 +296,18 @@ TEST(IntersectionTest, graham_scan_test) {
     MapToSphere<Real, 2>::apply(p.points);
     graham.apply(p.points, hull.points);
 
+    // if (!is_ccw(hull))
+    // {
+    //     std::cout << "hull.area() : " << hull.area() << std::endl;
+    //     MatlabScripter script;
+    //     script.close_all();
+
+    //     script.plot(hull);
+    //     script.enumerate(hull.points);
+
+    //     script.save("bug.m");
+    // }
+
     EXPECT_TRUE(is_ccw(hull));
 
     p3.points = {{-0.0091828773067457996, -0.0077046331502902765, -0.026098547041098097},

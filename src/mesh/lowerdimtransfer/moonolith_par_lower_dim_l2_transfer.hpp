@@ -195,8 +195,10 @@ namespace moonolith {
             post_process(master, slave);
 
             elapsed = MPI_Wtime() - elapsed;
-            logger() << "time ParLowerDimL2Transfer::assemble: " << elapsed << std::endl;
-            logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+            if (Moonolith::instance().verbose()) {
+                logger() << "time ParLowerDimL2Transfer::assemble: " << elapsed << std::endl;
+                logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+            }
             return vol > 0.0;
         }
 
@@ -211,7 +213,10 @@ namespace moonolith {
             algo.init(master, slave, tags, box_tol);
 
             elapsed = MPI_Wtime() - elapsed;
-            logger() << "init: " << elapsed << std::endl;
+
+            if (Moonolith::instance().verbose()) {
+                logger() << "init: " << elapsed << std::endl;
+            }
 
             ////////////////////////////////////////////////////
             /////////////////// pair-wise method ///////////////////////
@@ -237,8 +242,12 @@ namespace moonolith {
             post_process(master, slave);
 
             elapsed = MPI_Wtime() - elapsed;
-            logger() << "time ParLowerDimL2Transfer::assemble: " << elapsed << std::endl;
-            logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+
+            if (Moonolith::instance().verbose()) {
+                logger() << "time ParLowerDimL2Transfer::assemble: " << elapsed << std::endl;
+                logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+            }
+
             return vol > 0.0;
         }
 
@@ -276,8 +285,11 @@ namespace moonolith {
             post_process(space, space);
 
             elapsed = MPI_Wtime() - elapsed;
-            logger() << "time ParLowerDimL2Transfer::assemble: " << elapsed << std::endl;
-            logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+            if (Moonolith::instance().verbose()) {
+                logger() << "time ParLowerDimL2Transfer::assemble: " << elapsed << std::endl;
+                logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+            }
+
             return vol > 0.0;
         }
 

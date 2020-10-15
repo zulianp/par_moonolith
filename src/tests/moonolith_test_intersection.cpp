@@ -213,14 +213,14 @@ TEST(IntersectionTest, oop_intersect_convex_polyhedra_with_halfspace_test) {
         auto ret = intersect_convex_polyhedra_with_halfspace(in, h_poly.half_spaces[i], result);
         ASSERT_TRUE(ret > 0);
 
-        std::cout << ret << std::endl;
+        // std::cout << ret << std::endl;
 
         if (ret == IntersectPolyhedronWithHalfSpace<Real>::INTERSECTED) {
             in = result;
         }
     }
 
-    plot_case(p1, p2, result);
+    // plot_case(p1, p2, result);
 
     ASSERT_TRUE(result.n_elements() == 7);
     ASSERT_TRUE(result.n_nodes() == 10);
@@ -335,27 +335,27 @@ TEST(IntersectionTest, graham_scan_test) {
 
     EXPECT_TRUE(is_ccw(hull));
 
-    {
-        MatlabScripter script;
-        script.close_all();
+    // {
+    //     MatlabScripter script;
+    //     script.close_all();
 
-        script.plot(hull);
-        script.enumerate(hull.points);
+    //     script.plot(hull);
+    //     script.enumerate(hull.points);
 
-        script.save("graham.m");
-    }
+    //     script.save("graham.m");
+    // }
 
-    {
-        MatlabScripter script;
-        script.close_all();
+    // {
+    //     MatlabScripter script;
+    //     script.close_all();
 
-        script.plot(p);
-        script.enumerate(p.points);
+    //     script.plot(p);
+    //     script.enumerate(p.points);
 
-        script.save("graham_in.m");
-    }
+    //     script.save("graham_in.m");
+    // }
 
-    print(order, std::cout);
+    // print(order, std::cout);
 }
 
 TEST(IntersectionTest, intersect_convex_polyhedra_2) {

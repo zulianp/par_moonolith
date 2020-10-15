@@ -1,6 +1,9 @@
 #ifndef MOONOLITH_MANY_MASTERS_ONE_SLAVE_ALGORITHM_HPP
 #define MOONOLITH_MANY_MASTERS_ONE_SLAVE_ALGORITHM_HPP
 
+#include "moonolith_base.hpp"
+#include "par_moonolith_instance.hpp"
+
 #include "moonolith_aabb.hpp"
 #include "moonolith_asynch_lookup_table_builder.hpp"
 #include "moonolith_bounding_volume_with_span.hpp"
@@ -94,7 +97,10 @@ namespace moonolith {
                 masters.clear();
             }
 
-            logger() << "found_matches: " << found_matches << " false positives: " << false_positives << std::endl;
+            if (Moonolith::instance().verbose()) {
+                logger() << "found_matches: " << found_matches << " false positives: " << false_positives << std::endl;
+            }
+
             return found_matches > 0;
         }
 
@@ -116,7 +122,10 @@ namespace moonolith {
                 }
             }
 
-            logger() << "found_matches: " << found_matches << " false positives: " << false_positives << std::endl;
+            if (Moonolith::instance().verbose()) {
+                logger() << "found_matches: " << found_matches << " false positives: " << false_positives << std::endl;
+            }
+
             return found_matches > 0;
         }
 

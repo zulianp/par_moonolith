@@ -182,8 +182,11 @@ namespace moonolith {
 
             moonolith::search_and_compute(comm, tree, predicate, read, write, fun, settings);
 
-            logger() << "candidates: " << (found_matches + false_positives) << " matches: " << found_matches
-                     << " false positives: " << false_positives << std::endl;
+            if (Moonolith::instance().verbose()) {
+                logger() << "candidates: " << (found_matches + false_positives) << " matches: " << found_matches
+                         << " false positives: " << false_positives << std::endl;
+            }
+
             return found_matches > 0;
         }
 

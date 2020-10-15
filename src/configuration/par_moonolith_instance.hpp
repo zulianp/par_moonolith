@@ -19,11 +19,14 @@ namespace moonolith {
 
         static std::shared_ptr<Communicator> world_communicator();
         static Moonolith &instance();
+        bool verbose() const;
+        void verbose(const bool val);
         Moonolith();
         ~Moonolith();
 
     private:
         std::shared_ptr<Communicator> world_communicator_;
+        bool verbose_;
     };
 }  // namespace moonolith
 

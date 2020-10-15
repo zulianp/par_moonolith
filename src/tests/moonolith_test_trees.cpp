@@ -114,7 +114,10 @@ bool test_exchange() {
     assert(ok);
     assert(table->check_consistency(world));
     table->compute_statistics(world);
-    table->describe_stats(logger());
+
+    if (print_all_info) {
+        table->describe_stats(logger());
+    }
 
     Exchange<TreeT> ex(table, world);
     std::vector<std::vector<DataT> > resources;
@@ -160,7 +163,7 @@ void test_search_and_compute() {
     std::shared_ptr<Predicate> predicate = std::make_shared<Predicate>();
 
     SearchSettings ss;
-    ss.verbosity_level = 2;
+    ss.verbosity_level = 0;
 
     Integer n_isect = 0;
     Integer n_false_positives = 0;

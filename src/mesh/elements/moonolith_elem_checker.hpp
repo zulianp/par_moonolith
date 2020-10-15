@@ -24,7 +24,7 @@ namespace moonolith {
         using Vector = typename Elem::Vector;
         using CoPoint = typename Elem::CoPoint;
 
-        static void fd_hessian(Elem &e, const int i, const Point &b, const T h, std::array<T, Dim * Dim> &H) {
+        static void fd_hessian(Elem &e, const int fn, const Point &b, const T h, std::array<T, Dim * Dim> &H) {
             const T h2 = h * h;
             Vector ei, ej;
 
@@ -42,10 +42,10 @@ namespace moonolith {
 
                     ej[j] = h;
 
-                    const auto fpipj = e.fun(i, b + ei + ej);
-                    const auto fpimj = e.fun(i, b + ei - ej);
-                    const auto fmipj = e.fun(i, b - ei + ej);
-                    const auto fmimj = e.fun(i, b - ei - ej);
+                    const auto fpipj = e.fun(fn, b + ei + ej);
+                    const auto fpimj = e.fun(fn, b + ei - ej);
+                    const auto fmipj = e.fun(fn, b - ei + ej);
+                    const auto fmimj = e.fun(fn, b - ei - ej);
 
                     H[i * Dim + j] = (fpipj - fpimj - fmipj + fmimj) / (4.0 * h2);
                 }
@@ -106,7 +106,7 @@ namespace moonolith {
 
                 failed = failed || !ok;
 
-                for (int j = 0; j < NNodes; ++j) {
+                for (std::size_t j = 0; j < NNodes; ++j) {
                     if (j == i) continue;
 
                     const T f = e.fun(i, ref_nodes[j]);

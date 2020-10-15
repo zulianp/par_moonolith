@@ -1,6 +1,8 @@
 #ifndef MOONOLITH_TEST_TREES_HPP
 #define MOONOLITH_TEST_TREES_HPP
 
+#include "moonolith_base.hpp"
+
 #include "moonolith_aabb.hpp"
 #include "moonolith_bounding_volume_with_span.hpp"
 #include "moonolith_check_can_refine.hpp"
@@ -161,6 +163,8 @@ namespace moonolith {
 #ifndef NDEBUG
             // this is only enabled for debug mode
             node.make_immutable();
+#else
+            MOONOLITH_UNUSED(node);
 #endif  // NDEBUG
             return CONTINUE;
         }

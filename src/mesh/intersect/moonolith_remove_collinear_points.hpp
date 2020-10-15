@@ -18,7 +18,7 @@ namespace moonolith {
             is_collinear.resize(n_vertices);
             std::fill(is_collinear.begin(), is_collinear.end(), false);
 
-            for (auto i = 0; i < n_vertices; ++i) {
+            for (std::size_t i = 0; i < n_vertices; ++i) {
                 auto im1 = (i == 0 ? n_vertices : i) - 1;
                 auto ip1 = (i + 1 == n_vertices) ? 0 : i + 1;
 
@@ -65,7 +65,7 @@ namespace moonolith {
             auto range_to_fill_begin = -1;
             bool must_shift = false;
 
-            for (auto i = 0; i < n_vertices; ++i) {
+            for (std::size_t i = 0; i < n_vertices; ++i) {
                 if (!remove[i] && must_shift) {
                     assert(range_to_fill_begin >= 0);
 

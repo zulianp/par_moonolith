@@ -47,22 +47,22 @@ namespace moonolith {
             trafo.apply_inverse(projected.p0, ref_projected.p0);
             trafo.apply_inverse(projected.p1, ref_projected.p1);
 
-            T x_min, y_min;
-            T x_max, y_max;
+            T x_min;  //, y_min;
+            T x_max;  //, y_max;
 
             if (ref_projected.p0.x < ref_projected.p1.x) {
                 x_min = ref_projected.p0.x;
-                y_min = ref_projected.p0.y;
+                // y_min = ref_projected.p0.y;
 
                 x_max = ref_projected.p1.x;
-                y_max = ref_projected.p1.y;
+                // y_max = ref_projected.p1.y;
 
             } else {
                 x_min = ref_projected.p1.x;
-                y_min = ref_projected.p1.y;
+                // y_min = ref_projected.p1.y;
 
                 x_max = ref_projected.p0.x;
-                y_max = ref_projected.p0.y;
+                // y_max = ref_projected.p0.y;
             }
 
             // check if there is any intersection

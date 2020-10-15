@@ -9,7 +9,6 @@ namespace moonolith {
                               const int line,
                               const std::string &expr_string) {
         if (!expr) {
-            utopia::Utopia::instance().set_exit_code(1);
             std::cerr << filename << ": " << line << "\ntest failure: " << expr_string << std::endl;
             abort();
         }

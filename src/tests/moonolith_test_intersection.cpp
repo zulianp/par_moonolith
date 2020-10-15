@@ -141,7 +141,7 @@ void test_convex_aux(Storage<Polyhedron<Real>> &polys) {
     // script.save("convex_decomp.m");
 }
 
-static void plot_case(const moonolith::Polyhedron<Real> &p1, const moonolith::Polyhedron<Real> &p2) {
+inline void plot_case(const moonolith::Polyhedron<Real> &p1, const moonolith::Polyhedron<Real> &p2) {
     MatlabScripter script;
     script.close_all();
     script.hold_on();
@@ -150,7 +150,7 @@ static void plot_case(const moonolith::Polyhedron<Real> &p1, const moonolith::Po
     script.save("bug_isect.m");
 }
 
-static void plot_case(const moonolith::Polyhedron<Real> &p1,
+inline void plot_case(const moonolith::Polyhedron<Real> &p1,
                       const moonolith::Polyhedron<Real> &p2,
                       const moonolith::Polyhedron<Real> &isect) {
     MatlabScripter script;
@@ -413,7 +413,6 @@ TEST(IntersectionTest, intersect_convex_polyhedra_2) {
 }
 
 TEST(IntersectionTest, intersect_cubes_test) {
-    using Vector3 = moonolith::Vector<Real, 3>;
     moonolith::Polyhedron<Real> p1, p2, result;
 
     make_cube({0., 0., 0.}, {1., 0.9, 1.}, p1);

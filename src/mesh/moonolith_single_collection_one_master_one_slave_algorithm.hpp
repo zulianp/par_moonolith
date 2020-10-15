@@ -15,7 +15,7 @@
 #include "moonolith_n_tree_with_span_mutator_factory.hpp"
 #include "moonolith_n_tree_with_tags_mutator_factory.hpp"
 #include "moonolith_tree.hpp"
-// #include "moonolith_test_trees.hpp"
+
 #include "moonolith_check_stream.hpp"
 #include "moonolith_element_adapter.hpp"
 #include "moonolith_make_unique.hpp"
@@ -82,7 +82,7 @@ namespace moonolith {
             std::map<Integer, std::vector<std::shared_ptr<const Collection>>> migrated_collections;
 
             void read(const Integer ownerrank,
-                      const Integer senderrank,
+                      const Integer /*senderrank*/,
                       bool is_forwarding,
                       DataContainer &data,
                       InputStream &in) {
@@ -116,10 +116,10 @@ namespace moonolith {
             }
 
             void write(const Integer ownerrank,
-                       const Integer recvrank,
+                       const Integer /*recvrank*/,
                        const std::vector<Integer>::const_iterator &begin,
                        const std::vector<Integer>::const_iterator &end,
-                       const DataContainer &data,
+                       const DataContainer & /*data*/,
                        OutputStream &out) {
                 CHECK_STREAM_WRITE_BEGIN("serialize_deserialize", out);
 

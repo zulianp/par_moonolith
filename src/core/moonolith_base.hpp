@@ -23,4 +23,14 @@ namespace moonolith {
     moonolith::test_check_assertion(macro_expr_, __FILE__, __LINE__, #macro_expr_)
 #endif
 
+#if defined __has_cpp_attribute
+#if __has_cpp_attribute(fallthrough)
+#define MOONOLITH_FALLTHROUGH [[fallthrough]]
+#else
+#define MOONOLITH_FALLTHROUGH
+#endif
+#else
+#define MOONOLITH_FALLTHROUGH
+#endif
+
 #endif  // MOONOLITH_BASE_HPP

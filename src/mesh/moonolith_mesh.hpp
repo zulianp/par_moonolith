@@ -828,6 +828,7 @@ namespace moonolith {
                         script.plot(nodes()[e.nodes[8]], "b*");
                         // then runs the case for QUAD8
                     }
+                    // fall through
                     case QUAD8: {
                         poly.resize(8);
                         poly[0] = nodes()[e.nodes[0]];

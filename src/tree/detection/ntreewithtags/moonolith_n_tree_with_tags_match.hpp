@@ -38,12 +38,14 @@ namespace moonolith {
         }
 
         template <class Object>
-        Integer tag(const Object &obj) const {
+        Integer tag(const Object &) const {
+            // FIXME figure out why obj is ignored and add a comment here
             return this->obj().tag();
         }
 
         template <class Object>
-        Integer tag(const std::shared_ptr<Object> &obj) const {
+        Integer tag(const std::shared_ptr<Object> &) const {
+            // FIXME figure out why obj is ignored and add a comment here
             return this->obj()->tag();
         }
 

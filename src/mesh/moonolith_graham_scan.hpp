@@ -39,7 +39,7 @@ namespace moonolith {
         using Vector2 = moonolith::Vector<T, 2>;
 
         void apply(const Storage<Point3> &points, const Vector3 &normal, Storage<Point2> &xy) {
-            static const int SubDim = 2;
+            // static const int SubDim = 2;
             const auto n_points = points.size();
 
             xy.resize(n_points);

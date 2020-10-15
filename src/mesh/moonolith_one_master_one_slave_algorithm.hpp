@@ -162,7 +162,7 @@ namespace moonolith {
             std::map<Integer, std::vector<std::shared_ptr<MasterAndSlaveCollections>>> migrated_collections;
 
             void read(const Integer ownerrank,
-                      const Integer senderrank,
+                      const Integer /*senderrank*/,
                       bool is_forwarding,
                       DataContainer &data,
                       InputStream &in) {

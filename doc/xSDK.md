@@ -14,7 +14,7 @@ For current xSDK member packages: If you were not fully compatible at some point
 
 | Policy                 |Support| Notes                   |
 |------------------------|-------|-------------------------|
-|**M1.** Each xSDK-compatible package must support portable installation through Spack. |Full| ParMoonolith uses CMake and implements the documented spack variants with the flags: +shared, precision=(single|double|quad), +int64, build_type=(debug|release|relwithdebinfo|minsizerel), +pic. The installation can be tested with `make test_install`. |
+|**M1.** Each xSDK-compatible package must support portable installation through Spack. |Full| ParMoonolith uses CMake and implements the documented spack variants with the flags: `+shared`, `precision=(single|double|quad)`, `+int64`, `build_type=(debug or release or relwithdebinfo or minsizerel)`, `+pic`. The installation can be tested with `make test_install`. |
 |**M2**  Each xSDK-compatible package must provide a comprehensive test suite that can be run by users and does not require the purchase of commercial software. | Full | A comprehensive test suite is available. Users can run tests with `make test`. |
 | **M3** Each xSDK-compatible package that utilizes MPI must restrict its MPI operations to MPI communicators that are provided to it and not use directly MPI_COMM_WORLD. | Full | Users can provide their own communicator. MPI 3 functionalities are guarded by preprocessors branches. |
 | **M4** Each package team must do a “best effort” at portability to common platforms, including standard Linux distributions, and common compiler toolchains such as GNU, Clang, and vendor compilers | Partial | Code is tested on Linux and MacOS machines. Windows Visual studio will be supported in the future |
@@ -55,7 +55,6 @@ Missing mandatory policies:
 | **R6** Each package should document the versions of packages with which it can work or upon which it depends, including software external to the xSDK, preferably in a machine-readable form. The developers of xSDK member packages will coordinate the needed versions of various packages for each xSDK release. | Partial | |
 | **R7** It is recommended that each package should have a README or README.md, a SUPPORT or SUPPORT.md, a LICENSE or LICENSE.md, and a CHANGELOG or CHANGELOG.md file in its top directory. | Missing | |
 | **R8** Each xSDK member package should have sufficient documentation to support use and further development. While it is difficult to formalize what constitutes sufficiency of documentation, the requirement will be reviewed by the xSDK community based on documentation elements that may include, for example, the following:
-
 Instructions on installation and getting started;
 Documentation on functionality, for example class- and member-level documentation (in object-oriented languages) or more generally API-level documentation;
 Discussions of how individual components of the code base interact (for example, in object-oriented languages, how classes or groups of classes interact), ideally using "typical use case" code snippets;

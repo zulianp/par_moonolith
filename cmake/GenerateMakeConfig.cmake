@@ -5,8 +5,6 @@ function(list_to_makefile_def output_string pre_list post_list item_prefix
 
     list(REMOVE_DUPLICATES list_of_strings)
 
-    # message("pre_list=${pre_list}")
-
     set(tempstr ${${output_string}} ${pre_list})
 
     foreach(list_el ${list_of_strings})

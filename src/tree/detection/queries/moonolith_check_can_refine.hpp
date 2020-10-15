@@ -4,6 +4,8 @@
 #include "moonolith_can_refine.hpp"
 #include "moonolith_stream_utils.hpp"
 
+#include <memory>
+
 namespace moonolith {
 
     template <class Tree>

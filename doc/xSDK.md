@@ -53,15 +53,8 @@ Missing mandatory policies:
 | **R4** It is recommended that each package free all system resources it has acquired as soon as they are no longer needed. | Full | Resources are bounded to the lifetime of objects and released once the objects are destroyed. No `new` or `delete` functions are called directly, every allocated resource is handled with decorators (i.e., `make_shared` and `make_unique`), smart pointers, or STL containers. |
 | **R5** It is recommended that each package provide a mechanism to export its ordered list of library dependencies so that any other package or executable linking to the package knows to include these dependencies when linking. | Partial | ParMoonolith supports modern CMake. All dependencies are handle automatically when the client CMake project contains the following lines of code `find_package(ParMoonolith REQUIRED) add_executable(my_exe my_main.cpp) target_link_libraries(my_exe ParMoonolith::par_moonolith)`. |
 | **R6** Each package should document the versions of packages with which it can work or upon which it depends, including software external to the xSDK, preferably in a machine-readable form. The developers of xSDK member packages will coordinate the needed versions of various packages for each xSDK release. | Partial | |
-| **R7** It is recommended that each package should have a README or README.md, a SUPPORT or SUPPORT.md, a LICENSE or LICENSE.md, and a CHANGELOG or CHANGELOG.md file in its top directory. | Missing | |
-| **R8** Each xSDK member package should have sufficient documentation to support use and further development. While it is difficult to formalize what constitutes sufficiency of documentation, the requirement will be reviewed by the xSDK community based on documentation elements that may include, for example, the following:
-Instructions on installation and getting started;
-Documentation on functionality, for example class- and member-level documentation (in object-oriented languages) or more generally API-level documentation;
-Discussions of how individual components of the code base interact (for example, in object-oriented languages, how classes or groups of classes interact), ideally using "typical use case" code snippets;
-Presence of complete example codes that illustrate typical use cases;
-Links to external resources such as mailing lists and forums where users and developers can find help;
-Instructions for on-ramping new developers;
-Description of team processes. | Partial | |
+| **R7** It is recommended that each package should have a README or README.md, a SUPPORT or SUPPORT.md, a LICENSE or LICENSE.md, and a CHANGELOG or CHANGELOG.md file in its top directory. [Details](https://github.com/kmindi/special-files-in-repository-root/blob/master/README.md). | Full | All files are in the top folder. |
+| **R8** Each xSDK member package should have sufficient documentation to support use and further development. | Partial | Usage examples of high level functionalities are available as well as basic documentation. Tests are a good source of usage for lower level functionalities. |
 
 
 
@@ -72,5 +65,3 @@ Missing recommended policies:
     - R2
     - R5 Makefile config exporter
     - R6
-    - R7 https://github.com/kmindi/special-files-in-repository-root/blob/master/README.md
-    - R8

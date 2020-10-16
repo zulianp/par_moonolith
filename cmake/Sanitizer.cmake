@@ -42,13 +42,13 @@ set(CMAKE_CXX_FLAGS_LSAN
 
 # UndefinedBehaviour
 set(CMAKE_C_FLAGS_UBSAN
-    "-fsanitize=undefined"
+    "-fsanitize=undefined -g"
     CACHE
         STRING
         "Flags used by the C compiler during UndefinedBehaviourSanitizer builds."
         FORCE)
 set(CMAKE_CXX_FLAGS_UBSAN
-    "-fsanitize=undefined"
+    "-fsanitize=undefined -g"
     CACHE
         STRING
         "Flags used by the C++ compiler during UndefinedBehaviourSanitizer builds."

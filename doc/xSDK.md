@@ -24,8 +24,8 @@ For current xSDK member packages: If you were not fully compatible at some point
 | **M8** Each package must provide a runtime API, for example a function call, to return the current version number of the software and indicate what configure/CMAKE and compiler options were used to build the package. | Missing | For development versions of the software, each package must provide the current commit ID in the repository. With this information users should be able to rebuild the package in the same state. We do not currently require that version information for all dependent packages be provided, so it may not be possible to rebuild the entire software stack in the same state. |
 | **M9** Each package should use a limited and well-defined symbol, macro, library, and include file name space. | Full | All macros have the prefix `MOONOLITH_` while all files `moonolith_`. |
 | **M10** It is mandatory that each package have an xSDK-accessible repository (not necessarily publicly available), where the development version of the package is available. | Full | The repository is publicly accessible ([https://bitbucket.org/zulianp/par_moonolith](https://bitbucket.org/zulianp/par_moonolith)), contributions are welcome via pull requests |
-| **M11**  No package should have hardwired print or I/O statements that cannot be turned off through a programmatic interface; output should never be hard-wired to stdout or stderr. | Missing | |
-| **M12** If a package imports software that is externally developed and maintained,8 then it must allow installing, building, and linking against an outside copy of that software.  | Partial | |
+| **M11**  No package should have hardwired print or I/O statements that cannot be turned off through a programmatic interface; output should never be hard-wired to stdout or stderr. | Partial | Only failure states generate hardwired IO, however they can be redirected to files with command line options. |
+| **M12** If a package imports software that is externally developed and maintained, then it must allow installing, building, and linking against an outside copy of that software.  | Partial | |
 | **M13** When configured with a prefix, a package must install its headers and libraries under `<install-prefix>/include/` and `<install-prefix>/lib/`, respectively. | Full | Supported via `-DCMAKE_INSTALL_PREFIX=<install-prefix>`. Version numbering is handled when building with the option `-DBUILD_SHARED_LIBS=ON`. |
 | **M14** All xSDK-compatible packages must be buildable using 64 bit pointers (this is commonly the default). It is not required that they be buildable with 32 bit pointers. | Full | No assumptions are made on the size of pointers. |
 | **M15** All xSDK compatibility changes should be sustainable (i.e, they should go into the regular development and release versions of the package and should not be in a private release/branch that is provided only for xSDK releases). | Full | All changes are and will be part of the `master` branch. |
@@ -35,6 +35,7 @@ For current xSDK member packages: If you were not fully compatible at some point
 ### TODOs
 
 Missing mandatory policies:
+
     - M1 fix tests for `single` precision
     - M4 Support for Windows Visual studio
     - M8

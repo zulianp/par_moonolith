@@ -65,11 +65,12 @@ namespace moonolith {
     class TestTree : public Tree<TestTraits<Dimension> > {
     public:
         typedef TestTraits<Dimension> Traits;
+        using DynamicTreeT = Tree<TestTraits<Dimension> >;
 
         static std::shared_ptr<TestTree> New() {
-            std::shared_ptr<TestTree> ret = std::make_shared<TestTree>();
-            std::shared_ptr<NTreeMutatorFactory<TestTree> > factory =
-                std::make_shared<NTreeMutatorFactory<TestTree> >();
+            auto ret = std::make_shared<TestTree>();
+            std::shared_ptr<NTreeMutatorFactory<DynamicTreeT> > factory =
+                std::make_shared<NTreeMutatorFactory<DynamicTreeT> >();
             factory->set_refine_params(20, 6);
             ret->set_mutator_factory(factory);
             return ret;

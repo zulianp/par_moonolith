@@ -65,12 +65,12 @@ namespace moonolith {
     class TestTree : public Tree<TestTraits<Dimension> > {
     public:
         typedef TestTraits<Dimension> Traits;
-        using DynamicTreeT = Tree<TestTraits<Dimension> >;
+        // using DynamicTreeT = Tree<TestTraits<Dimension> >;
 
         static std::shared_ptr<TestTree> New() {
             auto ret = std::make_shared<TestTree>();
-            std::shared_ptr<NTreeMutatorFactory<DynamicTreeT> > factory =
-                std::make_shared<NTreeMutatorFactory<DynamicTreeT> >();
+            std::shared_ptr<NTreeMutatorFactory<TestTree> > factory =
+                std::make_shared<NTreeMutatorFactory<TestTree> >();
             factory->set_refine_params(20, 6);
             ret->set_mutator_factory(factory);
             return ret;
@@ -83,9 +83,10 @@ namespace moonolith {
     class TestTreeWithSpan : public Tree<TestTraitsWithSpan<Dimension> > {
     public:
         typedef TestTraitsWithSpan<Dimension> Traits;
+        // using DynamicTreeT = Tree<TestTraitsWithSpan<Dimension> >;
 
         static std::shared_ptr<TestTreeWithSpan> New() {
-            std::shared_ptr<TestTreeWithSpan> ret = std::make_shared<TestTreeWithSpan>();
+            auto ret = std::make_shared<TestTreeWithSpan>();
             std::shared_ptr<NTreeWithSpanMutatorFactory<TestTreeWithSpan> > factory =
                 std::make_shared<NTreeWithSpanMutatorFactory<TestTreeWithSpan> >();
             factory->set_refine_params(20, 6);

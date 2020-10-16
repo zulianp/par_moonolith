@@ -28,8 +28,12 @@ bool test_local_tree(const bool verbose = false) {
     assert(!check->success());
 
     DataT &d1 = tree->data(0);
-    std::shared_ptr<Iterable<DataHandle> > result;
-    bool ok = tree->match(d1, result);
+    auto match = std::static_pointer_cast<Match<TreeT> >(tree->mutator_factory()->new_match(d1));
+
+    tree->apply(match);
+    auto ret = match->result();
+    ret->reset();
+    bool ok = match->success();
 
     assert(ok);
     return ok;
@@ -223,69 +227,68 @@ void test_search_and_compute() {
         ss);
 }
 
-TEST(TreeTest, intersection_detection) {
-    {
-        static const int DIM = 1;
-        typedef TestTree<DIM> TreeT;
-        test_local_tree<TreeT, DIM>();
-    }
+TEST(TreeTest, local_tree_1) {
+    static const int DIM = 1;
+    typedef TestTree<DIM> TreeT;
+    test_local_tree<TreeT, DIM>();
+}
 
-    {
-        static const int DIM = 2;
-        typedef TestTree<DIM> TreeT;
-        test_local_tree<TreeT, DIM>();
-    }
+TEST(TreeTest, local_tree_2) {
+    static const int DIM = 2;
+    typedef TestTree<DIM> TreeT;
+    test_local_tree<TreeT, DIM>();
+}
 
-    {
-        static const int DIM = 3;
-        typedef TestTree<DIM> TreeT;
-        test_local_tree<TreeT, DIM>();
-    }
+TEST(TreeTest, local_tree_3) {
+    static const int DIM = 3;
+    typedef TestTree<DIM> TreeT;
+    test_local_tree<TreeT, DIM>();
+}
 
-    {
-        static const int DIM = 1;
-        typedef TestTreeWithSpan<DIM> TreeT;
-        test_lookup_table_builder<TreeT, DIM>();
-    }
+TEST(TreeTest, span_lookup_table_1) {
+    static const int DIM = 1;
+    typedef TestTreeWithSpan<DIM> TreeT;
+    test_lookup_table_builder<TreeT, DIM>();
+}
 
-    {
-        static const int DIM = 2;
-        typedef TestTreeWithSpan<DIM> TreeT;
-        test_lookup_table_builder<TreeT, DIM>();
-    }
+TEST(TreeTest, span_lookup_table_2) {
+    static const int DIM = 2;
+    typedef TestTreeWithSpan<DIM> TreeT;
+    test_lookup_table_builder<TreeT, DIM>();
+}
 
-    {
-        static const int DIM = 3;
-        typedef TestTreeWithSpan<DIM> TreeT;
-        test_lookup_table_builder<TreeT, DIM>();
-    }
+TEST(TreeTest, span_lookup_table_3) {
+    static const int DIM = 3;
+    typedef TestTreeWithSpan<DIM> TreeT;
+    test_lookup_table_builder<TreeT, DIM>();
+}
 
-    {
-        static const int DIM = 1;
-        typedef TestTreeWithSpan<DIM> TreeT;
-        test_exchange<TreeT, DIM>();
-    }
+TEST(TreeTest, span_intersection_exchange_1) {
+    static const int DIM = 1;
+    typedef TestTreeWithSpan<DIM> TreeT;
+    test_exchange<TreeT, DIM>();
+}
 
-    {
-        static const int DIM = 2;
-        typedef TestTreeWithSpan<DIM> TreeT;
-        test_exchange<TreeT, DIM>();
-    }
+TEST(TreeTest, span_intersection_exchange_2) {
+    static const int DIM = 2;
+    typedef TestTreeWithSpan<DIM> TreeT;
+    test_exchange<TreeT, DIM>();
+}
 
-    {
-        static const int DIM = 3;
-        typedef TestTreeWithSpan<DIM> TreeT;
-        test_exchange<TreeT, DIM>();
-    }
+TEST(TreeTest, span_intersection_exchange_3) {
+    static const int DIM = 3;
+    typedef TestTreeWithSpan<DIM> TreeT;
+    test_exchange<TreeT, DIM>();
+}
 
-    // {
-    // 	static const int DIM = 4;
-    // 	typedef TestTreeWithSpan<DIM> TreeT;
-    // 	test_exchange<TreeT, DIM>();
-    // }
-    {
-        static const int DIM = 2;
-        typedef TestTreeWithSpan<DIM> TreeT;
-        test_search_and_compute<TreeT, DIM>();
-    }
+TEST(TreeTest, span_intersection_exchange_4) {
+    static const int DIM = 4;
+    typedef TestTreeWithSpan<DIM> TreeT;
+    test_exchange<TreeT, DIM>();
+}
+
+TEST(TreeTest, span_search_and_compute_2) {
+    static const int DIM = 2;
+    typedef TestTreeWithSpan<DIM> TreeT;
+    test_search_and_compute<TreeT, DIM>();
 }

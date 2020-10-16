@@ -115,19 +115,6 @@ namespace moonolith {
 
         inline Integer n_nodes() const { return memory_.n_nodes(); }
 
-        ///@brief finds all matching elements
-        virtual bool match(const DataType &data, std::shared_ptr<Iterable<DataHandle> > &ret) {
-            std::shared_ptr<Match<Tree> > m_match =
-                std::static_pointer_cast<Match<Tree> >(memory_.mutator_factory()->new_match(data));
-
-            // assert(dynamic_cast<Match<Tree> *>(memory_.mutator_factory()->new_match(data).get()) != nullptr);
-
-            apply(m_match);
-            ret = m_match->result();
-            ret->reset();
-            return m_match->success();
-        }
-
         ///@brief to be called when beginning to insert, modify or change inserted data or the structure contained by
         /// the detector
         virtual void editing_begin() {

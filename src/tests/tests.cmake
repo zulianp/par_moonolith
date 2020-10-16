@@ -24,6 +24,7 @@ if(PACKAGE_TESTS)
         add_subdirectory(${googletest_SOURCE_DIR} ${googletest_BINARY_DIR})
     endif()
 
+    # include(CTest)
     include(GoogleTest)
 
     set_target_properties(gtest PROPERTIES FOLDER extern)

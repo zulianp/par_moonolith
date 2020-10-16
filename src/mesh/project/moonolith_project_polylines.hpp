@@ -1,6 +1,7 @@
 #ifndef MOONOLITH_PROJECT_POLY_LINES_HPP
 #define MOONOLITH_PROJECT_POLY_LINES_HPP
 
+#include "moonolith_empirical_tol.hpp"
 #include "moonolith_householder.hpp"
 #include "moonolith_line.hpp"
 #include "moonolith_map_quadrature.hpp"
@@ -28,7 +29,7 @@ namespace moonolith {
                                                   // ref-quad-rule
                                                   const Quadrature1<T> &q_ref,
                                                   Quadrature2<T> &q_plane,
-                                                  const T tol = 1e-10) {
+                                                  const T tol = GeometricTol<T>::value()) {
             return project_intersect_and_map_quadrature(
                 poly_line_1.points, poly_line_2.points, plane, q_ref, q_plane, tol);
         }
@@ -39,7 +40,7 @@ namespace moonolith {
                                                   // ref-quad-rule
                                                   const Quadrature1<T> &q_ref,
                                                   Quadrature2<T> &q_plane,
-                                                  const T tol = 1e-10) {
+                                                  const T tol = GeometricTol<T>::value()) {
             if (!apply(poly_line_1, poly_line_2, plane, line_buff, tol)) {
                 return false;
             }
@@ -56,7 +57,7 @@ namespace moonolith {
                    const Storage<Point2> &poly_line_2,
                    const Plane2 &plane,
                    Line2 &result,
-                   const T tol = 1e-10) {
+                   const T tol = GeometricTol<T>::value()) {
             v = plane.n;
             v.y += 1.;
 

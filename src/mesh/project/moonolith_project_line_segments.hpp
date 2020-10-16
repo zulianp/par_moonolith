@@ -1,6 +1,7 @@
 #ifndef MOONOLITH_PROJECT_LINE_SEGMENTS_HPP
 #define MOONOLITH_PROJECT_LINE_SEGMENTS_HPP
 
+#include "moonolith_empirical_tol.hpp"
 #include "moonolith_line.hpp"
 #include "moonolith_map_quadrature.hpp"
 #include "moonolith_simplex_transform.hpp"
@@ -26,7 +27,7 @@ namespace moonolith {
                    const Line2 &onto,
                    Line2 &result_projected,
                    Line2 &result_onto,
-                   const T tol = 1e-10) {
+                   const T tol = GeometricTol<T>::value()) {
             using std::max;
             using std::min;
 
@@ -119,7 +120,7 @@ namespace moonolith {
                                                   const Quadrature1<T> &q_ref,
                                                   Quadrature2<T> &projected_q,
                                                   Quadrature2<T> &onto_q,
-                                                  const T tol = 1e-10) {
+                                                  const T tol = GeometricTol<T>::value()) {
             if (!apply(projected, onto, result_projected_buff, result_onto_buff, tol)) {
                 return false;
             }

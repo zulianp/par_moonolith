@@ -121,7 +121,8 @@ namespace moonolith {
                 }
             }
 
-            const T h = 0.00001;
+            // const T h = (std::is_same<T, float>::value)? 0.000001 : 0.00001;
+            const T h = 0.000001;
 
             // check gradients
             Vector fd_g, g;
@@ -138,7 +139,7 @@ namespace moonolith {
 
                 e.grad(i, b, g);
 
-                ok = approxeq(fd_g, g, h * 10);
+                ok = approxeq(fd_g, g, CheckTol<T>::quarter_value());
 
                 if (!ok) {
                     std::cerr << "[Error] grad(" << i << ") is wrong!" << std::endl;
@@ -152,13 +153,13 @@ namespace moonolith {
             e.jacobian(b, J);
 
             for (int i = 0; i < PhysicalDim; ++i) {
-                ok = approxeq(J[i * Dim + i], static_cast<T>(1.0), 10 * tol);
+                ok = approxeq(J[i * Dim + i], static_cast<T>(1.0), CheckTol<T>::quarter_value());
                 moonolith_test_assert(ok);
 
                 for (int j = 0; j < Dim; ++j) {
                     if (i == j) continue;
 
-                    ok = approxeq(J[i * Dim + j], static_cast<T>(0.0), 10 * tol);
+                    ok = approxeq(J[i * Dim + j], static_cast<T>(0.0), CheckTol<T>::quarter_value());
                     moonolith_test_assert(ok);
                 }
             }
@@ -181,7 +182,7 @@ namespace moonolith {
                     fd_hessian(e, i, b, h, fd_H);
 
                     for (int k = 0; k < Dim * Dim; ++k) {
-                        ok = approxeq(H[k], fd_H[k], h * 10);
+                        ok = approxeq(H[k], fd_H[k], CheckTol<T>::quarter_value());
 
                         if (!ok) {
                             std::cerr << "---------------------------------\n";

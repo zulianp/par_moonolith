@@ -2,6 +2,7 @@
 #define MOONOLITH_DUPLICATE_INTERSECTION_AVOIDANCE_HPP
 
 #include "moonolith_dual_graph.hpp"
+#include "moonolith_empirical_tol.hpp"
 #include "moonolith_expanding_array.hpp"
 #include "moonolith_intersect_polygon_with_h_polyhedron.hpp"
 #include "moonolith_intersect_polyline_with_convex_polygon.hpp"
@@ -14,7 +15,7 @@ namespace moonolith {
     template <typename T, Integer Dim, class VolumePoly, class SurfacePoly, class Algorithm>
     class DuplicateIntersectionAvoidanceAux {
     public:
-        bool apply(const T tol = 1e-10) {
+        bool apply(const T tol = GeometricTol<T>::value()) {
             auto n = master_poly.size();
 
             isect.resize(n);

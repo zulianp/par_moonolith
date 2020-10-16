@@ -7,6 +7,7 @@
 #include <iostream>
 
 #include "moonolith_base.hpp"
+#include "moonolith_empirical_tol.hpp"
 #include "moonolith_expanding_array.hpp"
 
 namespace moonolith {
@@ -620,7 +621,7 @@ namespace moonolith {
     };
 
     template <typename T, int Dim>
-    bool approxeq(const Vector<T, Dim> &left, const Vector<T, Dim> &right, const T tol = 1e-10) {
+    bool approxeq(const Vector<T, Dim> &left, const Vector<T, Dim> &right, const T tol = GeometricTol<T>::value()) {
         using std::abs;
         for (int i = 0; i < Dim; ++i) {
             if (abs(left[i] - right[i]) > tol) {

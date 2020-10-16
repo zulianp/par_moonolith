@@ -3,6 +3,7 @@
 
 #include "moonolith_base.hpp"
 
+#include "moonolith_empirical_tol.hpp"
 #include "moonolith_expanding_array.hpp"
 #include "moonolith_geo_algebra.hpp"
 #include "moonolith_invert.hpp"
@@ -351,7 +352,7 @@ namespace moonolith {
     }
 
     template <typename T, int N>
-    bool approxeq(const Matrix<T, N, N> &l, const Matrix<T, N, N> &r, const T tol = 1e-16) {
+    bool approxeq(const Matrix<T, N, N> &l, const Matrix<T, N, N> &r, const T tol = StandardTol<T>::value()) {
         using std::swap;
         for (int i = 0; i < N; ++i) {
             for (int j = 0; j < N; ++j) {

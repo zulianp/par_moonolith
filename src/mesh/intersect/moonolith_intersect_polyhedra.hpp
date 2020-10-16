@@ -1,6 +1,7 @@
 #ifndef MOONOLITH_INTERSECT_POLYHEDRA_HPP
 #define MOONOLITH_INTERSECT_POLYHEDRA_HPP
 
+#include "moonolith_empirical_tol.hpp"
 #include "moonolith_h_polytope.hpp"
 #include "moonolith_halfspace.hpp"
 #include "moonolith_intersect_halfspace.hpp"
@@ -103,7 +104,10 @@ namespace moonolith {
 
         using ISectCPWithHP = IntersectConvexPolyhedronWithHPolyhedron<T>;
 
-        inline bool apply(const Polyhedron &p1, const Polyhedron &p2, Polyhedron &out, const T tol = 1e-10) {
+        inline bool apply(const Polyhedron &p1,
+                          const Polyhedron &p2,
+                          Polyhedron &out,
+                          const T tol = GeometricTol<T>::value()) {
             assert(!p1.empty() && !p2.empty());
 
             h_poly_1.make(p1, normal_buff_1);
@@ -127,7 +131,7 @@ namespace moonolith {
     inline short intersect_convex_polyhedra_with_halfspace(const Polyhedron<T> &in,
                                                            const HalfSpace<T, 3> &h,
                                                            Polyhedron<T> &out,
-                                                           const T tol = 1e-10) {
+                                                           const T tol = GeometricTol<T>::value()) {
         Storage<Vector<T, 3>> in_normals, out_normals;
         in.normals(in_normals);
         return IntersectPolyhedronWithHalfSpace<T>().apply(h, in, in_normals, out, out_normals, tol);
@@ -152,7 +156,7 @@ namespace moonolith {
         inline bool apply(const Polyhedron4 &poly1,
                           const Polyhedron4 &poly2,
                           Polyhedron4 &result,
-                          const T tol = 1e-10) {
+                          const T tol = GeometricTol<T>::value()) {
             assert(!poly1.empty() && !poly2.empty());
             // only for tetrahedral faces on poly1
             assert(poly1.n_elements() == 4);

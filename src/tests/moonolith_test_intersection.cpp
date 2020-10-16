@@ -489,8 +489,8 @@ TEST(IntersectionTest, quadrature_3) {
     isect.save_obj("isect.obj");
 
     ASSERT_TRUE(isect.n_elements() == 6);
-    ASSERT_TRUE(approxeq(vol_isect, static_cast<Real>(0.9 * 0.9 * 0.9), static_cast<Real>(1e-8)));
-    ASSERT_TRUE(approxeq(vol, static_cast<Real>(0.9 * 0.9 * 0.9), static_cast<Real>(1e-8)));
+    ASSERT_TRUE(approxeq(vol_isect, static_cast<Real>(0.9 * 0.9 * 0.9), CheckTol<Real>::half_value()));
+    ASSERT_TRUE(approxeq(vol, static_cast<Real>(0.9 * 0.9 * 0.9), CheckTol<Real>::half_value()));
 }
 
 TEST(IntersectionTest, quadrature_23) {

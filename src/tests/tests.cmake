@@ -38,24 +38,26 @@ if(PACKAGE_TESTS)
         set(MOONOLITH_G_TEST_LIBRARIES GTest::GTest)
     endif()
 
-    # include(CTest)
     include(GoogleTest)
 
     macro(moonolith_add_test TESTNAME TEST_FILE TEST_SOURCES)
         add_executable(${TESTNAME} ${TEST_FILE} ${ARGN})
         target_link_libraries(${TESTNAME} par_moonolith
                               ${MOONOLITH_G_TEST_LIBRARIES})
-        # add_test(${TESTNAME} ${TESTNAME})
+
         gtest_add_tests(TARGET ${TESTNAME} SOURCES ${TEST_SOURCES})
-
-        # target_link_libraries(${TESTNAME} gtest gmock par_moonolith)
-
-        # Does not work on cluster env
-
-        # gtest_discover_tests( ${TESTNAME} WORKING_DIRECTORY ${PROJECT_DIR}
-        # PROPERTIES VS_DEBUGGER_WORKING_DIRECTORY "${PROJECT_DIR}")
-
         set_target_properties(${TESTNAME} PROPERTIES FOLDER tests)
+
+        # Does not work on cluster env where you cannot run MPI on master node
+        # So for the moment it will only work on apple laptops (the test can be
+        # run with ./pm_test anyway but not with make test)
+        if(APPLE)
+            gtest_discover_tests(
+                ${TESTNAME}
+                WORKING_DIRECTORY ${PROJECT_DIR}
+                PROPERTIES VS_DEBUGGER_WORKING_DIRECTORY "${PROJECT_DIR}")
+        endif()
+
     endmacro()
 
     # ##########################################################################

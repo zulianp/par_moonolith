@@ -6,6 +6,7 @@
 #include "moonolith_assembly.hpp"
 #include "moonolith_elem.hpp"
 #include "moonolith_elem_dual.hpp"
+#include "moonolith_empirical_tol.hpp"
 #include "moonolith_gauss_quadrature_rule.hpp"
 #include "moonolith_geo_algebra.hpp"
 #include "moonolith_transformed_fe.hpp"
@@ -30,7 +31,7 @@ namespace moonolith {
         using Vector = typename Elem::Vector;
         using CoPoint = typename Elem::CoPoint;
 
-        static bool check(const T tol = 1e-10) {
+        static bool check(const T tol = GeometricTol<T>::value()) {
             auto ref_measure = Reference<Elem>::measure();
 
             Elem elem;

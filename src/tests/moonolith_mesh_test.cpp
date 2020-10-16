@@ -42,8 +42,8 @@ TEST(MeshTest, test_affine_trafo_2) {
     t.apply_inverse(p_out, p_actual);
 
     // test identity
-    ASSERT_TRUE(approxeq(p_in, p_out, static_cast<Real>(1e-10)));
-    ASSERT_TRUE(approxeq(p_in, p_actual, static_cast<Real>(1e-10)));
+    ASSERT_TRUE(approxeq(p_in, p_out, GeometricTol<Real>::value()));
+    ASSERT_TRUE(approxeq(p_in, p_actual, GeometricTol<Real>::value()));
 
     Point2 p1 = {0.1, 0.};
     Point2 p2 = {1.1, 0.};
@@ -57,15 +57,15 @@ TEST(MeshTest, test_affine_trafo_2) {
     Point2 p_trafo(0.3, 0.1);
 
     // test actual transformation
-    ASSERT_TRUE(approxeq(p_trafo, p_out, static_cast<Real>(1e-10)));
-    ASSERT_TRUE(approxeq(p_in, p_actual, static_cast<Real>(1e-10)));
+    ASSERT_TRUE(approxeq(p_trafo, p_out, GeometricTol<Real>::value()));
+    ASSERT_TRUE(approxeq(p_in, p_actual, GeometricTol<Real>::value()));
 
     // test normal transformation
     Vector2 v = p3 - p2;
     Vector2 n(v.y, -v.x);
     n /= length(n);
 
-    ASSERT_TRUE(approxeq(n, {1., 0.}, static_cast<Real>(1e-10)));
+    ASSERT_TRUE(approxeq(n, {1., 0.}, GeometricTol<Real>::value()));
 
     Vector2 n_ref;
     t.apply_inverse_to_direction(n, n_ref);
@@ -74,7 +74,7 @@ TEST(MeshTest, test_affine_trafo_2) {
     Vector2 expected(1., 1.);
     expected /= length(expected);
 
-    ASSERT_TRUE(approxeq(n_ref, expected, static_cast<Real>(1e-10)));
+    ASSERT_TRUE(approxeq(n_ref, expected, GeometricTol<Real>::value()));
 }
 
 TEST(MeshTest, test_affine_trafo_3) {
@@ -93,8 +93,8 @@ TEST(MeshTest, test_affine_trafo_3) {
     t.apply_inverse(p_out, p_actual);
 
     // test identity
-    ASSERT_TRUE(approxeq(p_in, p_out, static_cast<Real>(1e-10)));
-    ASSERT_TRUE(approxeq(p_in, p_actual, static_cast<Real>(1e-10)));
+    ASSERT_TRUE(approxeq(p_in, p_out, GeometricTol<Real>::value()));
+    ASSERT_TRUE(approxeq(p_in, p_actual, GeometricTol<Real>::value()));
 
     Point3 p1{0.1, 0., 0.}, p2{1.1, 0., 0.}, p3{0.1, 1., 0.}, p4{0.1, 0., 2.};
     make(p1, p2, p3, p4, t);
@@ -103,8 +103,8 @@ TEST(MeshTest, test_affine_trafo_3) {
     t.apply_inverse(p_out, p_actual);
 
     // test actual transformation
-    ASSERT_TRUE(!approxeq(p_in, p_out, static_cast<Real>(1e-10)));
-    ASSERT_TRUE(approxeq(p_in, p_actual, static_cast<Real>(1e-10)));
+    ASSERT_TRUE(!approxeq(p_in, p_out, GeometricTol<Real>::value()));
+    ASSERT_TRUE(approxeq(p_in, p_actual, GeometricTol<Real>::value()));
 
     // test normal transformation
     auto u = p3 - p2;
@@ -118,7 +118,7 @@ TEST(MeshTest, test_affine_trafo_3) {
     t.apply_inverse_to_direction(n, n_ref);
     n_ref /= length(n_ref);
 
-    ASSERT_TRUE(approxeq(n_ref, expected, static_cast<Real>(1e-10)));
+    ASSERT_TRUE(approxeq(n_ref, expected, GeometricTol<Real>::value()));
 }
 
 TEST(MeshTest, test_affine_trafo_43) {
@@ -138,7 +138,7 @@ TEST(MeshTest, test_affine_trafo_43) {
     t.apply_inverse(p_out, p_actual);
 
     // test actual transformation
-    ASSERT_TRUE(approxeq(p_in, p_actual, static_cast<Real>(1e-10)));
+    ASSERT_TRUE(approxeq(p_in, p_actual, GeometricTol<Real>::value()));
 }
 
 TEST(MeshTest, test_triangulate) {
@@ -162,68 +162,127 @@ TEST(MeshTest, test_triangulate) {
     ASSERT_TRUE(tri[5] == 3);
 }
 
-TEST(MeshTest, test_fe) {
-    bool ok = false;
-
-    // First order
-    ok = ElemChecker<Edge2<Real>>::check();
-    ASSERT_TRUE(ok);
-    ok = ElemChecker<Tri3<Real>>::check();
-    ASSERT_TRUE(ok);
-    ok = ElemChecker<Quad4<Real>>::check();
-    ASSERT_TRUE(ok);
-    ok = ElemChecker<Tet4<Real>>::check();
-    ASSERT_TRUE(ok);
-    ok = ElemChecker<Hex8<Real>>::check();
-    ASSERT_TRUE(ok);
-    ok = ElemChecker<Prism6<Real>>::check();
-    ASSERT_TRUE(ok);
-
-    // Second order
-    ok = ElemChecker<Edge3<Real>>::check();
-    ASSERT_TRUE(ok);
-    ok = ElemChecker<Tri6<Real>>::check();
-    ASSERT_TRUE(ok);
-    ok = ElemChecker<Quad8<Real>>::check();
-    ASSERT_TRUE(ok);
-    ok = ElemChecker<Quad9<Real>>::check();
-    ASSERT_TRUE(ok);
-    ok = ElemChecker<Tet10<Real>>::check();
-    ASSERT_TRUE(ok);
-    ok = ElemChecker<Hex27<Real>>::check();
+// First order
+TEST(FETest, edge2) {
+    bool ok = ElemChecker<Edge2<Real>>::check();
     ASSERT_TRUE(ok);
 }
 
-TEST(MeshTest, test_dual_fe) {
-    // logger() << "test_dual_fe" << std::endl;
-    bool ok = false;
+TEST(FETest, tri3) {
+    bool ok = ElemChecker<Tri3<Real>>::check();
+    ASSERT_TRUE(ok);
+}
 
-    // First order
-    ok = DualElemChecker<Edge2<Real>>::check();
+TEST(FETest, quad4) {
+    bool ok = ElemChecker<Quad4<Real>>::check();
     ASSERT_TRUE(ok);
-    ok = DualElemChecker<Tri3<Real>>::check();
-    ASSERT_TRUE(ok);
-    ok = DualElemChecker<Quad4<Real>>::check();
-    ASSERT_TRUE(ok);
-    ok = DualElemChecker<Tet4<Real>>::check();
-    ASSERT_TRUE(ok);
-    ok = DualElemChecker<Hex8<Real>>::check();
-    ASSERT_TRUE(ok);
-    ok = DualElemChecker<Prism6<Real>>::check();
-    ASSERT_TRUE(ok);
+}
 
-    // Second order
-    ok = DualElemChecker<Edge3<Real>>::check();
+TEST(FETest, tet4) {
+    bool ok = ElemChecker<Tet4<Real>>::check();
     ASSERT_TRUE(ok);
-    ok = DualElemChecker<Tri6<Real>>::check();
+}
+
+TEST(FETest, hex8) {
+    bool ok = ElemChecker<Hex8<Real>>::check();
     ASSERT_TRUE(ok);
-    ok = DualElemChecker<Quad8<Real>>::check();
+}
+
+TEST(FETest, prism6) {
+    bool ok = ElemChecker<Prism6<Real>>::check();
     ASSERT_TRUE(ok);
-    ok = DualElemChecker<Quad9<Real>>::check();
+}
+
+// Second order
+TEST(FETest, edge3) {
+    bool ok = ElemChecker<Edge3<Real>>::check();
     ASSERT_TRUE(ok);
-    ok = DualElemChecker<Tet10<Real>>::check();
+}
+
+TEST(FETest, tri6) {
+    bool ok = ElemChecker<Tri6<Real>>::check();
     ASSERT_TRUE(ok);
-    ok = DualElemChecker<Hex27<Real>>::check();
+}
+
+TEST(FETest, quad8) {
+    bool ok = ElemChecker<Quad8<Real>>::check();
+    ASSERT_TRUE(ok);
+}
+
+TEST(FETest, quad9) {
+    bool ok = ElemChecker<Quad9<Real>>::check();
+    ASSERT_TRUE(ok);
+}
+
+TEST(FETest, tet10) {
+    bool ok = ElemChecker<Tet10<Real>>::check();
+    ASSERT_TRUE(ok);
+}
+
+TEST(FETest, hex27) {
+    bool ok = ElemChecker<Hex27<Real>>::check();
+    ASSERT_TRUE(ok);
+}
+
+// First order
+TEST(DualFETest, edge2) {
+    bool ok = DualElemChecker<Edge2<Real>>::check();
+    ASSERT_TRUE(ok);
+}
+
+TEST(DualFETest, tri3) {
+    bool ok = DualElemChecker<Tri3<Real>>::check();
+    ASSERT_TRUE(ok);
+}
+
+TEST(DualFETest, quad4) {
+    bool ok = DualElemChecker<Quad4<Real>>::check();
+    ASSERT_TRUE(ok);
+}
+
+TEST(DualFETest, tet4) {
+    bool ok = DualElemChecker<Tet4<Real>>::check();
+    ASSERT_TRUE(ok);
+}
+
+TEST(DualFETest, hex8) {
+    bool ok = DualElemChecker<Hex8<Real>>::check();
+    ASSERT_TRUE(ok);
+}
+
+TEST(DualFETest, prism6) {
+    bool ok = DualElemChecker<Prism6<Real>>::check();
+    ASSERT_TRUE(ok);
+}
+
+// Second order
+TEST(DualFETest, edge3) {
+    bool ok = DualElemChecker<Edge3<Real>>::check();
+    ASSERT_TRUE(ok);
+}
+
+TEST(DualFETest, tri6) {
+    bool ok = DualElemChecker<Tri6<Real>>::check();
+    ASSERT_TRUE(ok);
+}
+
+TEST(DualFETest, quad8) {
+    bool ok = DualElemChecker<Quad8<Real>>::check();
+    ASSERT_TRUE(ok);
+}
+
+TEST(DualFETest, quad9) {
+    bool ok = DualElemChecker<Quad9<Real>>::check();
+    ASSERT_TRUE(ok);
+}
+
+TEST(DualFETest, tet10) {
+    bool ok = DualElemChecker<Tet10<Real>>::check();
+    ASSERT_TRUE(ok);
+}
+
+TEST(DualFETest, hex27) {
+    bool ok = DualElemChecker<Hex27<Real>>::check();
     ASSERT_TRUE(ok);
 }
 

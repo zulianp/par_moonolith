@@ -20,7 +20,7 @@ set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 option(BUILD_SHARED_LIBS "build shared libraries" OFF)
 option(USE_XSDK_DEFAULTS "XSDK mode" OFF)
 
-option(MOONOLITH_ENABLE_SANITIZER "check for memory access problems" OFF)
+# option(MOONOLITH_ENABLE_SANITIZER "check for memory access problems" OFF)
 option(MOONOLITH_ENABLE_GLIBCXX_DEBUG
        "uses flags -D_GLIBCXX_DEBUG when compiling in debug mode" OFF)
 option(MOONOLITH_ENABLE_PROFILER "Allows producing profiles of the runs" OFF)
@@ -33,6 +33,11 @@ if(HAS_PARENT)
 else()
     option(PACKAGE_TESTS "Build the tests" ON)
 endif()
+
+# ##############################################################################
+# BUILD TYPES
+# ##############################################################################
+include(cmake/Sanitizer.cmake)
 
 # ##############################################################################
 # XSDK_PRECISION
@@ -145,13 +150,10 @@ if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR AND NOT MSVC_IDE)
     message(FATAL_ERROR "In-source builds are not allowed.")
 endif()
 
-if(MOONOLITH_ENABLE_SANITIZER AND "${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
-    if(${CMAKE_CXX_COMPILER_VERSION} VERSION_GREATER "8.1")
-        set(CMAKE_CXX_FLAGS_DEBUG
-            "${CMAKE_CXX_FLAGS_DEBUG} -fsanitize=address -fno-omit-frame-pointer -fno-optimize-sibling-calls "
-        )
-    endif()
-endif()
+# if(MOONOLITH_ENABLE_SANITIZER AND "${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
+# if(${CMAKE_CXX_COMPILER_VERSION} VERSION_GREATER "8.1")
+# set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -fsanitize=address
+# -fno-omit-frame-pointer -fno-optimize-sibling-calls " ) endif() endif()
 
 if(MOONOLITH_ENABLE_PROFILER)
     set(MOONOLITH_PROFILING_ENABLED TRUE)

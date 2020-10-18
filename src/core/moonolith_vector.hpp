@@ -149,7 +149,7 @@ namespace moonolith {
 
             T ret = 0.0;
             for (int d = 0; d < Dim; ++d) {
-                const T v = left[d] - left[d];
+                const T v = left[d] - right[d];
                 ret += v * v;
             }
 
@@ -834,7 +834,7 @@ namespace moonolith {
 
             T ret = 0.0;
             for (int d = 0; d < n; ++d) {
-                const T v = left[d] - left[d];
+                const T v = left[d] - right[d];
                 ret += v * v;
             }
 

@@ -8,6 +8,7 @@ namespace moonolith {
     template class IntersectConvexPolygons<Real, 3>;
     template class RemoveDuplicatePoints<Real, 2>;
     template class RemoveDuplicatePoints<Real, 3>;
+    template class SortPolygon<Real, Integer>;
 
     template bool sorted<Real, Integer>(const Storage<Vector<Real, 3>> &points,
                                         const Vector<Real, 3> &normal,

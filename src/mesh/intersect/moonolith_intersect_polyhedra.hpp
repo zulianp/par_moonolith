@@ -162,6 +162,8 @@ namespace moonolith {
             assert(poly1.n_elements() == 4);
             assert(poly1.n_nodes() == 4);
 
+            MOONOLITH_UNUSED(tol);
+
             const auto &p0 = poly1.points[0];
             const auto &p1 = poly1.points[1];
             const auto &p2 = poly1.points[2];

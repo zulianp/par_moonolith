@@ -279,28 +279,28 @@ namespace moonolith {
             return *this;
         }
 
-        inline bool inverse(Matrix &result) const {
-            // PseudoInvert<T, -1, -1> p_inv;
-            // return p_inv.apply(*this, result);
+        // inline bool inverse(Matrix & /*result*/) const {
+        //     // PseudoInvert<T, -1, -1> p_inv;
+        //     // return p_inv.apply(*this, result);
 
-            assert(false && "implement me");
-            return false;
-        }
+        //     assert(false && "implement me");
+        //     return false;
+        // }
 
-        template <int Rows, int Cols>
-        inline void mult(const Vector<T, Cols> &in, Vector<T, Rows> &out) {
-            assert(out.size() == rows());
-            assert(in.size() == cols());
+        // template <int Rows, int Cols>
+        // inline void mult(const Vector<T, Cols> & /*in*/, Vector<T, Rows> & /*out*/) {
+        //     // assert(out.size() == rows());
+        //     // assert(in.size() == cols());
 
-            assert(false && "implement me");
-            // mat_vec_mul<T, Rows, Cols>(values, in, out);
-        }
+        //     assert(false && "implement me");
+        //     // mat_vec_mul<T, Rows, Cols>(values, in, out);
+        // }
 
-        template <int Rows, int Cols>
-        inline void transpose_mult(const Vector<T, Rows> &in, Vector<T, Cols> &out) {
-            assert(false && "implement me");
-            // mat_T_vec_mul<T, Rows, Cols>(values, in, out);
-        }
+        // template <int Rows, int Cols>
+        // inline void transpose_mult(const Vector<T, Rows> & /*in*/, Vector<T, Cols> & /*out*/) {
+        //     assert(false && "implement me");
+        //     // mat_T_vec_mul<T, Rows, Cols>(values, in, out);
+        // }
 
         int rows_;
         int cols_;

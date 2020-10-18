@@ -466,6 +466,14 @@ include(cmake/TestInstall.cmake)
 include(cmake/InstallMakefileConfig.cmake)
 
 add_custom_target(complete)
-add_dependencies(complete par_moonolith par_moonolith_exec pm_test pm_examples)
+add_dependencies(complete par_moonolith par_moonolith_exec pm_examples)
+
+if(MOONOLITH_ENABLE_BENCHMARK)
+    add_dependencies(complete moonolith_bench)
+endif()
+
+if(PACKAGE_TESTS)
+    add_dependencies(complete pm_test)
+endif()
 
 # ##############################################################################

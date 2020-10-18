@@ -42,7 +42,8 @@ if(MOONOLITH_ENABLE_BENCHMARK)
                        LOCAL_SOURCES)
 
     if(NOT LOCAL_SOURCES)
-        message(WARNING "For some reason benchmark was not found automatically")
+        # message(WARNING "For some reason benchmark was not found
+        # automatically")
 
         list(APPEND LOCAL_SOURCES
              ${MOONOLITH_BENCH_DIR}/moonolith_intersection_benchmark.cpp)

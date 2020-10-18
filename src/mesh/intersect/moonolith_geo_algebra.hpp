@@ -41,7 +41,7 @@ namespace moonolith {
         }
 
         for (int i = 0; i < n_points; ++i) {
-            const int offset_i = i * Dim;
+            // const int offset_i = i * Dim;
 
             for (int j = 0; j < Dim; ++j) {
                 const auto max_value = points[i_max[j]][j];

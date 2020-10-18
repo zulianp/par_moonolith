@@ -744,7 +744,7 @@ namespace moonolith {
             mat = mat_buff;
         }
 
-        inline static void inverse_basis_transformation(const T alpha, Matrix<T, 6, 6> &mat) { mat.identity(); }
+        inline static void inverse_basis_transformation(const T /*alpha*/, Matrix<T, 6, 6> &mat) { mat.identity(); }
 
         inline static void inverse_basis_transformation(Matrix<T, 6, 6> &mat) { mat.identity(); }
 

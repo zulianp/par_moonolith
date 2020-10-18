@@ -218,10 +218,10 @@ namespace moonolith {
             }
 
             void write(const Integer ownerrank,
-                       const Integer recvrank,
+                       const Integer /*recvrank*/,
                        const std::vector<Integer>::const_iterator &begin,
                        const std::vector<Integer>::const_iterator &end,
-                       const DataContainer &data,
+                       const DataContainer & /*data*/,
                        OutputStream &out) {
                 CHECK_STREAM_WRITE_BEGIN("serialize_deserialize", out);
 

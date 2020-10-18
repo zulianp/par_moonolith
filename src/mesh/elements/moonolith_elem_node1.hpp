@@ -34,12 +34,10 @@ namespace moonolith {
         T fun(const Integer, const Point &) const override { return 1.0; }
 
         void hessian(const Integer, const Point &, std::array<T, Dim * Dim> &H) {
-            // std::fill(std::begin(H), std::end(H), 0.0);
+            std::fill(std::begin(H), std::end(H), 0.0);
         }
 
-        void grad(const Integer, const Point &, Vector &) const override {
-            // g.set(0.0);
-        }
+        void grad(const Integer, const Point &, Vector &) const override {}
 
         void jacobian(const Point &, std::array<T, PhysicalDim * Dim> &) const override {}
 
@@ -82,7 +80,9 @@ namespace moonolith {
         static const int NNodes = 1;
 
         template <class Point, std::size_t Size>
-        static void points(std::array<Point, Size> &nodes) {}
+        static void points(std::array<Point, Size> &nodes) {
+            fill(nodes[0], 0.0);
+        }
 
         static T measure() { return 1.0; }
     };

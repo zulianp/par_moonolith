@@ -58,8 +58,8 @@ namespace moonolith {
     template <>
     class GeometricTol<long double> {
     public:
-        static constexpr long double value() { return 1e-15; }
-        static constexpr double value_for_inv_transform() { return 1e-10; }
+        static constexpr long double value() { return 1e-14; }
+        static constexpr double value_for_inv_transform() { return 1e-9; }
     };
 
     template <>
@@ -71,8 +71,8 @@ namespace moonolith {
     template <>
     class CheckTol<long double> {
     public:
-        static constexpr long double half_value() { return 1e-12; }
-        static constexpr long double quarter_value() { return 1e-6; }
+        static constexpr long double half_value() { return 1e-10; }
+        static constexpr long double quarter_value() { return 1e-5; }
     };
 
 #endif

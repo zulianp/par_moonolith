@@ -76,7 +76,7 @@ namespace moonolith {
             transfer.sum_cols(sum_T);
 
             for (std::size_t i = 0; i < NNodes; ++i) {
-                bool ok = approxeq(sum_T[i], static_cast<T>(1.0), tol);
+                bool ok = approxeq(sum_T[i], static_cast<T>(1.0), CheckTol<T>::half_value());
                 if (!ok) {
                     std::cout << "---------------------------\n";
                     coupling_mat.describe(std::cout);
@@ -99,9 +99,9 @@ namespace moonolith {
 
                     bool ok = true;
                     if (i == j) {
-                        ok = approxeq(val, static_cast<T>(1.0), tol);
+                        ok = approxeq(val, static_cast<T>(1.0), CheckTol<T>::half_value());
                     } else {
-                        ok = approxeq(val, static_cast<T>(0.0), tol);
+                        ok = approxeq(val, static_cast<T>(0.0), CheckTol<T>::half_value());
                     }
 
                     if (!ok) {

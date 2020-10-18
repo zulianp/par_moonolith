@@ -61,6 +61,13 @@ function(generate_make_config prefix target)
 
     get_target_property(LOCATION ${target} "LOCATION")
 
+    # get_target_property(COMPILE_FLAGS ${target} "COMPILE_FLAGS")
+    # message("COMPILE_FLAGS=${COMPILE_FLAGS}")
+
+    get_target_property(INTERFACE_COMPILE_OPTIONS ${target}
+                        "INTERFACE_COMPILE_OPTIONS")
+    message("INTERFACE_COMPILE_OPTIONS=${INTERFACE_COMPILE_OPTIONS}")
+
     # ##########################################################################
 
     set(header_str

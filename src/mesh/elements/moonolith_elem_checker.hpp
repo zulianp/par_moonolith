@@ -121,8 +121,7 @@ namespace moonolith {
                 }
             }
 
-            // const T h = (std::is_same<T, float>::value)? 0.000001 : 0.00001;
-            const T h = 0.000001;
+            const T h = CheckTol<T>::half_value();
 
             // check gradients
             Vector fd_g, g;

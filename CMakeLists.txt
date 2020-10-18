@@ -37,9 +37,10 @@ else()
 endif()
 
 # ##############################################################################
-# DEBUGGING
+# DEBUGGING AND EXTRA BUILD TYPES
 # ##############################################################################
 include(cmake/MoonolithSanitizer.cmake)
+include(cmake/MoonolithBuildTypes.cmake)
 
 # ##############################################################################
 # XSDK_PRECISION

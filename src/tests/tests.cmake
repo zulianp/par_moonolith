@@ -34,8 +34,10 @@ if(PACKAGE_TESTS)
         set_target_properties(gmock_main PROPERTIES FOLDER extern)
 
         set(MOONOLITH_G_TEST_LIBRARIES gtest gmock)
+        # add_library(googletest ALIAS gtest)
     else()
         set(MOONOLITH_G_TEST_LIBRARIES GTest::GTest)
+        # add_library(googletest PUBLIC GTest::GTest)
     endif()
 
     include(GoogleTest)

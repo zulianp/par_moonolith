@@ -30,8 +30,10 @@ option(MOONOLITH_ENABLE_DEV_MODE
 get_directory_property(HAS_PARENT PARENT_DIRECTORY)
 if(HAS_PARENT)
     option(PACKAGE_TESTS "Build the tests" OFF)
+    option(MOONOLITH_ENABLE_BENCHMARK "enable benchmark suite" OFF)
 else()
     option(PACKAGE_TESTS "Build the tests" ON)
+    option(MOONOLITH_ENABLE_BENCHMARK "enable benchmark suite" ON)
 endif()
 
 # ##############################################################################
@@ -266,6 +268,7 @@ install(FILES ${CMAKE_BINARY_DIR}/par_moonolith_config.hpp DESTINATION include)
 # ##############################################################################
 
 include(src/tests/tests.cmake)
+include(src/benchmarks/benchmarks.cmake)
 
 # --------------------------------------------------------------------------------------------------
 # --------------------------------------------------------------------------------------------------

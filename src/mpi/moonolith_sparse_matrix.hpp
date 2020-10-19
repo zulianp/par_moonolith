@@ -576,7 +576,10 @@ namespace moonolith {
                 [](const EntryType left, const EntryType right) -> EntryType { return left + std::abs(right); });
         }
 
-        inline EntryType local_sum() const { return this->template local_reduce(std::plus<EntryType>()); }
+        inline EntryType local_sum() const {
+            return this->template local_reduce(
+                [](const EntryType left, const EntryType right) -> EntryType { return left + right; });
+        }
 
         // synched
         inline EntryType sum() const {

@@ -7,7 +7,7 @@
 namespace moonolith {
 
     template <typename T_, int PhysicalDim_ = 2>
-    class Quad9 final : public Quad<T_, 2, PhysicalDim_> {
+    class Quad9 final : public Quad<T_, 3, PhysicalDim_> {
     public:
         static const int Order = 2;
         static const int Dim = 2;
@@ -22,8 +22,10 @@ namespace moonolith {
         using Point = moonolith::Vector<T, Dim>;
         using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
-        using Super  = moonolith::Quad<T_, 2, PhysicalDim_>;
+        using Super = moonolith::Quad<T_, 3, PhysicalDim_>;
         using Polygon = typename Super::Polygon;
+
+        static_assert(Polygon::Point::size() == PhysicalDim, "Polygon dim must be compatible with physical dim");
 
     private:
         inline static T f0(const T &x) { return 1.0 - 3.0 * x + 2.0 * (x * x); }

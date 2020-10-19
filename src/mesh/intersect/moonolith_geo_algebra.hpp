@@ -63,6 +63,43 @@ namespace moonolith {
         }
     }
 
+    template <int Dim>
+    struct Perp {};
+
+    template <>
+    struct Perp<1> {
+        template <typename T>
+        inline static void apply(const Vector<T, 1> &u, Vector<T, 1> &perp_u) {
+            // FIXME
+            perp_u.x = u.x;
+        }
+    };
+
+    template <>
+    struct Perp<2> {
+        template <typename T>
+        inline static void apply(const Vector<T, 2> &u, Vector<T, 2> &perp_u) {
+            perp_u.x = -u.y;
+            perp_u.y = u.x;
+        }
+    };
+
+    template <>
+    struct Perp<3> {
+        template <typename T>
+        inline static void apply(const Vector<T, 3> &u, Vector<T, 3> &perp_u) {
+            // FIXME
+            perp_u.x = -u.y;
+            perp_u.y = u.x;
+            perp_u.z = u.z;
+        }
+    };
+
+    template <typename T, int Dim>
+    inline void perp(const Vector<T, Dim> &u, Vector<T, Dim> &perp_u) {
+        Perp<Dim>::apply(u, perp_u);
+    }
+
 }  // namespace moonolith
 
 #endif  // MOONOLITH_GEO_ALGEBRA_HPP

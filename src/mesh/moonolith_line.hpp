@@ -44,23 +44,6 @@ namespace moonolith {
             return intersect(ray, t, x_param);
         }
 
-        void perp(const Vector<T, 2> &u, Vector<T, 2> &perp_u) const {
-            perp_u.x = -u.y;
-            perp_u.y = u.x;
-        }
-
-        void perp(const Vector<T, 1> &u, Vector<T, 1> &perp_u) const {
-            // FIXME
-            perp_u.x = u.x;
-        }
-
-        void perp(const Vector<T, 3> &u, Vector<T, 3> &perp_u) const {
-            // FIXME
-            perp_u.x = -u.y;
-            perp_u.y = u.x;
-            perp_u.z = u.z;
-        }
-
         bool intersect(const Ray<T, Dim> &ray, T &t, Vector<T, 1> &x_param) override {
             return const_cast<const Line &>(*this).intersect(ray, t, x_param);
         }

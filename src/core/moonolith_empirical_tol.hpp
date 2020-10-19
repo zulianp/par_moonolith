@@ -37,21 +37,21 @@ namespace moonolith {
     template <>
     class GeometricTol<float> {
     public:
-        static constexpr float value() { return 1e-6; }
-        static constexpr double value_for_inv_transform() { return 1e-4; }
+        static constexpr float value() { return 1e-6f; }
+        static constexpr double value_for_inv_transform() { return 1e-4f; }
     };
 
     template <>
     class StandardTol<float> {
     public:
-        static constexpr float value() { return 1e-8; }
+        static constexpr float value() { return 1e-8f; }
     };
 
     template <>
     class CheckTol<float> {
     public:
-        static constexpr float half_value() { return 1e-4; }
-        static constexpr float quarter_value() { return 1e-2; }
+        static constexpr float half_value() { return 1e-4f; }
+        static constexpr float quarter_value() { return 1e-2f; }
     };
 
 #ifdef MOONOLITH_HAVE_QUAD_PRECISION

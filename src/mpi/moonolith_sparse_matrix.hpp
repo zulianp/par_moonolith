@@ -434,7 +434,7 @@ namespace moonolith {
 
             friend Integer distance(const ConstIter &begin, const ConstIter &end) {
                 using std::distance;
-                return distance(begin._it, end._it);
+                return distance(begin.it_, end.it_);
             }
 
             inline operator bool() const { return it_ != expr_.data().end(); }

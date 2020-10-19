@@ -12,19 +12,22 @@ namespace moonolith {
 	class Describe : public Visitor<typename Tree::Traits> {
 	public:
 		typedef typename Tree::Traits Traits;
+		using Node = moonolith::Node<Traits>;
+		using Root = moonolith::Root<Traits>;
+		using TreeMemory = moonolith::TreeMemory<Traits>;
 
 		Describe(std::ostream &os)
 		: _os(os)
 		{}
 
-		NavigatorOption visit(Node<Traits> &node, TreeMemory<Traits> &) override
+		NavigatorOption visit(Node &node, TreeMemory &) override
 		{
 			_os << "---------------------------------------------------\n";
 			node.describe(_os);
 			return CONTINUE;
 		}
 
-		NavigatorOption visit(Root<Traits> &root, TreeMemory<Traits> &memory) override
+		NavigatorOption visit(Root &root, TreeMemory &memory) override
 		{
 			memory.describe(_os);
 			_os << "---------------------------------------------------\n";
@@ -39,12 +42,17 @@ namespace moonolith {
 	template<class Tree>
 	class DescribeWithGeom : public Visitor<typename Tree::Traits> {
 	public:
+		typedef typename Tree::Traits Traits;
+		using Node = moonolith::Node<Traits>;
+		using Root = moonolith::Root<Traits>;
+		using TreeMemory = moonolith::TreeMemory<Traits>;
+
 		DescribeWithGeom(std::ostream &os)
 		: _os(os)
 		{}
 
-		typedef typename Tree::Traits Traits;
-		NavigatorOption visit(Node<Traits> &node, TreeMemory<Traits> &) override
+
+		NavigatorOption visit(Node &node, TreeMemory &) override
 		{
 			_os << "---------------------------------------------------\n";
 			node.describe(_os);
@@ -52,7 +60,7 @@ namespace moonolith {
 			return CONTINUE;
 		}
 
-		NavigatorOption visit(Root<Traits> &root, TreeMemory<Traits> &memory) override
+		NavigatorOption visit(Root &root, TreeMemory &memory) override
 		{
 			memory.describe(_os);
 			_os << "---------------------------------------------------\n";

@@ -22,6 +22,9 @@ namespace moonolith {
         using Point = moonolith::Vector<T, Dim>;
         using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
+        using Super  = moonolith::Quad<T_, 2, PhysicalDim_>;
+        using Polygon = typename Super::Polygon;
+
     private:
         inline static T f0(const T &x) { return 1.0 - 3.0 * x + 2.0 * (x * x); }
 
@@ -197,7 +200,7 @@ namespace moonolith {
             if (is_affine()) {
                 return trapezoid_area(nodes_[0], nodes_[1], nodes_[3]);
             } else {
-                Polygon<T, PhysicalDim> poly(false);
+                Polygon poly(false);
                 make(poly);
                 return poly.area();
             }
@@ -205,7 +208,7 @@ namespace moonolith {
 
         inline T reference_measure() const override { return 1.0; }
 
-        inline void make(Polygon<T, PhysicalDim> &poly) const override {
+        inline void make(Polygon &poly) const override {
             if (is_affine()) {
                 poly.resize(4);
 

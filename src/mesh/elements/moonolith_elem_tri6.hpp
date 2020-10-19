@@ -21,6 +21,9 @@ namespace moonolith {
         using Point = moonolith::Vector<T, Dim>;
         using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
+        using Super = moonolith::Tri<T_, 2, PhysicalDim_>;
+        using Polygon = typename Super::Polygon;
+
     private:
         class Fun final {
         public:
@@ -212,7 +215,7 @@ namespace moonolith {
 
         inline T reference_measure() const override { return 0.5; }
 
-        inline void make(Polygon<T, PhysicalDim> &poly) const override {
+        inline void make(Polygon &poly) const override {
             if (is_affine()) {
                 poly.resize(3);
 

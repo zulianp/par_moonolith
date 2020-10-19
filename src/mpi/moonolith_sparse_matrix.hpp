@@ -577,8 +577,15 @@ namespace moonolith {
         }
 
         inline EntryType local_sum() const {
-            return this->template local_reduce(
-                [](const EntryType left, const EntryType right) -> EntryType { return left + right; });
+            // Visual Studio does not like this for some reason
+            // return this->template local_reduce(
+            //     [](const EntryType left, const EntryType right) -> EntryType { return left + right; });
+
+            EntryType result = 0.0;
+            for (auto it = iter(); it; ++it) {
+                result += *it;
+            }
+            return result;
         }
 
         // synched

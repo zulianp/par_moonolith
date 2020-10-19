@@ -10,7 +10,7 @@ namespace moonolith {
                                                        const Polygon2 &polygon,
                                                        Line2 &result,
                                                        const T &tol) {
-        const auto n_poly_nodes = polygon.size();
+        const Integer n_poly_nodes = static_cast<Integer>(polygon.size());
         result = line;
         side_num_ = -1;
 
@@ -18,7 +18,7 @@ namespace moonolith {
 
         h_poly.make(polygon);
 
-        for (std::size_t i = 0; i < n_poly_nodes; ++i) {
+        for (Integer i = 0; i < n_poly_nodes; ++i) {
             buff = result;
             const short ret = isect_halfspace.apply(buff, h_poly.half_spaces[i], result, tol);
 

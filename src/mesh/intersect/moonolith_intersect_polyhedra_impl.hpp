@@ -116,8 +116,8 @@ namespace moonolith {
         out.clear();
 
         // static const Integer n_dims = 3;
-        const Integer in_n_points = in.n_nodes();
-        const Integer in_n_elements = in.n_elements();
+        const Integer in_n_points = static_cast<Integer>(in.n_nodes());
+        const Integer in_n_elements = static_cast<Integer>(in.n_elements());
 
         //////////////////////////////////////////NODES/////////////////////////////////////////////////
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -342,7 +342,7 @@ namespace moonolith {
 
         const Integer out_el_offset = out.el_ptr.back();
 
-        Integer n_nodes_in_cut_face = cut_face.size();
+        Integer n_nodes_in_cut_face = static_cast<Integer>(cut_face.size());
         for (Integer i = 0; i < n_nodes_in_cut_face; ++i) {
             out.el_index.push_back(cut_face[i]);
         }

@@ -246,7 +246,7 @@ namespace moonolith {
 
         virtual Integer size() const { return static_cast<Integer>(storage().size()); }
 
-        inline Integer allocated_size() const { return storage().capacity(); }
+        inline Integer allocated_size() const { return static_cast<Integer>(storage().capacity()); }
 
         inline moonolith::byte *pointer() {
             assert(!storage().empty());

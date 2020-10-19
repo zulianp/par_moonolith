@@ -179,7 +179,7 @@ namespace moonolith {
 
         std::for_each(std::begin(local_point), std::end(local_point), [this](const Vector2 &v) { avg += v; });
 
-        avg /= n_points;
+        avg /= static_cast<T>(n_points);
 
         std::for_each(std::begin(local_point), std::end(local_point), [this](Vector2 &v) { v -= avg; });
 

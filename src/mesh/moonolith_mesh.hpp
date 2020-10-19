@@ -201,7 +201,7 @@ namespace moonolith {
 
                     auto edge = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < 2; ++i) {
+                    for (int i = 0; i < 2; ++i) {
                         edge->point(i) = points[e.nodes[i]];
                     }
 
@@ -216,7 +216,7 @@ namespace moonolith {
 
                     auto edge = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < ElemT::NNodes; ++i) {
+                    for (int i = 0; i < ElemT::NNodes; ++i) {
                         edge->node(i) = points[e.nodes[i]];
                     }
 
@@ -228,7 +228,7 @@ namespace moonolith {
 
                     auto edge = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < ElemT::NNodes; ++i) {
+                    for (int i = 0; i < ElemT::NNodes; ++i) {
                         edge->node(i) = points[e.nodes[i]];
                     }
 
@@ -495,7 +495,7 @@ namespace moonolith {
 
             inline Integer node(const Integer idx) const { return nodes[idx]; }
 
-            inline Integer n_nodes() const { return nodes.size(); }
+            inline Integer n_nodes() const { return static_cast<Integer>(nodes.size()); }
 
             inline void normal(const Storage<Point> &points, Vector<T, Dim> &n) const {
                 MakeNormal<T>::apply(ElemType(type), nodes, points, n);
@@ -729,9 +729,9 @@ namespace moonolith {
             local_element_offset_ = -1;
         }
 
-        inline Integer n_nodes() const { return nodes_.size(); }
+        inline Integer n_nodes() const { return static_cast<Integer>(nodes_.size()); }
 
-        inline Integer n_elements() const { return elements_.size(); }
+        inline Integer n_elements() const { return static_cast<Integer>(elements_.size()); }
 
         inline Elem &elem(const Integer idx) {
             assert(idx < n_elements());
@@ -888,7 +888,7 @@ namespace moonolith {
         inline const Point &node(const Integer idx) const { return nodes_[idx]; }
 
         Elem &add_elem() {
-            Integer local_idx = elements_.size();
+            Integer local_idx = static_cast<Integer>(elements_.size());
             elements_.emplace_back();
             elements_.back().local_idx = local_idx;
             return elements_.back();

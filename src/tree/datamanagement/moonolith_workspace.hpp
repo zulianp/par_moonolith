@@ -1,32 +1,32 @@
 #ifndef MOONOLITH_WORKSPACE_HPP
 #define MOONOLITH_WORKSPACE_HPP
 
-#include "moonolith_describe.hpp"
-#include "moonolith_lookup_table_builder.hpp"
 #include "moonolith_asynch_lookup_table_builder.hpp"
-#include "moonolith_synch_lookup_table_builder.hpp"
-#include "moonolith_n_tree_bound_synchronize.hpp"
 #include "moonolith_check_can_refine.hpp"
-#include "moonolith_exchange.hpp"
 #include "moonolith_collector.hpp"
-#include "moonolith_node_and_proc_collector.hpp"
+#include "moonolith_describe.hpp"
+#include "moonolith_exchange.hpp"
 #include "moonolith_load_balancer.hpp"
+#include "moonolith_lookup_table_builder.hpp"
+#include "moonolith_n_tree_bound_synchronize.hpp"
+#include "moonolith_node_and_proc_collector.hpp"
 #include "moonolith_profiler.hpp"
+#include "moonolith_synch_lookup_table_builder.hpp"
 
-#include <sstream>
 #include <cmath>
 #include <set>
+#include <sstream>
 
 namespace moonolith {
 
-    template<class NTreeT>
+    template <class NTreeT>
     class Workspace : public VerboseObject {
     public:
         typedef typename NTreeT::Traits Traits;
         typedef typename Traits::Bound::StaticBound StaticBound;
         typedef typename Traits::DataType Adapter;
 
-        typedef std::vector< std::shared_ptr<WorkBatch> > BatchArrayT;
+        typedef std::vector<std::shared_ptr<WorkBatch> > BatchArrayT;
         typedef std::tuple<Integer, Integer, Integer> IntTripleT;
         typedef std::vector<Adapter> DataContainer;
         typedef std::set<DataHandle>::const_iterator SelectionIter;
@@ -37,7 +37,7 @@ namespace moonolith {
         std::map<Integer, std::shared_ptr<StaticBound> > bounds;
         std::map<Integer, std::shared_ptr<DataContainer> > remote_data;
 
-//        WorkStats stats;
+        //        WorkStats stats;
         /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
         void clear() {
@@ -47,7 +47,7 @@ namespace moonolith {
             bounds.clear();
         }
 
-        template<class Map, class Key, class Value>
+        template <class Map, class Key, class Value>
         static Value find_and_check(const Map &map, const Key &key, const Value &default_value) {
             auto it = map.find(key);
             assert(it != map.end());
@@ -62,10 +62,10 @@ namespace moonolith {
 
             batches.resize(comm.size());
 
-            //reorganize work batches
+            // reorganize work batches
             for (auto w : work) {
                 if (w->worker() == comm.rank()) {
-                    //Add to local workspace
+                    // Add to local workspace
                     const Integer gId = w->global_handle();
                     const Integer rank_1 = w->rank() < comm.rank() ? w->rank() : comm.rank();
                     const Integer rank_2 = w->rank() > comm.rank() ? w->rank() : comm.rank();
@@ -81,20 +81,19 @@ namespace moonolith {
                 }
             }
 
-
-            if(this->verbose()) {
+            if (this->verbose()) {
                 root_describe("Workspace: initialization complete", comm, logger());
             }
         }
 
-        template<class Read, class Write>
+        template <class Read, class Write>
         void exchange(Communicator &comm, const NTreeT &tree, Read read, Write write) {
             assert(!comm.has_pending_requests());
 
             std::vector<ByteOutputBuffer> os(comm.size());
             std::vector<Integer> mapping(tree.memory().n_data());
 
-            if(this->verbose()) {
+            if (this->verbose()) {
                 root_describe("Workspace: exchange begin", comm, logger());
             }
 
@@ -117,14 +116,12 @@ namespace moonolith {
                 }
 
                 ByteOutputBuffer &out = os[r];
-                out.request_space(3 * sizeof(Integer) + nIndices * sizeof(Integer) + batches[r].size() *
-                                                                                      (sizeof(Integer) +
-                                                                                       NTreeT::Traits::Dimension * 2 *
-                                                                                       sizeof(double)));
-
+                out.request_space(3 * sizeof(Integer) + nIndices * sizeof(Integer) +
+                                  batches[r].size() *
+                                      (sizeof(Integer) + NTreeT::Traits::Dimension * 2 * sizeof(double)));
 
                 ///////////////////////////////////////////////////////////////////////
-                const Integer n_batches = batches[r].size();
+                const Integer n_batches = static_cast<Integer>(batches[r].size());
                 out << n_batches;
                 for (auto w : batches[r]) {
                     out << w->rank();
@@ -136,7 +133,6 @@ namespace moonolith {
                         out << mapping[*it];
                     }
                 }
-
 
                 std::vector<Integer> handles;
                 handles.reserve(selection.size());
@@ -154,7 +150,8 @@ namespace moonolith {
 
             for (Integer k = 0; k < n_incoming; ++k) {
                 Integer rank, index;
-                while (!comm.test_recv_any(&rank, &index)) { }
+                while (!comm.test_recv_any(&rank, &index)) {
+                }
 
                 ByteInputBuffer &in = is[rank];
 
@@ -209,33 +206,29 @@ namespace moonolith {
             is.clear();
             os.clear();
 
-
-            if(this->verbose()) {
+            if (this->verbose()) {
                 root_describe("Workspace: exchange end", comm, logger());
             }
         }
 
-        template<class Function>
-        Integer apply(Communicator &comm, NTreeT &tree, const std::shared_ptr<Predicate> &predicate,
-                   Function fun) {
-
-            Integer  n_success = 0;
-            exec(comm, tree, [predicate, &fun, &n_success](
-                const Integer /*rank_1*/, 
-                DataContainer &data1,
-                const SelectionIter &begin1, 
-                const SelectionIter &end1,
-                const Integer /*rank_2*/,
-                DataContainer &data2,
-                const SelectionIter &begin2, 
-                const SelectionIter &end2,
-                const StaticBound &bound, 
-                const bool is_self_intersection
-            ) {
-                n_success += determine_and_apply_aux(data1, begin1, end1, data2, begin2, end2, predicate, bound, fun,
-                                     is_self_intersection);
-            }
-            );
+        template <class Function>
+        Integer apply(Communicator &comm, NTreeT &tree, const std::shared_ptr<Predicate> &predicate, Function fun) {
+            Integer n_success = 0;
+            exec(comm,
+                 tree,
+                 [predicate, &fun, &n_success](const Integer /*rank_1*/,
+                                               DataContainer &data1,
+                                               const SelectionIter &begin1,
+                                               const SelectionIter &end1,
+                                               const Integer /*rank_2*/,
+                                               DataContainer &data2,
+                                               const SelectionIter &begin2,
+                                               const SelectionIter &end2,
+                                               const StaticBound &bound,
+                                               const bool is_self_intersection) {
+                     n_success += determine_and_apply_aux(
+                         data1, begin1, end1, data2, begin2, end2, predicate, bound, fun, is_self_intersection);
+                 });
 
             return n_success;
         }
@@ -245,19 +238,13 @@ namespace moonolith {
             typedef std::vector<std::pair<Integer, Integer> > CandidateVector;
 
             ProcPairCandidates(const Integer rank_1, const Integer rank_2, const bool is_originated_locally = true)
-                    : rank_1_(rank_1), rank_2_(rank_2), is_originated_locally_(is_originated_locally) { }
+                : rank_1_(rank_1), rank_2_(rank_2), is_originated_locally_(is_originated_locally) {}
 
-            inline Integer rank_1() const {
-                return rank_1_;
-            }
+            inline Integer rank_1() const { return rank_1_; }
 
-            inline Integer rank_2() const {
-                return rank_2_;
-            }
+            inline Integer rank_2() const { return rank_2_; }
 
-            CandidateVector &candidates() {
-                return candidates_;
-            }
+            CandidateVector &candidates() { return candidates_; }
 
             void describe(std::ostream &os) const {
                 os << "ranks: {" << rank_1() << ", " << rank_2() << "}\n";
@@ -265,7 +252,6 @@ namespace moonolith {
             }
 
             inline bool is_originated_locally() const { return is_originated_locally_; }
-
 
         private:
             Integer rank_1_, rank_2_;
@@ -279,7 +265,6 @@ namespace moonolith {
             std::vector<std::vector<std::shared_ptr<ProcPairCandidates> > > assigned_cands;
 
             void finalize_on(Communicator &comm) {
-
                 Integer local_candidates = 0;
                 for (auto r_2_c : rank_2_candidates) {
                     local_candidates += r_2_c.second->candidates().size();
@@ -317,17 +302,15 @@ namespace moonolith {
                     auto cand_ptr = std::make_shared<ProcPairCandidates>(rank_1, rank_2);
 
                     for (; r_2_c_iter != rank_2_candidates.end();) {
-
                         if (current >= remote_begin && current < remote_end) {
                             auto &cand_to_move = r_2_c_iter->second->candidates();
                             auto &candidates = cand_ptr->candidates();
 
                             const Integer nmax = cand_to_move.size();
                             const Integer n = std::min(remote_end - current, nmax - offset);
-                            //Move to other proc
-                            candidates.insert(candidates.end(),
-                                              cand_to_move.begin() + offset,
-                                              cand_to_move.begin() + offset + n);
+                            // Move to other proc
+                            candidates.insert(
+                                candidates.end(), cand_to_move.begin() + offset, cand_to_move.begin() + offset + n);
 
                             current += n;
                             offset += n;
@@ -338,14 +321,15 @@ namespace moonolith {
 
                                 assigned_cands[rr].push_back(cand_ptr);
 
-                                if(r_2_c_iter != rank_2_candidates.end()) {
-                                    cand_ptr = std::make_shared<ProcPairCandidates>(r_2_c_iter->first.first, r_2_c_iter->first.second);
+                                if (r_2_c_iter != rank_2_candidates.end()) {
+                                    cand_ptr = std::make_shared<ProcPairCandidates>(r_2_c_iter->first.first,
+                                                                                    r_2_c_iter->first.second);
                                 } else {
                                     cand_ptr = nullptr;
                                 }
                             }
                         } else {
-                            //nothing to do here
+                            // nothing to do here
                             break;
                         }
                     }
@@ -355,16 +339,15 @@ namespace moonolith {
                     }
                 }
 
-
                 rank_2_candidates.clear();
             }
         };
 
-        template<class PairsIter>
-        static void create_separate_index(const PairsIter &begin, const PairsIter &end,
+        template <class PairsIter>
+        static void create_separate_index(const PairsIter &begin,
+                                          const PairsIter &end,
                                           std::set<Integer> &firsts,
-                                          std::set<Integer> &seconds
-        ) {
+                                          std::set<Integer> &seconds) {
             for (PairsIter it = begin; it != end; ++it) {
                 firsts.insert(it->first);
                 seconds.insert(it->second);
@@ -384,9 +367,12 @@ namespace moonolith {
             }
         }
 
-        template<class CandidateVector, class Data1, class Data2, class Function>
-        Integer compute_for_candidates(CandidateVector &candidates, Data1 &data1, Data2 &data2,
-                                    const std::shared_ptr<Predicate> &predicate, Function fun) {
+        template <class CandidateVector, class Data1, class Data2, class Function>
+        Integer compute_for_candidates(CandidateVector &candidates,
+                                       Data1 &data1,
+                                       Data2 &data2,
+                                       const std::shared_ptr<Predicate> &predicate,
+                                       Function fun) {
             Integer n_success = 0;
             for (auto pair : candidates) {
                 auto &a1 = data1.at(pair.first);
@@ -398,19 +384,18 @@ namespace moonolith {
                     n_success += fun(a2, a1);
                 } else {
                     n_success += fun(a1, a2);
-
                 }
             }
 
             return n_success;
         }
 
-        template<class Function>
-        Integer compute(Communicator &comm, NTreeT &tree, Candidates &candidates,
-                     const std::shared_ptr<Predicate> &predicate,
-                     Function fun) {
-            
-
+        template <class Function>
+        Integer compute(Communicator &comm,
+                        NTreeT &tree,
+                        Candidates &candidates,
+                        const std::shared_ptr<Predicate> &predicate,
+                        Function fun) {
             Integer total = 0;
             Integer n_success = 0;
             for (auto cand_ptr : candidates.assigned_cands[comm.rank()]) {
@@ -425,18 +410,17 @@ namespace moonolith {
                 if (cand_ptr->is_originated_locally()) {
                     if (rank_1 == comm.rank()) {
                         if (rank_2 == comm.rank()) {
-                            n_success += compute_for_candidates(cand_ptr->candidates(), tree.memory().data(), tree.memory().data(),
-                                                   predicate,
-                                                    fun);
+                            n_success += compute_for_candidates(
+                                cand_ptr->candidates(), tree.memory().data(), tree.memory().data(), predicate, fun);
                         } else {
                             auto data_2_ptr = remote_data[rank_2];
-                            n_success +=  compute_for_candidates(cand_ptr->candidates(), tree.memory().data(), *data_2_ptr, predicate,
-                                                   fun);
+                            n_success += compute_for_candidates(
+                                cand_ptr->candidates(), tree.memory().data(), *data_2_ptr, predicate, fun);
                         }
                     } else if (rank_2 == comm.rank()) {
                         auto data_1_ptr = remote_data[rank_1];
-                        n_success += compute_for_candidates(cand_ptr->candidates(), *data_1_ptr, tree.memory().data(), predicate,
-                                               fun);
+                        n_success += compute_for_candidates(
+                            cand_ptr->candidates(), *data_1_ptr, tree.memory().data(), predicate, fun);
 
                     } else {
                         auto data_1_ptr = remote_data[rank_1];
@@ -445,7 +429,8 @@ namespace moonolith {
                         assert(bool(data_1_ptr));
                         assert(bool(data_2_ptr));
 
-                        n_success += compute_for_candidates(cand_ptr->candidates(), *data_1_ptr, *data_2_ptr, predicate, fun);
+                        n_success +=
+                            compute_for_candidates(cand_ptr->candidates(), *data_1_ptr, *data_2_ptr, predicate, fun);
                     }
                 } else {
                     auto data_1_ptr = remote_data[rank_1];
@@ -454,7 +439,8 @@ namespace moonolith {
                     assert(bool(data_1_ptr));
                     assert(bool(data_2_ptr));
 
-                    n_success += compute_for_candidates(cand_ptr->candidates(), *data_1_ptr, *data_2_ptr, predicate, fun);
+                    n_success +=
+                        compute_for_candidates(cand_ptr->candidates(), *data_1_ptr, *data_2_ptr, predicate, fun);
                 }
 
                 total += cand_ptr->candidates().size();
@@ -463,17 +449,15 @@ namespace moonolith {
             return n_success;
         }
 
-        template<class MigrateRead, class MigrateWrite>
-        void migrate(Communicator &comm, 
-                     const NTreeT &tree, 
+        template <class MigrateRead, class MigrateWrite>
+        void migrate(Communicator &comm,
+                     const NTreeT &tree,
                      Candidates &candidates,
                      MigrateRead migrate_read,
                      MigrateWrite migrate_write) {
-
             std::vector<ByteOutputBuffer> outputs(comm.size());
-            std::vector< std::set<Integer> > buffer(comm.size());
-            std::vector< std::vector<Integer> > mappings(comm.size());
-
+            std::vector<std::set<Integer> > buffer(comm.size());
+            std::vector<std::vector<Integer> > mappings(comm.size());
 
             for (Integer r = 0; r < comm.size(); ++r) {
                 if (r == comm.rank()) continue;
@@ -499,19 +483,18 @@ namespace moonolith {
 
                 if (touched.empty()) continue;
 
-                for (auto t: touched) {
+                for (auto t : touched) {
                     create_mapping(buffer[t], mappings[t]);
                 }
 
-                //Start writing
+                // Start writing
                 auto &os = outputs[r];
 
-
                 const Integer nMeshes = touched.size();
-                os << nMeshes; //WRITE 1
+                os << nMeshes;  // WRITE 1
 
                 for (auto t : touched) {
-                    os << t; //WRITE 2
+                    os << t;  // WRITE 2
 
                     if (t == comm.rank()) {
                         assert(!buffer[t].empty());
@@ -523,20 +506,19 @@ namespace moonolith {
                             handles.push_back(tree.data(*it).handle());
                             assert(handles.back() >= 0);
                         }
-                        migrate_write(t, r, handles.begin(), handles.end(), tree.memory().data(), os); //WRITE 3
+                        migrate_write(t, r, handles.begin(), handles.end(), tree.memory().data(), os);  // WRITE 3
                     } else {
                         assert(remote_data[t]);
                         assert(!buffer[t].empty());
 
                         std::vector<Integer> handles(buffer[t].begin(), buffer[t].end());
-                        migrate_write(t, r, handles.begin(), handles.end(), *remote_data[t], os); //WRITE 3
+                        migrate_write(t, r, handles.begin(), handles.end(), *remote_data[t], os);  // WRITE 3
                     }
                 }
 
                 Integer count = 0;
 
-
-                os << n_batches; //WRITE 4
+                os << n_batches;  // WRITE 4
                 for (auto cand_ptr : cand_vector) {
                     if (cand_ptr->candidates().empty()) continue;
 
@@ -551,7 +533,7 @@ namespace moonolith {
 
                     assert(nCandidates > 0);
 
-                    os << rank_1 << rank_2 << nCandidates; //WRITE 5 6 7
+                    os << rank_1 << rank_2 << nCandidates;  // WRITE 5 6 7
                     for (auto canditer : cand_ptr->candidates()) {
                         assert(canditer.first >= 0);
                         assert(std::size_t(canditer.first) < map_first.size());
@@ -561,13 +543,13 @@ namespace moonolith {
 
                         const Integer first = map_first[canditer.first];
                         const Integer second = map_second[canditer.second];
-                        os << first; //WRITE 8
-                        os << second; //WRITE 9
+                        os << first;   // WRITE 8
+                        os << second;  // WRITE 9
                     }
                 }
 
-                //clean after ourselves
-                for (auto t: touched) {
+                // clean after ourselves
+                for (auto t : touched) {
                     buffer[t].clear();
                     mappings[t].clear();
                 }
@@ -580,19 +562,19 @@ namespace moonolith {
 
             for (Integer k = 0; k < n_incoming; ++k) {
                 Integer rank, index;
-                while (!comm.test_recv_any(&rank, &index)) { }
+                while (!comm.test_recv_any(&rank, &index)) {
+                }
                 auto &is = inputs[rank];
 
                 assert(rank != comm.rank());
 
                 Integer nMeshes;
 
-                is >> nMeshes; //READ 1
-
+                is >> nMeshes;  // READ 1
 
                 for (Integer i = 0; i < nMeshes; ++i) {
                     Integer r;
-                    is >> r; //READ 2
+                    is >> r;  // READ 2
 
                     auto &data = remote_data[r];
                     if (!data) {
@@ -603,18 +585,18 @@ namespace moonolith {
 
                     assert(is.good());
 
-                    migrate_read(r, rank, true, *data, is); //READ 3
+                    migrate_read(r, rank, true, *data, is);  // READ 3
                     offsets[r] = offset;
                 }
 
                 Integer n_batches;
-                is >> n_batches; //READ 4
+                is >> n_batches;  // READ 4
 
                 for (Integer i = 0; i < n_batches; ++i) {
                     Integer rank_1, rank_2, nCandidates;
-                    is >> rank_1; //READ 5
-                    is >> rank_2; //READ 6
-                    is >> nCandidates; //READ 7
+                    is >> rank_1;       // READ 5
+                    is >> rank_2;       // READ 6
+                    is >> nCandidates;  // READ 7
                     const Integer offset1 = offsets[rank_1];
                     const Integer offset2 = offsets[rank_2];
 
@@ -623,8 +605,8 @@ namespace moonolith {
 
                     for (Integer j = 0; j < nCandidates; ++j) {
                         Integer index1, index2;
-                        is >> index1; //READ 8
-                        is >> index2; //READ 9
+                        is >> index1;  // READ 8
+                        is >> index2;  // READ 9
                         cand_ptr->candidates().push_back(std::make_pair(index1 + offset1, index2 + offset2));
                     }
 
@@ -636,43 +618,53 @@ namespace moonolith {
             comm.clear();
         }
 
-        void determine_and_collect(Communicator &comm, NTreeT &tree,
+        void determine_and_collect(Communicator &comm,
+                                   NTreeT &tree,
                                    const std::shared_ptr<Predicate> &predicate,
                                    Candidates &candidates) {
+            exec(comm,
+                 tree,
+                 [predicate, &candidates](const Integer rank_1,
+                                          DataContainer &data1,
+                                          const SelectionIter &begin1,
+                                          const SelectionIter &end1,
+                                          const Integer rank_2,
+                                          DataContainer &data2,
+                                          const SelectionIter &begin2,
+                                          const SelectionIter &end2,
+                                          const StaticBound &bound,
+                                          const bool is_self_intersection) {
+                     using std::make_pair;
+                     using std::make_shared;
 
+                     auto ret = candidates.rank_2_candidates.insert(
+                         make_pair(make_pair(rank_1, rank_2), make_shared<ProcPairCandidates>(rank_1, rank_2)));
 
-            exec(comm, tree, [predicate, &candidates](const Integer rank_1, DataContainer &data1,
-                                                      const SelectionIter &begin1, const SelectionIter &end1,
-                                                      const Integer rank_2, DataContainer &data2,
-                                                      const SelectionIter &begin2, const SelectionIter &end2,
-                                                      const StaticBound &bound, const bool is_self_intersection
-            ) {
-                using std::make_pair;
-                using std::make_shared;
-
-                auto ret = candidates.rank_2_candidates.insert(
-                        make_pair(
-                                make_pair(rank_1, rank_2),
-                                make_shared<ProcPairCandidates>(rank_1, rank_2)
-                        ));
-
-                auto it = ret.first;
-                determine_and_collect_aux(data1, begin1, end1, data2, begin2, end2, predicate, bound,
-                                       it->second->candidates(), is_self_intersection);
-            }
-            );
+                     auto it = ret.first;
+                     determine_and_collect_aux(data1,
+                                               begin1,
+                                               end1,
+                                               data2,
+                                               begin2,
+                                               end2,
+                                               predicate,
+                                               bound,
+                                               it->second->candidates(),
+                                               is_self_intersection);
+                 });
 
             candidates.finalize_on(comm);
         }
 
-        template<class DataT>
-        static bool must_discard_pair(DataT &a1, DataT &a2, const std::shared_ptr<Predicate> &predicate,
-                                    const StaticBound &bound) {
-
+        template <class DataT>
+        static bool must_discard_pair(DataT &a1,
+                                      DataT &a2,
+                                      const std::shared_ptr<Predicate> &predicate,
+                                      const StaticBound &bound) {
             const auto &bound_1 = a1.bound().static_bound();
             const auto &bound_2 = a2.bound().static_bound();
 
-            //skip duplicate intersections (pair will be computed in adjacent node)
+            // skip duplicate intersections (pair will be computed in adjacent node)
             for (Integer d = 0; d < bound_1.n_dims(); ++d) {
                 const auto m1 = bound_1.min(d);
                 const auto m2 = bound_2.min(d);
@@ -693,13 +685,16 @@ namespace moonolith {
             return false;
         }
 
-        static void determine_and_collect_aux(DataContainer &data1, const SelectionIter &begin1, const SelectionIter &end1,
-                                           DataContainer &data2, const SelectionIter &begin2, const SelectionIter &end2,
-                                           const std::shared_ptr<Predicate> &predicate,
-                                           const StaticBound &bound,
-                                           std::vector<std::pair<Integer, Integer> > &candidates,
-                                           const bool is_self_intersection) {
-
+        static void determine_and_collect_aux(DataContainer &data1,
+                                              const SelectionIter &begin1,
+                                              const SelectionIter &end1,
+                                              DataContainer &data2,
+                                              const SelectionIter &begin2,
+                                              const SelectionIter &end2,
+                                              const std::shared_ptr<Predicate> &predicate,
+                                              const StaticBound &bound,
+                                              std::vector<std::pair<Integer, Integer> > &candidates,
+                                              const bool is_self_intersection) {
             if (is_self_intersection) {
                 assert(begin1 == begin2);
                 assert(end1 == end2);
@@ -736,13 +731,17 @@ namespace moonolith {
             }
         }
 
-        template<class Function>
-        static Integer determine_and_apply_aux(DataContainer &data1, const SelectionIter &begin1, const SelectionIter &end1,
-                                         DataContainer &data2, const SelectionIter &begin2, const SelectionIter &end2,
-                                         const std::shared_ptr<Predicate> &predicate,
-                                         const StaticBound &bound,
-                                         Function fun, const bool is_self_intersection) {
-
+        template <class Function>
+        static Integer determine_and_apply_aux(DataContainer &data1,
+                                               const SelectionIter &begin1,
+                                               const SelectionIter &end1,
+                                               DataContainer &data2,
+                                               const SelectionIter &begin2,
+                                               const SelectionIter &end2,
+                                               const std::shared_ptr<Predicate> &predicate,
+                                               const StaticBound &bound,
+                                               Function fun,
+                                               const bool is_self_intersection) {
             Integer n_success = 0;
             if (is_self_intersection) {
                 assert(begin1 == begin2);
@@ -795,7 +794,7 @@ namespace moonolith {
             return n_success;
         }
 
-        template<typename Function>
+        template <typename Function>
         void exec(Communicator &comm, NTreeT &tree, Function fun) {
             for (auto &worktuple : workspace) {
                 std::shared_ptr<WorkBatch> w1;
@@ -811,8 +810,8 @@ namespace moonolith {
                     w2 = worktuple.second[0];
                     is_self_intersection = true;
                 } else {
-                    std::cerr << comm << "[Error] Workspace<Tree>, Wrong number of batches: " <<
-                    worktuple.second.size() << std::endl;
+                    std::cerr << comm << "[Error] Workspace<Tree>, Wrong number of batches: " << worktuple.second.size()
+                              << std::endl;
                     assert(false);
                     return;
                 }
@@ -826,8 +825,7 @@ namespace moonolith {
 
                 const bool isLocal = bIt == bounds.end();
 
-                const StaticBound &bound = isLocal ? tree.node(w1->node())->bound().static_bound()
-                                                   : (*(bIt->second));
+                const StaticBound &bound = isLocal ? tree.node(w1->node())->bound().static_bound() : (*(bIt->second));
 
                 DataContainer *data1 = NULL;
                 DataContainer *data2 = NULL;
@@ -846,13 +844,19 @@ namespace moonolith {
                     data2 = &(*remote_data[rank_2]);
                 }
 
-                fun(rank_1, *data1, w1->begin(), w1->end(),
-                    rank_2, *data2, w2->begin(), w2->end(),
-                    bound, is_self_intersection);
+                fun(rank_1,
+                    *data1,
+                    w1->begin(),
+                    w1->end(),
+                    rank_2,
+                    *data2,
+                    w2->begin(),
+                    w2->end(),
+                    bound,
+                    is_self_intersection);
             }
         }
     };
-}
+}  // namespace moonolith
 
-#endif //MOONOLITH_WORKSPACE_HPP
-
+#endif  // MOONOLITH_WORKSPACE_HPP

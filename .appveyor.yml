@@ -17,11 +17,12 @@ install:
 
 # ParMoonolith
 before_build:
-- cmake -H. -DCMAKE_INSTALL_PREFIX=install -Bbuild_parallel -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
+- mkdir build && cd build
+- cmake ..  -DCMAKE_INSTALL_PREFIX=install -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
 
 build_script:
-- cmake --build build_parallel --config Release -j 4
+- cmake --build . --config Release -j4
+- cmake --build . --target install_all --config Release
 
 after_build:
-- cd build_parallel
 - ctest -C Release --output-on-failure

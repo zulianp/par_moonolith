@@ -7,6 +7,11 @@ if(TPL_MPI_LIBRARIES AND TPL_MPI_INCLUDE_DIRS)
     return()
 endif()
 
+if(MPI_CXX_INCLUDE_PATH AND MPI_CXX_LIBRARIES)
+  set(MPI_FOUND TRUE)
+  return()
+endif()
+
 find_library(
     MPI_TEMP_LIBRARY
     NAMES mpi_cxx mpicxx-mpich-clang

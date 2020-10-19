@@ -1,6 +1,7 @@
 #ifndef MOONOLITH_LINE_HPP
 #define MOONOLITH_LINE_HPP
 
+#include "moonolith_empirical_tol.hpp"
 #include "moonolith_geo_algebra.hpp"
 #include "moonolith_plane.hpp"
 #include "moonolith_ray.hpp"
@@ -13,6 +14,7 @@ namespace moonolith {
     class Line : public Shape<T, 1, Dim> {
     public:
         using Point = moonolith::Vector<T, Dim>;
+        using Point1 = moonolith::Vector<T, 1>;
 
         inline bool contains(const Point &p, const T tol) const {
             auto u = p - p0;
@@ -45,11 +47,11 @@ namespace moonolith {
             return intersect(ray, t, x_param);
         }
 
-        bool intersect(const Ray<T, Dim> &ray, T &t, Vector<T, 1> &x_param) override {
+        bool intersect(const Ray<T, Dim> &ray, T &t, Point1 &x_param) override {
             return const_cast<const Line &>(*this).intersect(ray, t, x_param);
         }
 
-        bool intersect(const Ray<T, Dim> &ray, T &t, Vector<T, 1> &x_param) const {
+        bool intersect(const Ray<T, Dim> &ray, T &t, Point1 &x_param) const {
             // TODO fix for higher/lower dimensions than 2
 
             Plane<T, Dim> plane;
@@ -62,7 +64,7 @@ namespace moonolith {
 
             const auto cos_angle = -dot(plane.n, ray.dir);
 
-            if (std::abs(cos_angle) < 1e-10) {
+            if (std::abs(cos_angle) < GeometricTol<T>::value()) {
                 t = 0.0;
                 return false;
             }

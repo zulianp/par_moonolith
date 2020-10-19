@@ -3,6 +3,7 @@
 
 #include "moonolith_geo_algebra.hpp"
 #include "moonolith_plane.hpp"
+#include "moonolith_ray.hpp"
 #include "moonolith_shape.hpp"
 #include "moonolith_vector.hpp"
 

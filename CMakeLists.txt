@@ -463,8 +463,10 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfig.cmake
               ${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfigVersion.cmake
         DESTINATION lib/cmake/)
 
-include(cmake/TestInstall.cmake)
-include(cmake/InstallMakefileConfig.cmake)
+include(cmake/PostInstall.cmake)
+
+
+# install(SCRIPT "cmake/PostInstall.cmake")
 
 add_custom_target(complete)
 add_dependencies(complete par_moonolith par_moonolith_exec pm_examples)

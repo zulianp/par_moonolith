@@ -72,6 +72,8 @@ namespace moonolith {
     template <typename T, int Dim>
     class PMesh;
 
+    class NodeHandle;
+
 }  // namespace moonolith
 
 #endif  // MOONOLITH_FORWARD_DECLARATIONS_HPP

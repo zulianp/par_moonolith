@@ -14,6 +14,7 @@ class ParMoonolith(CMakePackage):
     git      = "https://bitbucket.org/zulianp/par_moonolith/"
 
     maintainers = ['patrick zulian']
+    install_targets = ['install_all']
 
     #####################################
     # VERSIONS

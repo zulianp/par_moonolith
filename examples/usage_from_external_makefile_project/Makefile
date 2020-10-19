@@ -4,9 +4,8 @@ include $(MOONOLITH_DIR)/config/moonolith-config.makefile
 
 INCLUDES:=$(MOONOLITH_INCLUDES)
 LIBS:=$(MOONOLITH_LIBRARIES)
-CXX:=$(MOONOLITH_CXX_COMPILER)
-CC:=$(MOONOLITH_C_COMPILER)
 CXX_FLAGS:=-std=c++11
+DATA_PATH=../data
 
 all: evt_exe
 
@@ -16,8 +15,8 @@ evt_exe: ../example_variational_transfer.cpp $(MOONOLITH_LIBRARIES)
 clean:
 	rm -f evt_exe
 
-run: evt
-	mpiexec -np 3 ./evt_exe
+run: evt_exe
+	mpiexec -np 3 ./evt_exe $(DATA_PATH)
 
 .PHONY: clean run
 

@@ -34,6 +34,8 @@ make
 make install
 ```
 
+For users with **Makefile** projects use `make install_all` instead of `make install`. This command will install also the `moonolith-config.makefile` configuration file.
+
 For checking that everything compiled fine
 ```
 make test

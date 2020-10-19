@@ -5,12 +5,13 @@
 #include "moonolith_elem.hpp"
 
 namespace moonolith {
-    
+
     template<typename T, int Dim>
     class PolygonalElement : public Elem<T, 2, Dim> {
     public:
+        using Polygon = moonolith::Polygon<T, Dim>;
         virtual ~PolygonalElement() {}
-        virtual void make(Polygon<T, Dim> &poly) const = 0;
+        virtual void make(Polygon &poly) const = 0;
     };
 
     // template<typename T, int Dim>

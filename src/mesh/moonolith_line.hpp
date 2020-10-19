@@ -38,12 +38,12 @@ namespace moonolith {
         }
 
         bool intersect(const Ray<T, Dim> &ray, T &t) override {
-            Vector<T, 1> x_param;
+            Point1 x_param;
             return intersect(ray, t, x_param);
         }
 
         bool intersect(const Ray<T, Dim> &ray, T &t) const {
-            Vector<T, 1> x_param;
+            Point1 x_param;
             return intersect(ray, t, x_param);
         }
 

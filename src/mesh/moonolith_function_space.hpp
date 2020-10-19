@@ -138,7 +138,7 @@ namespace moonolith {
             os << n_local_dofs_;
             os << max_nnz_;
 
-            std::size_t n = std::distance(begin, end);
+            Integer n = std::distance(begin, end);
             os << n;
 
             for (auto it = begin; it != end; ++it) {
@@ -151,12 +151,12 @@ namespace moonolith {
             is >> n_local_dofs_;
             is >> max_nnz_;
 
-            std::size_t n;
+            Integer n;
             is >> n;
 
             element_dofs_.resize(n);
 
-            for (std::size_t i = 0; i < n; ++i) {
+            for (Integer i = 0; i < n; ++i) {
                 is >> element_dofs_[i];
             }
 

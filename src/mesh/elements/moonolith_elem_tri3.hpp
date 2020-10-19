@@ -21,6 +21,9 @@ namespace moonolith {
         using Point = moonolith::Vector<T, Dim>;
         using CoPoint = moonolith::Vector<T, PhysicalDim>;
 
+        using Super = moonolith::Tri<T_, 1, PhysicalDim_>;
+        using Polygon = typename Super::Polygon;
+
         static_assert(PhysicalDim >= 2, "cannot be in R^1");
 
     private:
@@ -103,7 +106,7 @@ namespace moonolith {
 
         inline T reference_measure() const override { return 0.5; }
 
-        inline void make(Polygon<T, PhysicalDim> &poly) const override {
+        inline void make(Polygon &poly) const override {
             poly.resize(3);
 
             for (int i = 0; i < 3; ++i) {

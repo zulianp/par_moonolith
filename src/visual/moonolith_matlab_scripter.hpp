@@ -152,7 +152,7 @@ namespace moonolith {
         template <typename T, int Dim>
         void plot(const Polygon<T, Dim> &poly, const std::string &modifier = "") {
             const auto &p = poly.points;
-            const auto N = poly.size();
+            const Integer N = poly.size();
 
             ss_ << "\n";
 
@@ -166,7 +166,7 @@ namespace moonolith {
 
             for (int i = 0; i < Dim; ++i) {
                 ss_ << "[ ";
-                for (std::size_t k = 0; k < N; ++k) {
+                for (Integer k = 0; k < N; ++k) {
                     ss_ << p[k][i] << " ";
                 }
 

@@ -38,7 +38,7 @@ namespace moonolith {
         }
 
         void apply(Polygon<T, Dim> &polygon, const T tol) {
-            std::size_t n_vertices = polygon.size();
+            Integer n_vertices = polygon.size();
             // std::size_t result_n_points = n_vertices;
 
             // remove.resize(n_vertices);
@@ -60,12 +60,12 @@ namespace moonolith {
             //     }
             // }
 
-            std::size_t result_n_points = n_vertices - find(polygon, remove, tol);
+            Integer result_n_points = n_vertices - find(polygon, remove, tol);
 
             auto range_to_fill_begin = -1;
             bool must_shift = false;
 
-            for (std::size_t i = 0; i < n_vertices; ++i) {
+            for (Integer i = 0; i < n_vertices; ++i) {
                 if (!remove[i] && must_shift) {
                     assert(range_to_fill_begin >= 0);
 

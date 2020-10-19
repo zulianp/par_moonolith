@@ -254,7 +254,7 @@ namespace moonolith {
 
                     auto triangle = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < 3; ++i) {
+                    for (int i = 0; i < 3; ++i) {
                         triangle->point(i) = points[e.nodes[i]];
                     }
 
@@ -270,7 +270,7 @@ namespace moonolith {
 
                     auto triangle = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < ElemT::NNodes; ++i) {
+                    for (int i = 0; i < ElemT::NNodes; ++i) {
                         triangle->node(i) = points[e.nodes[i]];
                     }
 
@@ -283,7 +283,7 @@ namespace moonolith {
 
                     auto triangle = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < ElemT::NNodes; ++i) {
+                    for (int i = 0; i < ElemT::NNodes; ++i) {
                         triangle->node(i) = points[e.nodes[i]];
                     }
 
@@ -299,7 +299,7 @@ namespace moonolith {
 
                     auto quad = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < 4; ++i) {
+                    for (int i = 0; i < 4; ++i) {
                         quad->point(i) = points[e.nodes[i]];
                     }
 
@@ -318,7 +318,7 @@ namespace moonolith {
 
                     auto quad = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < ElemT::NNodes; ++i) {
+                    for (int i = 0; i < ElemT::NNodes; ++i) {
                         quad->node(i) = points[e.nodes[i]];
                     }
 
@@ -332,7 +332,7 @@ namespace moonolith {
 
                     auto quad = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < ElemT::NNodes; ++i) {
+                    for (int i = 0; i < ElemT::NNodes; ++i) {
                         quad->node(i) = points[e.nodes[i]];
                     }
 
@@ -346,7 +346,7 @@ namespace moonolith {
 
                     auto quad = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < ElemT::NNodes; ++i) {
+                    for (int i = 0; i < ElemT::NNodes; ++i) {
                         quad->node(i) = points[e.nodes[i]];
                     }
 
@@ -387,7 +387,7 @@ namespace moonolith {
 
                     auto tet = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < ElemT::NNodes; ++i) {
+                    for (int i = 0; i < ElemT::NNodes; ++i) {
                         tet->node(i) = points[e.nodes[i]];
                     }
 
@@ -400,7 +400,7 @@ namespace moonolith {
 
                     auto tet = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < ElemT::NNodes; ++i) {
+                    for (int i = 0; i < ElemT::NNodes; ++i) {
                         tet->node(i) = points[e.nodes[i]];
                     }
 
@@ -415,12 +415,12 @@ namespace moonolith {
                     using ElemT = moonolith::Hex1<T, PhysicalDim>;
                     auto hex = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < 8; ++i) {
+                    for (int i = 0; i < 8; ++i) {
                         hex->point(i) = points[e.nodes[i]];
                     }
 
                     hex->node(0) = hex->point(0);
-                    for (std::size_t i = 1; i < 8; ++i) {
+                    for (int i = 1; i < 8; ++i) {
                         hex->node(0) += hex->point(i);
                     }
 
@@ -435,7 +435,7 @@ namespace moonolith {
 
                     auto hex = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < ElemT::NNodes; ++i) {
+                    for (int i = 0; i < ElemT::NNodes; ++i) {
                         hex->node(i) = points[e.nodes[i]];
                     }
 
@@ -449,7 +449,7 @@ namespace moonolith {
 
                     auto hex = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < ElemT::NNodes; ++i) {
+                    for (int i = 0; i < ElemT::NNodes; ++i) {
                         hex->node(i) = points[e.nodes[i]];
                     }
 
@@ -463,7 +463,7 @@ namespace moonolith {
 
                     auto prism = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < ElemT::NNodes; ++i) {
+                    for (int i = 0; i < ElemT::NNodes; ++i) {
                         prism->node(i) = points[e.nodes[i]];
                     }
 
@@ -593,7 +593,7 @@ namespace moonolith {
         void serialize(const Iterator &begin, const Iterator &end, OutputStream &os) const {
             CHECK_STREAM_WRITE_BEGIN("serialize", os);
 
-            Integer n_elements = std::distance(begin, end);
+            Integer n_elements = static_cast<Integer>(std::distance(begin, end));
 
             os << n_elements;
 
@@ -873,7 +873,7 @@ namespace moonolith {
         }
 
         inline Integer add_node(const Point &p) {
-            auto idx = nodes_.size();
+            Integer idx = static_cast<Integer>(nodes_.size());
             nodes_.push_back(p);
             return idx;
         }

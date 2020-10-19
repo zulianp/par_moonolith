@@ -52,10 +52,10 @@ namespace moonolith {
 
             Vector dir;
 
-            auto n_half_spaces = in.size();
+            Integer n_half_spaces = in.size();
             half_spaces.resize(n_half_spaces);
-            for (std::size_t i = 0; i < n_half_spaces; ++i) {
-                auto ip1 = (i + 1 == n_half_spaces) ? 0 : i + 1;
+            for (Integer i = 0; i < n_half_spaces; ++i) {
+                Integer ip1 = (i + 1 == n_half_spaces) ? 0 : i + 1;
                 auto &n = half_spaces[i].n;
                 auto &d = half_spaces[i].d;
 

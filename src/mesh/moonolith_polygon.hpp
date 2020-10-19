@@ -64,7 +64,7 @@ namespace moonolith {
 
         Polygon(const bool convex = true) : convex(convex) {}
 
-        inline std::size_t size() const { return points.size(); }
+        inline Integer size() const { return static_cast<Integer>(points.size()); }
 
         inline void resize(const std::size_t n) { points.resize(n); }
 

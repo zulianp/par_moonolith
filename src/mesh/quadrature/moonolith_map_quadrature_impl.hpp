@@ -88,22 +88,22 @@ namespace moonolith {
 
     template <int Dim, typename T>
     void map(const Quadrature2<T> &ref, const T &scale, const Polygon<T, Dim> &poly, Quadrature<T, Dim> &out) {
-        const auto n_ref_points = ref.n_points();
-        const auto n_nodes = poly.size();
-        const auto n_triangles = n_nodes - 2;
-        const auto n_quad_points = n_triangles * n_ref_points;
+        const Integer n_ref_points = static_cast<Integer>(ref.n_points());
+        const Integer n_nodes = poly.size();
+        const Integer n_triangles = n_nodes - 2;
+        const Integer n_quad_points = n_triangles * n_ref_points;
 
         TriangleTransform<T, Dim> trafo;
         trafo.o = poly[0];
 
         out.resize(n_quad_points);
-        std::size_t quad_index = 0;
-        for (std::size_t i = 2; i < n_nodes; ++i) {
+        Integer quad_index = 0;
+        for (Integer i = 2; i < n_nodes; ++i) {
             trafo.reinit(poly[i - 1], poly[i]);
 
             const auto rescaling = scale * std::abs(trafo.volume());
             assert(rescaling > 0.);
-            for (std::size_t k = 0; k < n_ref_points; ++k, ++quad_index) {
+            for (Integer k = 0; k < n_ref_points; ++k, ++quad_index) {
                 trafo.apply(ref.points[k], out.points[quad_index]);
                 out.weights[quad_index] = ref.weights[k] * rescaling;
             }
@@ -112,9 +112,9 @@ namespace moonolith {
 
     template <int Dim, typename T>
     void map(const Quadrature2<T> &ref, const T &scale, const Storage<Polygon<T, Dim>> &poly, Quadrature<T, Dim> &out) {
-        const auto n_ref_points = ref.n_points();
-        auto n_triangles = 0;
-        auto n_quad_points = 0;
+        const Integer n_ref_points = ref.n_points();
+        Integer n_triangles = 0;
+        Integer n_quad_points = 0;
 
         for (const auto &p : poly) {
             const auto n = p.size();
@@ -125,19 +125,19 @@ namespace moonolith {
         TriangleTransform<T, Dim> trafo;
 
         out.resize(n_quad_points);
-        std::size_t quad_index = 0;
+        Integer quad_index = 0;
 
         for (const auto &p : poly) {
             const auto n_nodes = p.size();
             trafo.o = p[0];
 
-            for (std::size_t i = 2; i < n_nodes; ++i) {
+            for (Integer i = 2; i < n_nodes; ++i) {
                 trafo.reinit(p[i - 1], p[i]);
 
                 const auto rescaling = scale * std::abs(trafo.volume());
                 assert(rescaling > 0.);
 
-                for (std::size_t k = 0; k < n_ref_points; ++k, ++quad_index) {
+                for (Integer k = 0; k < n_ref_points; ++k, ++quad_index) {
                     trafo.apply(ref.points[k], out.points[quad_index]);
                     out.weights[quad_index] = ref.weights[k] * rescaling;
                 }
@@ -174,7 +174,7 @@ namespace moonolith {
 
     template <int Dim, typename T>
     void map(const Quadrature<T, 1> &ref, const T &scale, const Line<T, Dim> &line, Quadrature<T, Dim> &out) {
-        auto n_points = ref.n_points();
+        Integer n_points = ref.n_points();
         out.resize(n_points);
 
         const auto &o = line.p0;
@@ -183,7 +183,7 @@ namespace moonolith {
 
         const auto rescaling = scale * length(v);
 
-        for (std::size_t k = 0; k < n_points; ++k) {
+        for (Integer k = 0; k < n_points; ++k) {
             auto &pk = out.points[k];
             pk = v;
             pk *= ref.points[k].x;

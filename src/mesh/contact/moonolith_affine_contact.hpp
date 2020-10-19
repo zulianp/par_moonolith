@@ -41,7 +41,7 @@ namespace moonolith {
                     return false;
                 }
 
-                const auto n_qp = o.q_master_physical.n_points();
+                const Integer n_qp = o.q_master_physical.n_points();
 
                 assert(n_qp > 0);
                 assert(n_qp == o.q_slave_physical.n_points());
@@ -53,7 +53,7 @@ namespace moonolith {
                 auto n = o.normal();
 
                 bool ok_master = false, ok_slave = false;
-                for (std::size_t k = 0; k < n_qp; ++k) {
+                for (Integer k = 0; k < n_qp; ++k) {
                     ok_master = o.trafo_master->apply_inverse(o.q_master_physical.points[k], o.q_master.points[k]);
                     assert(ok_master);
                     MOONOLITH_UNUSED(ok_master);

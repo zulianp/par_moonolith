@@ -535,11 +535,11 @@ namespace moonolith {
 
         template <typename AssociativeOperator>
         inline const EntryType local_reduce(AssociativeOperator op) const {
-            return local_reduce(op, 0);
+            return local_reduce_aux(op, 0);
         }
 
         template <typename AssociativeOperator>
-        inline EntryType local_reduce(AssociativeOperator op, const EntryType initial_value) const {
+        inline EntryType local_reduce_aux(AssociativeOperator op, const EntryType initial_value) const {
             EntryType result = initial_value;
 
             for (auto it = iter(); it; ++it) {

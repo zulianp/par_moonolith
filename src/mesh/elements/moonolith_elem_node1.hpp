@@ -8,10 +8,11 @@ namespace moonolith {
     template <typename T, int Order_, int PhysicalDim = 1>
     class NodeElement : public Elem<T, 0, PhysicalDim> {
     public:
+        using Node = moonolith::Vector<T, PhysicalDim>;
         static const int Order = Order_;
         virtual ~NodeElement() {}
 
-        virtual void make(Vector<T, PhysicalDim> &) const = 0;
+        virtual void make(Node &) const = 0;
     };
 
     template <typename T_, int PhysicalDim_ = 1>
@@ -29,6 +30,10 @@ namespace moonolith {
 
         using Point = moonolith::Vector<T, Dim>;
         using CoPoint = moonolith::Vector<T, PhysicalDim>;
+
+        using Super = NodeElement<T_, 0, PhysicalDim_>;
+        using Node = typename Super::Node;
+
 
     public:
         T fun(const Integer, const Point &) const override { return 1.0; }
@@ -68,7 +73,7 @@ namespace moonolith {
 
         inline T reference_measure() const override { return 1.0; }
 
-        inline void make(CoPoint &out) const override { out = nodes_[0]; }
+        inline void make(Node &out) const override { out = nodes_[0]; }
 
     private:
         std::array<CoPoint, 1> nodes_;

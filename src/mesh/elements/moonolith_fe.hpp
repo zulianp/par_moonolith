@@ -79,7 +79,7 @@ namespace moonolith {
                 for (int i = 0; i < n_funs; ++i) {
                     fun_[i].resize(n_qp_);
 
-                    for (std::size_t k = 0; k < n_qp_; ++k) {
+                    for (uint k = 0; k < n_qp_; ++k) {
                         fun_[i][k] = e.fun(i, q.points[k]);
                     }
                 }
@@ -97,18 +97,18 @@ namespace moonolith {
 
                     assert(det_JxM > 0.0);
 
-                    for (std::size_t k = 0; k < n_qp_; ++k) {
+                    for (uint k = 0; k < n_qp_; ++k) {
                         dx_[k] = det_JxM * q.weights[k];
                     }
 
-                    for (std::size_t k = 1; k < n_qp_; ++k) {
+                    for (uint k = 1; k < n_qp_; ++k) {
                         jacobian_[k] = jacobian_[0];
                     }
 
                 } else {
                     const auto ref_M = e.reference_measure();
 
-                    for (std::size_t k = 0; k < n_qp_; ++k) {
+                    for (uint k = 0; k < n_qp_; ++k) {
                         e.jacobian(q.points[k], jacobian_[k].values);
                         auto det_JxM = ref_M * moonolith::measure(jacobian_[k]);
 
@@ -127,7 +127,7 @@ namespace moonolith {
                 for (int i = 0; i < NNodes; ++i) {
                     grad_[i].resize(n_qp_);
 
-                    for (std::size_t k = 0; k < n_qp_; ++k) {
+                    for (uint k = 0; k < n_qp_; ++k) {
                         e.grad(i, q.points[k], grad_[i][k]);
                     }
                 }
@@ -156,7 +156,7 @@ namespace moonolith {
 
         inline uint n_quad_points() const override { return n_qp_; }
 
-        inline uint n_shape_functions() const override { return fun_.size(); }
+        inline uint n_shape_functions() const override { return static_cast<uint>(fun_.size()); }
 
         inline bool has_fun() const override { return has_fun_; }
 
@@ -176,7 +176,7 @@ namespace moonolith {
         FE() { clear(); }
 
     private:
-        std::size_t n_qp_;
+        uint n_qp_;
         bool has_fun_, has_grad_, has_jacobian_;
         FEType type_;
 

@@ -443,7 +443,7 @@ namespace moonolith {
                         compute_for_candidates(cand_ptr->candidates(), *data_1_ptr, *data_2_ptr, predicate, fun);
                 }
 
-                total += cand_ptr->candidates().size();
+                total += static_cast<Integer>(cand_ptr->candidates().size());
             }
 
             return n_success;
@@ -490,7 +490,7 @@ namespace moonolith {
                 // Start writing
                 auto &os = outputs[r];
 
-                const Integer nMeshes = touched.size();
+                const Integer nMeshes = static_cast<Integer>(touched.size());
                 os << nMeshes;  // WRITE 1
 
                 for (auto t : touched) {
@@ -528,7 +528,7 @@ namespace moonolith {
                     auto &map_first = mappings[rank_1];
                     auto &map_second = mappings[rank_2];
 
-                    const Integer nCandidates = cand_ptr->candidates().size();
+                    const Integer nCandidates = static_cast<Integer>(cand_ptr->candidates().size());
                     count += nCandidates;
 
                     assert(nCandidates > 0);
@@ -581,7 +581,7 @@ namespace moonolith {
                         data = std::make_shared<DataContainer>();
                     }
 
-                    const Integer offset = data->size();
+                    const Integer offset = static_cast<Integer>(data->size());
 
                     assert(is.good());
 

@@ -144,8 +144,8 @@ namespace moonolith {
         ParLowerDimL2Transfer(Communicator &comm) : comm(comm), buffers(comm), local_assembler(buffers) {}
 
         void post_process(const SpaceT &master, const SpaceT &slave) {
-            auto n_master_dofs = master.dof_map().n_local_dofs();
-            auto n_slave_dofs = slave.dof_map().n_local_dofs();
+            Integer n_master_dofs = static_cast<Integer>(master.dof_map().n_local_dofs());
+            Integer n_slave_dofs = static_cast<Integer>(slave.dof_map().n_local_dofs());
 
             buffers.B.finalize(n_slave_dofs, n_master_dofs);
             buffers.D.finalize(n_slave_dofs, n_slave_dofs);

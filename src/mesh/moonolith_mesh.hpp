@@ -368,7 +368,7 @@ namespace moonolith {
 
                     auto tet = std::make_shared<ElemT>();
 
-                    for (std::size_t i = 0; i < 4; ++i) {
+                    for (int i = 0; i < 4; ++i) {
                         tet->point(i) = points[e.nodes[i]];
                     }
 

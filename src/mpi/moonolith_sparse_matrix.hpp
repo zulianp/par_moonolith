@@ -549,31 +549,35 @@ namespace moonolith {
             return result;
         }
 
-        inline EntryType local_max() const {
-            return this->template local_reduce(
-                [](const EntryType left, const EntryType right) -> EntryType { return std::max(left, right); });
-        }
+        // inline EntryType local_max() const {
+        //     return this->template local_reduce(
+        //         [](const EntryType left, const EntryType right) -> EntryType { return std::max(left, right); });
+        // }
 
-        inline EntryType local_min() const {
-            return this->template local_reduce(
-                [](const EntryType left, const EntryType right) -> EntryType { return std::min(left, right); });
-        }
+        // inline EntryType local_min() const {
+        //     return this->template local_reduce(
+        //         [](const EntryType left, const EntryType right) -> EntryType { return std::min(left, right); });
+        // }
 
-        inline EntryType local_abs_max() const {
-            return this->template local_reduce([](const EntryType left, const EntryType right) -> EntryType {
-                return std::max(std::abs(left), std::abs(right));
-            });
-        }
+        // inline EntryType local_abs_max() const {
+        //     return this->template local_reduce([](const EntryType left, const EntryType right) -> EntryType {
+        //         return std::max(std::abs(left), std::abs(right));
+        //     });
+        // }
 
-        inline EntryType local_abs_min() const {
-            return this->template local_reduce([](const EntryType left, const EntryType right) -> EntryType {
-                return std::min(std::abs(left), std::abs(right));
-            });
-        }
+        // inline EntryType local_abs_min() const {
+        //     return this->template local_reduce([](const EntryType left, const EntryType right) -> EntryType {
+        //         return std::min(std::abs(left), std::abs(right));
+        //     });
+        // }
 
         inline EntryType local_abs_sum() const {
-            return this->template local_reduce(
-                [](const EntryType left, const EntryType right) -> EntryType { return left + std::abs(right); });
+            EntryType result = 0.0;
+            for (auto it = iter(); it; ++it) {
+                result += std::abs(*it);
+            }
+
+            return result;
         }
 
         inline EntryType local_sum() const {
@@ -585,6 +589,7 @@ namespace moonolith {
             for (auto it = iter(); it; ++it) {
                 result += *it;
             }
+
             return result;
         }
 

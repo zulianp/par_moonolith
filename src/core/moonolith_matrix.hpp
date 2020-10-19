@@ -1,8 +1,9 @@
 #ifndef MOONOLITH_MATRIX_HPP
 #define MOONOLITH_MATRIX_HPP
 
-#include "par_moonolith_config.hpp"
+#include "moonolith_base.hpp"
 
+#include "moonolith_empirical_tol.hpp"
 #include "moonolith_expanding_array.hpp"
 #include "moonolith_geo_algebra.hpp"
 #include "moonolith_invert.hpp"
@@ -278,28 +279,28 @@ namespace moonolith {
             return *this;
         }
 
-        inline bool inverse(Matrix &result) const {
-            // PseudoInvert<T, -1, -1> p_inv;
-            // return p_inv.apply(*this, result);
+        // inline bool inverse(Matrix & /*result*/) const {
+        //     // PseudoInvert<T, -1, -1> p_inv;
+        //     // return p_inv.apply(*this, result);
 
-            assert(false && "implement me");
-            return false;
-        }
+        //     assert(false && "implement me");
+        //     return false;
+        // }
 
-        template <int Rows, int Cols>
-        inline void mult(const Vector<T, Cols> &in, Vector<T, Rows> &out) {
-            assert(out.size() == rows());
-            assert(in.size() == cols());
+        // template <int Rows, int Cols>
+        // inline void mult(const Vector<T, Cols> & /*in*/, Vector<T, Rows> & /*out*/) {
+        //     // assert(out.size() == rows());
+        //     // assert(in.size() == cols());
 
-            assert(false && "implement me");
-            // mat_vec_mul<T, Rows, Cols>(values, in, out);
-        }
+        //     assert(false && "implement me");
+        //     // mat_vec_mul<T, Rows, Cols>(values, in, out);
+        // }
 
-        template <int Rows, int Cols>
-        inline void transpose_mult(const Vector<T, Rows> &in, Vector<T, Cols> &out) {
-            assert(false && "implement me");
-            // mat_T_vec_mul<T, Rows, Cols>(values, in, out);
-        }
+        // template <int Rows, int Cols>
+        // inline void transpose_mult(const Vector<T, Rows> & /*in*/, Vector<T, Cols> & /*out*/) {
+        //     assert(false && "implement me");
+        //     // mat_T_vec_mul<T, Rows, Cols>(values, in, out);
+        // }
 
         int rows_;
         int cols_;
@@ -312,6 +313,9 @@ namespace moonolith {
         void static apply(const Matrix<T, Rows, Cols> &, const int rows, const int cols) {
             assert(rows == Rows);
             assert(cols == Cols);
+
+            MOONOLITH_UNUSED(rows);
+            MOONOLITH_UNUSED(cols);
         }
     };
 
@@ -348,7 +352,7 @@ namespace moonolith {
     }
 
     template <typename T, int N>
-    bool approxeq(const Matrix<T, N, N> &l, const Matrix<T, N, N> &r, const T tol = 1e-16) {
+    bool approxeq(const Matrix<T, N, N> &l, const Matrix<T, N, N> &r, const T tol = StandardTol<T>::value()) {
         using std::swap;
         for (int i = 0; i < N; ++i) {
             for (int j = 0; j < N; ++j) {

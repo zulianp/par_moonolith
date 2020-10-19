@@ -2,25 +2,24 @@
 #define MOONOLITH_REMOVE_COLLINEAR_POINTS_HPP
 
 #include "moonolith_expanding_array.hpp"
-#include "moonolith_vector.hpp"
 #include "moonolith_polygon.hpp"
+#include "moonolith_vector.hpp"
 
 namespace moonolith {
-template<typename T, int Dim>
+    template <typename T, int Dim>
     class RemoveCollinearPoints {
     public:
         using Vector = moonolith::Vector<T, Dim>;
 
-        std::size_t find(const Polygon<T, Dim> &polygon, Storage<bool> &is_collinear, const T tol)
-        {
+        std::size_t find(const Polygon<T, Dim> &polygon, Storage<bool> &is_collinear, const T tol) {
             std::size_t n_vertices = polygon.size();
             std::size_t n_collinear = 0;
 
             is_collinear.resize(n_vertices);
             std::fill(is_collinear.begin(), is_collinear.end(), false);
 
-            for(auto i = 0; i < n_vertices; ++i) {
-                auto im1 = (i == 0? n_vertices : i) - 1;
+            for (std::size_t i = 0; i < n_vertices; ++i) {
+                auto im1 = (i == 0 ? n_vertices : i) - 1;
                 auto ip1 = (i + 1 == n_vertices) ? 0 : i + 1;
 
                 u = polygon[i] - polygon[im1];
@@ -29,7 +28,7 @@ template<typename T, int Dim>
                 u /= length(u);
                 v /= length(v);
 
-                if(approxeq(dot(u, v), 1., tol)) {
+                if (approxeq(dot(u, v), static_cast<T>(1.), tol)) {
                     is_collinear[i] = true;
                     n_collinear++;
                 }
@@ -38,8 +37,7 @@ template<typename T, int Dim>
             return n_collinear;
         }
 
-        void apply(Polygon<T, Dim> &polygon, const T tol)
-        {
+        void apply(Polygon<T, Dim> &polygon, const T tol) {
             std::size_t n_vertices = polygon.size();
             // std::size_t result_n_points = n_vertices;
 
@@ -66,25 +64,25 @@ template<typename T, int Dim>
 
             auto range_to_fill_begin = -1;
             bool must_shift = false;
-            
-            for(auto i = 0; i < n_vertices; ++i) {
-                if(!remove[i] && must_shift) {
+
+            for (std::size_t i = 0; i < n_vertices; ++i) {
+                if (!remove[i] && must_shift) {
                     assert(range_to_fill_begin >= 0);
-                    
-                    const auto to   = range_to_fill_begin;
+
+                    const auto to = range_to_fill_begin;
                     const auto from = i;
-                    
+
                     polygon[to] = polygon[from];
-                    
+
                     remove[i] = true;
-                    
-                    if(!remove[++range_to_fill_begin]) {
+
+                    if (!remove[++range_to_fill_begin]) {
                         range_to_fill_begin = -1;
                         must_shift = false;
                     }
                 }
-                
-                if(remove[i] && !must_shift) {
+
+                if (remove[i] && !must_shift) {
                     must_shift = true;
                     range_to_fill_begin = i;
                 }
@@ -98,6 +96,6 @@ template<typename T, int Dim>
         Storage<bool> remove;
     };
 
-}
+}  // namespace moonolith
 
-#endif //MOONOLITH_REMOVE_COLLINEAR_POINTS_HPP
+#endif  // MOONOLITH_REMOVE_COLLINEAR_POINTS_HPP

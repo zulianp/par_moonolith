@@ -46,14 +46,16 @@ namespace moonolith {
         }
 
         bool assemble(const SpaceT &master, const SpaceT &slave, const T box_tol = 0.0) {
-            double elapsed = MPI_Wtime();
+            Real elapsed = MPI_Wtime();
 
             SpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>(comm, true));
 
             algo.init_simple(master, slave, box_tol);
 
             elapsed = MPI_Wtime() - elapsed;
-            logger() << "init: " << elapsed << std::endl;
+            if (Moonolith::instance().verbose()) {
+                logger() << "init: " << elapsed << std::endl;
+            }
 
             ////////////////////////////////////////////////////
             /////////////////// pair-wise method ///////////////////////
@@ -69,18 +71,21 @@ namespace moonolith {
                 return false;
             });
 
-            double vol = local_assembler.intersection_measure();
+            Real vol = local_assembler.intersection_measure();
 
             comm.all_reduce(&vol, 1, MPISum());
 
-            double sum_mat_B = buffers.B.m_matrix.sum();
-            double sum_mat_D = buffers.D.m_matrix.sum();
+            Real sum_mat_B = buffers.B.m_matrix.sum();
+            Real sum_mat_D = buffers.D.m_matrix.sum();
 
             post_process(master, slave);
 
             elapsed = MPI_Wtime() - elapsed;
-            logger() << "time ParL2TransferNoCovering::assemble: " << elapsed << std::endl;
-            logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+            if (Moonolith::instance().verbose()) {
+                logger() << "time ParL2TransferNoCovering::assemble: " << elapsed << std::endl;
+                logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+            }
+
             return vol > 0.0;
         }
 

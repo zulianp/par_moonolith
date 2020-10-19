@@ -2,18 +2,18 @@
 
 namespace moonolith {
 
-    //P elements
-    template class Dual<Edge2<double, 1>>;
-    template class Dual<Edge2<double, 2>>;
+    // P elements
+    template class Dual<Edge2<Real, 1>>;
+    template class Dual<Edge2<Real, 2>>;
 
-    template class Dual<Tri3<double, 2>>;
-    template class Dual<Tri3<double, 3>>;
+    template class Dual<Tri3<Real, 2>>;
+    template class Dual<Tri3<Real, 3>>;
 
-    template class Dual<Tet4<double, 3>>;
+    template class Dual<Tet4<Real, 3>>;
 
-    //Q elements
-    template class Dual<Quad4<double, 2>>;
-    template class Dual<Quad4<double, 3>>;
+    // Q elements
+    template class Dual<Quad4<Real, 2>>;
+    template class Dual<Quad4<Real, 3>>;
 
-    template class Dual<Hex8<double, 3>>;
-}
+    template class Dual<Hex8<Real, 3>>;
+}  // namespace moonolith

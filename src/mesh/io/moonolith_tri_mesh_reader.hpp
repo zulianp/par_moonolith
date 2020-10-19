@@ -50,7 +50,8 @@ namespace moonolith {
                     if (line.empty()) continue;
 
                     int n = 0;
-                    T p_buff[3] = {T(0), T(0), T(0)};
+                    // FIXME use same as compute precision
+                    double p_buff[3] = {T(0), T(0), T(0)};
                     std::sscanf(line.c_str(), "%lg %lg %lg", &p_buff[0], &p_buff[1], &p_buff[2]);
 
                     for (int d = 0; d < p.size(); ++d) {

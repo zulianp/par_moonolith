@@ -304,7 +304,7 @@ namespace moonolith {
 
         void grad(const Integer i, const Point &p, Vector &g) const override { grad_.f[i](p, g); }
 
-        void hessian(const Integer i, const Point &p, std::array<T, Dim * Dim> &H) {
+        void hessian(const Integer, const Point &, std::array<T, Dim * Dim> &H) {
             std::fill(std::begin(H), std::end(H), 0.0);
         }
 

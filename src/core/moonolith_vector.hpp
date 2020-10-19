@@ -6,6 +6,8 @@
 #include <cmath>
 #include <iostream>
 
+#include "moonolith_base.hpp"
+#include "moonolith_empirical_tol.hpp"
 #include "moonolith_expanding_array.hpp"
 
 namespace moonolith {
@@ -147,7 +149,7 @@ namespace moonolith {
 
             T ret = 0.0;
             for (int d = 0; d < Dim; ++d) {
-                const T v = left[d] - left[d];
+                const T v = left[d] - right[d];
                 ret += v * v;
             }
 
@@ -177,11 +179,13 @@ namespace moonolith {
 
         inline T operator[](const int i) const {
             assert(i == 0);
+            MOONOLITH_UNUSED(i);
             return x;
         }
 
         inline T &operator[](const int i) {
             assert(i == 0);
+            MOONOLITH_UNUSED(i);
             return x;
         }
 
@@ -254,7 +258,9 @@ namespace moonolith {
                 case 1: {
                     return y;
                 }
-                default: { assert(false); }
+                default: {
+                    assert(false);
+                }
             }
             return 0;
         }
@@ -268,7 +274,9 @@ namespace moonolith {
                 case 1: {
                     return y;
                 }
-                default: { assert(false); }
+                default: {
+                    assert(false);
+                }
             }
             return null_object;
         }
@@ -362,7 +370,9 @@ namespace moonolith {
                 case 2: {
                     return z;
                 }
-                default: { assert(false); }
+                default: {
+                    assert(false);
+                }
             }
             return 0;
         }
@@ -379,7 +389,9 @@ namespace moonolith {
                 case 2: {
                     return z;
                 }
-                default: { assert(false); }
+                default: {
+                    assert(false);
+                }
             }
             return null_object;
         }
@@ -491,7 +503,9 @@ namespace moonolith {
                 case 3: {
                     return w;
                 }
-                default: { assert(false); }
+                default: {
+                    assert(false);
+                }
             }
             return 0;
         }
@@ -511,7 +525,9 @@ namespace moonolith {
                 case 3: {
                     return w;
                 }
-                default: { assert(false); }
+                default: {
+                    assert(false);
+                }
             }
             return null_object;
         }
@@ -605,7 +621,7 @@ namespace moonolith {
     };
 
     template <typename T, int Dim>
-    bool approxeq(const Vector<T, Dim> &left, const Vector<T, Dim> &right, const T tol = 1e-10) {
+    bool approxeq(const Vector<T, Dim> &left, const Vector<T, Dim> &right, const T tol = GeometricTol<T>::value()) {
         using std::abs;
         for (int i = 0; i < Dim; ++i) {
             if (abs(left[i] - right[i]) > tol) {
@@ -617,6 +633,10 @@ namespace moonolith {
     }
 
     inline static double distance(const double &left, const double &right) { return std::abs(left - right); }
+
+    inline static long double distance(const long double &left, const long double &right) {
+        return std::abs(left - right);
+    }
 
     inline static float distance(const float &left, const float &right) { return std::abs(left - right); }
 
@@ -814,7 +834,7 @@ namespace moonolith {
 
             T ret = 0.0;
             for (int d = 0; d < n; ++d) {
-                const T v = left[d] - left[d];
+                const T v = left[d] - right[d];
                 ret += v * v;
             }
 
@@ -840,7 +860,10 @@ namespace moonolith {
     template <typename T, int N>
     class Resize<Vector<T, N> > {
     public:
-        void static apply(const Vector<T, N> &, const int n) { assert(n == N); }
+        void static apply(const Vector<T, N> &, const int n) {
+            assert(n == N);
+            MOONOLITH_UNUSED(n);
+        }
     };
 
     template <typename T>

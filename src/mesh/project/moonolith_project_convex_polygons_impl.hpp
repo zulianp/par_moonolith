@@ -1,192 +1,177 @@
 #ifndef MOONOLITH_PROJECT_CONVEX_POLYGONS_IMPL_HPP
 #define MOONOLITH_PROJECT_CONVEX_POLYGONS_IMPL_HPP
 
+#include <cassert>
 #include "moonolith_project_convex_polygons.hpp"
 #include "moonolith_project_points.hpp"
-#include <cassert>
 
 namespace moonolith {
 
-	template<typename T>
-	bool ProjectConvexPolygons<T>::project_intersect_and_map_quadrature(
-		const Polygon3 &poly1,
-		const Polygon3 &poly2,
-		const Plane3 &plane,
-		//ref-quad-rule
-		const Quadrature2<T>  &ref_q,
-		Quadrature3<T>        &plane_q
-	)
-	{
-		u = poly1[1] - poly1[0];
-		v = poly1[2] - poly1[0];
-		projected_normal = normalize(cross(u, v));
-		
-		u = poly2[1] - poly2[0];
-		v = poly2[2] - poly2[0];
-		onto_normal = normalize(cross(u, v));
-		
-		auto angle1 = dot(projected_normal, plane.n);
-		auto angle2 = dot(onto_normal, plane.n);
-		
-		if(angle1 * angle2 >= 0) { return false; }
-		if(std::abs(angle1) < std::abs(accept_angle)) { return false; }
-		if(std::abs(angle2) < std::abs(accept_angle)) { return false; }
+    template <typename T>
+    bool ProjectConvexPolygons<T>::project_intersect_and_map_quadrature(const Polygon3 &poly1,
+                                                                        const Polygon3 &poly2,
+                                                                        const Plane3 &plane,
+                                                                        // ref-quad-rule
+                                                                        const Quadrature2<T> &ref_q,
+                                                                        Quadrature3<T> &plane_q) {
+        u = poly1[1] - poly1[0];
+        v = poly1[2] - poly1[0];
+        projected_normal = normalize(cross(u, v));
 
-		v = plane.n;
-		v.z += 1.;
-		v /= length(v);
+        u = poly2[1] - poly2[0];
+        v = poly2[2] - poly2[0];
+        onto_normal = normalize(cross(u, v));
 
-		householder_trafo.init(v);
+        auto angle1 = dot(projected_normal, plane.n);
+        auto angle2 = dot(onto_normal, plane.n);
 
-		project_points(
-				householder_trafo,
-				plane.p,
-				poly1.points,
-				ref_poly_projected.points
-		);
+        if (angle1 * angle2 >= 0) {
+            return false;
+        }
+        if (std::abs(angle1) < std::abs(accept_angle)) {
+            return false;
+        }
+        if (std::abs(angle2) < std::abs(accept_angle)) {
+            return false;
+        }
 
-		project_points(
-				householder_trafo,
-				plane.p,
-				poly2.points,
-				ref_poly_onto.points
-		);
+        v = plane.n;
+        v.z += 1.;
+        v /= length(v);
 
-		if(ref_poly_projected.area() < 0) {
-			ref_poly_projected.reverse();
-		}
+        householder_trafo.init(v);
 
-		if(ref_poly_onto.area() < 0) {
-			ref_poly_onto.reverse();
-		}
+        project_points(householder_trafo, plane.p, poly1.points, ref_poly_projected.points);
 
-		//intersect
-		if(!isect_convex_poly.apply(ref_poly_projected, ref_poly_onto, isect)) {
-			return false;
-		}
+        project_points(householder_trafo, plane.p, poly2.points, ref_poly_onto.points);
 
-		unproject_points(householder_trafo, plane.p, isect.points, isect_onto.points);
+        if (ref_poly_projected.area() < 0) {
+            ref_poly_projected.reverse();
+        }
 
-		map(ref_q,
-			1., //left unscaled
-			isect_onto,
-			plane_q
-		);
+        if (ref_poly_onto.area() < 0) {
+            ref_poly_onto.reverse();
+        }
 
-		return true;
-	}
+        // intersect
+        if (!isect_convex_poly.apply(ref_poly_projected, ref_poly_onto, isect)) {
+            return false;
+        }
 
-	template<typename T>
-	bool ProjectConvexPolygons<T>::project_intersect_and_map_quadrature(
-		const Polygon3 &projected,
-		const Polygon3 &onto,
-		const Quadrature2<T>  &ref_q,
-		Quadrature3<T>  &projected_q,
-		Quadrature3<T>  &onto_q)
-		{
-			bool ok;
+        unproject_points(householder_trafo, plane.p, isect.points, isect_onto.points);
 
-			u = onto[1] - onto[0];
-			v = onto[2] - onto[0];
-			onto_normal = normalize(cross(u, v));
+        map(ref_q,
+            static_cast<T>(1.),  // left unscaled
+            isect_onto,
+            plane_q);
 
-			u = projected[1] - projected[0];
-			v = projected[2] - projected[0];
-			projected_normal = normalize(cross(u, v));
+        return true;
+    }
 
-			auto angle = dot(onto_normal, projected_normal);
+    template <typename T>
+    bool ProjectConvexPolygons<T>::project_intersect_and_map_quadrature(const Polygon3 &projected,
+                                                                        const Polygon3 &onto,
+                                                                        const Quadrature2<T> &ref_q,
+                                                                        Quadrature3<T> &projected_q,
+                                                                        Quadrature3<T> &onto_q) {
+        bool ok;
 
-			if(angle >= accept_angle) { return false; }
+        u = onto[1] - onto[0];
+        v = onto[2] - onto[0];
+        onto_normal = normalize(cross(u, v));
 
-			v = onto[0] + onto_normal;
-			ok = make(onto[0], onto[1], onto[2], v, trafo); assert(ok);
+        u = projected[1] - projected[0];
+        v = projected[2] - projected[0];
+        projected_normal = normalize(cross(u, v));
 
-			auto proj_n_points = projected.size();
-			ref_poly_projected.resize(proj_n_points);
-			
-			for(std::size_t i = 0; i < proj_n_points; ++i) {
-				trafo.apply_inverse(projected[i], v);
-				//remove last dimension for orthogonal projection
-				ref_poly_projected[i].x = v.x;
-				ref_poly_projected[i].y = v.y;
-			}
+        auto angle = dot(onto_normal, projected_normal);
 
-			const T area = ref_poly_projected.area();
-			if(area < 0) {
-				ref_poly_projected.reverse();
-			}
+        if (angle >= accept_angle) {
+            return false;
+        }
 
-			assert(ref_poly_projected.area() > 0.);
+        v = onto[0] + onto_normal;
+        ok = make(onto[0], onto[1], onto[2], v, trafo);
+        assert(ok);
 
-			auto onto_n_points = onto.size();
-			ref_poly_onto.resize(onto_n_points);
+        auto proj_n_points = projected.size();
+        ref_poly_projected.resize(proj_n_points);
 
-			for(std::size_t i = 0; i < onto_n_points; ++i) {
-				trafo.apply_inverse(onto[i], v);
-				//remove last dimension for orthogonal projection
-				ref_poly_onto[i].x = v.x;
-				ref_poly_onto[i].y = v.y;
-			}
+        for (std::size_t i = 0; i < proj_n_points; ++i) {
+            trafo.apply_inverse(projected[i], v);
+            // remove last dimension for orthogonal projection
+            ref_poly_projected[i].x = v.x;
+            ref_poly_projected[i].y = v.y;
+        }
 
-			assert(ref_poly_onto.area() > 0.);
+        const T area = ref_poly_projected.area();
+        if (area < 0) {
+            ref_poly_projected.reverse();
+        }
 
-			//intersect
-			if(!isect_convex_poly.apply(ref_poly_projected, ref_poly_onto, isect)) {
-				return false;
-			}
+        assert(ref_poly_projected.area() > 0.);
 
-			auto isect_n_points = isect.size();
+        auto onto_n_points = onto.size();
+        ref_poly_onto.resize(onto_n_points);
 
-			isect_projected.resize(isect_n_points);
-			isect_onto.resize(isect_n_points);
+        for (std::size_t i = 0; i < onto_n_points; ++i) {
+            trafo.apply_inverse(onto[i], v);
+            // remove last dimension for orthogonal projection
+            ref_poly_onto[i].x = v.x;
+            ref_poly_onto[i].y = v.y;
+        }
 
-			for(std::size_t i = 0; i < isect_n_points; ++i) {
-				//add last dimension
-				v.x = isect[i].x;
-				v.y = isect[i].y;
-				v.z = 0.;
-				
-				//ref-coords
-				isect_projected[i] = v;
+        assert(ref_poly_onto.area() > 0.);
 
-				//global coords
-				trafo.apply(v, isect_onto[i]);
-			}
+        // intersect
+        if (!isect_convex_poly.apply(ref_poly_projected, ref_poly_onto, isect)) {
+            return false;
+        }
 
-			//construct 3D plane of the projected in the "onto" reference system
-			trafo.apply_inverse(projected[0], projected_plane.p);
-			trafo.apply_inverse_to_direction(projected_normal, projected_plane.n);
-			projected_plane.n /= length(projected_plane.n);
+        auto isect_n_points = isect.size();
 
-			const auto line_proj = projected_plane.n[2];
+        isect_projected.resize(isect_n_points);
+        isect_onto.resize(isect_n_points);
 
-			//project isect back to master
-			for(std::size_t i = 0; i < isect_n_points; ++i) {
-				// isect_projected
-				v = isect_projected[i];
-				const T point_dist = projected_plane.signed_dist(v);
-				v.z = -point_dist / line_proj; 
+        for (std::size_t i = 0; i < isect_n_points; ++i) {
+            // add last dimension
+            v.x = isect[i].x;
+            v.y = isect[i].y;
+            v.z = 0.;
 
-				//global coords
-				trafo.apply(v, isect_projected[i]);
-			}
+            // ref-coords
+            isect_projected[i] = v;
 
-			//map quadrature points to global coordinates
-			map(ref_q,
-				1./onto.area(),
-				isect_onto,
-				onto_q
-			);
+            // global coords
+            trafo.apply(v, isect_onto[i]);
+        }
 
-			map(ref_q,
-				1./projected.area(),
-				isect_projected,
-				projected_q
-			);
+        // construct 3D plane of the projected in the "onto" reference system
+        trafo.apply_inverse(projected[0], projected_plane.p);
+        trafo.apply_inverse_to_direction(projected_normal, projected_plane.n);
+        projected_plane.n /= length(projected_plane.n);
 
-			return true;
-	}
+        const auto line_proj = projected_plane.n[2];
 
-}
+        // project isect back to master
+        for (std::size_t i = 0; i < isect_n_points; ++i) {
+            // isect_projected
+            v = isect_projected[i];
+            const T point_dist = projected_plane.signed_dist(v);
+            v.z = -point_dist / line_proj;
 
-#endif //MOONOLITH_PROJECT_CONVEX_POLYGONS_IMPL_HPP
+            // global coords
+            trafo.apply(v, isect_projected[i]);
+        }
+
+        // map quadrature points to global coordinates
+        map(ref_q, static_cast<T>(1.) / onto.area(), isect_onto, onto_q);
+
+        map(ref_q, static_cast<T>(1.) / projected.area(), isect_projected, projected_q);
+
+        return true;
+    }
+
+}  // namespace moonolith
+
+#endif  // MOONOLITH_PROJECT_CONVEX_POLYGONS_IMPL_HPP

@@ -1,39 +1,44 @@
 #ifndef MOONOLITH_PAR_CONTACT_HPP
 #define MOONOLITH_PAR_CONTACT_HPP
 
-#include "par_moonolith_config.hpp"
-#include "moonolith_sparse_matrix.hpp"
 #include "moonolith_duplicate_intersection_avoidance.hpp"
 #include "moonolith_one_master_one_slave_algorithm.hpp"
 #include "moonolith_single_collection_one_master_one_slave_algorithm.hpp"
+#include "moonolith_sparse_matrix.hpp"
+#include "par_moonolith_config.hpp"
 
-#include "moonolith_contact.hpp"
-#include "moonolith_keast_quadrature_rule.hpp"
-#include "moonolith_gauss_quadrature_rule.hpp"
-#include "moonolith_function_space.hpp"
 #include "moonolith_collection_manager.hpp"
-#include "moonolith_matrix_inserter.hpp"
-#include "moonolith_is_glue.hpp"
-#include "moonolith_search_radius.hpp"
+#include "moonolith_contact.hpp"
+#include "moonolith_function_space.hpp"
+#include "moonolith_gauss_quadrature_rule.hpp"
 #include "moonolith_incomplete_intersection_remover.hpp"
+#include "moonolith_is_glue.hpp"
+#include "moonolith_keast_quadrature_rule.hpp"
+#include "moonolith_matrix_inserter.hpp"
+#include "moonolith_search_radius.hpp"
 
-
-#include <vector>
 #include <tuple>
+#include <vector>
 
 #include <mpi.h>
 
 namespace moonolith {
 
-    template<typename T>
+    template <typename T>
     class ContactBuffers {
     public:
         ContactBuffers(Communicator &comm)
-        : B(comm), D(comm), Q(comm, false), Q_inv(comm, false), gap(comm), normal(comm), is_glue(comm, false), is_contact(comm, false), incomplete_remover(comm)
-        {}
+            : B(comm),
+              D(comm),
+              Q(comm, false),
+              Q_inv(comm, false),
+              gap(comm),
+              normal(comm),
+              is_glue(comm, false),
+              is_contact(comm, false),
+              incomplete_remover(comm) {}
 
-        void clear()
-        {
+        void clear() {
             B.clear();
             D.clear();
             Q.clear();
@@ -50,51 +55,46 @@ namespace moonolith {
         MatrixInserter<T> is_glue;
         MatrixInserter<T> is_contact;
 
-        inline MatrixInserter<T> &measure()
-        {
-            return incomplete_remover.measure;
-        }
+        inline MatrixInserter<T> &measure() { return incomplete_remover.measure; }
 
-        //used to remove incomplete intersections
+        // used to remove incomplete intersections
         IncompleteIntersectionRemover<T> incomplete_remover;
     };
 
-    template<class MasterElem, class SlaveElem>
+    template <class MasterElem, class SlaveElem>
     class LocalMortarContactAssembler {
     public:
-        using T                = typename SlaveElem::T;
-        static const int Dim   = SlaveElem::Dim;
+        using T = typename SlaveElem::T;
+        static const int Dim = SlaveElem::Dim;
         // static const int PhysicalDim = SlaveElem::PhysicalDim;
 
-        using QuadratureT    = moonolith::Quadrature<T, Dim>;
+        using QuadratureT = moonolith::Quadrature<T, Dim>;
         using ContactMortarT = moonolith::ContactMortar<MasterElem, SlaveElem>;
 
-        template<class Elem>
-        static int order_of_quadrature(const Elem &e)
-        {
-            if(e.is_simplex()) {
+        template <class Elem>
+        static int order_of_quadrature(const Elem &e) {
+            if (e.is_simplex()) {
                 return e.order();
             } else {
                 return e.order() * Dim;
             }
         }
 
-        void init_quadrature()
-        {
+        void init_quadrature() {
             int master_order = order_of_quadrature(*master_elem);
-            int slave_order  = order_of_quadrature(*slave_elem);
+            int slave_order = order_of_quadrature(*slave_elem);
 
             int order = 0;
-            if(slave_elem->is_affine()) {
+            if (slave_elem->is_affine()) {
                 order = master_order + slave_order;
             } else {
-                //assumes tensor product
+                // assumes tensor product
                 order = master_order + slave_order + (slave_order - 1) * 2;
             }
 
-            if(order == current_quadrature_order_) return;
+            if (order == current_quadrature_order_) return;
 
-            if(slave_elem->is_affine() && master_elem->is_affine()) {
+            if (slave_elem->is_affine() && master_elem->is_affine()) {
                 Gauss::get(order, algo.q_rule_affine());
                 assert(!algo.q_rule_affine().empty());
             } else {
@@ -103,9 +103,8 @@ namespace moonolith {
             }
         }
 
-        template<class ElemAdapter>
-        inline bool operator()(const ElemAdapter &master, const ElemAdapter &slave)
-        {
+        template <class ElemAdapter>
+        inline bool operator()(const ElemAdapter &master, const ElemAdapter &slave) {
             auto &e_m = master.elem();
             auto &e_s = slave.elem();
 
@@ -121,8 +120,8 @@ namespace moonolith {
             make(m_s, e_s, slave_elem);
 
             init_quadrature();
-           
-            if(algo.assemble(*master_elem, *slave_elem)) {
+
+            if (algo.assemble(*master_elem, *slave_elem)) {
                 const auto &B_e = algo.coupling_matrix();
                 const auto &D_e = algo.mass_matrix();
                 const auto &Q_e = algo.transformation();
@@ -135,17 +134,17 @@ namespace moonolith {
                 buffers.Q.insert(dof_s, dof_s, Q_e);
                 buffers.Q_inv.insert(dof_s, dof_s, Q_inv_e);
 
-                //measure of intersection
+                // measure of intersection
                 buffers.measure().insert(dof_object_s.element_dof, D_e.sum());
 
-                //gap and normal
+                // gap and normal
                 buffers.gap.insert(dof_s, g_e);
                 buffers.normal.insert_tensor_product_idx(dof_s, slave_elem->codim(), n_e);
 
                 auto master_tag = master.tag();
-                auto slave_tag  = slave.tag();      
+                auto slave_tag = slave.tag();
 
-                if(is_glue_ && (*is_glue_)(master_tag, slave_tag)) {
+                if (is_glue_ && (*is_glue_)(master_tag, slave_tag)) {
                     buffers.is_glue.insert(dof_s, 1.0);
                 }
 
@@ -155,58 +154,50 @@ namespace moonolith {
             }
         }
 
-        void clear()
-        {
-            algo.clear();
-        }
+        void clear() { algo.clear(); }
 
-
-
-        void set_is_glue(const std::shared_ptr<IsGlue> &is_glue)
-        {
-            is_glue_ = is_glue;
-        }
+        void set_is_glue(const std::shared_ptr<IsGlue> &is_glue) { is_glue_ = is_glue; }
 
         LocalMortarContactAssembler(ContactBuffers<T> &buffers, const bool invert_plane_dir)
-        : algo(invert_plane_dir), buffers(buffers), current_quadrature_order_(-1) {}
+            : algo(invert_plane_dir), buffers(buffers), current_quadrature_order_(-1) {}
 
         ContactMortarT algo;
 
     private:
         QuadratureT q_rule;
         std::shared_ptr<MasterElem> master_elem;
-        std::shared_ptr<SlaveElem>  slave_elem;
+        std::shared_ptr<SlaveElem> slave_elem;
         ContactBuffers<T> &buffers;
         int current_quadrature_order_;
 
         std::shared_ptr<IsGlue> is_glue_;
     };
 
-    template<typename T, Integer PhysicalDim>
+    template <typename T, Integer PhysicalDim>
     class ParContact {
     public:
-        using MeshT  = moonolith::Mesh<T, PhysicalDim>;
+        using MeshT = moonolith::Mesh<T, PhysicalDim>;
         using SpaceT = moonolith::FunctionSpace<MeshT>;
 
-        using SpaceAlgorithmT       = moonolith::OneMasterOneSlaveAlgorithm<PhysicalDim, SpaceT>;
+        using SpaceAlgorithmT = moonolith::OneMasterOneSlaveAlgorithm<PhysicalDim, SpaceT>;
         using SingleSpaceAlgorithmT = moonolith::SingleCollectionOneMasterOneSlaveAlgorithm<PhysicalDim, SpaceT>;
 
-        using ElemAdapter        = typename SpaceAlgorithmT::Adapter;
-        using SingleElemAdapter  = typename SingleSpaceAlgorithmT::Adapter;
+        using ElemAdapter = typename SpaceAlgorithmT::Adapter;
+        using SingleElemAdapter = typename SingleSpaceAlgorithmT::Adapter;
 
-        using MasterElem        = moonolith::Elem<T, PhysicalDim-1, PhysicalDim>;
-        using SlaveElem         = moonolith::Elem<T, PhysicalDim-1,  PhysicalDim>;
-    
-        ParContact(Communicator &comm, const bool invert_plane_dir) : comm(comm), buffers(comm), local_assembler(buffers, invert_plane_dir) {}
+        using MasterElem = moonolith::Elem<T, PhysicalDim - 1, PhysicalDim>;
+        using SlaveElem = moonolith::Elem<T, PhysicalDim - 1, PhysicalDim>;
 
-        void post_process(const SpaceT &space)
-        {
+        ParContact(Communicator &comm, const bool invert_plane_dir)
+            : comm(comm), buffers(comm), local_assembler(buffers, invert_plane_dir) {}
+
+        void post_process(const SpaceT &space) {
             auto &remover = buffers.incomplete_remover;
             remover.determine_complete(space);
 
             auto n_local_dofs = space.dof_map().n_local_dofs();
 
-            //first finalize the buffers
+            // first finalize the buffers
             buffers.B.finalize(n_local_dofs, n_local_dofs);
             buffers.D.finalize(n_local_dofs, n_local_dofs);
             buffers.Q.finalize(n_local_dofs, n_local_dofs);
@@ -227,29 +218,22 @@ namespace moonolith {
             remover.mark_complete(space, buffers.is_contact);
         }
 
-        void clear()
-        {
+        void clear() {
             buffers.clear();
             local_assembler.clear();
         }
 
-        bool assemble(
-            const std::vector<std::pair<int, int>> &tags,
-            const SpaceT &space,
-            const T search_radius,
-            const std::shared_ptr<IsGlue> &is_glue = nullptr
-            )
-        {
+        bool assemble(const std::vector<std::pair<int, int>> &tags,
+                      const SpaceT &space,
+                      const T search_radius,
+                      const std::shared_ptr<IsGlue> &is_glue = nullptr) {
             return assemble(tags, space, std::make_shared<moonolith::SearchRadius<T>>(search_radius), is_glue);
         }
-        
-        bool assemble(
-            const std::vector<std::pair<int, int>> &tags,
-            const SpaceT &space,
-            const std::shared_ptr<moonolith::SearchRadius<T>> search_radius,
-            const std::shared_ptr<IsGlue> &is_glue = nullptr
-            )
-        {
+
+        bool assemble(const std::vector<std::pair<int, int>> &tags,
+                      const SpaceT &space,
+                      const std::shared_ptr<moonolith::SearchRadius<T>> search_radius,
+                      const std::shared_ptr<IsGlue> &is_glue = nullptr) {
             comm.barrier();
             T elapsed = MPI_Wtime();
 
@@ -257,19 +241,15 @@ namespace moonolith {
 
             SingleSpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>(comm));
 
-            algo.init(
-                space,
-                tags,
-                search_radius
-            );
+            algo.init(space, tags, search_radius);
 
             ////////////////////////////////////////////////////
             /////////////////// pair-wise method ///////////////////////
-            
+
             local_assembler.set_is_glue(is_glue);
-            
+
             algo.compute([&](const ElemAdapter &master, const ElemAdapter &slave) -> bool {
-                if(local_assembler(master, slave)) {
+                if (local_assembler(master, slave)) {
                     return true;
                 }
 
@@ -290,8 +270,12 @@ namespace moonolith {
             comm.barrier();
             elapsed = MPI_Wtime() - elapsed;
 
-            logger() << "time ParContact::assemble: " << elapsed  << std::endl;
-            logger() << "meas: " << meas << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << " sum(Q): " << sum_mat_Q << " sum(Q_inv): " << sum_mat_Q_inv << std::endl;
+            if (Moonolith::instance().verbose()) {
+                logger() << "time ParContact::assemble: " << elapsed << std::endl;
+                logger() << "meas: " << meas << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D
+                         << " sum(Q): " << sum_mat_Q << " sum(Q_inv): " << sum_mat_Q_inv << std::endl;
+            }
+
             return meas > 0.0;
         }
 
@@ -300,6 +284,6 @@ namespace moonolith {
         LocalMortarContactAssembler<MasterElem, SlaveElem> local_assembler;
     };
 
-}
+}  // namespace moonolith
 
-#endif //MOONOLITH_PAR_CONTACT_HPP
+#endif  // MOONOLITH_PAR_CONTACT_HPP

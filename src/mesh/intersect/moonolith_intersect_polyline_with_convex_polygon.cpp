@@ -2,5 +2,5 @@
 
 namespace moonolith {
 
-	template class IntersectPolylineWithConvexPolygon2<double>;
+    template class IntersectPolylineWithConvexPolygon2<Real>;
 }

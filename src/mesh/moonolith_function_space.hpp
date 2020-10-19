@@ -121,12 +121,12 @@ namespace moonolith {
         inline const Integer &block(const Integer &idx) const { return dof_object(idx).block; }
 
         inline const Dofs &dof_object(const Integer &idx) const {
-            assert(idx < element_dofs_.size());
+            assert(idx < static_cast<Integer>(element_dofs_.size()));
             return element_dofs_[idx];
         }
 
         inline Dofs &dof_object(const Integer &idx) {
-            assert(idx < element_dofs_.size());
+            assert(idx < static_cast<Integer>(element_dofs_.size()));
             return element_dofs_[idx];
         }
 
@@ -206,7 +206,7 @@ namespace moonolith {
         }
 
         void make_elem_node_map(Communicator &comm, DofMap &out) const {
-            const auto n_elems = n_elements();
+            const Integer n_elems = n_elements();
 
             out.resize(n_elems);
             out.n_local_dofs_ = 0;
@@ -222,7 +222,7 @@ namespace moonolith {
             comm.exscan(&out.n_local_dofs_, &dofs_begin, 1, moonolith::MPISum());
 
             Integer dof_id = dofs_begin;
-            for (std::size_t i = 0; i < n_elems; ++i) {
+            for (Integer i = 0; i < n_elems; ++i) {
                 const auto &dof_in = dof_object(i);
                 auto &dof_out = out.dof_object(i);
                 dof_out = dof_in;

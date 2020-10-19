@@ -1,8 +1,8 @@
 #ifndef MOONOLITH_ISO_PARAMETRIC_TRANSFORM_HPP
 #define MOONOLITH_ISO_PARAMETRIC_TRANSFORM_HPP
 
-#include "moonolith_transform.hpp"
 #include "moonolith_affine_transform.hpp"
+#include "moonolith_transform.hpp"
 #include "par_moonolith_config.hpp"
 
 #include <iostream>
@@ -10,7 +10,7 @@
 
 namespace moonolith {
 
-    template<class Elem>
+    template <class Elem>
     class IsoParametricTransform : public Transform<typename Elem::T, Elem::Dim, Elem::PhysicalDim> {
     public:
         using T = typename Elem::T;
@@ -18,30 +18,27 @@ namespace moonolith {
         static const int PhysicalDim = Elem::PhysicalDim;
 
         using super = moonolith::Transform<T, Dim, PhysicalDim>;
-        using Vector   = typename super::Vector;
+        using Vector = typename super::Vector;
         using CoVector = typename super::CoVector;
-        using CoPoint  = typename super::CoPoint;
-        using Point    = typename super::Point;
+        using CoPoint = typename super::CoPoint;
+        using Point = typename super::Point;
 
         virtual ~IsoParametricTransform() {}
 
-        inline bool apply(const Point &in, CoPoint &out) override
-        {
+        inline bool apply(const Point &in, CoPoint &out) override {
             elem_.point(in, out);
             return true;
         }
 
-        inline void affine_apply_inverse(const CoPoint &in, Point &out)
-        {
+        inline void affine_apply_inverse(const CoPoint &in, Point &out) {
             mat_vec_mul<T, Dim, PhysicalDim>(J_inv, in, out);
             out += b_inv;
         }
 
-        inline bool apply_inverse(const CoPoint &in, Point &out) override
-        {
+        inline bool apply_inverse(const CoPoint &in, Point &out) override {
             affine_apply_inverse(in, out);
 
-            if(elem_.is_affine()) {
+            if (elem_.is_affine()) {
                 return true;
             }
 
@@ -51,12 +48,12 @@ namespace moonolith {
             g = in - f_in;
             auto len_g = length(g);
 
-            if(len_g < tol_) {
+            if (len_g < tol_) {
                 return true;
             }
 
             auto diff = 1e6;
-            for(Integer i = 0; i < max_it_; ++i) {
+            for (Integer i = 0; i < max_it_; ++i) {
                 elem_.jacobian(out, J);
                 p_inv.apply(J, J_inv);
 
@@ -67,13 +64,13 @@ namespace moonolith {
 
                 g = in - f_in;
 
-                if(Dim != PhysicalDim) {
+                if (Dim != PhysicalDim) {
                     diff = length(h);
                 } else {
                     diff = length(g);
                 }
 
-                if(verbose_) {
+                if (verbose_) {
                     std::cout << i << "] " << diff << "\n";
                     std::cout << "\tg = ";
                     print(g);
@@ -82,11 +79,11 @@ namespace moonolith {
                     print(out);
                 }
 
-                if(diff < tol_) {
+                if (diff < tol_) {
                     return true;
                 }
 
-                if(i >= max_it_) {
+                if (i >= max_it_) {
                     break;
                 }
             }
@@ -94,14 +91,12 @@ namespace moonolith {
             return diff < accept_tol_;
         }
 
-        IsoParametricTransform(
-            Elem &elem,
-            const T tol = 1e-10,
-            const Integer max_it = 10000,
-            const T accept_tol = 1e-6,
-            const bool verbose = false)
-        : elem_(elem), tol_(tol), accept_tol_(accept_tol), max_it_(max_it), verbose_(verbose)
-        {
+        IsoParametricTransform(Elem &elem,
+                               const T tol = GeometricTol<T>::value(),
+                               const Integer max_it = 10000,
+                               const T accept_tol = GeometricTol<T>::value_for_inv_transform(),
+                               const bool verbose = false)
+            : elem_(elem), tol_(tol), accept_tol_(accept_tol), max_it_(max_it), verbose_(verbose) {
             elem_.affine_approx_jacobian(J);
             p_inv.apply(J, J_inv);
 
@@ -123,9 +118,9 @@ namespace moonolith {
         Integer max_it_;
         bool verbose_;
 
-        //buffers
-        std::array<T, PhysicalDim*Dim> J;
-        std::array<T, Dim*PhysicalDim> J_inv;
+        // buffers
+        std::array<T, PhysicalDim * Dim> J;
+        std::array<T, Dim * PhysicalDim> J_inv;
         CoVector g;
         CoVector f_in;
         Vector h;
@@ -136,29 +131,26 @@ namespace moonolith {
         CoVector b;
         Vector b_inv;
 
-        inline void project(Vector &x) const
-        {
-            for(int i = 0; i < Dim; ++i) {
+        inline void project(Vector &x) const {
+            for (int i = 0; i < Dim; ++i) {
                 x = std::min(x[i], ub[i]);
                 x = std::max(x[i], lb[i]);
             }
         }
     };
 
-    template<class Elem>
-    inline void make_transform(
-        Elem &elem,
-        std::shared_ptr< Transform<typename Elem::T, Elem::Dim, Elem::PhysicalDim> > &trafo)
-    {
-        if(elem.is_affine()) {
+    template <class Elem>
+    inline void make_transform(Elem &elem,
+                               std::shared_ptr<Transform<typename Elem::T, Elem::Dim, Elem::PhysicalDim>> &trafo) {
+        if (elem.is_affine()) {
             auto affine_trafo = std::make_shared<AffineTransform<typename Elem::T, Elem::Dim, Elem::PhysicalDim>>();
             make_transform(elem, *affine_trafo);
 
             trafo = affine_trafo;
         } else {
-            trafo = std::make_shared< IsoParametricTransform<Elem> >(elem);
+            trafo = std::make_shared<IsoParametricTransform<Elem>>(elem);
         }
     }
-}
+}  // namespace moonolith
 
-#endif //MOONOLITH_ISO_PARAMETRIC_TRANSFORM_HPP
+#endif  // MOONOLITH_ISO_PARAMETRIC_TRANSFORM_HPP

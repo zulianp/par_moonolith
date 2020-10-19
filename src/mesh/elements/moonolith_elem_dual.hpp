@@ -744,7 +744,7 @@ namespace moonolith {
             mat = mat_buff;
         }
 
-        inline static void inverse_basis_transformation(const T alpha, Matrix<T, 6, 6> &mat) { mat.identity(); }
+        inline static void inverse_basis_transformation(const T /*alpha*/, Matrix<T, 6, 6> &mat) { mat.identity(); }
 
         inline static void inverse_basis_transformation(Matrix<T, 6, 6> &mat) { mat.identity(); }
 
@@ -1099,7 +1099,7 @@ namespace moonolith {
                     grad_[i].resize(n_qp);
 
                     for (uint k = 0; k < n_qp; ++k) {
-                        moonolith::fill(grad_[i][k], 0.);
+                        moonolith::fill(grad_[i][k], static_cast<T>(0.));
 
                         for (uint j = 0; j < n_fun; ++j) {
                             primal_->grad(j, k, g);

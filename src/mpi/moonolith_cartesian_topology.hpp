@@ -65,6 +65,7 @@ namespace moonolith {
             int ret = -2;
             bool ok = handle_error(MPI_Cart_rank(comm_cart_, &coords[0], &ret));
             assert(ok);
+            MOONOLITH_UNUSED(ok);
             return ret;
         }
 

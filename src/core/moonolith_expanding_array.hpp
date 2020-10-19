@@ -6,6 +6,8 @@
 #include <ostream>
 #include <vector>
 
+#include "moonolith_base.hpp"
+
 namespace moonolith {
 
     template <typename T>
@@ -138,7 +140,10 @@ namespace moonolith {
     template <typename T, std::size_t N>
     class Resize<std::array<T, N> > {
     public:
-        inline static void apply(const std::array<T, N> &, const std::size_t n) { assert(N == n); }
+        inline static void apply(const std::array<T, N> &, const std::size_t n) {
+            assert(N == n);
+            MOONOLITH_UNUSED(n);
+        }
     };
 
     template <typename T>

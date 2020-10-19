@@ -80,10 +80,13 @@ namespace moonolith {
             std::vector<ByteInputBuffer> recv_buffers(size);
 
             std::vector<Integer> rows_to_remove;
-            Integer proc_start, prev_row = -1;
+
+            // FIXME is proc_start = -1 the right value?
+            Integer proc_start = -1, prev_row = -1;
 
             for (typename SparseMatrix::ConstIter it = matrix.iter(); it; ++it) {
                 const Integer row = it.row();
+
                 if (row != prev_row) {
                     proc_start = this->lower_bound(offsets, row);
 
@@ -100,6 +103,7 @@ namespace moonolith {
                     if (proc_start == size)
                         logger() << "[" << rank << "]"
                                  << "->" << proc_start << " gets " << row << std::endl;
+
                     assert(proc_start < size);
 
                     prev_row = row;

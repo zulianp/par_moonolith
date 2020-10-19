@@ -27,17 +27,17 @@ namespace moonolith {
         class Grad final {
         public:
             Grad() {
-                f[0] = [](const Point &p, Vector &g) {
+                f[0] = [](const Point &, Vector &g) {
                     g.x = -1.0;
                     g.y = -1.0;
                 };
 
-                f[1] = [](const Point &p, Vector &g) {
+                f[1] = [](const Point &, Vector &g) {
                     g.x = 1;
                     g.y = 0.0;
                 };
 
-                f[2] = [](const Point &p, Vector &g) {
+                f[2] = [](const Point &, Vector &g) {
                     g.x = 0.0;
                     g.y = 1.0;
                 };
@@ -64,7 +64,7 @@ namespace moonolith {
 
         void grad(const Integer i, const Point &p, Vector &g) const override { grad_.f[i](p, g); }
 
-        void hessian(const Integer i, const Point &p, std::array<T, Dim * Dim> &H) {
+        void hessian(const Integer, const Point &, std::array<T, Dim * Dim> &H) {
             std::fill(std::begin(H), std::end(H), 0.0);
         }
 

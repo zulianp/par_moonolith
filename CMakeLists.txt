@@ -1,29 +1,119 @@
 cmake_minimum_required(VERSION 3.5)
 project(par_moonolith)
 
+set(MOONOLITH_VERSION_MAJOR 0)
+set(MOONOLITH_VERSION_MINOR 1)
+set(MOONOLITH_VERSION_PATCH 0)
+set(MOONOLITH_VERSION
+    "${MOONOLITH_VERSION_MAJOR}.${MOONOLITH_VERSION_MINOR}.${MOONOLITH_VERSION_PATCH}"
+)
+
+# ##############################################################################
+# CMake policies
+
 cmake_policy(SET CMP0079 NEW)
-
-if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE
-        "Release"
-        CACHE STRING "Choose the type of build, options are: Debug Release
-RelWithDebInfo MinSizeRel." FORCE)
-
-    message(STATUS "[Status] CMAKE_BUILD_TYPE=Release")
-endif(NOT CMAKE_BUILD_TYPE)
-
 # To kill the policy warning  (maybe not a good idea yet)
 set(CMAKE_MACOSX_RPATH 1)
-option(ENABLE_SANITIZER "check for memory access problems" OFF)
-option(ENABLE_GLIBCXX_DEBUG
+set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+
+# ##############################################################################
+option(BUILD_SHARED_LIBS "build shared libraries" OFF)
+option(USE_XSDK_DEFAULTS "XSDK mode" OFF)
+
+# option(MOONOLITH_ENABLE_SANITIZER "check for memory access problems" OFF)
+option(MOONOLITH_ENABLE_GLIBCXX_DEBUG
        "uses flags -D_GLIBCXX_DEBUG when compiling in debug mode" OFF)
-option(ENABLE_MOONOLITH_PROFILER "Allows producing profiles of the runs" OFF)
-option(ENABLE_DEV_MODE "Add additional flags for more strict compilation" OFF)
-option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
+option(MOONOLITH_ENABLE_PROFILER "Allows producing profiles of the runs" OFF)
+option(MOONOLITH_ENABLE_DEV_MODE
+       "Add additional flags for more strict compilation" OFF)
+
+get_directory_property(HAS_PARENT PARENT_DIRECTORY)
+if(HAS_PARENT)
+    option(PACKAGE_TESTS "Build the tests" OFF)
+    option(MOONOLITH_ENABLE_BENCHMARK "enable benchmark suite" OFF)
+else()
+    option(PACKAGE_TESTS "Build the tests" ON)
+    option(MOONOLITH_ENABLE_BENCHMARK "enable benchmark suite" ON)
+endif()
+
+# ##############################################################################
+# DEBUGGING AND EXTRA BUILD TYPES
+# ##############################################################################
+include(cmake/MoonolithSanitizer.cmake)
+include(cmake/MoonolithBuildTypes.cmake)
+
+# ##############################################################################
+# XSDK_PRECISION
+# ##############################################################################
+
+if(NOT XSDK_PRECISION OR USE_XSDK_DEFAULTS)
+    set(XSDK_PRECISION "DOUBLE")
+endif()
+
+string(COMPARE EQUAL ${XSDK_PRECISION} "DOUBLE" MOONOLITH_HAVE_DOUBLE_PRECISION)
+string(COMPARE EQUAL ${XSDK_PRECISION} "SINGLE" MOONOLITH_HAVE_SINGLE_PRECISION)
+string(COMPARE EQUAL ${XSDK_PRECISION} "QUAD" MOONOLITH_HAVE_QUAD_PRECISION)
+
+# ##############################################################################
+# XSDK_INDEX_SIZE
+# ##############################################################################
+
+if(USE_XSDK_DEFAULTS)
+    set(XSDK_INDEX_SIZE 32)
+    set(MOONOLITH_INDEX_SIZE 32)
+else()
+    if(XSDK_INDEX_SIZE)
+        set(MOONOLITH_INDEX_SIZE ${XSDK_INDEX_SIZE})
+    elseif(NOT MOONOLITH_INDEX_SIZE)
+        set(XSDK_INDEX_SIZE 64)
+        set(MOONOLITH_INDEX_SIZE 64)
+    endif()
+endif()
+
+# ##############################################################################
+# Handle xSDK defaults
+# ##############################################################################
+
+include(CMakeDependentOption)
+cmake_dependent_option(BUILD_SHARED_LIBS "Build shared libraries" OFF
+                       "NOT USE_XSDK_DEFAULTS" ON)
+
+# FIXME: LAPACK supporting long double?
+cmake_dependent_option(MOONOLITH_ENABLE_LAPACK "Enable
+Lapack for dense matrix operations" ON "NOT MOONOLITH_HAVE_QUAD_PRECISION" OFF)
+
+# MPI is required cmake_dependent_option(MOONOLITH_ENABLE_MPI "Enable MPI
+# support" ON "NOT TPL_ENABLE_MPI" OFF)
+
+if(NOT CMAKE_BUILD_TYPE)
+    if(USE_XSDK_DEFAULTS)
+
+        set(CMAKE_BUILD_TYPE
+            "Debug"
+            CACHE STRING "Choose the type of build, options are: Debug Release
+        RelWithDebInfo MinSizeRel." FORCE)
+
+        message(
+            STATUS
+                "[Status] Since USE_XSDK_DEFAULTS=ON then CMAKE_BUILD_TYPE=Debug"
+        )
+
+    else()
+        set(CMAKE_BUILD_TYPE
+            "Release"
+            CACHE STRING "Choose the type of build, options are: Debug Release
+RelWithDebInfo MinSizeRel." FORCE)
+
+        message(STATUS "[Status] CMAKE_BUILD_TYPE=Release")
+
+    endif()
+endif(NOT CMAKE_BUILD_TYPE)
 
 # ##############################################################################
 # ##############################################################################
 # ##############################################################################
+
+include(cmake/MoonolithVersion.cmake)
 
 if(UNIX AND NOT APPLE)
     set(LINUX TRUE)
@@ -36,11 +126,13 @@ endif()
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(MoonolithCompilerFeatures)
 
-if(ENABLE_DEV_MODE)
-    set(MOONOLITH_DEV_FLAGS "-Wall -Wextra -pedantic -Werror ")
+if(MOONOLITH_ENABLE_DEV_MODE)
+    set(MOONOLITH_DEV_FLAGS
+        "-Wall -Wextra -pedantic -Werror -Werror=enum-compare -Werror=delete-non-virtual-dtor -Werror=reorder -Werror=return-type" # -Werror=uninitialized
+    )
 endif()
 
-if(ENABLE_GLIBCXX_DEBUG)
+if(MOONOLITH_ENABLE_GLIBCXX_DEBUG)
     set(MOONOLITH_SPECIAL_DEBUG_FLAGS
         "${MOONOLITH_SPECIAL_DEBUG_FLAGS} -D_GLIBCXX_DEBUG")
 endif()
@@ -55,21 +147,18 @@ endif()
 set(MOONOLITH_ROOT_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${MOONOLITH_ROOT_PATH}/../cmake")
 
-message(STATUS "[Status] MOONOLITH_ROOT_PATH: ${MOONOLITH_ROOT_PATH}")
+# message(STATUS "[Status] MOONOLITH_ROOT_PATH: ${MOONOLITH_ROOT_PATH}")
 
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR AND NOT MSVC_IDE)
     message(FATAL_ERROR "In-source builds are not allowed.")
 endif()
 
-if(ENABLE_SANITIZER AND "${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
-    if(${CMAKE_CXX_COMPILER_VERSION} VERSION_GREATER "8.1")
-        set(CMAKE_CXX_FLAGS_DEBUG
-            "${CMAKE_CXX_FLAGS_DEBUG} -fsanitize=address -fno-omit-frame-pointer -fno-optimize-sibling-calls "
-        )
-    endif()
-endif()
+# if(MOONOLITH_ENABLE_SANITIZER AND "${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
+# if(${CMAKE_CXX_COMPILER_VERSION} VERSION_GREATER "8.1")
+# set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -fsanitize=address
+# -fno-omit-frame-pointer -fno-optimize-sibling-calls " ) endif() endif()
 
-if(ENABLE_MOONOLITH_PROFILER)
+if(MOONOLITH_ENABLE_PROFILER)
     set(MOONOLITH_PROFILING_ENABLED TRUE)
 endif()
 
@@ -100,10 +189,12 @@ function(find_project_files rootPath dirPaths headers sources)
     foreach(INCLUDE_PATH ${dirPaths})
         include_directories(${rootPath}/${INCLUDE_PATH})
 
-        file(GLOB TEMP_HPPSRC "${rootPath}/${INCLUDE_PATH}/*.cpp")
-        file(GLOB TEMP_SRC "${rootPath}/${INCLUDE_PATH}/*.c")
-        file(GLOB TEMP_HPPDR "${rootPath}/${INCLUDE_PATH}/*.hpp")
-        file(GLOB TEMP_HDR "${rootPath}/${INCLUDE_PATH}/*.h")
+        file(GLOB TEMP_HPPSRC CONFIGURE_DEPENDS
+             "${rootPath}/${INCLUDE_PATH}/*.cpp")
+        file(GLOB TEMP_SRC CONFIGURE_DEPENDS "${rootPath}/${INCLUDE_PATH}/*.c")
+        file(GLOB TEMP_HPPDR CONFIGURE_DEPENDS
+             "${rootPath}/${INCLUDE_PATH}/*.hpp")
+        file(GLOB TEMP_HDR CONFIGURE_DEPENDS "${rootPath}/${INCLUDE_PATH}/*.h")
 
         source_group(
             ${INCLUDE_PATH} FILES ${TEMP_HPPDR}; ${TEMP_HDR}; ${TEMP_HPPSRC};
@@ -126,42 +217,30 @@ endfunction()
 # ##############################################################################
 
 find_package(Doxygen)
-if(NOT DOXYGEN_FOUND)
-    message(
-        WARNING
-            "Doxygen is needed to build the documentation. Please install it correctly"
-    )
+
+if(DOXYGEN_FOUND)
+    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.txt ${CMAKE_BINARY_DIR}
+                   @ONLY IMMEDIATE)
+    add_custom_target(
+        docs
+        COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_BINARY_DIR}/Doxyfile.txt
+        SOURCES ${CMAKE_BINARY_DIR}/Doxyfile.txt)
+
 endif()
 
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.txt ${CMAKE_BINARY_DIR}
-               @ONLY IMMEDIATE)
-add_custom_target(
-    docs
-    COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_BINARY_DIR}/Doxyfile.txt
-    SOURCES ${CMAKE_BINARY_DIR}/Doxyfile.txt)
-
+# ##############################################################################
 find_package(MPIExtended REQUIRED)
 
-set(CMAKE_CXX_COMPILER ${MPI_CXX_COMPILER})
-set(CMAKE_CXX_COMPILER_DEBUG ${MPI_CXX_COMPILER})
-
-find_package(LAPACK)
-if(LAPACK_FOUND)
-    set(MOONOLITH_HAVE_LAPACK ON)
-    link_libraries(${LAPACK_LIBRARIES})
-    # message(STATUS "LAPACK: ${LAPACK_LIBRARIES}")
+if(MPI_FOUND)
+    list(APPEND MOONOLITH_DEP_INCLUDES ${MPI_CXX_INCLUDE_PATH})
+    list(APPEND MOONOLITH_DEP_LIBRARIES ${MPI_CXX_LIBRARIES})
+    set(MOONOLITH_HAVE_MPI TRUE)
 endif()
+
+# ##############################################################################
 
 add_subdirectory(src)
 add_subdirectory(examples)
-
-# ##############################################################################
-# ##############################################################################
-# ##############################################################################
-
-# add_definitions(${MOONOLITH_DEFS}) include_directories(${MOONOLITH_INCLUDES})
-# include_directories(${CMAKE_BINARY_DIR}) include_directories(.)
-# include_directories(${CMAKE_SOURCE_DIR}/src/opencl/kernels)
 
 # ##############################################################################
 # ##############################################################################
@@ -189,16 +268,8 @@ install(FILES ${CMAKE_BINARY_DIR}/par_moonolith_config.hpp DESTINATION include)
 # ##############################################################################
 # ##############################################################################
 
-add_executable(pm_test EXCLUDE_FROM_ALL ${MOONOLITH_ROOT_PATH}/test.cpp
-                                        ${UNIT_TESTS_SOURCES})
-target_link_libraries(pm_test par_moonolith)
-target_include_directories(pm_test PRIVATE ${MOONOLITH_ROOT_PATH}/tests)
-
-if (PROJECT_BINARY_DIR STREQUAL CMAKE_BINARY_DIR)
-    # define complete target only when it is not used as FetchContent
-    add_custom_target(complete)
-    add_dependencies(complete par_moonolith pm_test pm_examples)
-endif()
+include(src/tests/tests.cmake)
+include(src/benchmarks/benchmarks.cmake)
 
 # --------------------------------------------------------------------------------------------------
 # --------------------------------------------------------------------------------------------------
@@ -371,17 +442,41 @@ install(
     NAMESPACE ParMoonolith::
     DESTINATION lib/cmake)
 
+# ##############################################################################
+
 include(CMakePackageConfigHelpers)
+
 # generate the config file that is includes the exports
 configure_package_config_file(
     ${CMAKE_CURRENT_SOURCE_DIR}/cmake/ParMoonolithConfig.cmake.in
     "${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfig.cmake"
     INSTALL_DESTINATION "lib/cmake")
+
 # generate the version file for the config file
 write_basic_package_version_file(
     "${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfigVersion.cmake"
-    VERSION "${ParMoonolith_VERSION_MAJOR}.${ParMoonolith_VERSION_MINOR}"
+    VERSION "${MOONOLITH_VERSION}"
     COMPATIBILITY AnyNewerVersion)
+
 # install the configuration file
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfig.cmake
+              ${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfigVersion.cmake
         DESTINATION lib/cmake/)
+
+include(cmake/PostInstall.cmake)
+
+
+# install(SCRIPT "cmake/PostInstall.cmake")
+
+add_custom_target(complete)
+add_dependencies(complete par_moonolith par_moonolith_exec pm_examples)
+
+if(MOONOLITH_ENABLE_BENCHMARK)
+    add_dependencies(complete moonolith_bench)
+endif()
+
+if(PACKAGE_TESTS)
+    add_dependencies(complete pm_test)
+endif()
+
+# ##############################################################################

@@ -1,5 +1,5 @@
 #include "moonolith_intersect_plane_impl.hpp"
 
 namespace moonolith {
-	template class IntersectLineWithPlane<double, 3>;
+    template class IntersectLineWithPlane<Real, 3>;
 }

@@ -1,102 +1,91 @@
-#include "moonolith_test_mpi.hpp"
+
+#include <cmath>
 #include "moonolith_sparse_matrix.hpp"
 #include "moonolith_stream_utils.hpp"
 #include "moonolith_synched_describable.hpp"
-#include <cmath>
 
-namespace moonolith {
+#include "gtest/gtest.h"
 
-	void test_allgatherv()
-	{
-		Communicator world;
-		// logger() << world << "test_allgatherv: begin" << std::endl;
+using namespace moonolith;
 
-		
-		ByteOutputBuffer os;
-		ByteInputBuffer is;
+TEST(MPITest, allgatherv) {
+    Communicator world;
+    // logger() << world << "test_allgatherv: begin" << std::endl;
 
-		int rank = world.rank();
+    ByteOutputBuffer os;
+    ByteInputBuffer is;
 
-		os << rank;
+    int rank = world.rank();
 
-		world.all_gatherv(os, is);
+    os << rank;
 
-		int recv_rank = -1;
+    world.all_gatherv(os, is);
 
-		for(int i = 0; i < world.size(); ++i) {
-			recv_rank << is;
+    int recv_rank = -1;
 
-			assert(i == recv_rank);
-		}
+    for (int i = 0; i < world.size(); ++i) {
+        recv_rank << is;
 
+        ASSERT_TRUE(i == recv_rank);
+    }
 
-		// logger() << world << "test_allgatherv: end" << std::endl;
-	}
-	
-	void test_sparse_matrix()
-	{
-		Communicator world;
+    // logger() << world << "test_allgatherv: end" << std::endl;
+}
 
-		// logger() << world << "test_sparse_matrix: begin" << std::endl;
+TEST(MPITest, sparse_matrix) {
+    Communicator world;
 
-		srand(world.rank());
+    // logger() << world << "test_sparse_matrix: begin" << std::endl;
 
-		const Integer local_rows = 4;
-		const Integer rows = local_rows * world.size();
-		const Integer local_cols = 3;
-		const Integer cols = local_cols * world.size();
+    srand(world.rank());
 
-		const Integer nnz = 9;
+    const Integer local_rows = 4;
+    const Integer rows = local_rows * world.size();
+    const Integer local_cols = 3;
+    const Integer cols = local_cols * world.size();
 
-		SparseMatrix<Real> mat(world, rows, cols, local_rows, local_cols);
+    const Integer nnz = 9;
 
-		Real expected_total = 0;
+    SparseMatrix<Real> mat(world, rows, cols, local_rows, local_cols);
 
-		for(Integer k = 0; k < nnz; ++k) {
-			const int i = static_cast<Real>(rand())/RAND_MAX * rows;
-			const int j = static_cast<Real>(rand())/RAND_MAX * cols;
-			const Real value = i * cols + j;
-			mat.add(i, j, value);
-			expected_total += value;
-		}
+    Real expected_total = 0;
 
-		// mat.synch_describe(logger());
-		// // root_describe("---------------", world, logger());
-		// logger() << std::flush;
+    for (Integer k = 0; k < nnz; ++k) {
+        const int i = static_cast<Real>(rand()) / RAND_MAX * rows;
+        const int j = static_cast<Real>(rand()) / RAND_MAX * cols;
+        const Real value = i * cols + j;
+        mat.add(i, j, value);
+        expected_total += value;
+    }
 
-		// mat.finalize(AddAssign<Real>());
+    // mat.synch_describe(logger());
+    // // root_describe("---------------", world, logger());
+    // logger() << std::flush;
 
-		// mat.synch_describe(logger());
-		// // root_describe("---------------", world, logger());
+    // mat.finalize(AddAssign<Real>());
 
-		// logger() << std::flush;
+    // mat.synch_describe(logger());
+    // // root_describe("---------------", world, logger());
 
-		// world.barrier();
+    // logger() << std::flush;
 
-		world.all_reduce(&expected_total, 1, MPISum());
+    // world.barrier();
 
-		const Real actual = mat.sum();
-		
-		// root_describe("---------------", world, logger());
-		// root_describe(expected_total, world, logger());
-		// root_describe("---------------", world, logger());
-		// root_describe(actual, world, logger());
-		// root_describe("---------------", world, logger());
+    world.all_reduce(&expected_total, 1, MPISum());
 
-		// world.barrier();
+    const Real actual = mat.sum();
 
-		assert(std::abs(actual - expected_total) < 1e-16);
+    // root_describe("---------------", world, logger());
+    // root_describe(expected_total, world, logger());
+    // root_describe("---------------", world, logger());
+    // root_describe(actual, world, logger());
+    // root_describe("---------------", world, logger());
 
-		// logger() << world << "test_sparse_matrix: end" << std::endl;
-		// world.barrier();
-		// world.abort();
-	}
+    // world.barrier();
 
+    ASSERT_TRUE(std::abs(actual - expected_total) < 1e-16);
 
-
-	void run_test_mpi()
-	{
-		test_allgatherv();
-		test_sparse_matrix();
-	}
+    // logger() << world << "test_sparse_matrix: end" << std::endl;
+    // world.barrier();
+    // world.abort();
 }

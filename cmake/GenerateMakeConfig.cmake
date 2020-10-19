@@ -49,7 +49,7 @@ function(generate_make_config prefix target)
         return()
     endif()
 
-    message(STATUS "target=${target}")
+    # message(STATUS "target=${target}")
 
     # ##########################################################################
 
@@ -64,9 +64,9 @@ function(generate_make_config prefix target)
     # get_target_property(COMPILE_FLAGS ${target} "COMPILE_FLAGS")
     # message("COMPILE_FLAGS=${COMPILE_FLAGS}")
 
-    get_target_property(INTERFACE_COMPILE_OPTIONS ${target}
-                        "INTERFACE_COMPILE_OPTIONS")
-    message("INTERFACE_COMPILE_OPTIONS=${INTERFACE_COMPILE_OPTIONS}")
+    # get_target_property(INTERFACE_COMPILE_OPTIONS ${target}
+    #                     "INTERFACE_COMPILE_OPTIONS")
+    # message("INTERFACE_COMPILE_OPTIONS=${INTERFACE_COMPILE_OPTIONS}")
 
     # ##########################################################################
 

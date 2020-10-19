@@ -444,7 +444,7 @@ namespace moonolith {
         inline Integer incoming(std::vector<Integer> &outgoing) {
             assert(outgoing[rank_] == 0);
             assert(Integer(outgoing.size()) == size());
-            all_reduce(&outgoing[0], outgoing.size(), MPISum().value());
+            all_reduce(&outgoing[0], static_cast<int>(outgoing.size()), MPISum().value());
             return outgoing[rank()];
         }
 

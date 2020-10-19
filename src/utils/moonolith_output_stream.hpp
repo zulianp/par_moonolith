@@ -244,7 +244,7 @@ namespace moonolith {
 
         virtual bool good() { return true; }
 
-        virtual Integer size() const { return storage().size(); }
+        virtual Integer size() const { return static_cast<Integer>(storage().size()); }
 
         inline Integer allocated_size() const { return storage().capacity(); }
 
@@ -267,7 +267,7 @@ namespace moonolith {
 
             if (!size) return *this;
 
-            const Integer offset(storage().size());
+            const std::size_t offset(storage().size());
             storage().resize(storage().size() + sizeof(T) * size);
 
             assert(storage().size() == offset + sizeof(T) * size);
@@ -281,10 +281,10 @@ namespace moonolith {
         inline ByteOutputStream &apply_aux(const T &obj) {
             using std::memcpy;
 
-            const Integer offset = storage().size();
+            const std::size_t offset = storage().size();
             storage().resize(storage().size() + sizeof(T));
 
-            assert(storage().size() == size_t(offset) + sizeof(T));
+            assert(storage().size() == std::size_t(offset) + sizeof(T));
             memcpy(&storage()[offset], &obj, sizeof(T));
             return *this;
         }

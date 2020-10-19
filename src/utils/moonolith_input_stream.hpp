@@ -261,7 +261,7 @@ namespace moonolith {
 
         inline Integer offset() const { return _offset; }
 
-        inline Integer allocated_size() const { return storage().size(); }
+        inline Integer allocated_size() const { return static_cast<Integer>(storage().size()); }
 
         inline byte *pointer() { return &storage()[0]; }
 

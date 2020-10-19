@@ -58,7 +58,7 @@ namespace moonolith {
                 ret += p;
             }
 
-            ret /= points.size();
+            ret /= static_cast<T>(points.size());
             return ret;
         }
 

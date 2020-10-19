@@ -89,7 +89,7 @@ namespace moonolith {
 
             ///////////////////////////////////
 
-            const Integer n = dofs.size();
+            const Integer n = static_cast<Integer>(dofs.size());
             os << n;
 
             for (const auto &d : dofs) {
@@ -165,7 +165,7 @@ namespace moonolith {
 
         void resize(const std::size_t &n_local_elements) { element_dofs_.resize(n_local_elements); }
 
-        inline std::size_t n_elements() const { return element_dofs_.size(); }
+        inline Integer n_elements() const { return static_cast<Integer>(element_dofs_.size()); }
 
         inline void set_n_dofs(const Integer n) { n_dofs_ = n; }
 
@@ -213,7 +213,7 @@ namespace moonolith {
             out.max_nnz_ = 0;
 
             for (Integer i = 0; i < n_elems; ++i) {
-                Integer n_e_dofs = dofs(i).size();
+                Integer n_e_dofs = static_cast<Integer>(dofs(i).size());
                 out.max_nnz_ = std::max(out.max_nnz_, n_e_dofs);
                 out.n_local_dofs_ += n_e_dofs;
             }

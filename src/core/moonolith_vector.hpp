@@ -860,8 +860,8 @@ namespace moonolith {
     template <typename T, int N>
     class Resize<Vector<T, N> > {
     public:
-        void static apply(const Vector<T, N> &, const int n) {
-            assert(n == N);
+        void static apply(const Vector<T, N> &, const std::size_t n) {
+            assert(static_cast<int>(n) == N);
             MOONOLITH_UNUSED(n);
         }
     };
@@ -869,7 +869,7 @@ namespace moonolith {
     template <typename T>
     class Resize<Vector<T, -1> > {
     public:
-        void static apply(Vector<T, -1> &v, const int n) { v.resize(n); }
+        void static apply(Vector<T, -1> &v, const std::size_t n) { v.resize(static_cast<int>(n)); }
     };
 
     template <typename T, int N>

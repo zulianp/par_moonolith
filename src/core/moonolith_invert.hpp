@@ -165,7 +165,7 @@ namespace moonolith {
 
     template <typename T>
     inline bool invert(const Storage<T> &mat, Storage<T> &mat_inv) {
-        const int n = mat.size();
+        const int n = static_cast<int>(mat.size());
         mat_inv.resize(n);
 
         if (n > 16) {

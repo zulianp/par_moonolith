@@ -53,7 +53,7 @@ if(PACKAGE_TESTS)
         # Does not work on cluster env where you cannot run MPI on master node
         # So for the moment it will only work on apple laptops (the test can be
         # run with ./pm_test anyway but not with make test)
-        if(APPLE)
+        if(APPLE OR WIN32)
             gtest_discover_tests(
                 ${TESTNAME}
                 WORKING_DIRECTORY ${PROJECT_DIR}

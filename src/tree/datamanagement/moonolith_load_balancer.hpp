@@ -49,13 +49,13 @@ namespace moonolith {
             // SynchDescribe(os, comm, logger());
 
             comm.clear();
-            const Integer n_os = os.size();
+            const Integer n_os = static_cast<Integer>(os.size());
             for (Integer r = 0; r < n_os; ++r) {
                 if (os[r].empty() || r == comm.rank()) continue;
 
                 is[r].resize(os[r].size());
-                comm.i_send(&os[r][0], os[r].size(), r, r);
-                comm.i_recv(&is[r][0], is[r].size(), r, comm.rank());
+                comm.i_send(&os[r][0], static_cast<int>(os[r].size()), r, r);
+                comm.i_recv(&is[r][0], static_cast<int>(is[r].size()), r, comm.rank());
             }
 
             comm.wait_all();
@@ -101,8 +101,9 @@ namespace moonolith {
             // SynchDescribe(weights, comm, logger());
             // SynchDescribe(globalIds, comm, logger());
 
-            std::vector<Integer> cum_sum(weights.size());
-            comm.v_cum_sum(&weights[0], &cum_sum[0], weights.size());
+            const Integer n_weights = static_cast<Integer>(weights.size());
+            std::vector<Integer> cum_sum(n_weights);
+            comm.v_cum_sum(&weights[0], &cum_sum[0], n_weights);
 
             Integer total = 0;
             if (!cum_sum.empty()) {

@@ -96,11 +96,11 @@ namespace moonolith {
             return primal_->dx(qp);
         }
 
-        inline uint n_shape_functions() const override { return fun_.size(); }
+        inline uint n_shape_functions() const override { return static_cast<uint>(fun_.size()); }
 
         inline uint n_quad_points() const override {
             assert(primal_);
-            return primal_->n_quad_points();
+            return static_cast<uint>(primal_->n_quad_points());
         }
 
         inline bool has_fun() const override {

@@ -24,7 +24,7 @@ namespace moonolith {
 
         template <class SpaceT>
         void determine_complete(const SpaceT &space) {
-            const std::size_t n_elems = space.mesh().n_elements();
+            const Integer n_elems = space.mesh().n_elements();
 
             space.mesh().measure(true_measure);
             measure.finalize(n_elems);

@@ -282,7 +282,7 @@ namespace moonolith {
                             Integer new_node = edge_map[edge_index];
 
                             if (new_node == -1) {
-                                new_node = out.points.size();
+                                new_node = static_cast<Integer>(out.points.size());
                                 edge_map[edge_index] = new_node;
 
                                 Vector dir = normalize(in.points[vk] - in.points[vkp1]);

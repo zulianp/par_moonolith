@@ -307,7 +307,7 @@ namespace moonolith {
             // std::cout << (*this) << " i_send_recv_all: begin" << std::endl;
             std::vector<Integer> connected(size(), 0);
 
-            const Integer n_buffers = send_buffer.size();
+            const Integer n_buffers = static_cast<Integer>(send_buffer.size());
             for (Integer r = 0; r < n_buffers; ++r) {
                 assert(send_buffer[r].empty() || r != rank());
                 if (r == rank()) continue;

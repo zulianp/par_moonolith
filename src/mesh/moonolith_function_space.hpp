@@ -138,7 +138,7 @@ namespace moonolith {
             os << n_local_dofs_;
             os << max_nnz_;
 
-            Integer n = std::distance(begin, end);
+            Integer n = static_cast<Integer>(std::distance(begin, end));
             os << n;
 
             for (auto it = begin; it != end; ++it) {

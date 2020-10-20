@@ -412,7 +412,7 @@ namespace moonolith {
                             Write write,
                             Fun fun,
                             const SearchSettings &settings) {
-        const bool enable_stats = settings.enable_stats >= 1;
+        const bool enable_stats = settings.enable_stats;
         const bool verbosity_level_1 = settings.verbosity_level >= 1;
 
         if (comm.is_alone() && tree->memory().n_data() == 0) return;

@@ -8,7 +8,7 @@
 
 namespace moonolith {
 
-    template<class Tree>
+    template <class Tree>
     class NTreeBoundSynchronize : public BoundSynchronize<typename Tree::Traits> {
     public:
         typedef typename Tree::Traits Traits;
@@ -19,13 +19,9 @@ namespace moonolith {
             // return true;
         }
 
-        virtual bool intersecting(const Integer rank) const override {
-            return intersecting_[rank];
-        }
+        virtual bool intersecting(const Integer rank) const override { return intersecting_[rank]; }
 
-        virtual void set_intersecting(const Integer rank, const bool value) {
-            intersecting_[rank] = value;
-        }
+        virtual void set_intersecting(const Integer rank, const bool value) { intersecting_[rank] = value; }
 
         /////////////////////////////////////////////////////////////////////////////////////
         virtual bool read_merge_for(const Integer rank, InputStream &is) override {
@@ -53,15 +49,11 @@ namespace moonolith {
 
         /////////////////////////////////////////////////////////////////////////////////////
 
-        virtual const Bound &global_bound() const override {
-            return global_bound_;
-        }
+        virtual const Bound &global_bound() const override { return global_bound_; }
 
-        virtual const Bound &remote_bound(const Integer rank) const {
-            return remote_bound_[rank];
-        }
+        virtual const Bound &remote_bound(const Integer rank) const { return remote_bound_[rank]; }
 
-        virtual void initialize(const Node <Traits> &root, const Integer n_procs) override {
+        virtual void initialize(const Node<Traits> &root, const Integer n_procs) override {
             local_bound_ = root.bound();
             global_bound_ += local_bound_;
             intersecting_.resize(n_procs);
@@ -78,7 +70,7 @@ namespace moonolith {
         virtual void describe(std::ostream &os) const override {
             os << "Intersections on ranks: ";
 
-            const Integer n = intersecting_.size();
+            const Integer n = static_cast<Integer>(intersecting_.size());
             for (Integer r = 0; r < n; ++r) {
                 if (intersecting_[r]) {
                     os << r << " ";
@@ -94,6 +86,6 @@ namespace moonolith {
         std::vector<bool> intersecting_;
         std::vector<Bound> remote_bound_;
     };
-}
+}  // namespace moonolith
 
-#endif //MOONOLITH_N_TREE_BOUND_SYNCHRONIZE_HPP
+#endif  // MOONOLITH_N_TREE_BOUND_SYNCHRONIZE_HPP

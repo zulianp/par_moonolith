@@ -55,7 +55,8 @@ namespace moonolith {
 
         Integer lower_bound(const std::vector<Integer> &array, const Integer value) {
             // FIXME use lower_bound
-            for (Integer i = array.size() - 1; i >= 0; --i) {
+            const Integer n = static_cast<Integer>(array.size());
+            for (Integer i = n - 1; i >= 0; --i) {
                 if (array[i] <= value) {
                     return i;
                 }

@@ -108,7 +108,7 @@ namespace moonolith {
         inline void set_node(const NodeHandle &handle, const NodePtr &node) { nodes_[handle] = node; }
 
         inline NodeHandle add_node(const NodePtr &node_ptr) {
-            const NodeHandle handle = nodes_.size();
+            const NodeHandle handle = static_cast<Integer>(nodes_.size());
             node_ptr->set_handle(handle);
             nodes_.push_back(node_ptr);
             return handle;
@@ -145,9 +145,9 @@ namespace moonolith {
             stats_.describe(os);
         }
 
-        inline Integer n_data() const { return data_.size(); }
+        inline Integer n_data() const { return static_cast<Integer>(data_.size()); }
 
-        inline Integer n_nodes() const { return nodes_.size(); }
+        inline Integer n_nodes() const { return static_cast<Integer>(nodes_.size()); }
 
         void compute_statistics() {
             Integer n_nodes = nodes_.size();

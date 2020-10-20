@@ -29,8 +29,10 @@ namespace moonolith {
             ownership_ranges_rows[comm.rank() + 1] = n_local_rows;
             ownership_ranges_cols[comm.rank() + 1] = n_local_cols;
 
-            comm.all_reduce(&ownership_ranges_rows[0], ownership_ranges_rows.size(), moonolith::MPISum());
-            comm.all_reduce(&ownership_ranges_cols[0], ownership_ranges_cols.size(), moonolith::MPISum());
+            comm.all_reduce(
+                &ownership_ranges_rows[0], static_cast<int>(ownership_ranges_rows.size()), moonolith::MPISum());
+            comm.all_reduce(
+                &ownership_ranges_cols[0], static_cast<int>(ownership_ranges_cols.size()), moonolith::MPISum());
 
             std::partial_sum(ownership_ranges_rows.begin(), ownership_ranges_rows.end(), ownership_ranges_rows.begin());
             std::partial_sum(ownership_ranges_cols.begin(), ownership_ranges_cols.end(), ownership_ranges_cols.begin());
@@ -49,7 +51,8 @@ namespace moonolith {
             ownership_ranges_rows.resize(comm.size() + 1);
             std::fill(ownership_ranges_rows.begin(), ownership_ranges_rows.end(), 0);
             ownership_ranges_rows[comm.rank() + 1] = n_local_rows;
-            comm.all_reduce(&ownership_ranges_rows[0], ownership_ranges_rows.size(), moonolith::MPISum());
+            comm.all_reduce(
+                &ownership_ranges_rows[0], static_cast<int>(ownership_ranges_rows.size()), moonolith::MPISum());
             std::partial_sum(ownership_ranges_rows.begin(), ownership_ranges_rows.end(), ownership_ranges_rows.begin());
 
             m_matrix.set_size(ownership_ranges_rows[comm.size()], 1, n_local_rows, 1);

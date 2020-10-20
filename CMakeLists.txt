@@ -188,7 +188,7 @@ function(find_project_files rootPath dirPaths headers sources)
     set(tsources ${${sources}})
 
     foreach(INCLUDE_PATH ${dirPaths})
-        include_directories(${rootPath}/${INCLUDE_PATH})
+        # include_directories(${rootPath}/${INCLUDE_PATH})
 
         file(GLOB TEMP_HPPSRC CONFIGURE_DEPENDS
              "${rootPath}/${INCLUDE_PATH}/*.cpp")
@@ -465,7 +465,6 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfig.cmake
         DESTINATION lib/cmake/)
 
 include(cmake/PostInstall.cmake)
-
 
 # install(SCRIPT "cmake/PostInstall.cmake")
 

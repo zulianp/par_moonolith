@@ -60,8 +60,10 @@ if(MOONOLITH_ENABLE_BENCHMARK)
 
     target_link_libraries(moonolith_bench par_moonolith)
 
-    target_include_directories(moonolith_bench PRIVATE ${MOONOLITH_BENCH_DIR})
-    target_include_directories(moonolith_bench PRIVATE .)
-    target_include_directories(moonolith_bench PRIVATE ${BENCH_MODULES})
+    target_include_directories(
+        moonolith_bench PRIVATE "$<BUILD_INTERFACE:${MOONOLITH_BENCH_DIR}>")
+    target_include_directories(moonolith_bench PRIVATE " $<BUILD_INTERFACE:.>")
+    target_include_directories(moonolith_bench
+                               PRIVATE " $<BUILD_INTERFACE:${BENCH_MODULES}>")
 
 endif(MOONOLITH_ENABLE_BENCHMARK)

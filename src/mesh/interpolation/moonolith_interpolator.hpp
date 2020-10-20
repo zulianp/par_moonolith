@@ -21,11 +21,11 @@ namespace moonolith {
                                  const Elem &elem,
                                  Vector<int, Elem::NNodes> &is_contained,
                                  const typename Elem::T &tol) {
-            const std::size_t n_nodes = elem.n_nodes();
+            const Integer n_nodes = elem.n_nodes();
             Resize<Vector<int, Elem::NNodes>>::apply(is_contained, n_nodes);
 
             bool ret = false;
-            for (std::size_t i = 0; i < n_nodes; ++i) {
+            for (Integer i = 0; i < n_nodes; ++i) {
                 is_contained[i] = c.contains(elem.node(i), tol);
                 ret = ret || is_contained[i];
             }

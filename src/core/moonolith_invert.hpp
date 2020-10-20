@@ -292,13 +292,13 @@ namespace moonolith {
 
     template <typename T, std::size_t Rows, std::size_t Cols>
     void mat_vec_mul(const std::array<T, Rows * Cols> &mat, const Vector<T, Cols> &in, Vector<T, Rows> &out) {
-        for (std::size_t i = 0; i < Rows; ++i) {
-            auto offset_i = i * Cols;
+        for (int i = 0; i < (int)Rows; ++i) {
+            int offset_i = static_cast<int>(i * Cols);
 
             auto &val = out[i];
             val = 0.0;
 
-            for (std::size_t j = 0; j < Cols; ++j) {
+            for (int j = 0; j < (int)Cols; ++j) {
                 val += mat[offset_i + j] * in[j];
             }
         }
@@ -306,14 +306,14 @@ namespace moonolith {
 
     template <typename T, std::size_t Rows, std::size_t Cols>
     void mat_T_vec_mul(const std::array<T, Rows * Cols> &mat, const Vector<T, Rows> &in, Vector<T, Cols> &out) {
-        for (std::size_t j = 0; j < Cols; ++j) {
+        for (int j = 0; j < (int)Cols; ++j) {
             // auto offset_i = i * Cols;
 
             auto &val = out[j];
             val = 0.0;
 
-            for (std::size_t i = 0; i < Rows; ++i) {
-                auto offset_i = i * Cols;
+            for (int i = 0; i < (int)Rows; ++i) {
+                int offset_i = static_cast<int>(i * Cols);
                 val += mat[offset_i + j] * in[i];
             }
         }
@@ -325,15 +325,15 @@ namespace moonolith {
                        std::array<T, Rows * Cols> &out) {
         std::fill(std::begin(out), std::end(out), 0);
 
-        for (std::size_t i = 0; i < Rows; ++i) {
-            auto offset_i = i * Cols;
+        for (int i = 0; i < (int)Rows; ++i) {
+            int offset_i = static_cast<int>(i * Cols);
 
-            for (std::size_t j = 0; j < Cols; ++j) {
-                auto offset_ij = offset_i + j;
+            for (int j = 0; j < (int)Cols; ++j) {
+                int offset_ij = offset_i + j;
 
-                for (std::size_t k = 0; k < N; ++k) {
-                    auto offset_ik = i * N + k;
-                    auto offset_kj = j * N + k;
+                for (int k = 0; k < (int)N; ++k) {
+                    int offset_ik = static_cast<int>(i * N + k);
+                    int offset_kj = static_cast<int>(j * N + k);
 
                     out[offset_ij] += left[offset_ik] * right[offset_kj];
                 }

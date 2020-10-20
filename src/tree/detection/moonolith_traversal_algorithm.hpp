@@ -125,7 +125,7 @@ namespace moonolith {
                 assert(nIt->id() < memory.n_nodes());
             }
 
-            nAdded = local_queue_.size() - nAdded;
+            nAdded = static_cast<Integer>(local_queue_.size()) - nAdded;
             return CONTINUE;
         }
 

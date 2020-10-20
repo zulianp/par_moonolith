@@ -356,7 +356,7 @@ namespace moonolith {
         }
 
         assert(size > 0);
-        const int index = recv_reqs_.size();
+        const int index = static_cast<int>(recv_reqs_.size());
         recv_reqs_.push_back(MPI_REQUEST_NULL);
         MOONOLITH_MPI_CATCH_ERROR(MPI_Irecv(buffer, size, type, from, tag, get(), &recv_reqs_.back()));
         return index;
@@ -369,7 +369,7 @@ namespace moonolith {
         }
 
         assert(size > 0);
-        const int index = send_reqs_.size();
+        const int index = static_cast<int>(send_reqs_.size());
         send_reqs_.push_back(MPI_REQUEST_NULL);
         destination_ranks_.push_back(to);
         MOONOLITH_MPI_CATCH_ERROR(MPI_Isend(buffer, size, type, to, tag, get(), &send_reqs_.back()));

@@ -22,7 +22,7 @@ namespace moonolith {
 
     inline static bool write_string(const std::string &str, OutputStream &os) {
         os << Integer(str.size());
-        os.write(&str[0], str.size());
+        os.write(&str[0], static_cast<Integer>(str.size()));
         return true;
     }
 

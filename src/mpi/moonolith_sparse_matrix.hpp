@@ -44,7 +44,7 @@ namespace moonolith {
         inline Integer local_rows() const { return local_rows_; }
         inline Integer local_cols() const { return local_cols_; }
 
-        inline Integer n_local_entries() const { return data_.size(); }
+        inline Integer n_local_entries() const { return static_cast<Integer>(data_.size()); }
 
         // distribution is of size: rows() + 1
         template <class InsertMode>

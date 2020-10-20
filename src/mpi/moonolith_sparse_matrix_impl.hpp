@@ -1,54 +1,51 @@
 #include "moonolith_sparse_matrix.hpp"
 
-
-#include <map>
 #include <cmath>
+#include <map>
 
 namespace moonolith {
 
-	template<typename EntryType>
-	bool SparseMatrix<EntryType>::pedantic_check(const Integer i, const Integer j) const
-	{
-		if(i >= rows() && rows() != 0) {
-			error_logger() << i << " " << j << std::endl;
-			error_logger() << "size: " << rows() <<  " " << cols() << std::endl;
+    template <typename EntryType>
+    bool SparseMatrix<EntryType>::pedantic_check(const Integer i, const Integer j) const {
+        if (i >= rows() && rows() != 0) {
+            error_logger() << i << " " << j << std::endl;
+            error_logger() << "size: " << rows() << " " << cols() << std::endl;
 
-			auto it = data_.find(IntPair(i, j));
-			if(it != data_.end()) {
-				error_logger() << it->second << std::endl;
-			}
+            auto it = data_.find(IntPair(i, j));
+            if (it != data_.end()) {
+                error_logger() << it->second << std::endl;
+            }
 
-			error_logger() << std::flush;
-			return false;
-		}
+            error_logger() << std::flush;
+            return false;
+        }
 
-		return true;
-	}
+        return true;
+    }
 
-	template<typename EntryType>
-	bool SparseMatrix<EntryType>::is_valid() const
-	{
-		Integer row_check = rows();
-		Integer col_check = cols();
+    template <typename EntryType>
+    bool SparseMatrix<EntryType>::is_valid() const {
+        Integer row_check = rows();
+        Integer col_check = cols();
 
-		row_check = row_check == 0? Integer(1e12) : row_check;
-		col_check = col_check == 0? Integer(1e12) : col_check;
+        row_check = row_check == 0 ? static_cast<Integer>(1e12) : row_check;
+        col_check = col_check == 0 ? static_cast<Integer>(1e12) : col_check;
 
-		bool valid = true;
+        bool valid = true;
 
-		for(ConstMapIter vIt = data_.begin(); vIt != data_.end(); ++vIt) {
-			const Integer i = vIt->first.first;
-			const Integer j = vIt->first.second;
-			
-			if(i >= row_check || j >= col_check) {
-				error_logger() << i << " " << j << std::endl;
-				error_logger() << "size: " << rows() <<  " " << cols() << std::endl;
-				error_logger() << std::flush;
-				valid = false;
-			}
-		}
+        for (ConstMapIter vIt = data_.begin(); vIt != data_.end(); ++vIt) {
+            const Integer i = vIt->first.first;
+            const Integer j = vIt->first.second;
 
-		return valid;
-	}
+            if (i >= row_check || j >= col_check) {
+                error_logger() << i << " " << j << std::endl;
+                error_logger() << "size: " << rows() << " " << cols() << std::endl;
+                error_logger() << std::flush;
+                valid = false;
+            }
+        }
 
-} /* moonolith */
+        return valid;
+    }
+
+}  // namespace moonolith

@@ -33,12 +33,6 @@ foreach(MODULE ${MOONOLITH_MODULES})
     add_subdirectory("${MODULE}")
 endforeach(MODULE)
 
-set(UNIT_TESTS_SOURCES
-    "${UNIT_TESTS_SOURCES}"
-    PARENT_SCOPE)
-set(UNIT_TESTS_HEADERS
-    "${UNIT_TESTS_HEADERS}"
-    PARENT_SCOPE)
 # ##############################################################################
 # ##############################################################################
 # ##############################################################################

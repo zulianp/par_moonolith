@@ -272,8 +272,8 @@ namespace moonolith {
                                                 const Polygon &poly2,
                                                 Polygon &result,
                                                 const T &tol) {
-        std::size_t n_vertices_1 = poly1.size();
-        std::size_t n_input_points = poly2.size();
+        int n_vertices_1 = poly1.size();
+        int n_input_points = poly2.size();
 
         result.clear();
 
@@ -281,8 +281,8 @@ namespace moonolith {
         Polygon *input = &input_buffer;
         Polygon *output = &result;
 
-        for (std::size_t i = 0; i < n_vertices_1; ++i) {
-            const auto ip1 = ((i + 1) == n_vertices_1) ? 0 : (i + 1);
+        for (int i = 0; i < n_vertices_1; ++i) {
+            const int ip1 = ((i + 1) == n_vertices_1) ? 0 : (i + 1);
 
             if (i > 0) {
                 std::swap(input, output);
@@ -296,8 +296,8 @@ namespace moonolith {
 
             is_inside.resize(n_input_points);
 
-            std::size_t n_outside = 0;
-            for (std::size_t j = 0; j < n_input_points; ++j) {
+            int n_outside = 0;
+            for (int j = 0; j < n_input_points; ++j) {
                 const auto &p = (*input)[j];
 
                 is_inside[j] = inside_half_plane(e1, e2, p, tol);
@@ -306,8 +306,8 @@ namespace moonolith {
 
             if (n_input_points - n_outside == 0) return false;
 
-            for (std::size_t j = 0; j < n_input_points; ++j) {
-                const std::size_t jp1 = (j + 1 == n_input_points) ? 0 : (j + 1);
+            for (int j = 0; j < n_input_points; ++j) {
+                const int jp1 = (j + 1 == n_input_points) ? 0 : (j + 1);
 
                 const auto &s = (*input)[j];
                 const auto &e = (*input)[jp1];
@@ -324,13 +324,13 @@ namespace moonolith {
                 }
             }
 
-            if (output->size() < 3) {
+            if (static_cast<int>(output->size()) < 3) {
                 return false;
             }
 
             remove_duplicate_points(*output, tol);
 
-            if (output->size() < 3) {
+            if (static_cast<int>(output->size()) < 3) {
                 return false;
             }
         }
@@ -339,7 +339,7 @@ namespace moonolith {
             result = *output;
         }
 
-        return result.size() >= 3;
+        return static_cast<int>(result.size()) >= 3;
     }
 
     template <typename T, int Dim>
@@ -359,8 +359,8 @@ namespace moonolith {
         inline bool apply(const Polygon &poly1, const Polygon &poly2, Storage<Polygon> &result, const T &tol) {
             using namespace ClipperLib;
 
-            auto n_vertices_1 = poly1.size();
-            auto n_vertices_2 = poly2.size();
+            int n_vertices_1 = static_cast<int>(poly1.size());
+            int n_vertices_2 = static_cast<int>(poly2.size());
 
             T min_x = poly1[0].x;
             T min_y = poly1[0].y;

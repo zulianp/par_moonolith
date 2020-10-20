@@ -451,7 +451,7 @@ namespace moonolith {
     bool IntersectConvexPolyhedronWithHPolyhedron<T>::apply(const HPolyhedron &h_poly,
                                                             Polyhedron &in_polyhedron,
                                                             const T &tol) {
-        auto n_half_spaces = h_poly.half_spaces.size();
+        const int n_half_spaces = static_cast<int>(h_poly.half_spaces.size());
 
         in_polyhedron.fix_ordering_and_get_normals(poly_normals);
 
@@ -466,7 +466,7 @@ namespace moonolith {
         auto out_normals = &isect_normals;
 
         // p_mesh_print(in_ptr);
-        for (std::size_t j = 0; j < n_half_spaces; ++j) {
+        for (int j = 0; j < n_half_spaces; ++j) {
             switch (intersect_poly_with_halfspace.apply(
                 h_poly.half_spaces[j], *in_ptr, *in_normals, *out_ptr, *out_normals, tol)) {
                 case IsectPolyWithHSpace::CONTAINED_USE_ORIGINAL: {

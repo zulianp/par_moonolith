@@ -150,7 +150,7 @@ namespace moonolith {
         inline Integer n_nodes() const { return static_cast<Integer>(nodes_.size()); }
 
         void compute_statistics() {
-            Integer n_nodes = nodes_.size();
+            Integer n_nodes = static_cast<Integer>(nodes_.size());
             stats_.n_pointers = 0;
             for (Integer i = 0; i < n_nodes; ++i) {
                 stats_.n_pointers += nodes_[i]->size();

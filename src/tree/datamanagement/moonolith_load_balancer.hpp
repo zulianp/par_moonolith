@@ -154,7 +154,7 @@ namespace moonolith {
 
             os.resize(comm.size());
 
-            const Integer n2p_size = node_2_proc.size();
+            const Integer n2p_size = static_cast<Integer>(node_2_proc.size());
             for (Integer i = 0; i < n2p_size; ++i) {
                 auto w = work_ptrs[i];
                 const Integer nodeId = tree.node(w->node())->global_handle();
@@ -175,7 +175,7 @@ namespace moonolith {
 
             for (Integer i = 0; i < comm.size(); ++i) {
                 if (os[i].empty()) continue;
-                comm.i_send(&os[i][0], os[i].size(), i, i);
+                comm.i_send(&os[i][0], static_cast<int>(os[i].size()), i, i);
             }
 
             std::vector<Integer> incoming(comm.size(), 0);
@@ -183,7 +183,7 @@ namespace moonolith {
             for (Integer r = 0; r < comm.size(); ++r) {
                 auto &delegated_to_r = delegated[r];
 
-                const Integer dtr_size = delegated_to_r.size();
+                const Integer dtr_size = static_cast<Integer>(delegated_to_r.size());
                 for (Integer i = 0; i < dtr_size; ++i) {
                     auto w = delegated_to_r[i];
                     const Integer rank = w->rank();

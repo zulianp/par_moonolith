@@ -267,7 +267,7 @@ namespace moonolith {
             void finalize_on(Communicator &comm) {
                 Integer local_candidates = 0;
                 for (auto r_2_c : rank_2_candidates) {
-                    local_candidates += r_2_c.second->candidates().size();
+                    local_candidates += static_cast<Integer>(r_2_c.second->candidates().size());
                 }
 
                 Integer cum_sum = 0;
@@ -306,7 +306,7 @@ namespace moonolith {
                             auto &cand_to_move = r_2_c_iter->second->candidates();
                             auto &candidates = cand_ptr->candidates();
 
-                            const Integer nmax = cand_to_move.size();
+                            const Integer nmax = static_cast<Integer>(cand_to_move.size());
                             const Integer n = std::min(remote_end - current, nmax - offset);
                             // Move to other proc
                             candidates.insert(

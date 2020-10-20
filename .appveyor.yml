@@ -17,21 +17,21 @@ install:
 - set PATH=C:\Program Files\Microsoft MPI\Bin;%PATH%
 
 # ParMoonolith
-# before_build:
-# - mkdir build && cd build
-# - cmake .. -DMOONOLITH_ENABLE_BENCHMARK=OFF -DPACKAGE_TESTS=OFF  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_INSTALL_PREFIX=install -DMPI_DIR="C:/Program Files (x86)/Microsoft SDKs/MPI/"
+before_build:
+- mkdir build && cd build
+- cmake .. -DMOONOLITH_ENABLE_BENCHMARK=OFF -DPACKAGE_TESTS=OFF  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_INSTALL_PREFIX=install  -DMPI_C_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include" -DMPI_C_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
 # # - cmake .. -DMOONOLITH_ENABLE_BENCHMARK=OFF -DPACKAGE_TESTS=OFF -DCMAKE_INSTALL_PREFIX=install -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
 
 build_script:
-- ls "C:\Program Files\Microsoft MPI"
-- ls "C:\Program Files\Microsoft MPI\Bin"
-- ls "C:\Program Files\Microsoft MPI\Redist"
-- ls "C:\Program Files (x86)\Microsoft SDKs\MPI\Lib"
-- ls "C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86"
-- ls "C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
-- env
-# - cmake --build . --config Release -j4
-# - cmake --build . --target install  --config Release
+# - ls "C:\Program Files\Microsoft MPI"
+# - ls "C:\Program Files\Microsoft MPI\Bin"
+# - ls "C:\Program Files\Microsoft MPI\Redist"
+# - ls "C:\Program Files (x86)\Microsoft SDKs\MPI\Lib"
+# - ls "C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86"
+# - ls "C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
+# - env
+- cmake --build . --config Release -j4
+- cmake --build . --target install  --config Release
 
-# after_build:
-# - ctest -C Release --output-on-failure
+after_build:
+- ctest -C Release --output-on-failure

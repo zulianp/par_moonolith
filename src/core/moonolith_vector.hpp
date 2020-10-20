@@ -660,7 +660,7 @@ namespace moonolith {
     template <typename T>
     class Vector<T, -1> {
     public:
-        inline int size() const { return values_.size(); }
+        inline int size() const { return static_cast<int>(values_.size()); }
 
         Vector() { std::fill(values_.begin(), values_.end(), 0.); }
 

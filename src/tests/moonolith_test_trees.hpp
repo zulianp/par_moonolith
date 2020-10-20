@@ -159,9 +159,11 @@ namespace moonolith {
     template <class Tree>
     class MakeImmutable : public Visitor<typename Tree::Traits> {
     public:
-        typedef typename Tree::Traits Traits;
+        using Traits = typename Tree::Traits;
+        using Node = moonolith::Node<Traits>;
+        using TreeMemory = moonolith::TreeMemory<Traits>;
 
-        virtual NavigatorOption visit(Node<Traits> &node, TreeMemory<Traits> &) {
+        virtual NavigatorOption visit(Node &node, TreeMemory &) {
 #ifndef NDEBUG
             // this is only enabled for debug mode
             node.make_immutable();

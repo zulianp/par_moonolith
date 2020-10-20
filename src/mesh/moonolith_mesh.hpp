@@ -294,6 +294,10 @@ namespace moonolith {
                     elem = quad;
                     break;
                 }
+
+                default: {
+                    assert(false && "should never come here");
+                }
             }
         }
     };

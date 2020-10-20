@@ -6,10 +6,10 @@
 
 namespace moonolith {
 
-    template <typename T, int Dim>
-    class PolygonalElement : public Elem<T, 2, Dim> {
+    template <typename T, int PhysicalDim>
+    class PolygonalElement : public Elem<T, 2, PhysicalDim> {
     public:
-        using Polygon = moonolith::Polygon<T, Dim>;
+        using Polygon = moonolith::Polygon<T, PhysicalDim>;
         virtual ~PolygonalElement() {}
         virtual void make(Polygon &poly) const = 0;
     };

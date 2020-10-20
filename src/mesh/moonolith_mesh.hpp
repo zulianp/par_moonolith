@@ -121,6 +121,8 @@ namespace moonolith {
 
     template <class MeshElem, typename T, int PhysicalDim>
     struct MakeElement<MeshElem, Elem<T, 1, PhysicalDim>> {
+        static_assert(PhysicalDim >= 1, "embedding must be equal or greater than 1");
+
         using Elem1 = moonolith::Elem<T, 1, PhysicalDim>;
 
         static void apply(const int e_type,
@@ -178,6 +180,8 @@ namespace moonolith {
 
     template <class MeshElem, typename T, int PhysicalDim>
     struct MakeElement<MeshElem, Elem<T, 2, PhysicalDim>> {
+        static_assert(PhysicalDim >= 2, "embedding must be equal or greater than 2");
+
         using Elem2 = moonolith::Elem<T, 2, PhysicalDim>;
 
         static void apply(const int e_type,
@@ -296,6 +300,8 @@ namespace moonolith {
 
     template <class MeshElem, typename T, int PhysicalDim>
     struct MakeElement<MeshElem, Elem<T, 3, PhysicalDim>> {
+        static_assert(PhysicalDim >= 3, "embedding must be equal or greater than 3");
+
         using Elem3 = moonolith::Elem<T, 3, PhysicalDim>;
 
         static void apply(const int e_type,
@@ -454,19 +460,19 @@ namespace moonolith {
             switch (e.dim()) {
                 case 1: {
                     std::shared_ptr<Elem13> temp_elem;
-                    apply_1(e_type, e, points, temp_elem);
+                    MakeElement<MeshElem, Elem13>::apply(e_type, e, points, temp_elem);
                     elem = temp_elem;
                     return;
                 }
                 case 2: {
                     std::shared_ptr<Elem23> temp_elem;
-                    apply_2(e_type, e, points, temp_elem);
+                    MakeElement<MeshElem, Elem23>::apply(e_type, e, points, temp_elem);
                     elem = temp_elem;
                     return;
                 }
                 case 3: {
                     std::shared_ptr<Elem33> temp_elem;
-                    apply_3(e_type, e, points, temp_elem);
+                    MakeElement<MeshElem, Elem33>::apply(e_type, e, points, temp_elem);
                     elem = temp_elem;
                     return;
                 }
@@ -483,13 +489,13 @@ namespace moonolith {
             switch (e.dim()) {
                 case 1: {
                     std::shared_ptr<Elem12> temp_elem;
-                    apply_1(e_type, e, points, temp_elem);
+                    MakeElement<MeshElem, Elem12>::apply(e_type, e, points, temp_elem);
                     elem = temp_elem;
                     return;
                 }
                 case 2: {
                     std::shared_ptr<Elem22> temp_elem;
-                    apply_2(e_type, e, points, temp_elem);
+                    MakeElement<MeshElem, Elem22>::apply(e_type, e, points, temp_elem);
                     elem = temp_elem;
                     return;
                 }
@@ -504,29 +510,8 @@ namespace moonolith {
                           const Storage<Point1> &points,
                           std::shared_ptr<PhysicalElem1> &elem) {
             std::shared_ptr<Elem11> temp_elem;
-            apply_1(e_type, e, points, temp_elem);
+            MakeElement<MeshElem, Elem11>::apply(e_type, e, points, temp_elem);
             elem = temp_elem;
-        }
-
-        static void apply_1(const int e_type,
-                            const MeshElem &e,
-                            const Storage<Vector<T, PhysicalDim>> &points,
-                            std::shared_ptr<Elem<T, 1, PhysicalDim>> &elem) {
-            MakeElement<MeshElem, Elem<T, 1, PhysicalDim>>::apply(e_type, e, points, elem);
-        }
-
-        static void apply_2(const int e_type,
-                            const MeshElem &e,
-                            const Storage<Vector<T, PhysicalDim>> &points,
-                            std::shared_ptr<Elem<T, 2, PhysicalDim>> &elem) {
-            MakeElement<MeshElem, Elem<T, 2, PhysicalDim>>::apply(e_type, e, points, elem);
-        }
-
-        static void apply_3(const int e_type,
-                            const MeshElem &e,
-                            const Storage<Vector<T, PhysicalDim>> &points,
-                            std::shared_ptr<Elem<T, 3, PhysicalDim>> &elem) {
-            MakeElement<MeshElem, Elem<T, 3, PhysicalDim>>::apply(e_type, e, points, elem);
         }
     };
 

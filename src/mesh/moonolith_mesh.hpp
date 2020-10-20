@@ -119,6 +119,10 @@ namespace moonolith {
     template <typename T>
     class MakeElement {
     public:
+        using Point1 = moonolith::Vector<T, 1>;
+        using Point2 = moonolith::Vector<T, 2>;
+        using Point3 = moonolith::Vector<T, 3>;
+
         template <class E, int PhysicalDim>
         static void apply(const E &e,
                           const Storage<Vector<T, PhysicalDim>> &points,
@@ -129,7 +133,7 @@ namespace moonolith {
         template <class E>
         static void apply(const int e_type,
                           const E &e,
-                          const Storage<Vector<T, 3>> &points,
+                          const Storage<Point3> &points,
                           std::shared_ptr<PhysicalElem<T, 3>> &elem) {
             switch (e.dim()) {
                 case 1: {
@@ -159,7 +163,7 @@ namespace moonolith {
         template <class E>
         static void apply(const int e_type,
                           const E &e,
-                          const Storage<Vector<T, 2>> &points,
+                          const Storage<Point2> &points,
                           std::shared_ptr<PhysicalElem<T, 2>> &elem) {
             switch (e.dim()) {
                 case 1: {
@@ -183,7 +187,7 @@ namespace moonolith {
         template <class E>
         static void apply(const int e_type,
                           const E &e,
-                          const Storage<Vector<T, 1>> &points,
+                          const Storage<Point1> &points,
                           std::shared_ptr<PhysicalElem<T, 1>> &elem) {
             std::shared_ptr<Elem<T, 1, 1>> temp_elem;
             apply(e_type, e, points, temp_elem);

@@ -395,11 +395,15 @@ namespace moonolith {
             clip[0].reserve(n_vertices_2);
 
             for (int i = 0; i < n_vertices_1; ++i) {
-                subj[0].push_back(IntPoint((poly1[i].x - min_x) * cut_off, (poly1[i].y - min_y) * cut_off));
+                ClipperLib::cInt x_int = static_cast<ClipperLib::cInt>((poly1[i].x - min_x) * cut_off);
+                ClipperLib::cInt y_int = static_cast<ClipperLib::cInt>((poly1[i].y - min_y) * cut_off);
+                subj[0].push_back(IntPoint(x_int, y_int));
             }
 
             for (int i = 0; i < n_vertices_2; ++i) {
-                clip[0].push_back(IntPoint((poly2[i].x - min_x) * cut_off, (poly2[i].y - min_y) * cut_off));
+                ClipperLib::cInt x_int = static_cast<ClipperLib::cInt>((poly2[i].x - min_x) * cut_off);
+                ClipperLib::cInt y_int = static_cast<ClipperLib::cInt>((poly2[i].y - min_y) * cut_off);
+                clip[0].push_back(IntPoint(x_int, y_int));
             }
 
             // perform intersection ...
@@ -413,13 +417,13 @@ namespace moonolith {
 
             // assert(solution.size() == 1);
 
-            auto n_islands = solution.size();
+            Integer n_islands = static_cast<Integer>(solution.size());
             result.resize(n_islands);
 
-            std::size_t n_actual_intersection = 0;
+            Integer n_actual_intersection = 0;
 
-            for (std::size_t k = 0; k < n_islands; ++k) {
-                auto n_nodes = solution[k].size();
+            for (Integer k = 0; k < n_islands; ++k) {
+                Integer n_nodes = static_cast<Integer>(solution[k].size());
 
                 if (n_nodes < 3) {
                     continue;
@@ -427,7 +431,7 @@ namespace moonolith {
 
                 result[n_actual_intersection].points.resize(n_nodes);
 
-                for (std::size_t i = 0; i < n_nodes; ++i) {
+                for (Integer i = 0; i < n_nodes; ++i) {
                     result[n_actual_intersection][i].x = solution[k][i].X / cut_off + min_x;
                     result[n_actual_intersection][i].y = solution[k][i].Y / cut_off + min_y;
                 }
@@ -495,19 +499,19 @@ namespace moonolith {
             return false;
         }
 
-        const auto n_points_1 = poly1.size();
-        const auto n_points_2 = poly2.size();
+        const Integer n_points_1 = poly1.size();
+        const Integer n_points_2 = poly2.size();
 
         ref_poly_1.resize(n_points_1);
         ref_poly_2.resize(n_points_2);
 
-        for (std::size_t i = 0; i < n_points_1; ++i) {
+        for (Integer i = 0; i < n_points_1; ++i) {
             trafo.apply_inverse(poly1[i], v);
             ref_poly_1[i].x = v.x;
             ref_poly_1[i].y = v.y;
         }
 
-        for (std::size_t i = 0; i < n_points_2; ++i) {
+        for (Integer i = 0; i < n_points_2; ++i) {
             trafo.apply_inverse(poly2[i], v);
             ref_poly_2[i].x = v.x;
             ref_poly_2[i].y = v.y;
@@ -517,10 +521,10 @@ namespace moonolith {
             return false;
         }
 
-        const auto n_points_isect = ref_isect.size();
+        const Integer n_points_isect = ref_isect.size();
         result.resize(n_points_isect);
 
-        for (std::size_t i = 0; i < n_points_isect; ++i) {
+        for (Integer i = 0; i < n_points_isect; ++i) {
             v.x = ref_isect[i].x;
             v.y = ref_isect[i].y;
             v.z = 0.;
@@ -582,10 +586,10 @@ namespace moonolith {
 
         Ray<T, 3> ray;
 
-        const auto n2 = poly2.size();
+        const Integer n2 = poly2.size();
 
         Storage<Point> isects;
-        for (std::size_t i = 0; i < n2; ++i) {
+        for (Integer i = 0; i < n2; ++i) {
             const auto ip1 = (i + 1 == n2) ? 0 : i + 1;
 
             ray.o = trafo_poly_2[i];
@@ -637,11 +641,11 @@ namespace moonolith {
         line2.p1.y = isects[1].y;
 
         // if intersection with x-y plane
-        const auto n_points_1 = poly1.size();
+        const Integer n_points_1 = poly1.size();
 
         ref_poly_1.resize(n_points_1);
 
-        for (std::size_t i = 0; i < n_points_1; ++i) {
+        for (Integer i = 0; i < n_points_1; ++i) {
             trafo.apply_inverse(poly1[i], v);
             ref_poly_1[i].x = v.x;
             ref_poly_1[i].y = v.y;

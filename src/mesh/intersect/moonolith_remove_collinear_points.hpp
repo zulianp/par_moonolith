@@ -11,16 +11,16 @@ namespace moonolith {
     public:
         using Vector = moonolith::Vector<T, Dim>;
 
-        std::size_t find(const Polygon<T, Dim> &polygon, Storage<bool> &is_collinear, const T tol) {
-            std::size_t n_vertices = polygon.size();
-            std::size_t n_collinear = 0;
+        Integer find(const Polygon<T, Dim> &polygon, Storage<bool> &is_collinear, const T tol) {
+            Integer n_vertices = polygon.size();
+            Integer n_collinear = 0;
 
             is_collinear.resize(n_vertices);
             std::fill(is_collinear.begin(), is_collinear.end(), false);
 
-            for (std::size_t i = 0; i < n_vertices; ++i) {
-                auto im1 = (i == 0 ? n_vertices : i) - 1;
-                auto ip1 = (i + 1 == n_vertices) ? 0 : i + 1;
+            for (Integer i = 0; i < n_vertices; ++i) {
+                Integer im1 = (i == 0 ? n_vertices : i) - 1;
+                Integer ip1 = (i + 1 == n_vertices) ? 0 : i + 1;
 
                 u = polygon[i] - polygon[im1];
                 v = polygon[ip1] - polygon[i];

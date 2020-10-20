@@ -32,7 +32,7 @@ namespace moonolith {
         OutputStream &write(const Iterator &begin, const Iterator &end) {
             if (begin == end) return *this;
 
-            request_space(static_cast<Integer>(std::distance(begin, end), *begin));
+            request_space(static_cast<Integer>(std::distance(begin, end)), *begin);
             for (Iterator it = begin; it != end; ++it) {
                 (*this) << *it;
             }

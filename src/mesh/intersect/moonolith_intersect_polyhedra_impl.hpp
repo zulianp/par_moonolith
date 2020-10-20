@@ -362,7 +362,7 @@ namespace moonolith {
 
         out.el_ptr.push_back(out_el_offset + n_nodes_in_cut_face);
 
-        fix_side(out.n_elements() - 1, h.n, false, out, tol);
+        fix_side(static_cast<int>(out.n_elements()) - 1, h.n, false, out, tol);
         assert(out.valid());
         return INTERSECTED;
     }

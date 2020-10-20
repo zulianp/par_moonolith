@@ -116,7 +116,7 @@ namespace moonolith {
 
             comm.all_reduce(&total, 1, MPIMax());
 
-            const Integer average = total / Real(comm.size());
+            const Integer average = static_cast<Integer>(total / Real(comm.size()));
             const Integer modulo = total % comm.size();
 
             std::vector<Integer> node_2_proc;
@@ -138,7 +138,7 @@ namespace moonolith {
                         upbo = p * average + modulo;
                     }
 
-                    const Integer n2p_size = node_2_proc.size();
+                    const Integer n2p_size = static_cast<Integer>(node_2_proc.size());
                     for (; offset < n2p_size; ++offset) {
                         if (lowbo <= cum_sum[offset] && cum_sum[offset] <= upbo) {
                             node_2_proc[offset] = r;
@@ -193,7 +193,7 @@ namespace moonolith {
 
             is.resize(comm.size());
 
-            const Integer i_size = incoming.size();
+            const Integer i_size = static_cast<Integer>(incoming.size());
             for (Integer i = 0; i < i_size; ++i) {
                 if (!incoming[i]) continue;
 
@@ -207,7 +207,7 @@ namespace moonolith {
 
             comm.wait_all_recv();
 
-            const Integer is_size = is.size();
+            const Integer is_size = static_cast<Integer>(is.size());
             for (Integer r = 0; r < is_size; ++r) {
                 if (is[r].empty()) continue;
 
@@ -216,7 +216,7 @@ namespace moonolith {
 
                 Integer delegated_index = 0;
 
-                const Integer i_size = input.size();
+                const Integer i_size = static_cast<Integer>(input.size());
                 for (Integer k = 0; k < i_size; k += TUPLE_SIZE) {
                     // const Integer nodeId = input[k];
                     const Integer worker = input[k + 1];

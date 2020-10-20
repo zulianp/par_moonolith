@@ -106,9 +106,9 @@ namespace moonolith {
 
             is_complete.clear();
 
-            const std::size_t n = is_measure_complete.size();
+            const Integer n = static_cast<Integer>(is_measure_complete.size());
 
-            for (std::size_t i = 0; i < n; ++i) {
+            for (Integer i = 0; i < n; ++i) {
                 if (!touched[i]) continue;
                 if (!is_measure_complete[i]) continue;
 
@@ -119,7 +119,7 @@ namespace moonolith {
                 }
             }
 
-            is_complete.finalize(dof_map.n_local_dofs(), 1);
+            is_complete.finalize(static_cast<Integer>(dof_map.n_local_dofs()), 1);
         }
 
         // used to remove incomplete intersections
@@ -141,9 +141,9 @@ namespace moonolith {
             const auto &dof_map = space.dof_map();
 
             to_remove.clear();
-            const std::size_t n = is_measure_complete.size();
+            const Integer n = static_cast<Integer>(is_measure_complete.size());
 
-            for (std::size_t i = 0; i < n; ++i) {
+            for (Integer i = 0; i < n; ++i) {
                 if (!touched[i]) continue;
                 if (is_measure_complete[i]) continue;
 

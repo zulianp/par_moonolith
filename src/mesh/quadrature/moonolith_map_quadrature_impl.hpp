@@ -9,7 +9,7 @@ namespace moonolith {
 
     template <typename T, int Dim>
     static Integer n_volume_elements(const PMesh<T, Dim> &polyhedron) {
-        Integer n_elements = polyhedron.n_elements();
+        Integer n_elements = static_cast<Integer>(polyhedron.n_elements());
         if (n_elements == 4) return 1;
 
         Integer result = 0;
@@ -26,10 +26,10 @@ namespace moonolith {
     void map(const Quadrature3<T> &ref, const T &scale, const PMesh<T, Dim> &poly, Quadrature<T, Dim> &out) {
         // using Point = typename Quadrature3<T>::Point;
 
-        const auto n_ref_points = ref.n_points();
-        const auto n_elements = poly.n_elements();
-        const auto n_sub_elements = n_volume_elements(poly);
-        const auto total_n_quad_points = n_sub_elements * n_ref_points;
+        const Integer n_ref_points = static_cast<Integer>(ref.n_points());
+        const Integer n_elements = static_cast<Integer>(poly.n_elements());
+        const Integer n_sub_elements = static_cast<Integer>(n_volume_elements(poly));
+        const Integer total_n_quad_points = n_sub_elements * n_ref_points;
 
         out.resize(total_n_quad_points);
 
@@ -112,7 +112,7 @@ namespace moonolith {
 
     template <int Dim, typename T>
     void map(const Quadrature2<T> &ref, const T &scale, const Storage<Polygon<T, Dim>> &poly, Quadrature<T, Dim> &out) {
-        const Integer n_ref_points = ref.n_points();
+        const Integer n_ref_points = static_cast<Integer>(ref.n_points());
         Integer n_triangles = 0;
         Integer n_quad_points = 0;
 

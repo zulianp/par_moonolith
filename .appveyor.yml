@@ -19,7 +19,7 @@ install:
 # ParMoonolith
 before_build:
 - mkdir build && cd build
-- cmake ..  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_INSTALL_PREFIX=install -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
+- cmake .. -DMOONOLITH_ENABLE_BENCHMARK=OFF -DPACKAGE_TESTS=OFF  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_INSTALL_PREFIX=install -DMPI_DIR="C:/Program Files (x86)/Microsoft SDKs/MPI/"
 # - cmake .. -DMOONOLITH_ENABLE_BENCHMARK=OFF -DPACKAGE_TESTS=OFF -DCMAKE_INSTALL_PREFIX=install -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
 
 build_script:

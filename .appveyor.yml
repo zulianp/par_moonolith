@@ -34,4 +34,5 @@ build_script:
 - cmake --build on_the_rock  --target install  --config Release
 
 after_build:
+- cd on_the_rock
 - ctest -C Release --output-on-failure

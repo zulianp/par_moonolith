@@ -172,7 +172,11 @@ macro(par_moonolith_add_library libraryRootDir subDirs)
     set(LOCAL_SOURCES "")
     find_project_files(${libraryRootDir} "${subDirs}" LOCAL_HEADERS
                        LOCAL_SOURCES)
-    target_sources(par_moonolith PRIVATE ${LOCAL_SOURCES})
+
+    if(NOT WIN32)
+        target_sources(par_moonolith PRIVATE ${LOCAL_SOURCES})
+    endif()
+
     install(FILES ${LOCAL_HEADERS} DESTINATION include)
     foreach(MODULE ${subDirs})
         target_include_directories(

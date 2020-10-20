@@ -25,7 +25,7 @@ namespace moonolith {
         using Super = moonolith::Quad<T_, 3, PhysicalDim_>;
         using Polygon = typename Super::Polygon;
 
-        static_assert(Polygon::Point::size() == PhysicalDim_, "Polygon dim must be compatible with physical dim");
+        // static_assert(Polygon::Point::size() == PhysicalDim_, "Polygon dim must be compatible with physical dim");
 
     private:
         inline static T f0(const T &x) { return 1.0 - 3.0 * x + 2.0 * (x * x); }

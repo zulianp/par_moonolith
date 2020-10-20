@@ -4,7 +4,6 @@ version: '{build}'
 image: Visual Studio 2019
 
 install:
-
 # Install MS-MPI
 - ps: Start-FileDownload 'https://download.microsoft.com/download/B/2/E/B2EB83FE-98C2-4156-834A-E1711E6884FB/MSMpiSetup.exe'
 - MSMpiSetup.exe -unattend
@@ -13,15 +12,16 @@ install:
 # Install MS-MPI SDK
 - ps: Start-FileDownload 'https://download.microsoft.com/download/B/2/E/B2EB83FE-98C2-4156-834A-E1711E6884FB/msmpisdk.msi'
 - msmpisdk.msi /passive
-- set PATH=C:\Program Files\Microsoft MPI\Bin;%PATH%
+# - set PATH=C:\Program Files\Microsoft MPI\Bin;%PATH%
+- set PATH=C:/Program\ Files/Microsoft MPI/Bin;%PATH%
 
 # ParMoonolith
 before_build:
 - mkdir build && cd build
 # - cmake ..  -DCMAKE_INSTALL_PREFIX=install -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
 # - cmake .. -DMOONOLITH_ENABLE_BENCHMARK=OFF -DPACKAGE_TESTS=OFF -DCMAKE_INSTALL_PREFIX=install -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
-
-- cmake .. -DMOONOLITH_ENABLE_BENCHMARK=OFF -DPACKAGE_TESTS=OFF -DCMAKE_INSTALL_PREFIX=install -DMPI_CXX_LIBRARIES="C:/Program Files\ (x86)/Microsoft\ SDKs/MPI/Lib/x86/msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:/Program\ Files\ (x86)/Microsoft\ SDKs/MPI/Include"
+# - cmake .. -DMOONOLITH_ENABLE_BENCHMARK=OFF -DPACKAGE_TESTS=OFF -DCMAKE_INSTALL_PREFIX=install -DMPI_CXX_LIBRARIES="C:/Program Files\ (x86)/Microsoft\ SDKs/MPI/Lib/x86/msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:/Program\ Files\ (x86)/Microsoft\ SDKs/MPI/Include"
+- cmake .. -DCMAKE_INSTALL_PREFIX=install -DMPI_CXX_LIBRARIES="C:/Program Files\ (x86)/Microsoft\ SDKs/MPI/Lib/x86/msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:/Program\ Files\ (x86)/Microsoft\ SDKs/MPI/Include"
 
 build_script:
 - cmake --build . --config Release -j4

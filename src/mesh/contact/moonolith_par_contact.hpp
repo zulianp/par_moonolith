@@ -195,7 +195,7 @@ namespace moonolith {
             auto &remover = buffers.incomplete_remover;
             remover.determine_complete(space);
 
-            auto n_local_dofs = space.dof_map().n_local_dofs();
+            const Integer n_local_dofs = static_cast<Integer>(space.dof_map().n_local_dofs());
 
             // first finalize the buffers
             buffers.B.finalize(n_local_dofs, n_local_dofs);

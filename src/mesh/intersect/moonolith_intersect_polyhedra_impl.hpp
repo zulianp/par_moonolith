@@ -309,12 +309,12 @@ namespace moonolith {
                         }
                     }
 
-                    auto n_nodes_in_mutated_face = mutated_face.size();
+                    Integer n_nodes_in_mutated_face = static_cast<Integer>(mutated_face.size());
 
                     if (n_nodes_in_mutated_face >= 3) {
                         const Integer offset = out.el_ptr.back();
 
-                        for (std::size_t i = 0; i < n_nodes_in_mutated_face; ++i) {
+                        for (Integer i = 0; i < n_nodes_in_mutated_face; ++i) {
                             assert(mutated_face[i] >= 0);
                             out.el_index.push_back(mutated_face[i]);
                         }

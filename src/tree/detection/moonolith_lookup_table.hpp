@@ -141,8 +141,9 @@ namespace moonolith {
             // 			bool found = false;
             // 			const Node2ProcEntry &remoteEntry = allTables[processRank][nodeId];
 
-            // 			for(Integer rnRemoteIndex = 0; rnRemoteIndex < remoteEntry.remote_nodes().size(); ++rnRemoteIndex)
-            // { 				const NodeHandle rNodeId = remoteEntry.remote_nodes()[rnRemoteIndex]; 				const Integer rProcessRank =
+            // 			for(Integer rnRemoteIndex = 0; rnRemoteIndex < remoteEntry.remote_nodes().size();
+            // ++rnRemoteIndex) { 				const NodeHandle rNodeId =
+            // remoteEntry.remote_nodes()[rnRemoteIndex]; 				const Integer rProcessRank =
             // remoteEntry.processes()[rnRemoteIndex];
 
             // 				if(rNodeId == localEntry.node_handle().id() && rProcessRank == comm.rank()) {
@@ -154,7 +155,8 @@ namespace moonolith {
             // 			if(!found) {
             // 				std::ostream &dcout = moonolith::Express::Instance().logger().os();
             // 				dcout << "Missing entry for node " << nodeId << " in process " << processRank <<
-            // std::endl; 				remoteEntry.describe(dcout); 				dcout << std::endl;
+            // std::endl; 				remoteEntry.describe(dcout); 				dcout <<
+            // std::endl;
             // 			}
 
             // 			assert(found);
@@ -185,7 +187,7 @@ namespace moonolith {
         bool empty() { return node_2_proc_.empty(); }
 
         void describe(std::ostream &os) const {
-            const Integer n_data = data_2_proc().size();
+            const Integer n_data = static_cast<Integer>(data_2_proc().size());
             os << "----------------------------------------------\n";
             for (Integer n = 0; n < n_data; ++n) {
                 os << "Data " << n << ": ";

@@ -2,7 +2,7 @@
 # ##############################################################################
 # ##############################################################################
 
-add_library(par_moonolith ${LOCAL_SOURCES})
+add_library(par_moonolith)
 set_compiler_features(par_moonolith)
 target_include_directories(
     par_moonolith BEFORE

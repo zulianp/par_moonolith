@@ -1,6 +1,7 @@
 #include "moonolith_sparse_matrix.hpp"
 
 #include <cmath>
+#include <limits>
 #include <map>
 
 namespace moonolith {
@@ -28,8 +29,8 @@ namespace moonolith {
         Integer row_check = rows();
         Integer col_check = cols();
 
-        row_check = row_check == 0 ? static_cast<Integer>(1e12) : row_check;
-        col_check = col_check == 0 ? static_cast<Integer>(1e12) : col_check;
+        row_check = row_check == 0 ? (std::numeric_limits<Integer>::max() / 2) : row_check;
+        col_check = col_check == 0 ? (std::numeric_limits<Integer>::max() / 2) : col_check;
 
         bool valid = true;
 

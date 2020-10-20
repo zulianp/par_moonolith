@@ -26,6 +26,8 @@ build_script:
 - ls "C:\Program Files\Microsoft MPI"
 - ls "C:\Program Files\Microsoft MPI\Bin"
 - ls "C:\Program Files\Microsoft MPI\Redist"
+- ls "C:\Program Files (x86)\Microsoft SDKs\MPI\Lib"
+- ls "C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
 - env
 # - cmake --build . --config Release -j4
 # - cmake --build . --target install  --config Release

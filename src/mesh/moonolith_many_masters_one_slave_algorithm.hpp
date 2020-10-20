@@ -171,7 +171,8 @@ namespace moonolith {
 
             std::vector<std::vector<Integer>> outgoing(comm.size());
 
-            for (std::size_t d = 0; d < table->data_2_proc().size(); ++d) {
+            const Integer n_data2proc = static_cast<Integer>(table->data_2_proc().size());
+            for (Integer d = 0; d < n_data2proc; ++d) {
                 const auto &data = tree->data(DataHandle(d));
 
                 for (auto r : table->data_2_proc()[d]) {

@@ -116,9 +116,11 @@ namespace moonolith {
                 }
 
                 ByteOutputBuffer &out = os[r];
-                out.request_space(3 * sizeof(Integer) + nIndices * sizeof(Integer) +
-                                  batches[r].size() *
-                                      (sizeof(Integer) + NTreeT::Traits::Dimension * 2 * sizeof(double)));
+
+                auto req_space = 3 * sizeof(Integer) + nIndices * sizeof(Integer) +
+                                 batches[r].size() * (sizeof(Integer) + NTreeT::Traits::Dimension * 2 * sizeof(double));
+
+                out.request_space(static_cast<Integer>(req_space));
 
                 ///////////////////////////////////////////////////////////////////////
                 const Integer n_batches = static_cast<Integer>(batches[r].size());

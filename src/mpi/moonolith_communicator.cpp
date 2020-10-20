@@ -307,12 +307,12 @@ namespace moonolith {
 
         std::vector<int> displs(n, 0);
 
-        for (std::size_t i = 1; i < n; ++i) {
+        for (int i = 1; i < n; ++i) {
             displs[i] = recvcounts[i - 1] + displs[i - 1];
             // logger() << displs[i] << std::endl;
         }
 
-        std::size_t recv_size = displs.back() + recvcounts.back();
+        int recv_size = displs.back() + static_cast<int>(recvcounts.back());
 
         // logger() << recv_size << std::endl;
 

@@ -429,12 +429,12 @@ namespace moonolith {
 
             inline Integer index() const {
                 using std::distance;
-                return distance(expr_.data().begin(), it_);
+                return static_cast<Integer>(distance(expr_.data().begin(), it_));
             }
 
             friend Integer distance(const ConstIter &begin, const ConstIter &end) {
                 using std::distance;
-                return distance(begin.it_, end.it_);
+                return static_cast<Integer>(distance(begin.it_, end.it_));
             }
 
             inline operator bool() const { return it_ != expr_.data().end(); }

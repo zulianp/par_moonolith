@@ -34,16 +34,16 @@ namespace moonolith {
             make_transform(master, iso_trafo_master);
         }
 
-        const std::size_t n = is_contained_.size();
-        const std::size_t n_nodes_master = master.n_nodes();
+        const Integer n = is_contained_.size();
+        const Integer n_nodes_master = master.n_nodes();
 
         bool has_interp = false;
-        for (std::size_t i = 0; i < n; ++i) {
+        for (Integer i = 0; i < n; ++i) {
             if (!is_contained_[i]) continue;
             if (!iso_trafo_master->apply_inverse(slave.node(i), p_ref)) continue;
 
             has_interp = true;
-            for (std::size_t j = 0; j < n_nodes_master; ++j) {
+            for (Integer j = 0; j < n_nodes_master; ++j) {
                 coupling_mat_(i, j) = master.fun(j, p_ref);
             }
         }

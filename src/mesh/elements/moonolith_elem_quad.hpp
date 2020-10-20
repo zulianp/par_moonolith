@@ -8,17 +8,14 @@
 
 namespace moonolith {
 
-    template<typename T, int Order_, int PhysicalDim_ = 2>
+    template <typename T, int Order_, int PhysicalDim_>
     class Quad : public PolygonalElement<T, PhysicalDim_> {};
 
-    template<typename T, int Order, int PhysicalDim>
-    class GaussQRule< Quad<T, Order, PhysicalDim> > {
+    template <typename T, int Order, int PhysicalDim>
+    class GaussQRule<Quad<T, Order, PhysicalDim> > {
     public:
-        static bool get(const Integer order, Quadrature2<T> &q) {
-            return Gauss::Quad::get(order, q);
-        }
+        static bool get(const Integer order, Quadrature2<T> &q) { return Gauss::Quad::get(order, q); }
     };
-}
+}  // namespace moonolith
 
-
-#endif //MOONOLITH_ELEM_QUAD_HPP
+#endif  // MOONOLITH_ELEM_QUAD_HPP

@@ -31,9 +31,11 @@ build_script:
 # - ls "C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86"
 # - ls "C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
 # - env
-- cmake --build on_the_rock  --target complete --config Release -j4
+- cmake --build on_the_rock --config Release -j4
+# - cmake --build on_the_rock  --target complete --config Release -j4
 - cmake --build on_the_rock  --target install  --config Release
 
 after_build:
 - cd on_the_rock
-- ctest -C Release --output-on-failure
+- ls -lah
+# - ctest -C Release --output-on-failure

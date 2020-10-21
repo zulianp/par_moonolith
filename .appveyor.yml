@@ -21,7 +21,7 @@ before_build:
 - mkdir build && cd build
 - cmake --version
 # - cmake .. -DMOONOLITH_ENABLE_BENCHMARK=OFF -DPACKAGE_TESTS=OFF -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_INSTALL_PREFIX=install  -DMPI_C_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include" -DMPI_C_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
-- cmake .. -Bon_the_rock -DMOONOLITH_ENABLE_BENCHMARK=OFF -DPACKAGE_TESTS=OFF  -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_INSTALL_PREFIX=C:\install  -DMPI_C_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include" -DMPI_C_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
+- cmake .. -DMOONOLITH_ENABLE_BENCHMARK=OFF -DPACKAGE_TESTS=OFF  -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_INSTALL_PREFIX=C:\install  -DMPI_C_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include" -DMPI_C_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
 
 build_script:
 # - ls "C:\Program Files\Microsoft MPI"
@@ -31,11 +31,10 @@ build_script:
 # - ls "C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86"
 # - ls "C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
 # - env
-- cmake --build on_the_rock --config Release -j4
+- cmake --build . --config Release -j4
 # - cmake --build on_the_rock  --target complete --config Release -j4
-- cmake --build on_the_rock  --target install  --config Release
+- cmake --build . --target install  --config Release
 
 after_build:
-- cd on_the_rock
 - ls -lah
 # - ctest -C Release --output-on-failure

@@ -1,5 +1,8 @@
 language: cpp
 
+git:
+  lfs_skip_smudge: true
+
 env:
   global:
     # Ubuntu version

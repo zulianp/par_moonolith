@@ -9,9 +9,6 @@ addons:
       # - cmake
       - mpi-default-dev
 
-
-
-
 before_install:
     - wget -O - https://apt.kitware.com/keys/kitware-archive-latest.asc 2>/dev/null | gpg --dearmor - | sudo tee /etc/apt/trusted.gpg.d/kitware.gpg >/dev/null
     - sudo apt purge --auto-remove cmake
@@ -22,10 +19,11 @@ before_install:
 script:
     ############################################################################
     # Build main and tests
-    ############################################################################
-     - cd ${TRAVIS_BUILD_DIR}
-     - mkdir -p build
-     - cd build
-     - cmake -DCMAKE_BUILD_TYPE=Debug ..
-     - make
-     - ctest
+    ###########################################################################
+    - cmake --version
+    - cd ${TRAVIS_BUILD_DIR}
+    - mkdir -p build
+    - cd build
+    - cmake -DCMAKE_BUILD_TYPE=Debug ..
+    - make
+    - ctest

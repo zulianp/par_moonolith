@@ -10,8 +10,10 @@ set(MOONOLITH_VERSION
 
 # ##############################################################################
 # CMake policies
+if(CMAKE_VERSION VERSION_GREATER "3.13.0")
+    cmake_policy(SET CMP0079 NEW)
+endif()
 
-cmake_policy(SET CMP0079 NEW)
 # To kill the policy warning  (maybe not a good idea yet)
 set(CMAKE_MACOSX_RPATH 1)
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)

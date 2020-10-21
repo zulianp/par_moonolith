@@ -1,14 +1,15 @@
 # First with try with clang compile
 
 if(TPL_MPI_LIBRARIES AND TPL_MPI_INCLUDE_DIRS)
-    set(MPI_FOUND TRUE)
+    # set(MPI_FOUND TRUE)
     set(MPI_CXX_LIBRARIES ${TPL_MPI_LIBRARIES})
     set(MPI_CXX_INCLUDE_PATH ${TPL_MPI_INCLUDE_DIRS})
-    return()
+    # return()
 endif()
 
 if(MPI_CXX_INCLUDE_PATH AND MPI_CXX_LIBRARIES)
-    # set(MPI_FOUND TRUE) return()
+    # set(MPI_FOUND TRUE)
+    return()
 endif()
 
 if(APPLE)

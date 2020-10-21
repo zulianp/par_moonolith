@@ -3,6 +3,11 @@ language: cpp
 os: linux
 dist: bionic
 
+addons:
+  apt:
+    packages:
+    - cmake@3.17.3
+
 script:
     ############################################################################
     # Build main and tests

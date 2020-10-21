@@ -275,9 +275,13 @@ install(FILES ${CMAKE_BINARY_DIR}/par_moonolith_config.hpp DESTINATION include)
 # ##############################################################################
 # ##############################################################################
 
-include(src/tests/tests.cmake)
-include(src/benchmarks/benchmarks.cmake)
+if(PACKAGE_TESTS)
+    include(src/tests/tests.cmake)
+endif()
 
+if(MOONOLITH_ENABLE_BENCHMARK)
+    include(src/benchmarks/benchmarks.cmake)
+endif()
 # --------------------------------------------------------------------------------------------------
 # --------------------------------------------------------------------------------------------------
 

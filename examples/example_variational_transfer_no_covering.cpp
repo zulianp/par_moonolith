@@ -52,7 +52,7 @@ bool write_vector(const std::string &path, std::vector<T> &v) {
     return true;
 }
 
-/// Compile examples with `make pm_examples`
+/// Compile examples with `make moonolith_examples`
 /// Run for instance with  `mpiexec -np 2 ./examples/example_variational_transfer_no_covering`
 /// Or
 /// `./examples/example_variational_transfer_no_covering src_mesh.tri dest_mesh.tri src_function.txt dest_function.txt`

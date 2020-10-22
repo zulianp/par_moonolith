@@ -49,7 +49,7 @@ make test_install
 For running the examples
 
 ```
-make pm_examples
+make moonolith_examples
 
 # list the examples
 ls examples

@@ -28,9 +28,9 @@ add_executable(example_illustrate_intersections EXCLUDE_FROM_ALL
                example_illustrate_intersections.cpp)
 target_link_libraries(example_illustrate_intersections PRIVATE par_moonolith)
 
-add_custom_target(pm_examples)
+add_custom_target(moonolith_examples)
 add_dependencies(
-    pm_examples
+    moonolith_examples
     example_hello_world
     example_mesh_intersection
     example_read_and_write

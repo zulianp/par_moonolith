@@ -142,7 +142,7 @@ include(cmake/PostInstall.cmake)
 # ##############################################################################
 
 add_custom_target(complete)
-add_dependencies(complete par_moonolith pm_examples)
+add_dependencies(complete par_moonolith moonolith_examples)
 
 if(MOONOLITH_ENABLE_BENCHMARK)
     add_dependencies(complete moonolith_bench)

@@ -8,13 +8,8 @@ addons:
     packages:
       # - cmake
       - mpi-default-dev
+      - googletest
 
-# before_install:
-#     - wget -O - https://apt.kitware.com/keys/kitware-archive-latest.asc 2>/dev/null | gpg --dearmor - | sudo tee /etc/apt/trusted.gpg.d/kitware.gpg >/dev/null
-#     - sudo apt purge --auto-remove cmake
-#     - sudo apt-add-repository 'deb https://apt.kitware.com/ubuntu/ bionic main'
-#     - sudo apt update
-#     - sudo apt install cmake
 
 script:
     ############################################################################
@@ -24,6 +19,6 @@ script:
     - cd ${TRAVIS_BUILD_DIR}
     - mkdir -p build
     - cd build
-    - cmake -DCMAKE_BUILD_TYPE=Debug ..
+    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DMOONOLITH_ALLOW_DISCOVER_TESTS=ON -DMOONOLITH_ENABLE_BENCHMARK=OFF
     - make
     - ctest

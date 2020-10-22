@@ -6,7 +6,6 @@ dist: bionic
 addons:
   apt:
     packages:
-      # - cmake
       - libopenmpi-dev
       - googletest
 
@@ -22,4 +21,4 @@ script:
     - cmake .. -DCMAKE_BUILD_TYPE=Debug -DMOONOLITH_ALLOW_DISCOVER_TESTS=OFF -DMOONOLITH_ENABLE_BENCHMARK=OFF
     - make
     - ls -lah
-    - ./moonolith_test
+    - mpiexec -np 2 ./moonolith_test

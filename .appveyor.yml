@@ -19,56 +19,13 @@ install:
 
 # ParMoonolith
 before_build:
-
-# - cmake .. -DMOONOLITH_ENABLE_BENCHMARK=OFF -DMOONOLITH_ENABLE_TESTING=OFF  -DCMAKE_INSTALL_PREFIX=install  -DMPI_C_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include" -DMPI_C_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
 - cmake -H. -BRelease -DBUILD_SHARED_LIBS=ON -DMOONOLITH_ENABLE_TESTING=OFF -DMOONOLITH_ENABLE_BENCHMARK=OFF -DMOONOLITH_ALLOW_DISCOVER_TESTS=ON -DCMAKE_INSTALL_PREFIX=install  -DMPI_C_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include" -DMPI_C_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
 
 build_script:
 - cmake --build Release --config Release
-- cmake --build Release --config Release --target complete
-- ls Release
+- ls -lah Release
+# - cmake --build Release --config Release --target complete
 
 after_build:
-- cd Release
-- ctest -C Release --config Release --output-on-failure
-
-# version: '{build}'
-
-# # https://www.appveyor.com/docs/build-environment/#build-worker-images
-# image: Visual Studio 2017
-
-# install:
-
-# # Install MS-MPI
-# - ps: Start-FileDownload 'https://download.microsoft.com/download/B/2/E/B2EB83FE-98C2-4156-834A-E1711E6884FB/MSMpiSetup.exe'
-# - MSMpiSetup.exe -unattend
-# - set PATH=C:\Program Files\Microsoft MPI\Bin;%PATH%
-
-
-# # Install MS-MPI SDK
-# - ps: Start-FileDownload 'https://download.microsoft.com/download/B/2/E/B2EB83FE-98C2-4156-834A-E1711E6884FB/msmpisdk.msi'
-# - msmpisdk.msi /passive
-# - set PATH=C:\Program Files\Microsoft MPI\Bin;%PATH%
-
-# # ParMoonolith
-# before_build:
-# - mkdir build && cd build
-# - cmake --version
-# # - cmake .. -DMOONOLITH_ENABLE_BENCHMARK=OFF -DMOONOLITH_ENABLE_TESTING=OFF -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_INSTALL_PREFIX=install  -DMPI_C_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include" -DMPI_C_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
-# - cmake .. -DMOONOLITH_ENABLE_BENCHMARK=OFF -DMOONOLITH_ENABLE_TESTING=OFF  -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_INSTALL_PREFIX=C:\install  -DMPI_C_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include" -DMPI_C_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
-
-# build_script:
-# # - ls "C:\Program Files\Microsoft MPI"
-# # - ls "C:\Program Files\Microsoft MPI\Bin"
-# # - ls "C:\Program Files\Microsoft MPI\Redist"
-# # - ls "C:\Program Files (x86)\Microsoft SDKs\MPI\Lib"
-# # - ls "C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86"
-# # - ls "C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
-# # - env
-# - cmake --build . --config Release -j4
-# # - cmake --build . --target complete --config Release -j4
-# - cmake --build . --target install  --config Release
-
-# after_build:
-# - ls -lah
-# # - ctest -C Release --output-on-failure
+# - cd Release
+# - ctest -C Release --config Release --output-on-failure

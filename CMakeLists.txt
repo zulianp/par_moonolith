@@ -248,6 +248,8 @@ if(MPI_FOUND)
     MPI_CXX_INCLUDE_PATH=${MPI_CXX_INCLUDE_PATH}
     MPI_C_LIBRARIES=${MPI_C_LIBRARIES}
     MPI_CXX_LIBRARIES=${MPI_CXX_LIBRARIES}")
+else()
+    message(FATAL_ERROR "We should never end up here, because find_package above is REQUIRED")
 endif()
 
 # ##############################################################################

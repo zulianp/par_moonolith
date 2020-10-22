@@ -8,7 +8,7 @@ addons:
     packages:
       - libopenmpi-dev
       - openmpi-bin
-      - googletest
+      # - googletest
 
 
 script:
@@ -19,7 +19,8 @@ script:
     - cd ${TRAVIS_BUILD_DIR}
     - mkdir -p build
     - cd build
-    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DMOONOLITH_ALLOW_DISCOVER_TESTS=OFF -DMOONOLITH_ENABLE_BENCHMARK=OFF
+    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DMOONOLITH_ALLOW_DISCOVER_TESTS=OFF -DMOONOLITH_ENABLE_BENCHMARK=ON
     - make
     - ls -lah
     - mpiexec -np 2 ./moonolith_test
+    - mpiexec -np 2 ./moonolith_bench

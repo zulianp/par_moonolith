@@ -1,6 +1,6 @@
-if(PACKAGE_TESTS)
+if(MOONOLITH_ENABLE_TESTING)
 
-    set(MOONOLITH_TEST_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/tests)
+    set(MOONOLITH_TEST_DIR ${CMAKE_CURRENT_SOURCE_DIR}/tests)
 
     list(APPEND TEST_MODULES .)
 
@@ -52,7 +52,7 @@ if(PACKAGE_TESTS)
 
         # Does not work on cluster env where you cannot run MPI on master node
         # So for the moment it will only work on apple laptops (the test can be
-        # run with ./pm_test anyway but not with make test)
+        # run with ./moonolith_test anyway but not with make test)
         if(APPLE OR WIN32)
             gtest_discover_tests(
                 ${TESTNAME}
@@ -64,6 +64,7 @@ if(PACKAGE_TESTS)
 
     # ##########################################################################
 
-    moonolith_add_test(pm_test ${CMAKE_CURRENT_SOURCE_DIR}/src/test.cpp
-                       ${UNIT_TESTS_SOURCES})
-endif(PACKAGE_TESTS)
+    moonolith_add_test(
+        moonolith_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/test.cpp
+        ${UNIT_TESTS_SOURCES})
+endif(MOONOLITH_ENABLE_TESTING)

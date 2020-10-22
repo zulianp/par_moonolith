@@ -52,7 +52,7 @@ class ParMoonolith(CMakePackage):
             self.define_from_variant('BUILD_SHARED_LIBS', 'shared'),
             self.define_from_variant('CMAKE_POSITION_INDEPENDENT_CODE', 'pic'),
             self.define_from_variant('CMAKE_BUILD_TYPE', 'build_type'),
-            self.define("PACKAGE_TESTS", False),
+            self.define("MOONOLITH_ENABLE_TESTING", False),
             self.define("MOONOLITH_ENABLE_BENCHMARK", False)
         ]
 

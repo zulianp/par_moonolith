@@ -32,7 +32,7 @@ if(MOONOLITH_ENABLE_BENCHMARK)
 
     # ##########################################################################
 
-    set(MOONOLITH_BENCH_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/benchmarks)
+    set(MOONOLITH_BENCH_DIR ${CMAKE_CURRENT_SOURCE_DIR}/benchmarks)
 
     list(APPEND BENCH_MODULES .)
 
@@ -53,7 +53,7 @@ if(MOONOLITH_ENABLE_BENCHMARK)
     # MOONOLITH_BENCH_DIR=${MOONOLITH_BENCH_DIR}" )
 
     add_executable(
-        moonolith_bench ${CMAKE_CURRENT_SOURCE_DIR}/src/benchmarks.cpp
+        moonolith_bench ${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/benchmarks.cpp
                         ${LOCAL_SOURCES})
 
     target_link_libraries(moonolith_bench ${MOONOLITH_BENCH_LIBRARIES})

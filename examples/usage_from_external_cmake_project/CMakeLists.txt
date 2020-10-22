@@ -4,9 +4,6 @@ project(par_moonolith_usage)
 include(CMakeFindDependencyMacro)
 
 find_package(ParMoonolith 0 REQUIRED)
-# find_package(ParMoonolith 0.1.0 REQUIRED)
-
-# find_package(ParMoonolith REQUIRED)
 
 # we use one of our examples here
 add_executable(evt_exe ${CMAKE_SOURCE_DIR}/../example_variational_transfer.cpp)

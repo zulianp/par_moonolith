@@ -10,7 +10,7 @@
 #include "moonolith_mesh_io.hpp"
 #include "moonolith_one_master_one_slave_algorithm.hpp"
 
-/// Compile examples with `make pm_examples`
+/// Compile examples with `make moonolith_examples`
 /// Run for instance with  `mpiexec -np 2 ./examples/example_mesh_intersection`
 int main(int argc, char *argv[]) {
     using namespace moonolith;

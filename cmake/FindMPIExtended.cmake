@@ -79,4 +79,5 @@ endif(APPLE)
 
 if(NOT MPI_FOUND)
     find_package(MPI)
+    set(MPIExtended_FOUND ${MPI_FOUND})
 endif()

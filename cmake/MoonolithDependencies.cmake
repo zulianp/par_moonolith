@@ -47,6 +47,11 @@ if(MPI_FOUND)
         set(MOONOLITH_DEP_LIBRARIES
             "${MOONOLITH_DEP_LIBRARIES};${MPI_CXX_LIBRARIES}")
     endif()
+else()
+    message(
+        FATAL_ERROR
+            "We should never end up here, because find_package above is REQUIRED"
+    )
 endif()
 
 # ##############################################################################

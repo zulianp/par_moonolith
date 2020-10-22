@@ -137,7 +137,9 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfig.cmake
 include(cmake/PostInstall.cmake)
 
 # ##############################################################################
+# ##############################################################################
 # Extra targets
+# ##############################################################################
 
 add_custom_target(complete)
 add_dependencies(complete par_moonolith pm_examples)

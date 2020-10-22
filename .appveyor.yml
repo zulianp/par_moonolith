@@ -19,11 +19,11 @@ install:
 
 # ParMoonolith
 before_build:
-- cmake -H. -Ball_builds -DMOONOLITH_ENABLE_TESTING=OFF -DMOONOLITH_ENABLE_BENCHMARK=OFF -DMOONOLITH_ALLOW_DISCOVER_TESTS=ON -DCMAKE_INSTALL_PREFIX=install  -DMPI_C_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include" -DMPI_C_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
+- cmake -Ball_builds -DMOONOLITH_ENABLE_TESTING=ON -DMOONOLITH_ENABLE_BENCHMARK=ON -DMOONOLITH_ALLOW_DISCOVER_TESTS=ON -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_INSTALL_PREFIX=install  -DMPI_C_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include" -DMPI_C_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_LIBRARIES="C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x86\msmpi.lib" -DMPI_CXX_INCLUDE_PATH="C:\Program Files (x86)\Microsoft SDKs\MPI\Include"
 # -DBUILD_SHARED_LIBS=ON
 
 build_script:
-- cmake --build all_builds --config Release
+- cmake --build all_builds --config Release --target complete
 - ls -lah all_builds
 - ls -lah all_builds/Release
 - cmake --build all_builds --config Release --target install

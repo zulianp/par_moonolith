@@ -19,6 +19,6 @@ script:
     - cd ${TRAVIS_BUILD_DIR}
     - mkdir -p build
     - cd build
-    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DMOONOLITH_ALLOW_DISCOVER_TESTS=ON -DMOONOLITH_ENABLE_BENCHMARK=OFF
+    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DMOONOLITH_ALLOW_DISCOVER_TESTS=OFF -DMOONOLITH_ENABLE_BENCHMARK=OFF
     - make
-    - ctest
+    - ./moonolist_test

@@ -25,12 +25,12 @@ before_build:
 
 build_script:
 - cmake --build Release --config Release
-- cmake --build Release --target complete
+- cmake --build Release --config Release --target complete
 - ls Release
 
 after_build:
 - cd Release
-- ctest -C Release --output-on-failure
+- ctest -C Release --config Release --output-on-failure
 
 # version: '{build}'
 

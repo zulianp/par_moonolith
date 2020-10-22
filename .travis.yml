@@ -7,8 +7,7 @@ addons:
   apt:
     packages:
       # - cmake
-      - openmpi-bin
-      - openmpi-common
+      - libopenmpi-dev
       - googletest
 
 

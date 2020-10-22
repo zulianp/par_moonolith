@@ -32,8 +32,21 @@ if(MPI_FOUND)
         set(MOONOLITH_DEP_INCLUDES
             "${MOONOLITH_DEP_INCLUDES};${MPI_CXX_INCLUDE_PATH}")
     endif()
-    set(MOONOLITH_DEP_LIBRARIES "${MOONOLITH_DEP_LIBRARIES};${MPI_LIBRARIES}")
 
+    if(MPI_LIBRARIES)
+        set(MOONOLITH_DEP_LIBRARIES
+            "${MOONOLITH_DEP_LIBRARIES};${MPI_LIBRARIES}")
+    endif()
+
+    if(MPI_C_LIBRARIES)
+        set(MOONOLITH_DEP_LIBRARIES
+            "${MOONOLITH_DEP_LIBRARIES};${MPI_C_LIBRARIES}")
+    endif()
+
+    if(MPI_CXX_LIBRARIES)
+        set(MOONOLITH_DEP_LIBRARIES
+            "${MOONOLITH_DEP_LIBRARIES};${MPI_CXX_LIBRARIES}")
+    endif()
 endif()
 
 # ##############################################################################

@@ -31,6 +31,7 @@ script:
     ##########################################################################################
     - echo "Testing release config"
     - cmake .. -DCMAKE_INSTALL_PREFIX=${TRAVIS_BUILD_DIR}/install_release -DCMAKE_BUILD_TYPE=Release
+    - make
     - mpiexec -np 1 ./moonolith_bench
     - mpiexec -np 2 ./moonolith_test
     - make install_all

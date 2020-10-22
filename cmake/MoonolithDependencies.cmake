@@ -51,7 +51,7 @@ endif()
 
 # ##############################################################################
 
-find_package(Doxygen)
+find_package(Doxygen QUIET)
 
 if(DOXYGEN_FOUND)
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.txt ${CMAKE_BINARY_DIR}

@@ -25,7 +25,7 @@ before_build:
 
 build_script:
 - cmake --build Release --config Release
-- cmake --build Release --target install  --config Release
+- cmake --build Release --target complete
 - ls Release
 
 after_build:

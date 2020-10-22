@@ -7,7 +7,8 @@ addons:
   apt:
     packages:
       # - cmake
-      - mpi-default-dev
+      - openmpi-bin
+      - openmpi-common
       - googletest
 
 
@@ -21,4 +22,5 @@ script:
     - cd build
     - cmake .. -DCMAKE_BUILD_TYPE=Debug -DMOONOLITH_ALLOW_DISCOVER_TESTS=OFF -DMOONOLITH_ENABLE_BENCHMARK=OFF
     - make
-    - ./moonolist_test
+    - ls -lah
+    - ./moonolith_test

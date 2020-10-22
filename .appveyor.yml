@@ -31,4 +31,4 @@ build_script:
 after_build:
 # - cd all_builds
 # - ctest -C Release --config Release --output-on-failure
-- cmake --build all_builds --config Release --target test_install
+# - cmake --build all_builds --config Release --target test_install

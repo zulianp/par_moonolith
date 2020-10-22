@@ -19,8 +19,21 @@ script:
     - cd ${TRAVIS_BUILD_DIR}
     - mkdir -p build
     - cd build
-    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DMOONOLITH_ALLOW_DISCOVER_TESTS=OFF -DMOONOLITH_ENABLE_BENCHMARK=ON
+    ##########################################################################################
+    - echo "Testing debug config"
+    - cmake .. -DCMAKE_INSTALL_PREFIX=/install_debug -DCMAKE_BUILD_TYPE=Debug -DMOONOLITH_ALLOW_DISCOVER_TESTS=OFF -DMOONOLITH_ENABLE_BENCHMARK=ON
     - make
-    - ls -lah
     - mpiexec -np 2 ./moonolith_test
+    - echo "installing and testing the installation"
+    - make install_all
+    - make test_install
+    - make complete
+    ##########################################################################################
+    - echo "Testing release config"
+    - cmake .. -DCMAKE_INSTALL_PREFIX=/install_release -DCMAKE_BUILD_TYPE=Release
     - mpiexec -np 1 ./moonolith_bench
+    - mpiexec -np 2 ./moonolith_test
+    - echo "installing and testing the installation"
+    - make install_all
+    - make test_install
+    - make complete

@@ -1,3 +1,8 @@
+[![Build Status](https://travis-ci.com/zulianp/par_moonolith.svg?branch=development)](https://travis-ci.com/zulianp/par_moonolith)
+[![Build status](https://ci.appveyor.com/api/projects/status/x8ddkg5jw11dv9a8/branch/development?svg=true)](https://ci.appveyor.com/project/zulianp/par-moonolith/branch/development)
+
+
+
 # README #
 
 Library for parallel intersection detection and automatic load-balancing developed at ICS (Institute of Computational Science, Universita della Svizzera italiana).

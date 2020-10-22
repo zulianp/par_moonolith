@@ -30,3 +30,5 @@ set(CMAKE_MACOSX_RPATH 1)
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 # ##############################################################################
+
+# if(NOT MOONOLITH_LAUNCH_EXE) set(MOONOLITH_LAUNCH_EXE "") endif()

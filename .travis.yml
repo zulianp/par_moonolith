@@ -23,4 +23,4 @@ script:
     - make
     - ls -lah
     - mpiexec -np 2 ./moonolith_test
-    - mpiexec -np 2 ./moonolith_bench
+    - mpiexec -np 1 ./moonolith_bench

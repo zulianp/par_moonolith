@@ -200,7 +200,7 @@ void show_3D() {
 
 // We have 4D but do not know who to show it
 
-/// Compile examples with `make pm_examples`
+/// Compile examples with `make moonolith_examples`
 /// Run for instance with  `./examples/example_illustrate_intersections`
 /// Figures can be displayed using matlab and converted using potrace
 /// Example

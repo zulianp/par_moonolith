@@ -1,4 +1,11 @@
-find_package(Git QUIET REQUIRED)
+set(MOONOLITH_VERSION_MAJOR 0)
+set(MOONOLITH_VERSION_MINOR 1)
+set(MOONOLITH_VERSION_PATCH 0)
+set(MOONOLITH_VERSION
+    "${MOONOLITH_VERSION_MAJOR}.${MOONOLITH_VERSION_MINOR}.${MOONOLITH_VERSION_PATCH}"
+)
+
+find_package(Git QUIET)
 
 if(Git_FOUND)
 
@@ -13,3 +20,16 @@ if(Git_FOUND)
                                         "${CMAKE_SOURCE_DIR}/.git/index")
 
 endif()
+
+configure_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/configuration/moonolith_version.hpp.in
+    ${CMAKE_BINARY_DIR}/moonolith_version.hpp)
+
+# configure_file(
+# ${CMAKE_CURRENT_SOURCE_DIR}/moonolith_configuration_details.hpp.in
+# ${CMAKE_BINARY_DIR}/moonolith_configuration_details.hpp)
+
+install(FILES "${CMAKE_BINARY_DIR}/moonolith_version.hpp" DESTINATION include)
+
+# install(FILES "${CMAKE_BINARY_DIR}/moonolith_configuration_details.hp"
+# DESTINATION include)

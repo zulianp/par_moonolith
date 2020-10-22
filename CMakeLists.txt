@@ -10,7 +10,7 @@ include(cmake/MoonolithVersion.cmake)
 include(cmake/MoonolithDefaults.cmake)
 include(cmake/MoonolithOptions.cmake)
 include(cmake/MoonolithBuildTypes.cmake)
-include(cmake/MoonolithCmakeFunctions.cmake)
+include(cmake/MoonolithCMakeFunctions.cmake)
 include(cmake/MoonolithDependencies.cmake)
 
 # ##############################################################################

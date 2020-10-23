@@ -257,7 +257,7 @@ namespace moonolith {
             os << "</Cells>\n";
         }
 
-        void write_footer(const Mesh &mesh, std::ostream &os) {
+        void write_footer(const Mesh &, std::ostream &os) {
             os << "</Piece>\n";
             os << "</UnstructuredGrid>\n";
             os << "</VTKFile>\n";

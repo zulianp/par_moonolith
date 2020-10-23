@@ -39,11 +39,11 @@ namespace moonolith {
     void Polygon<T, Dim>::reverse() {
         using std::swap;
 
-        const auto n_points = size();
-        const auto half_n = n_points / 2;
+        const Integer n_points = size();
+        const Integer half_n = n_points / 2;
 
-        for (std::size_t i = 0; i < half_n; ++i) {
-            const std::size_t i_inv = (n_points - 1 - i);
+        for (Integer i = 0; i < half_n; ++i) {
+            const Integer i_inv = (n_points - 1 - i);
             swap((*this)[i], (*this)[i_inv]);
         }
     }

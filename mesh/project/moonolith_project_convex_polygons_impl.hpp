@@ -94,10 +94,10 @@ namespace moonolith {
         ok = make(onto[0], onto[1], onto[2], v, trafo);
         assert(ok);
 
-        auto proj_n_points = projected.size();
+        Integer proj_n_points = projected.size();
         ref_poly_projected.resize(proj_n_points);
 
-        for (std::size_t i = 0; i < proj_n_points; ++i) {
+        for (Integer i = 0; i < proj_n_points; ++i) {
             trafo.apply_inverse(projected[i], v);
             // remove last dimension for orthogonal projection
             ref_poly_projected[i].x = v.x;
@@ -111,10 +111,10 @@ namespace moonolith {
 
         assert(ref_poly_projected.area() > 0.);
 
-        auto onto_n_points = onto.size();
+        Integer onto_n_points = onto.size();
         ref_poly_onto.resize(onto_n_points);
 
-        for (std::size_t i = 0; i < onto_n_points; ++i) {
+        for (Integer i = 0; i < onto_n_points; ++i) {
             trafo.apply_inverse(onto[i], v);
             // remove last dimension for orthogonal projection
             ref_poly_onto[i].x = v.x;
@@ -128,12 +128,12 @@ namespace moonolith {
             return false;
         }
 
-        auto isect_n_points = isect.size();
+        Integer isect_n_points = isect.size();
 
         isect_projected.resize(isect_n_points);
         isect_onto.resize(isect_n_points);
 
-        for (std::size_t i = 0; i < isect_n_points; ++i) {
+        for (Integer i = 0; i < isect_n_points; ++i) {
             // add last dimension
             v.x = isect[i].x;
             v.y = isect[i].y;
@@ -154,7 +154,7 @@ namespace moonolith {
         const auto line_proj = projected_plane.n[2];
 
         // project isect back to master
-        for (std::size_t i = 0; i < isect_n_points; ++i) {
+        for (Integer i = 0; i < isect_n_points; ++i) {
             // isect_projected
             v = isect_projected[i];
             const T point_dist = projected_plane.signed_dist(v);

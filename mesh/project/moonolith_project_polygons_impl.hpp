@@ -48,8 +48,8 @@ namespace moonolith {
             area_2 = -area_2;
         }
 
-        const auto n_points_1 = poly1.points.size();
-        const auto n_points_2 = poly2.points.size();
+        // const Integer n_points_1 = poly1.points.size();
+        // const Integer n_points_2 = poly2.points.size();
 
         result_2d.clear();
 
@@ -57,14 +57,14 @@ namespace moonolith {
             return false;
         }
 
-        const auto n_islands = result_2d.size();
-        std::size_t actual_n_islands = 0;
+        const Integer n_islands = result_2d.size();
+        Integer actual_n_islands = 0;
 
         triangulations.resize(n_islands);
 
         T scale = 0.;
 
-        for (std::size_t k = 0; k < n_islands; ++k) {
+        for (Integer k = 0; k < n_islands; ++k) {
             // result_2d[k].remove_collinear_points(1e-8);
 
             const T area = result_2d[k].area();
@@ -92,7 +92,7 @@ namespace moonolith {
         map_quadrature_rule(
             ref_q.points, ref_q.weights, 1. / scale, result_2d, triangulations, composite_q_points_2d, plane_q.weights);
 
-        auto n_qps = composite_q_points_2d.size();
+        // auto n_qps = composite_q_points_2d.size();
         unproject_points(trafo, plane.p, composite_q_points_2d, plane_q.points);
         return true;
     }

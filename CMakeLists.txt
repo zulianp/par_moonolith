@@ -3,9 +3,10 @@ cmake_minimum_required(VERSION 3.15)
 # cmake_minimum_required(VERSION 3.15) else() cmake_minimum_required(VERSION
 # 3.5) endif()
 
-# cmake_policy(SET CMP0048 NEW) project(par_moonolith VERSION 0.1.0)
+cmake_policy(SET CMP0048 NEW)
+project(par_moonolith VERSION 0.1.0)
 
-project(par_moonolith)
+# project(par_moonolith)
 
 # Std CMake imports
 include(CMakePackageConfigHelpers)

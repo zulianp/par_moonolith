@@ -1,15 +1,14 @@
-# cmake_minimum_required(VERSION 3.15)
-if(NOT UNIX)
-    # This version works correctly on windows
-    cmake_minimum_required(VERSION 3.15)
-else()
-    cmake_minimum_required(VERSION 3.5)
-endif()
-
+cmake_minimum_required(VERSION 3.5...3.19)
 cmake_policy(SET CMP0048 NEW)
-project(par_moonolith VERSION 0.1.0)
 
-# project(par_moonolith)
+project(
+    par_moonolith
+    VERSION 0.1.0
+    LANGUAGES "CXX"
+    HOMEPAGE_URL "https://bitbucket.org/zulianp/par_moonolith"
+    DESCRIPTION
+        "ParMoonolith: Library for parallel intersection detection, automatic load-balancing, and variational transfer."
+)
 
 # Std CMake imports
 include(CMakePackageConfigHelpers)

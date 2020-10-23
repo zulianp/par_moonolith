@@ -1,6 +1,6 @@
 project(par_moonolith)
 
-if(MSVC)
+if(WIN32)
     # This version works correctly on windows
     cmake_minimum_required(VERSION 3.15)
 else()

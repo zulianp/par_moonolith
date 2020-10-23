@@ -1,6 +1,6 @@
 [![License](https://img.shields.io/badge/License-BSD%203--Clause-blue.svg)](https://opensource.org/licenses/BSD-3-Clause)
-[![Build Status](https://travis-ci.com/zulianp/par_moonolith.svg?branch=development)](https://travis-ci.com/zulianp/par_moonolith)
-[![Build status](https://ci.appveyor.com/api/projects/status/x8ddkg5jw11dv9a8/branch/development?svg=true)](https://ci.appveyor.com/project/zulianp/par-moonolith/branch/development)
+[![Build Status](https://travis-ci.com/zulianp/par_moonolith.svg?branch=master)](https://travis-ci.com/bitbucket/zulianp/par_moonolith)
+[![Build status](https://ci.appveyor.com/api/projects/status/x8ddkg5jw11dv9a8/branch/master?svg=true)](https://ci.appveyor.com/project/zulianp/par-moonolith/branch/master)
 
 
 

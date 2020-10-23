@@ -1,6 +1,7 @@
 project(par_moonolith)
 
-if(WIN32)
+if(WIN32 OR MSVC)
+    message(STATUS "We are on Windows")
     # This version works correctly on windows
     cmake_minimum_required(VERSION 3.15)
 else()

@@ -54,30 +54,19 @@ TEST(MPITest, sparse_matrix) {
         expected_total += value;
     }
 
-    // mat.synch_describe(logger());
-    // // root_describe("---------------", world, logger());
-
-    // mat.finalize(AddAssign<Real>());
-
-    // mat.synch_describe(logger());
-    // // root_describe("---------------", world, logger());
-
-    // world.barrier();
+    mat.finalize(AddAssign<Real>());
 
     world.all_reduce(&expected_total, 1, MPISum());
 
     const Real actual = mat.sum();
 
-    // root_describe("---------------", world, logger());
-    // root_describe(expected_total, world, logger());
-    // root_describe("---------------", world, logger());
-    // root_describe(actual, world, logger());
-    // root_describe("---------------", world, logger());
+    root_describe("---------------", world, logger());
+    root_describe(expected_total, world, logger());
+    root_describe("---------------", world, logger());
+    root_describe(actual, world, logger());
+    root_describe("---------------", world, logger());
 
     // world.barrier();
 
     ASSERT_TRUE(std::abs(actual - expected_total) < 1e-16);
-
-    // world.barrier();
-    // world.abort();
 }

@@ -120,6 +120,8 @@ void show_3D_warped(const std::string &name, Elem &e) {
             const auto &p = decomposed_poly[i];
             auto m = measure(p);
             assert(m > 0.);
+            MOONOLITH_UNUSED(m);
+
             script.plot(p, false, "\'FaceAlpha\', 0.0,\'LineWidth\', 1, \'EdgeColor\', \'k\', \'LineStyle\',\'--\'");
         }
 

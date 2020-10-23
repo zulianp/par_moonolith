@@ -44,13 +44,13 @@ namespace moonolith {
     void RemoveDuplicatePoints<T, Dim>::apply(Storage<Point> &polygon, const T tol) {
         if (polygon.empty()) return;
 
-        auto current_n_points = polygon.size();
+        Integer current_n_points = polygon.size();
         keep.resize(current_n_points);
         keep[0] = true;
 
-        auto result_n_points = current_n_points;
-        for (auto i = 1; i < current_n_points; ++i) {
-            const auto im1 = i - 1;
+        Integer result_n_points = current_n_points;
+        for (Integer i = 1; i < current_n_points; ++i) {
+            const Integer im1 = i - 1;
 
             if (distance(polygon[i], polygon[im1]) <= tol) {
                 result_n_points--;
@@ -60,7 +60,7 @@ namespace moonolith {
             }
         }
 
-        const auto last = (current_n_points - 1);
+        const Integer last = (current_n_points - 1);
         ;
 
         if (keep[last]) {
@@ -74,15 +74,15 @@ namespace moonolith {
             }
         }
 
-        auto range_to_fill_begin = -1;
+        Integer range_to_fill_begin = -1;
         bool must_shift = false;
 
-        for (auto i = 1; i < current_n_points; ++i) {
+        for (Integer i = 1; i < current_n_points; ++i) {
             if (keep[i] && must_shift) {
                 assert(range_to_fill_begin > 0);
 
-                const auto to = range_to_fill_begin;
-                const auto from = i;
+                const Integer to = range_to_fill_begin;
+                const Integer from = i;
 
                 polygon[to] = polygon[from];
 
@@ -108,9 +108,9 @@ namespace moonolith {
                                        const Vector<T, 3> &normal,
                                        IndexT *index,
                                        const std::size_t n_points) {
-        static const int SubDim = 2;
+        // static const int SubDim = 2;
 
-        using Vector3 = moonolith::Vector<T, 3>;
+        // using Vector3 = moonolith::Vector<T, 3>;
         using Vector2 = moonolith::Vector<T, 2>;
 
         local_point.resize(n_points);
@@ -517,7 +517,7 @@ namespace moonolith {
             ref_poly_2[i].y = v.y;
         }
 
-        if (!isect.apply(ref_poly_1, ref_poly_2, ref_isect)) {
+        if (!isect.apply(ref_poly_1, ref_poly_2, ref_isect, tol)) {
             return false;
         }
 

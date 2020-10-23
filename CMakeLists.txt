@@ -1,5 +1,11 @@
-cmake_minimum_required(VERSION 3.15)
 project(par_moonolith)
+
+if(MSVC)
+    # This version works correctly on windows
+    cmake_minimum_required(VERSION 3.15)
+else()
+    cmake_minimum_required(VERSION 3.5)
+endif()
 
 # Std CMake imports
 include(CMakePackageConfigHelpers)

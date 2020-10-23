@@ -297,7 +297,7 @@ namespace moonolith {
     }
 
     bool Communicator::all_gatherv(ByteOutputStream &send_buffer, ByteInputBuffer &recv_buffer) {
-        const std::size_t n = size();
+        const int n = size();
 
         int sendcount = send_buffer.size();
         std::vector<int> recvcounts(n, 0);

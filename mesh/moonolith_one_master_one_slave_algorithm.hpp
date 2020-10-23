@@ -328,7 +328,7 @@ namespace moonolith {
             auto slave_begin = cm->elements_begin(slave);
             auto slave_end = cm->elements_end(slave);
 
-            auto offset = cm->n_elements(master);
+            // auto offset = cm->n_elements(master);
 
             Integer slave_idx = 0;
             for (auto it = slave_begin; it != slave_end; ++it, ++idx, ++slave_idx) {
@@ -377,7 +377,7 @@ namespace moonolith {
             auto slave_begin = cm->elements_begin(slave);
             auto slave_end = cm->elements_end(slave);
 
-            auto offset = cm->n_elements(master);
+            // auto offset = cm->n_elements(master);
 
             Integer slave_idx = 0;
             for (auto it = slave_begin; it != slave_end; ++it, ++idx, ++slave_idx) {

@@ -211,9 +211,7 @@ namespace moonolith {
             // std::cout << "lowest_rightmost_point: " << lowest_rightmost_point << std::endl;
 
             CCWComparator comp(lowest_rightmost_point, p);
-            std::cerr << "Before sorting" << std::endl;
             std::sort(order.begin(), order.end(), comp);
-            std::cerr << "After sorting" << std::endl;
 
             assert(order[0] == lowest_rightmost_point);
         }

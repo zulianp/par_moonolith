@@ -123,6 +123,7 @@ namespace moonolith {
                     // fartest
 
                     const bool p1_nearest = distance(p0(), p1) < distance(p0(), p2);
+                    return p1_nearest;
 
                     if (p1_nearest) {
                         return p0().x < p1.x;
@@ -135,6 +136,7 @@ namespace moonolith {
             }
 
             inline bool operator()(const Integer &i1, const Integer i2) {
+                if (i1 == i2) return false;
                 if (i1 == i0) {
                     return true;
                 }

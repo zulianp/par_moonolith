@@ -9,8 +9,8 @@ add_custom_target(
     COMMAND
         ${CMAKE_COMMAND} -DParMoonolith_DIR=${CMAKE_INSTALL_PREFIX}/lib/cmake/
         ${CMAKE_SOURCE_DIR}/examples/usage_from_external_cmake_project
-    COMMAND ${CMAKE_COMMAND} --build . --target all
-    COMMAND ${CMAKE_CTEST_COMMAND} -V
+    COMMAND ${CMAKE_COMMAND} --build . --config $<IF:$<CONFIG:Debug>,Debug,Release>
+    COMMAND ${CMAKE_CTEST_COMMAND} -V -C $<IF:$<CONFIG:Debug>,Debug,Release>
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestInstall
     COMMENT "Testing the installation"
     VERBATIM)

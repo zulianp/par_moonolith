@@ -29,9 +29,7 @@ build_script:
 - cmake --build all_builds --config Release --target install
 
 after_build:
-- cd all_builds
-- .\Release\moonolith_test.exe
-- .\Release\moonolith_bench.exe
-
+- .\all_builds\Release\moonolith_test.exe
+- .\all_builds\Release\moonolith_bench.exe
 # - ctest -C Release --config Release --output-on-failure
-# - cmake --build all_builds --config Release --target test_install
+- cmake --build all_builds --config Release --target test_install

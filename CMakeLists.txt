@@ -150,15 +150,15 @@ include(cmake/PostInstall.cmake)
 # Extra targets
 # ##############################################################################
 
-add_custom_target(complete)
-add_dependencies(complete par_moonolith moonolith_examples)
+add_custom_target(moonolith_complete)
+add_dependencies(moonolith_complete par_moonolith moonolith_examples)
 
 if(MOONOLITH_ENABLE_BENCHMARK)
-    add_dependencies(complete moonolith_bench)
+    add_dependencies(moonolith_complete moonolith_bench)
 endif()
 
 if(MOONOLITH_ENABLE_TESTING)
-    add_dependencies(complete moonolith_test)
+    add_dependencies(moonolith_complete moonolith_test)
 endif()
 
 # ##############################################################################

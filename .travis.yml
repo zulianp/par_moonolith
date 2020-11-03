@@ -33,6 +33,4 @@ script:
     - echo "Testing debug config"
     - cmake .. -DCMAKE_INSTALL_PREFIX=${TRAVIS_BUILD_DIR}/install_cov -DCMAKE_BUILD_TYPE=Coverage -DMOONOLITH_ALLOW_DISCOVER_TESTS=OFF -DMOONOLITH_ENABLE_BENCHMARK=OFF
     - make moonolith_complete
-
-after_success:
     - make moonolith_coverage_upload

@@ -67,14 +67,8 @@ function(add_codecov _targetname _testrunner _outputname)
 
     add_custom_target(
         ${_targetname}_html
-        ${GENHTML_EXE}
-        --prefix
-        ${CMAKE_SOURCE_DIR}
-        --ignore-errors
-        source
-        ${coverage_info}
-        --output-directory
-        ${_outputname}
+        COMMAND ${GENHTML_EXE} --prefix ${CMAKE_SOURCE_DIR} --ignore-errors
+                source ${coverage_info} --output-directory ${_outputname}
         WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
     add_dependencies(${_targetname}_html ${_targetname})

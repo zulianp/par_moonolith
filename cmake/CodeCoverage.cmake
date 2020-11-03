@@ -57,7 +57,7 @@ function(add_codecov _targetname _testrunner _outputname)
         COMMAND
             ${LCOV_EXE} --remove ${coverage_info} '/usr*' '*/test/*' '*/_deps/*'
             '*/ext/*' '/usr/include/*' '/usr/lib/*' '/Applications/*'
-            '*/include/*' -o ${coverage_info}
+            '/examples/*' '*/include/*' -o ${coverage_info}
         WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
         COMMENT
             "Resetting code coverage counters to zero.\nProcessing code coverage counters and generating report."

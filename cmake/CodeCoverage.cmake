@@ -40,11 +40,9 @@ function(add_codecov _targetname _testrunner _outputname)
     set(coverage_info "${CMAKE_BINARY_DIR}/${_outputname}.info")
     set(coverage_cleaned "${coverage_info}.cleaned")
 
-    # message(STATUS "MPIEXEC_EXECUTABLE=${MPIEXEC_EXECUTABLE}")
-
     add_custom_target(
         ${_targetname}
-        ${LCOV_EXE} --directory . --zerocounters
+        COMMAND ${LCOV_EXE} --directory . --zerocounters
         # Serial run
         COMMAND ./${_testrunner}
         # Parallel run
@@ -56,8 +54,10 @@ function(add_codecov _targetname _testrunner _outputname)
         # Capturing lcov counters and generating report
         COMMAND ${LCOV_EXE} --directory . --base-directory . --capture
                 --output-file ${coverage_info}
-        COMMAND ${LCOV_EXE} --remove ${coverage_info} '/usr*' '*/test/*'
-                '*/_deps/*' '*/ext/*' -o ${coverage_info}
+        COMMAND
+            ${LCOV_EXE} --remove ${coverage_info} '/usr*' '*/test/*' '*/_deps/*'
+            '*/ext/*' '/usr/include/*' '/usr/lib/*' '/Applications/*'
+            '*/include/*' -o ${coverage_info}
         WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
         COMMENT
             "Resetting code coverage counters to zero.\nProcessing code coverage counters and generating report."
@@ -79,5 +79,18 @@ function(add_codecov _targetname _testrunner _outputname)
 
     add_dependencies(${_targetname}_html ${_targetname})
 
-    message(STATUS "Created targets: ${_targetname} and ${_targetname}_html")
+    add_custom_target(
+        ${_targetname}_upload
+        COMMAND cp ../scripts/coverage/codecov.sh ./
+        COMMAND chmod +x codecov.sh
+        COMMAND ./codecov.sh
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+
+    # add_dependencies(${_targetname}_upload ${_targetname})
+
+    message(
+        STATUS
+            "Created targets: ${_targetname}, ${_targetname}_html, and ${_targetname}_upload"
+    )
+
 endfunction()

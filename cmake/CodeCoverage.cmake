@@ -80,7 +80,7 @@ function(add_codecov _targetname _testrunner _outputname)
         COMMAND ./codecov.sh
         WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
-    # add_dependencies(${_targetname}_upload ${_targetname})
+    add_dependencies(${_targetname}_upload ${_targetname})
 
     message(
         STATUS

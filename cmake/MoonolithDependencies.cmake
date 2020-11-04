@@ -67,3 +67,10 @@ if(DOXYGEN_FOUND)
         SOURCES ${CMAKE_BINARY_DIR}/Doxyfile.txt)
 
 endif()
+
+# ##############################################################################
+
+if(CMAKE_BUILD_TYPE MATCHES "[Cc][Oo][Vv][Ee][Rr][Aa][Gg][Ee]")
+    include(cmake/CodeCoverage.cmake)
+    add_codecov(moonolith_coverage moonolith_test coverage)
+endif()

@@ -35,6 +35,9 @@ script:
     - make moonolith_coverage
 
 after_success:
+    - pip install --user cpp-coveralls;
+    - pip install --user pyyaml;
+    - PATH=$HOME/local/bin:$PATH;
     - coveralls --include api --include configuration --include core --include intersection --include mesh --include mpi --exclude opencl --include spatialhasing --include tree --include utils --include visual --exclude /usr --gcov-options '\-lp' --root $TRAVIS_BUILD_DIR;
     - cd ${TRAVIS_BUILD_DIR}
     - cd build

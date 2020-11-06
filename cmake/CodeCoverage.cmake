@@ -82,6 +82,13 @@ function(add_codecov _targetname _testrunner _outputname)
 
     add_dependencies(${_targetname}_upload ${_targetname})
 
+    add_custom_target(
+        ${_targetname}_upload_only
+        COMMAND cp ../scripts/coverage/codecov.sh ./
+        COMMAND chmod +x codecov.sh
+        COMMAND ./codecov.sh
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+
     message(
         STATUS
             "Created targets: ${_targetname}, ${_targetname}_html, and ${_targetname}_upload"

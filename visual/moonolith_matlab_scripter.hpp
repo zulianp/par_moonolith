@@ -193,9 +193,11 @@ namespace moonolith {
 
             ss_ << "(";
 
-            for (int i = 0; i < Dim; ++i) {
+            for (int i = 0; i < Dim - 1; ++i) {
                 ss_ << p[i] << ", ";
             }
+
+            ss_ << p[Dim - 1];
 
             if (!modifier.empty()) {
                 ss_ << ", " << modifier << " ";

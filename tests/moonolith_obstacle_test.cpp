@@ -12,6 +12,7 @@
 #include "moonolith_collection_manager.hpp"
 #include "moonolith_elem_shape.hpp"
 #include "moonolith_element_adapter.hpp"
+#include "moonolith_intersect_ray_with_polygon.hpp"
 #include "moonolith_mesh.hpp"
 #include "moonolith_n_tree_mutator_factory.hpp"
 #include "moonolith_predicate.hpp"
@@ -72,6 +73,7 @@ TEST(ObstacleTest, ray_mesh) {
 
     using MeshT = moonolith::Mesh<Real, Dimension>;
     using Adapter = RayCastingTree<Dimension>::DataType;
+    using Point = moonolith::Vector<Real, Dimension>;
 
     Communicator comm;
 
@@ -89,6 +91,12 @@ TEST(ObstacleTest, ray_mesh) {
         }
     }
 
+    auto f = [](const Point &p) -> Real { return 2 * (p[0] * p[0] + p[1] * p[1]); };
+
+    for (Integer i = 0; i < mesh.n_nodes(); ++i) {
+        mesh.point(i)[2] = f(mesh.point(i));
+    }
+
     auto tree = RayCastingTree<Dimension>::New();
 
     for (Integer i = 0; i < mesh.n_elements(); ++i) {
@@ -99,8 +107,8 @@ TEST(ObstacleTest, ray_mesh) {
     // tree->finalize();
 
     tree->refine();
-    tree->memory().compute_statistics();
-    tree->memory().describe(std::cout);
+    // tree->memory().compute_statistics();
+    // tree->memory().describe(std::cout);
 
     Ray<Real, 3> ray{{0.52, 0.52, -0.2}, {0.0, 0.0, 1.0}};
 
@@ -109,9 +117,9 @@ TEST(ObstacleTest, ray_mesh) {
     tree->walk(match);
 
     if (match.success()) {
-        logger() << "found matches" << std::endl;
+        // logger() << "found matches " << match.matches().size() << std::endl;
     } else {
-        logger() << "found NO matches" << std::endl;
+        ASSERT_TRUE(false);
     }
 
     Polygon<Real, Dimension> poly;
@@ -123,22 +131,33 @@ TEST(ObstacleTest, ray_mesh) {
     script.hold_on();
     mesh.draw(script);
 
+    IntersectRayWithPolygon<Real> isect;
+    Vector<Real, Dimension> p;
+
+    Line<Real, Dimension> line;
+    line.p0 = ray.o;
+
     for (auto m_i : match.matches()) {
         auto &d = (*tree)[m_i];
 
         auto &e = d.elem();
-        make(d.collection(), d.elem(), elem);
+        const MeshT &m = d.collection();
 
-        auto shape = make_shape(*elem);
+        int nn = e.nodes.size();
+        poly.resize(nn);
+        for (int i = 0; i < nn; ++i) {
+            poly[i] = m.point(e.nodes[i]);
+        }
 
         Real t;
-        if (shape->intersect(ray, t)) {
-            std::cout << t << std::endl;
-            Vector<Real, Dimension> p = ray.o + t * ray.dir;
-            std::cout << m_i << std::endl;
+        if (isect.apply(ray, poly, t, p)) {
             script.plot(p, "\'r*\'");
+            line.p1 = p;
+            script.plot(line, "\'g-o\'");
         }
     }
+
+    // logger() << "n_tests: " << match.n_tests() << "\n";
 
     script.save("ray_casting.m");
 }

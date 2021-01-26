@@ -38,6 +38,7 @@ namespace moonolith {
         bool match(DataType &object) const { return match_bound(object.bound()); }
 
         bool match_bound(const Bound &b) const {
+            ++const_cast<Integer &>(n_tests_);
             IntersectRayWithAABB<Real, Traits::Dimension> isect;
             Real tmin, tmax;
             return isect.apply(ray_, b, tmin, tmax);
@@ -98,6 +99,8 @@ namespace moonolith {
 
         inline const MatchSet &matches() const { return matches_->container(); }
 
+        inline Integer n_tests() const { return n_tests_; }
+
     private:
         template <class DataIter>
         inline void collect(DataIter begin, DataIter end, TreeMemory &memory) {
@@ -110,6 +113,7 @@ namespace moonolith {
 
         Ray<Real, Traits::Dimension> ray_;
         std::shared_ptr<IterableSet> matches_;
+        Integer n_tests_{0};
     };
 }  // namespace moonolith
 

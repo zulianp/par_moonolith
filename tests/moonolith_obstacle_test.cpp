@@ -13,6 +13,8 @@
 
 #include "moonolith_mesh_io.hpp"
 
+#include "moonolith_obstacle.hpp"
+
 TEST(ObstacleTest, ray_aabb) {
     using namespace moonolith;
 
@@ -65,7 +67,7 @@ TEST(ObstacleTest, ray_mesh) {
         mesh.point(i)[2] = f(mesh.point(i));
     }
 
-    auto tree = RayCastingTree<Dimension>::New();
+    auto tree = RayCastingTree<Real, Dimension>::New();
     tree->init(mesh);
 
     Ray<Real, 3> ray{{0.52, 0.52, 10}, {0.0, 0.0, -1.0}};
@@ -84,7 +86,47 @@ TEST(ObstacleTest, ray_mesh) {
         script.plot(p, "\'r*\'");
         line.p1 = p;
         script.plot(line, "\'g-o\'");
+    } else {
+        ASSERT_TRUE(false);
     }
 
     script.save("ray_casting.m");
+}
+
+TEST(ObstacleTest, assemble_obstacle) {
+    using namespace moonolith;
+
+    using MeshT = moonolith::Mesh<Real, 3>;
+    using Point = moonolith::Vector<Real, 3>;
+
+    Communicator comm;
+    auto mesh = std::make_shared<MeshT>(comm);
+
+    // Mesh is read only on one process
+    std::string path = "../examples/data/square_200.tri";
+    if (comm.is_root()) {
+        TriMeshReader<MeshT> reader;
+        if (!reader.read(path, *mesh)) {
+            error_logger() << "Could not read mesh at path: " << path << std::endl;
+            Moonolith::Abort();
+        }
+    }
+
+    auto f = [](const Point &p) -> Real { return 2 * (p[0] * p[0] + p[1] * p[1]); };
+
+    MeshT obstacle_mesh = *mesh;
+
+    for (Integer i = 0; i < obstacle_mesh.n_nodes(); ++i) {
+        obstacle_mesh.point(i)[2] = f(obstacle_mesh.point(i));
+    }
+
+    auto tree = RayCastingTree<Real, 3>::New();
+    tree->init(obstacle_mesh);
+
+    FunctionSpace<MeshT> space(mesh);
+    space.make_iso_parametric();
+
+    Obstacle<Real, 3> obstacle(tree);
+
+    obstacle.assemble({}, space);
 }

@@ -12,21 +12,21 @@
 
 namespace moonolith {
 
-    template <int Dimension_>
+    template <typename T, int Dimension_>
     struct RayCastingTraits {
         enum { Dimension = Dimension_ };
-        using Mesh = moonolith::Mesh<moonolith::Real, Dimension>;
-        using Bound = moonolith::AABB<Dimension, moonolith::Real>;
+        using Mesh = moonolith::Mesh<T, Dimension>;
+        using Bound = moonolith::AABB<Dimension, T>;
         using DataType = moonolith::ElementAdapter<Bound, Mesh>;
     };
 
-    template <int Dimension_>
-    class RayCastingTree : public moonolith::Tree<RayCastingTraits<Dimension_>> {
+    template <typename T, int Dimension_>
+    class RayCastingTree : public moonolith::Tree<RayCastingTraits<T, Dimension_>> {
     public:
         enum { Dimension = Dimension_ };
-        using Point = moonolith::Vector<Real, Dimension>;
-        using Mesh = moonolith::Mesh<moonolith::Real, Dimension>;
-        using Adapter = typename RayCastingTraits<Dimension>::DataType;
+        using Point = moonolith::Vector<T, Dimension>;
+        using Mesh = moonolith::Mesh<T, Dimension>;
+        using Adapter = typename RayCastingTraits<T, Dimension>::DataType;
 
         static std::shared_ptr<RayCastingTree> New() {
             std::shared_ptr<RayCastingTree> ret = std::make_shared<RayCastingTree>();
@@ -46,20 +46,20 @@ namespace moonolith {
             this->refine();
         }
 
-        bool intersect(const Ray<Real, Dimension_> &ray, Real &t) {
+        bool intersect(const Ray<T, Dimension_> &ray, T &t) {
             Point p;
             return intersect(ray, t, p);
         }
 
-        bool intersect(const Ray<Real, Dimension_> &ray, Real &t, Point &p) {
-            RayMatch<RayCastingTree<Dimension>> match(ray);
+        bool intersect(const Ray<T, Dimension_> &ray, T &t, Point &p) {
+            RayMatch<RayCastingTree<T, Dimension>> match(ray);
             this->walk(match);
 
             if (!match.success()) {
                 return false;
             }
 
-            t = std::numeric_limits<Real>::max();
+            t = std::numeric_limits<T>::max();
 
             bool intersected = false;
             for (auto m_i : match.matches()) {
@@ -74,7 +74,7 @@ namespace moonolith {
                     poly[i] = m.point(e.nodes[i]);
                 }
 
-                Real t_i;
+                T t_i;
                 if (isect.apply(ray, poly, t_i, p_i)) {
                     intersected = true;
 
@@ -91,8 +91,8 @@ namespace moonolith {
         RayCastingTree() {}
 
     private:
-        Polygon<Real, Dimension> poly;
-        IntersectRayWithPolygon<Real> isect;
+        Polygon<T, Dimension> poly;
+        IntersectRayWithPolygon<T> isect;
         Point p_i;
     };
 

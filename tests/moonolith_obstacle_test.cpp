@@ -68,7 +68,7 @@ TEST(ObstacleTest, ray_mesh) {
     auto tree = RayCastingTree<Dimension>::New();
     tree->init(mesh);
 
-    Ray<Real, 3> ray{{0.52, 0.52, -0.2}, {0.0, 0.0, 1.0}};
+    Ray<Real, 3> ray{{0.52, 0.52, 10}, {0.0, 0.0, -1.0}};
 
     MatlabScripter script;
     script.close_all();

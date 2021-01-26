@@ -10,6 +10,8 @@ namespace moonolith {
     template <typename Real>
     class IntersectRayWithPolygon {
     public:
+        enum Culling { BACK_FACE_CULLING = 0, FRONT_FACE_CULLING = 1, NONE = 2 };
+
         using Point = moonolith::Vector<Real, 3>;
 
         bool apply(const Ray<Real, 3> &ray, const Polygon<Real, 3> &poly, Real &t, Point &p) {
@@ -22,6 +24,12 @@ namespace moonolith {
             plane.p = poly[0];
             plane.n = cross(u, v);
             plane.n /= length(plane.n);
+
+            if (BACK_FACE_CULLING == option_) {
+                if (dot(plane.n, ray.dir) >= 0.0) return false;
+            } else if (FRONT_FACE_CULLING == option_) {
+                if (dot(plane.n, ray.dir) <= 0.0) return false;
+            }
 
             if (!plane.intersect(ray, t)) {
                 return t;
@@ -47,9 +55,13 @@ namespace moonolith {
             return true;
         }
 
+        void set_option(const Culling &opt) { option_ = opt; }
+
     private:
         Plane<Real, 3> plane;
         Point u, v;
+
+        Culling option_{BACK_FACE_CULLING};
     };
 }  // namespace moonolith
 

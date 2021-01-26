@@ -25,9 +25,9 @@ namespace moonolith {
             plane.n = cross(u, v);
             plane.n /= length(plane.n);
 
-            if (BACK_FACE_CULLING == option_) {
+            if (BACK_FACE_CULLING == culling_) {
                 if (dot(plane.n, ray.dir) >= 0.0) return false;
-            } else if (FRONT_FACE_CULLING == option_) {
+            } else if (FRONT_FACE_CULLING == culling_) {
                 if (dot(plane.n, ray.dir) <= 0.0) return false;
             }
 
@@ -41,7 +41,7 @@ namespace moonolith {
         }
 
         bool contains(const Polygon<Real, 3> &poly, const Point &normal, const Point &p) {
-            Integer n = poly.size();
+            const Integer n = poly.size();
             for (Integer i = 0; i < n; ++i) {
                 Integer ip1 = (i + 1 == n) ? 0 : i + 1;
                 u = poly[i] - p;
@@ -55,13 +55,13 @@ namespace moonolith {
             return true;
         }
 
-        void set_option(const Culling &opt) { option_ = opt; }
+        void set_culling(const Culling &opt) { culling_ = opt; }
 
     private:
         Plane<Real, 3> plane;
         Point u, v;
 
-        Culling option_{BACK_FACE_CULLING};
+        Culling culling_{BACK_FACE_CULLING};
     };
 }  // namespace moonolith
 

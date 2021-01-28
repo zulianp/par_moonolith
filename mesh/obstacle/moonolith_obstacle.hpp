@@ -55,8 +55,6 @@ namespace moonolith {
             MatlabScripter script;
             Line<Real, PhysicalDim> line;
 
-            // tree_->set_tol(GeometricTol<Real>::value() * 0.1);
-
             Integer n_isect_rays = 0;
 
             Vector<T, PhysicalDim> p;
@@ -82,7 +80,6 @@ namespace moonolith {
 
                 normal_vec_.set(0.0);
                 gap_vec_.set(0.0);
-                // mass_matrix_.set(0.0);
 
                 Integer n_qp = physical_quadrature_.n_points();
 
@@ -174,15 +171,16 @@ namespace moonolith {
             Integer np = quadrature_.n_points();
 
             Vector<T, PhysicalDim> cols[PhysicalDim - 1];
+
             for (Integer i = 0; i < np; ++i) {
                 e.jacobian(quadrature_.point(i), J_);
 
-                for (int d = 0; d < PhysicalDim - 1; ++d) {
-                    for (int d2 = 0; d2 < PhysicalDim; ++d2) {
-                        cols[d][d2] = J_[d2 * (PhysicalDim - 1) + d];
+                for (int col_i = 0; col_i < PhysicalDim - 1; ++col_i) {
+                    for (int row_i = 0; row_i < PhysicalDim; ++row_i) {
+                        cols[col_i][row_i] = J_[row_i * (PhysicalDim - 1) + col_i];
                     }
 
-                    cols[d] /= length(cols[d]);
+                    cols[col_i] /= length(cols[col_i]);
                 }
 
                 if (PhysicalDim == 3) {

@@ -114,12 +114,19 @@ TEST(ObstacleTest, assemble_obstacle) {
         }
     }
 
-    auto f = [](const Point &p) -> Real { return 2 * (p[0] * p[0] + p[1] * p[1]); };
+    auto f_obs = [](const Point &p) -> Real { return 2 * (p[0] * p[0] + p[1] * p[1]); };
+    auto f_m = [](const Point &p) -> Real {
+        auto dx = (p[0] - 0.5);
+        auto dy = (p[1] - 0.5);
+        auto dz = (p[2] - 0.5);
+        return -1 + -2 * (dx * dx + dy * dy + dz * dz);
+    };
 
     MeshT obstacle_mesh = *mesh;
 
     for (Integer i = 0; i < obstacle_mesh.n_nodes(); ++i) {
-        obstacle_mesh.point(i)[2] = f(obstacle_mesh.point(i));
+        obstacle_mesh.point(i)[2] = f_obs(obstacle_mesh.point(i));
+        mesh->point(i)[2] = f_m(mesh->point(i));
     }
 
     for (Integer i = 0; i < obstacle_mesh.n_elements(); ++i) {
@@ -143,5 +150,8 @@ TEST(ObstacleTest, assemble_obstacle) {
     script.hold_on();
     mesh->draw(script);
     obstacle_mesh.draw(script);
+
+    script.axis_equal();
+    script.axis_tight();
     script.save("obstacle.m");
 }

@@ -61,7 +61,8 @@ TEST(ObstacleTest, ray_mesh) {
         }
     }
 
-    auto f = [](const Point &p) -> Real { return 2 * (p[0] * p[0] + p[1] * p[1]); };
+    // auto f = [](const Point &p) -> Real { return 2 * (p[0] * p[0] + p[1] * p[1]); };
+    auto f = [](const Point &p) -> Real { return 2; };
 
     for (Integer i = 0; i < mesh.n_nodes(); ++i) {
         mesh.point(i)[2] = f(mesh.point(i));
@@ -103,6 +104,7 @@ TEST(ObstacleTest, assemble_obstacle) {
     auto mesh = std::make_shared<MeshT>(comm);
 
     // Mesh is read only on one process
+    // std::string path = "../examples/data/square_2.tri";
     std::string path = "../examples/data/square_200.tri";
     if (comm.is_root()) {
         TriMeshReader<MeshT> reader;
@@ -120,6 +122,11 @@ TEST(ObstacleTest, assemble_obstacle) {
         obstacle_mesh.point(i)[2] = f(obstacle_mesh.point(i));
     }
 
+    for (Integer i = 0; i < obstacle_mesh.n_elements(); ++i) {
+        auto &e = obstacle_mesh.elem(i);
+        std::swap(e.nodes[1], e.nodes[2]);
+    }
+
     auto tree = RayCastingTree<Real, 3>::New();
     tree->init(obstacle_mesh);
 
@@ -129,4 +136,12 @@ TEST(ObstacleTest, assemble_obstacle) {
     Obstacle<Real, 3> obstacle(tree);
 
     obstacle.assemble({}, space);
+    obstacle.describe(logger());
+
+    MatlabScripter script;
+    script.close_all();
+    script.hold_on();
+    mesh->draw(script);
+    obstacle_mesh.draw(script);
+    script.save("obstacle.m");
 }

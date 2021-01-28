@@ -2,8 +2,14 @@
 #define MOONOLITH_OBSTACLE_HPP
 
 #include "moonolith_function_space.hpp"
+#include "moonolith_iso_parametric_transform.hpp"
 #include "moonolith_matrix_inserter.hpp"
 #include "moonolith_ray_casting_tree.hpp"
+
+#include "moonolith_assembly.hpp"
+#include "moonolith_elem_dual.hpp"
+#include "moonolith_fe.hpp"
+#include "moonolith_transformed_fe.hpp"
 
 #include <unordered_set>
 #include <vector>
@@ -11,7 +17,7 @@
 namespace moonolith {
 
     template <typename T, int PhysicalDim>
-    class Obstacle {
+    class Obstacle : public SynchedDescribable {
     public:
         using Tree = moonolith::RayCastingTree<T, PhysicalDim>;
         using Collection = moonolith::Mesh<T, PhysicalDim>;
@@ -19,20 +25,21 @@ namespace moonolith {
         using Adapter = typename Tree::DataType;
         using Elem = moonolith::Elem<T, PhysicalDim - 1, PhysicalDim>;
         using QuadratureT = moonolith::Quadrature<T, PhysicalDim - 1>;
+        using PhysicalQuadratureT = moonolith::Quadrature<T, PhysicalDim>;
+        using Transform = moonolith::Transform<T, PhysicalDim - 1, PhysicalDim>;
 
-        class ObstacleBuffers {
+        using NormalVec = moonolith::Vector<T, -1>;
+        using GapVec = moonolith::Vector<T, -1>;
+        using ElemMatrix = moonolith::Matrix<T, -1, -1>;
+
+        class Buffers {
         public:
-            MatrixInserter<T> B, D, Q, Q_inv;
+            Buffers(const Communicator &comm)
+                : mass_matrix(comm), trafo(comm), inverse_trafo(comm), gap(comm), normal(comm) {}
+
+            MatrixInserter<T> mass_matrix, trafo, inverse_trafo;
             MatrixInserter<T> gap, normal;
-            MatrixInserter<T> is_glue;
-            MatrixInserter<T> is_contact;
         };
-
-        // MassMatrix?
-
-        // Node transformation (normal-tangential coordinate system)
-
-        // Gap function
 
         Obstacle(std::shared_ptr<Tree> tree) : tree_(std::move(tree)) {}
 
@@ -40,11 +47,91 @@ namespace moonolith {
             auto &mesh = space.mesh();
             const Integer n_elements = mesh.n_elements();
 
-            std::shared_ptr<Elem> elem;
+            buffers = std::make_shared<Buffers>(mesh.comm());
 
+            std::shared_ptr<Elem> elem;
+            std::shared_ptr<Transform> trafo;
+
+            MatlabScripter script;
+            Line<Real, PhysicalDim> line;
+
+            Integer n_isect_rays = 0;
+
+            Vector<T, PhysicalDim> p;
+            Ray<T, PhysicalDim> ray;
             for (Integer i = 0; i < n_elements; ++i) {
+                if (!tags.empty() && tags.find(mesh.elem(i).block) == tags.end()) continue;
+
                 make(space, mesh.elem(i), elem);
+                make_transform(*elem, trafo);
+                init_quadrature(*elem);
+                transform_quadrature(*trafo);
+                init_normals(*elem);
+
+                fe_.init(*elem, quadrature_, true, false, true);
+                dual_fe_.init(fe_);
+                trafo_fe_.init(fe_);
+
+                const Integer n_funs = fe_.n_shape_functions();
+
+                Resize<NormalVec>::apply(normal_vec_, n_funs * PhysicalDim);
+                Resize<GapVec>::apply(gap_vec_, n_funs);
+                Resize<ElemMatrix>::apply(mass_matrix_, n_funs, n_funs);
+
+                normal_vec_.set(0.0);
+                gap_vec_.set(0.0);
+                // mass_matrix_.set(0.0);
+
+                Integer n_qp = physical_quadrature_.n_points();
+
+                for (Integer qp = 0; qp < n_qp; ++qp) {
+                    ray.o = physical_quadrature_.point(qp);
+                    ray.dir = normals_[qp];
+
+                    line.p0 = ray.o;
+
+                    Real t;
+                    if (!tree_->intersect(ray, t, p)) {
+                        t = large_gap_;
+
+                        line.p1 = ray.o + 0.1 * ray.dir;
+                        script.plot(line, "\'r-o\'");
+                    } else {
+                        ++n_isect_rays;
+                        line.p1 = p;
+                        script.plot(line, "\'g-o\'");
+                    }
+
+                    for (Integer fi = 0; fi < n_funs; ++fi) {
+                        gap_vec_[fi] += dual_fe_.fun(fi, qp) * t * dual_fe_.dx(qp);
+                    }
+
+                    for (Integer fi = 0; fi < n_funs; ++fi) {
+                        auto offset_f = fi * PhysicalDim;
+                        for (int d = 0; d < PhysicalDim; ++d) {
+                            normal_vec_[offset_f + d] += dual_fe_.fun(fi, qp) * ray.dir[d] * dual_fe_.dx(qp);
+                        }
+                    }
+                }
+
+                assemble_mass_matrix(trafo_fe_, dual_fe_, mass_matrix_);
+                trafo_ = trafo_fe_.transformation();
+                make_transpose(trafo_);
+
+                inverse_trafo_ = trafo_fe_.inverse_transformation();
+                make_transpose(inverse_trafo_);
+
+                auto &dofs = space.dof_map().dofs(i);
+
+                buffers->mass_matrix.insert(dofs, dofs, mass_matrix_);
+                buffers->gap.insert(dofs, gap_vec_);
+                buffers->normal.insert_tensor_product_idx(dofs, PhysicalDim, normal_vec_);
+                buffers->trafo.insert(dofs, dofs, trafo_);
+                buffers->inverse_trafo.insert(dofs, dofs, inverse_trafo_);
             }
+
+            logger() << "rays " << n_isect_rays << "\n";
+            script.save("rays.m");
         }
 
         static int order_of_quadrature(const Elem &e) {
@@ -67,13 +154,61 @@ namespace moonolith {
             if (e.is_affine()) {
                 Gauss::get(order, quadrature_);
                 assert(!quadrature_.empty());
+
+                physical_quadrature_.resize(quadrature_.n_points());
+                normals_.resize(quadrature_.n_points());
             }
         }
+
+        void transform_quadrature(Transform &t) {
+            Integer np = quadrature_.n_points();
+
+            for (Integer i = 0; i < np; ++i) {
+                t.apply(quadrature_.point(i), physical_quadrature_.point(i));
+            }
+        }
+
+        void init_normals(const Elem &e) {
+            Integer np = quadrature_.n_points();
+
+            Vector<T, PhysicalDim> cols[PhysicalDim - 1];
+            for (Integer i = 0; i < np; ++i) {
+                e.jacobian(quadrature_.point(i), J_);
+
+                for (int d = 0; d < PhysicalDim - 1; ++d) {
+                    for (int d2 = 0; d2 < PhysicalDim; ++d2) {
+                        cols[d][d2] = J_[d2 * (PhysicalDim - 1) + d];
+                    }
+
+                    cols[d] /= length(cols[d]);
+                }
+
+                if (PhysicalDim == 3) {
+                    normals_[i] = cross(cols[0], cols[1]);
+                    normals_[i] /= length(normals_[i]);
+                }
+            }
+        }
+
+        void describe(std::ostream &os) const override { buffers->gap.get().describe(os); }
 
     private:
         std::shared_ptr<Tree> tree_;
         int current_quadrature_order_{-1};
         QuadratureT quadrature_;
+        PhysicalQuadratureT physical_quadrature_;
+        std::vector<Vector<T, PhysicalDim>> normals_;
+        std::array<T, PhysicalDim *(PhysicalDim - 1)> J_;
+        Real large_gap_{1e6};
+        FE<Elem> fe_;
+        Dual<Elem> dual_fe_;
+        TransformedFE<Elem> trafo_fe_;
+
+        NormalVec normal_vec_;
+        GapVec gap_vec_;
+        ElemMatrix mass_matrix_, trafo_, inverse_trafo_;
+
+        std::shared_ptr<Buffers> buffers;
     };
 }  // namespace moonolith
 

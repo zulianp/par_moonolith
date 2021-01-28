@@ -44,6 +44,8 @@ namespace moonolith {
         Obstacle(std::shared_ptr<Tree> tree) : tree_(std::move(tree)) {}
 
         void assemble(const std::unordered_set<int> &tags, SpaceT &space) {
+            static const bool plot_rays = false;
+
             auto &mesh = space.mesh();
             const Integer n_elements = mesh.n_elements();
 
@@ -93,12 +95,21 @@ namespace moonolith {
                     if (!tree_->intersect(ray, t, p)) {
                         t = large_gap_;
 
-                        line.p1 = ray.o + 0.5 * ray.dir;
-                        script.plot(line, "\'r-o\'");
+                        if (plot_rays)
+                        //
+                        {
+                            line.p1 = ray.o + 0.5 * ray.dir;
+                            script.plot(line, "\'r-o\'");
+                        }
                     } else {
                         ++n_isect_rays;
-                        line.p1 = p;
-                        script.plot(line, "\'g-o\'");
+
+                        if (plot_rays)
+                        //
+                        {
+                            line.p1 = p;
+                            script.plot(line, "\'g-o\'");
+                        }
                     }
 
                     for (Integer fi = 0; fi < n_funs; ++fi) {
@@ -130,7 +141,12 @@ namespace moonolith {
             }
 
             logger() << "rays " << n_isect_rays << "\n";
-            script.save("rays.m");
+
+            if (plot_rays)
+            //
+            {
+                script.save("rays.m");
+            }
         }
 
         static int order_of_quadrature(const Elem &e) {

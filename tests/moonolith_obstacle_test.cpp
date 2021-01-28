@@ -114,12 +114,12 @@ TEST(ObstacleTest, assemble_obstacle) {
         }
     }
 
-    auto f_obs = [](const Point &p) -> Real { return 2 * (p[0] * p[0] + p[1] * p[1]); };
+    auto f_obs = [](const Point &p) -> Real { return 2 + (p[0] * p[0] + p[1] * p[1]); };
     auto f_m = [](const Point &p) -> Real {
         auto dx = (p[0] - 0.5);
         auto dy = (p[1] - 0.5);
         auto dz = (p[2] - 0.5);
-        return -1 + -2 * (dx * dx + dy * dy + dz * dz);
+        return -1 + -0.2 * (dx * dx + dy * dy + dz * dz);
     };
 
     MeshT obstacle_mesh = *mesh;
@@ -143,15 +143,20 @@ TEST(ObstacleTest, assemble_obstacle) {
     Obstacle<Real, 3> obstacle(tree);
 
     obstacle.assemble({}, space);
-    obstacle.describe(logger());
 
-    MatlabScripter script;
-    script.close_all();
-    script.hold_on();
-    mesh->draw(script);
-    obstacle_mesh.draw(script);
+    if (false)
+    //
+    {
+        obstacle.describe(logger());
 
-    script.axis_equal();
-    script.axis_tight();
-    script.save("obstacle.m");
+        MatlabScripter script;
+        script.close_all();
+        script.hold_on();
+        mesh->draw(script);
+        obstacle_mesh.draw(script);
+
+        script.axis_equal();
+        script.axis_tight();
+        script.save("obstacle.m");
+    }
 }

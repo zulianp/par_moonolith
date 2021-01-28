@@ -43,6 +43,8 @@ namespace moonolith {
 
         Obstacle(std::shared_ptr<Tree> tree) : tree_(std::move(tree)) {}
 
+        inline void set_max_gap(T g) { max_gap_ = g; }
+
         void assemble(const std::unordered_set<int> &tags, SpaceT &space) {
             static const bool plot_rays = false;
 
@@ -55,7 +57,7 @@ namespace moonolith {
             std::shared_ptr<Transform> trafo;
 
             MatlabScripter script;
-            Line<Real, PhysicalDim> line;
+            Line<T, PhysicalDim> line;
 
             Integer n_isect_rays = 0;
 
@@ -91,9 +93,9 @@ namespace moonolith {
 
                     line.p0 = ray.o;
 
-                    Real t;
-                    if (!tree_->intersect(ray, t, p)) {
-                        t = large_gap_;
+                    T t;
+                    if (!tree_->intersect(ray, t, p) || t > max_gap_) {
+                        t = bound_gap_;
 
                         if (plot_rays)
                         //
@@ -147,6 +149,8 @@ namespace moonolith {
             {
                 script.save("rays.m");
             }
+
+            finalize(space);
         }
 
         static int order_of_quadrature(const Elem &e) {
@@ -215,7 +219,8 @@ namespace moonolith {
         PhysicalQuadratureT physical_quadrature_;
         std::vector<Vector<T, PhysicalDim>> normals_;
         std::array<T, PhysicalDim *(PhysicalDim - 1)> J_;
-        Real large_gap_{1e6};
+        T bound_gap_{1e6};
+        T max_gap_{1e6};
         FE<Elem> fe_;
         Dual<Elem> dual_fe_;
         TransformedFE<Elem> trafo_fe_;
@@ -225,6 +230,26 @@ namespace moonolith {
         ElemMatrix mass_matrix_, trafo_, inverse_trafo_;
 
         std::shared_ptr<Buffers> buffers;
+
+        void finalize(SpaceT &space) {
+            const Integer n_local_dofs = static_cast<Integer>(space.dof_map().n_local_dofs());
+
+            // first finalize the buffers
+            buffers->mass_matrix.finalize(n_local_dofs, n_local_dofs);
+            buffers->trafo.finalize(n_local_dofs, n_local_dofs);
+            buffers->inverse_trafo.finalize(n_local_dofs, n_local_dofs);
+            buffers->gap.finalize(n_local_dofs);
+            buffers->normal.finalize(n_local_dofs * PhysicalDim);
+
+            T sum_mass_matrix = buffers->mass_matrix.get().sum();
+            T sum_trafo = buffers->trafo.get().sum();
+            T sum_inverse_trafo = buffers->inverse_trafo.get().sum();
+
+            if (Moonolith::instance().verbose()) {
+                logger() << " sum(mass_matrix): " << sum_mass_matrix << " sum(trafo): " << sum_trafo
+                         << " sum(inverse_trafo): " << sum_inverse_trafo << std::endl;
+            }
+        }
     };
 }  // namespace moonolith
 

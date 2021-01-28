@@ -34,8 +34,8 @@ TEST(ObstacleTest, ray_aabb) {
     Real tmin = 0, tmax = 0;
     isect.apply(ray, aabb, tmin, tmax);
 
-    ASSERT_NEAR(-0.2, tmin, StandardTol<Real>::value());
-    ASSERT_NEAR(0.8, tmax, StandardTol<Real>::value());
+    ASSERT_NEAR(-0.2, tmin, CheckTol<Real>::half_value());
+    ASSERT_NEAR(0.8, tmax, CheckTol<Real>::half_value());
 }
 
 TEST(ObstacleTest, ray_mesh) {
@@ -138,6 +138,8 @@ TEST(ObstacleTest, assemble_obstacle) {
     tree->init(obstacle_mesh);
 
     FunctionSpace<MeshT> space(mesh);
+    space.dof_map().set_n_local_dofs(mesh->n_nodes());
+
     space.make_iso_parametric();
 
     Obstacle<Real, 3> obstacle(tree);

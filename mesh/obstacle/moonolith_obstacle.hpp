@@ -55,6 +55,8 @@ namespace moonolith {
             MatlabScripter script;
             Line<Real, PhysicalDim> line;
 
+            // tree_->set_tol(GeometricTol<Real>::value() * 0.1);
+
             Integer n_isect_rays = 0;
 
             Vector<T, PhysicalDim> p;
@@ -94,7 +96,7 @@ namespace moonolith {
                     if (!tree_->intersect(ray, t, p)) {
                         t = large_gap_;
 
-                        line.p1 = ray.o + 0.1 * ray.dir;
+                        line.p1 = ray.o + 0.5 * ray.dir;
                         script.plot(line, "\'r-o\'");
                     } else {
                         ++n_isect_rays;

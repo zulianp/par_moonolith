@@ -47,7 +47,7 @@ namespace moonolith {
                 u = poly[i] - p;
                 v = poly[ip1] - p;
 
-                if (dot(cross(u, v), normal) < 0.0) {
+                if (dot(cross(u, v), normal) < -tol_) {
                     return false;
                 }
             }
@@ -56,12 +56,14 @@ namespace moonolith {
         }
 
         void set_culling(const Culling &opt) { culling_ = opt; }
+        void set_tol(const Real tol) { tol_ = tol; }
 
     private:
         Plane<Real, 3> plane;
         Point u, v;
 
         Culling culling_{BACK_FACE_CULLING};
+        Real tol_{GeometricTol<Real>::value()};
     };
 }  // namespace moonolith
 

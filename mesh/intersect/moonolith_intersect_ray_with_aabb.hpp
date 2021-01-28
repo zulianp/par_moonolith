@@ -58,7 +58,7 @@ namespace moonolith {
             return true;
         }
 
-        T tol_{StandardTol<T>::value()};
+        T tol_{GeometricTol<T>::value()};
         AABB<3, T> enlarged_;
     };
 }  // namespace moonolith

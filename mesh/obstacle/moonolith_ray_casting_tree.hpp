@@ -90,6 +90,8 @@ namespace moonolith {
 
         RayCastingTree() {}
 
+        inline void set_tol(const Real tol) { isect.set_tol(tol); }
+
     private:
         Polygon<T, Dimension> poly;
         IntersectRayWithPolygon<T> isect;

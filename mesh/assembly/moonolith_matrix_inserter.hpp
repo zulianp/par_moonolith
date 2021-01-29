@@ -431,6 +431,45 @@ namespace moonolith {
             }
         }
 
+        template <typename IDX, class ElementVector>
+        void add_contiguous(const moonolith::Storage<IDX> &rows, const int &tensor_dim, ElementVector &vec) {
+            Integer n_rows = static_cast<Integer>(rows.size());
+
+            IDX idx = 0;
+            for (Integer i = 0; i < n_rows; ++i) {
+                auto dof_I = rows[i];
+
+                for (int k = 0; k < tensor_dim; ++k, ++idx) {
+                    m_matrix.add(dof_I + k, 0, vec(idx));
+                }
+            }
+        }
+
+        template <typename IDX, class ElementVector>
+        void set_contiguous(const moonolith::Storage<IDX> &rows, const int &tensor_dim, ElementVector &vec) {
+            Integer n_rows = static_cast<Integer>(rows.size());
+
+            IDX idx = 0;
+            for (Integer i = 0; i < n_rows; ++i) {
+                auto dof_I = rows[i];
+
+                for (int k = 0; k < tensor_dim; ++k, ++idx) {
+                    if (std::abs(vec(idx)) != 0.0) {
+                        m_matrix.set(dof_I + k, 0, vec(idx));
+                    }
+                }
+            }
+        }
+
+        template <typename IDX, class ElementVector>
+        void insert_contiguous(const moonolith::Storage<IDX> &rows, const int &tensor_dim, ElementVector &vec) {
+            if (use_add) {
+                add_contiguous(rows, tensor_dim, vec);
+            } else {
+                set_contiguous(rows, tensor_dim, vec);
+            }
+        }
+
         // void fill(USparseMatrix &mat)
         // {
         //     auto nnz = m_matrix.local_max_entries_x_col();

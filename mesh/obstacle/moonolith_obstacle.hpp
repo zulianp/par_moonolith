@@ -35,10 +35,16 @@ namespace moonolith {
         class Buffers {
         public:
             Buffers(const Communicator &comm)
-                : mass_matrix(comm), trafo(comm), inverse_trafo(comm), gap(comm), normal(comm) {}
+                : mass_matrix(comm),
+                  trafo(comm),
+                  inverse_trafo(comm),
+                  gap(comm),
+                  normal(comm),
+                  is_contact(comm, false) {}
 
             MatrixInserter<T> mass_matrix, trafo, inverse_trafo;
             MatrixInserter<T> gap, normal;
+            MatrixInserter<T> is_contact;
         };
 
         Obstacle(std::shared_ptr<Tree> tree) : tree_(std::move(tree)) {}
@@ -152,9 +158,10 @@ namespace moonolith {
 
                     buffers_->mass_matrix.insert(dofs, dofs, mass_matrix_);
                     buffers_->gap.insert(dofs, gap_vec_);
-                    buffers_->normal.insert_tensor_product_idx(dofs, PhysicalDim, normal_vec_);
+                    buffers_->normal.insert_contiguous(dofs, PhysicalDim, normal_vec_);
                     buffers_->trafo.insert(dofs, dofs, trafo_);
                     buffers_->inverse_trafo.insert(dofs, dofs, inverse_trafo_);
+                    buffers_->is_contact.insert(dofs, 1.0);
                 }
             }
 
@@ -257,7 +264,9 @@ namespace moonolith {
             buffers_->trafo.finalize(n_local_dofs, n_local_dofs);
             buffers_->inverse_trafo.finalize(n_local_dofs, n_local_dofs);
             buffers_->gap.finalize(n_local_dofs);
-            buffers_->normal.finalize(n_local_dofs * PhysicalDim);
+
+            buffers_->normal.finalize(n_local_dofs);
+            buffers_->is_contact.finalize(n_local_dofs);
 
             T sum_mass_matrix = buffers_->mass_matrix.get().sum();
             T sum_trafo = buffers_->trafo.get().sum();

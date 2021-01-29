@@ -43,6 +43,8 @@ namespace moonolith {
 
         Obstacle(std::shared_ptr<Tree> tree) : tree_(std::move(tree)) {}
 
+        inline const Buffers &buffers() const { return *buffers_; }
+
         inline void set_max_gap(T g) { max_gap_ = g; }
 
         void assemble(const std::unordered_set<int> &tags, SpaceT &space) {
@@ -51,7 +53,9 @@ namespace moonolith {
             auto &mesh = space.mesh();
             const Integer n_elements = mesh.n_elements();
 
-            buffers = std::make_shared<Buffers>(mesh.comm());
+            is_elem_in_contact_.resize(n_elements);
+
+            buffers_ = std::make_shared<Buffers>(mesh.comm());
 
             std::shared_ptr<Elem> elem;
             std::shared_ptr<Transform> trafo;
@@ -87,6 +91,7 @@ namespace moonolith {
 
                 Integer n_qp = physical_quadrature_.n_points();
 
+                bool contact_found = true;
                 for (Integer qp = 0; qp < n_qp; ++qp) {
                     ray.o = physical_quadrature_.point(qp);
                     ray.dir = normals_[qp];
@@ -94,7 +99,7 @@ namespace moonolith {
                     line.p0 = ray.o;
 
                     T t;
-                    if (!tree_->intersect(ray, t, p) || t > max_gap_) {
+                    if (!tree_->intersect(ray, t, p) || std::abs(t) > max_gap_) {
                         t = bound_gap_;
 
                         if (plot_rays)
@@ -103,6 +108,13 @@ namespace moonolith {
                             line.p1 = ray.o + 0.5 * ray.dir;
                             script.plot(line, "\'r-o\'");
                         }
+
+                        contact_found = false;
+
+                        if (!plot_rays) {
+                            break;
+                        }
+
                     } else {
                         ++n_isect_rays;
 
@@ -126,20 +138,24 @@ namespace moonolith {
                     }
                 }
 
-                assemble_mass_matrix(trafo_fe_, dual_fe_, mass_matrix_);
-                trafo_ = trafo_fe_.transformation();
-                make_transpose(trafo_);
+                is_elem_in_contact_[i] = contact_found;
 
-                inverse_trafo_ = trafo_fe_.inverse_transformation();
-                make_transpose(inverse_trafo_);
+                if (contact_found) {
+                    assemble_mass_matrix(trafo_fe_, dual_fe_, mass_matrix_);
 
-                auto &dofs = space.dof_map().dofs(i);
+                    trafo_ = trafo_fe_.transformation();
+                    make_transpose(trafo_);
+                    inverse_trafo_ = trafo_fe_.inverse_transformation();
+                    make_transpose(inverse_trafo_);
 
-                buffers->mass_matrix.insert(dofs, dofs, mass_matrix_);
-                buffers->gap.insert(dofs, gap_vec_);
-                buffers->normal.insert_tensor_product_idx(dofs, PhysicalDim, normal_vec_);
-                buffers->trafo.insert(dofs, dofs, trafo_);
-                buffers->inverse_trafo.insert(dofs, dofs, inverse_trafo_);
+                    auto &dofs = space.dof_map().dofs(i);
+
+                    buffers_->mass_matrix.insert(dofs, dofs, mass_matrix_);
+                    buffers_->gap.insert(dofs, gap_vec_);
+                    buffers_->normal.insert_tensor_product_idx(dofs, PhysicalDim, normal_vec_);
+                    buffers_->trafo.insert(dofs, dofs, trafo_);
+                    buffers_->inverse_trafo.insert(dofs, dofs, inverse_trafo_);
+                }
             }
 
             logger() << "rays " << n_isect_rays << "\n";
@@ -210,7 +226,7 @@ namespace moonolith {
             }
         }
 
-        void describe(std::ostream &os) const override { buffers->gap.get().describe(os); }
+        void describe(std::ostream &os) const override { buffers_->gap.get().describe(os); }
 
     private:
         std::shared_ptr<Tree> tree_;
@@ -229,21 +245,23 @@ namespace moonolith {
         GapVec gap_vec_;
         ElemMatrix mass_matrix_, trafo_, inverse_trafo_;
 
-        std::shared_ptr<Buffers> buffers;
+        std::vector<bool> is_elem_in_contact_;
+
+        std::shared_ptr<Buffers> buffers_;
 
         void finalize(SpaceT &space) {
             const Integer n_local_dofs = static_cast<Integer>(space.dof_map().n_local_dofs());
 
-            // first finalize the buffers
-            buffers->mass_matrix.finalize(n_local_dofs, n_local_dofs);
-            buffers->trafo.finalize(n_local_dofs, n_local_dofs);
-            buffers->inverse_trafo.finalize(n_local_dofs, n_local_dofs);
-            buffers->gap.finalize(n_local_dofs);
-            buffers->normal.finalize(n_local_dofs * PhysicalDim);
+            // first finalize the buffers_
+            buffers_->mass_matrix.finalize(n_local_dofs, n_local_dofs);
+            buffers_->trafo.finalize(n_local_dofs, n_local_dofs);
+            buffers_->inverse_trafo.finalize(n_local_dofs, n_local_dofs);
+            buffers_->gap.finalize(n_local_dofs);
+            buffers_->normal.finalize(n_local_dofs * PhysicalDim);
 
-            T sum_mass_matrix = buffers->mass_matrix.get().sum();
-            T sum_trafo = buffers->trafo.get().sum();
-            T sum_inverse_trafo = buffers->inverse_trafo.get().sum();
+            T sum_mass_matrix = buffers_->mass_matrix.get().sum();
+            T sum_trafo = buffers_->trafo.get().sum();
+            T sum_inverse_trafo = buffers_->inverse_trafo.get().sum();
 
             if (Moonolith::instance().verbose()) {
                 logger() << " sum(mass_matrix): " << sum_mass_matrix << " sum(trafo): " << sum_trafo

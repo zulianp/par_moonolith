@@ -57,7 +57,7 @@ TEST(ObstacleTest, ray_mesh) {
         TriMeshReader<MeshT> reader;
         if (!reader.read(path, mesh)) {
             error_logger() << "Could not read mesh at path: " << path << std::endl;
-            Moonolith::Abort();
+            return;
         }
     }
 
@@ -110,7 +110,7 @@ TEST(ObstacleTest, assemble_obstacle) {
         TriMeshReader<MeshT> reader;
         if (!reader.read(path, *mesh)) {
             error_logger() << "Could not read mesh at path: " << path << std::endl;
-            Moonolith::Abort();
+            return;
         }
     }
 

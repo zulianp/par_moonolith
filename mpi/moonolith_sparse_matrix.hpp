@@ -28,6 +28,8 @@ namespace moonolith {
         typedef typename Map::iterator MapIter;
 
     public:
+        using SynchedDescribable::synch_describe;
+
         SparseMatrix(const Communicator &comm)
             : comm_(comm), data_(), rows_(0), cols_(0), local_rows_(0), local_cols_(0) {}
 

@@ -51,7 +51,10 @@ namespace moonolith {
 
         inline const Buffers &buffers() const { return *buffers_; }
 
-        inline void set_max_gap(T g) { max_gap_ = g; }
+        inline void set_gap_bounds(T gap_negative_bound, T gap_positive_bound) {
+            gap_negative_bound_ = gap_negative_bound;
+            gap_positive_bound_ = gap_positive_bound;
+        }
 
         void assemble(const std::unordered_set<int> &tags, SpaceT &space) {
             static const bool plot_rays = false;
@@ -105,8 +108,8 @@ namespace moonolith {
                     line.p0 = ray.o;
 
                     T t;
-                    if (!tree_->intersect(ray, t, p) || std::abs(t) > max_gap_) {
-                        t = bound_gap_;
+                    if (!tree_->intersect(ray, t, p) || t >= gap_positive_bound_ || t <= gap_negative_bound_) {
+                        t = far_away_;
 
                         if (plot_rays)
                         //
@@ -242,8 +245,11 @@ namespace moonolith {
         PhysicalQuadratureT physical_quadrature_;
         std::vector<Vector<T, PhysicalDim>> normals_;
         std::array<T, PhysicalDim *(PhysicalDim - 1)> J_;
-        T bound_gap_{1e6};
-        T max_gap_{1e6};
+        T far_away_{1e6};
+
+        T gap_positive_bound_{1e6};
+        T gap_negative_bound_{-1e-6};
+
         FE<Elem> fe_;
         Dual<Elem> dual_fe_;
         TransformedFE<Elem> trafo_fe_;

@@ -519,8 +519,14 @@ namespace moonolith {
         }
     };
 
+    template <typename T>
+    class IMesh {
+    public:
+        virtual ~IMesh() = default;
+    };
+
     template <typename T_, int Dim_>
-    class Mesh {
+    class Mesh : public IMesh<T_> {
     public:
         static const int Dim = Dim_;
         using T = T_;

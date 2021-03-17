@@ -246,8 +246,13 @@ namespace moonolith {
         Integer max_nnz_;
     };
 
+    class IFunctionSpace {
+    public:
+        virtual ~IFunctionSpace() = default;
+    };
+
     template <class Mesh_>
-    class FunctionSpace {
+    class FunctionSpace : public IFunctionSpace {
     public:
         using Mesh = Mesh_;
 

@@ -276,6 +276,8 @@ namespace moonolith {
             return *mesh_;
         }
 
+        inline std::shared_ptr<Mesh> mesh_ptr() const { return mesh_; }
+
         void set_mesh(const std::shared_ptr<Mesh> &mesh) { mesh_ = mesh; }
 
         void separate_dofs(FunctionSpace<Mesh> &out) const {

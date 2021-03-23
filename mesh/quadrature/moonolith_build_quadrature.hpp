@@ -64,7 +64,7 @@ namespace moonolith {
                 map(ref, static_cast<T>(1.), isect, out);
             }
 
-            return true;
+            return !out.empty();
         }
 
     private:

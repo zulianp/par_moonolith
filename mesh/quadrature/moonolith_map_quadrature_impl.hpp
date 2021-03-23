@@ -102,11 +102,17 @@ namespace moonolith {
             trafo.reinit(poly[i - 1], poly[i]);
 
             const auto rescaling = scale * std::abs(trafo.volume());
-            assert(rescaling > 0.);
-            for (Integer k = 0; k < n_ref_points; ++k, ++quad_index) {
-                trafo.apply(ref.points[k], out.points[quad_index]);
-                out.weights[quad_index] = ref.weights[k] * rescaling;
+            // assert(rescaling > 0.);
+            if (rescaling > 0) {
+                for (Integer k = 0; k < n_ref_points; ++k, ++quad_index) {
+                    trafo.apply(ref.points[k], out.points[quad_index]);
+                    out.weights[quad_index] = ref.weights[k] * rescaling;
+                }
             }
+        }
+
+        if (quad_index != n_quad_points) {
+            out.resize(quad_index);
         }
     }
 

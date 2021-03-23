@@ -11,6 +11,8 @@
 #include "moonolith_fe.hpp"
 #include "moonolith_transformed_fe.hpp"
 
+#include "par_moonolith_instance.hpp"
+
 #include <unordered_set>
 #include <vector>
 

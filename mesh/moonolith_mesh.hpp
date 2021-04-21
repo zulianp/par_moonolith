@@ -48,6 +48,8 @@
 #include "moonolith_elem_prism.hpp"
 #include "moonolith_elem_prism6.hpp"
 
+#include "moonolith_synched_describable.hpp"
+
 #include <numeric>
 #include <vector>
 
@@ -519,8 +521,14 @@ namespace moonolith {
         }
     };
 
+    template <typename T>
+    class IMesh : public SynchedDescribable {
+    public:
+        virtual ~IMesh() = default;
+    };
+
     template <typename T_, int Dim_>
-    class Mesh {
+    class Mesh : public IMesh<T_> {
     public:
         static const int Dim = Dim_;
         using T = T_;
@@ -951,6 +959,16 @@ namespace moonolith {
             for (auto &p : nodes_) {
                 p *= factor;
             }
+        }
+
+        void describe(std::ostream &os) const override {
+            if (comm_.rank() == 0) {
+                os << "manifold_dim:\t" << manifold_dim_ << '\n';
+            }
+
+            os << "num_local_elements:\t" << elements_.size() << '\n';
+            os << "num_local_nodes:\t" << nodes_.size() << '\n';
+            os << "local_element_offset:\t" << local_element_offset_ << '\n';
         }
 
     private:

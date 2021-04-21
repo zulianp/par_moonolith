@@ -246,8 +246,13 @@ namespace moonolith {
         Integer max_nnz_;
     };
 
+    class IFunctionSpace {
+    public:
+        virtual ~IFunctionSpace() = default;
+    };
+
     template <class Mesh_>
-    class FunctionSpace {
+    class FunctionSpace : public IFunctionSpace {
     public:
         using Mesh = Mesh_;
 
@@ -270,6 +275,8 @@ namespace moonolith {
             assert(mesh_);
             return *mesh_;
         }
+
+        inline std::shared_ptr<Mesh> mesh_ptr() const { return mesh_; }
 
         void set_mesh(const std::shared_ptr<Mesh> &mesh) { mesh_ = mesh; }
 

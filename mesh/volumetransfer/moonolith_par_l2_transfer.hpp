@@ -63,6 +63,9 @@ namespace moonolith {
             make(m_m, e_m, master_elem);
             make(m_s, e_s, slave_elem);
 
+            assert(master_elem);
+            assert(slave_elem);
+
             init_quadrature();
 
             if (algo.assemble(*master_elem, *slave_elem)) {

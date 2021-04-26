@@ -45,6 +45,12 @@ namespace moonolith {
             type = UNSTRUCTURED;
         }
 
+        inline void scale(const T &factor) {
+            for (auto &p : points) {
+                p *= factor;
+            }
+        }
+
         inline bool empty() const { return points.empty(); }
 
         inline std::size_t n_nodes() const { return points.size(); }

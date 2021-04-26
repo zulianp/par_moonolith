@@ -65,8 +65,14 @@ namespace moonolith {
         virtual ~BuildQuadratureBase() {}
         bool compute();
 
+        inline void use_reference_frame(const bool use_reference_frame) { use_reference_frame_ = use_reference_frame; }
+
     private:
         BuildQuadrature<MasterGeom, SlaveGeom> build_q;
+
+        MasterGeom aux_master;
+        SlaveGeom aux_slave;
+        bool use_reference_frame_{false};
     };
 
     // line domain of integration
@@ -158,6 +164,10 @@ namespace moonolith {
         inline bool dual_lagrange_multiplier() const { return dual_lagrange_multiplier_; }
 
         inline void dual_lagrange_multiplier(const bool val) { dual_lagrange_multiplier_ = val; }
+
+        inline void use_reference_frame(const bool use_reference_frame) {
+            algo_.use_reference_frame(use_reference_frame);
+        }
 
     private:
         Algo algo_;

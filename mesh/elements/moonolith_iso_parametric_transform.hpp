@@ -112,6 +112,11 @@ namespace moonolith {
         inline Vector &lower_bound() { return lb; }
         inline Vector &upper_bound() { return ub; }
 
+        inline T estimate_condition_number() const override {
+            // FIXME
+            return 1.0;
+        }
+
     private:
         Elem &elem_;
         T tol_, accept_tol_;

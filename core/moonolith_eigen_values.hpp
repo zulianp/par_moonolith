@@ -36,6 +36,8 @@ namespace moonolith {
     class EigenValues<std::array<T, 9>> {
     public:
         using Matrix = std::array<T, 9>;
+        static constexpr T PI =
+            static_cast<T>(3.141592653589793238462643383279502884197169399375105820974944592307816406286);
 
         inline static void apply(const Matrix &mat, T *result) {
             // Algorithm from https://en.wikipedia.org/wiki/Eigenvalue_algorithm#3%C3%973_matrices
@@ -89,7 +91,7 @@ namespace moonolith {
                 } else {
                     const T acos_r = std::acos(r) / 3.0;
                     cos_phi = std::cos(acos_r);
-                    cos_phi_shifted = std::cos(acos_r + 2.0 / 3.0 * M_PI);
+                    cos_phi_shifted = std::cos(acos_r + 2.0 / 3.0 * PI);
                 }
 
                 result[0] = q + 2 * p * cos_phi;

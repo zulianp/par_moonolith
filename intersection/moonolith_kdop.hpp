@@ -12,32 +12,32 @@
 
 namespace moonolith {
 
-    template <Integer Dimensions, Integer Directions, typename T, class Projector>
+    template <int Dimensions, int Directions, typename T, class Projector>
     class KDOPBase : public Serializable, public Describable {
     public:
         // void apply_read_write(Stream &stream) override
         // {
-        // 	for(Integer i = 0; i < Directions; ++i) {
+        // 	for(int i = 0; i < Directions; ++i) {
         // 		stream & (min_[i]);
         // 		stream & (max_[i]);
         // 	}
         // }
 
         void read(InputStream &is) override {
-            for (Integer i = 0; i < Directions; ++i) {
+            for (int i = 0; i < Directions; ++i) {
                 is >> min_[i];
                 is >> max_[i];
             }
         }
 
         void write(OutputStream &os) const override {
-            for (Integer i = 0; i < Directions; ++i) {
+            for (int i = 0; i < Directions; ++i) {
                 os << min_[i];
                 os << max_[i];
             }
         }
 
-        inline constexpr static Integer n_dims() { return Dimensions; }
+        inline constexpr static int n_dims() { return Dimensions; }
 
         inline KDOPBase &operator+=(const std::vector<T> &point) {
             std::array<T, Dimensions> a;
@@ -50,7 +50,7 @@ namespace moonolith {
 
         inline KDOPBase &operator+=(const Vector<T, Dimensions> &point) {
             std::array<T, Dimensions> a;
-            for (Integer i = 0; i < Dimensions; ++i) {
+            for (int i = 0; i < Dimensions; ++i) {
                 a[i] = point[i];
             }
 
@@ -65,7 +65,7 @@ namespace moonolith {
         }
 
         inline KDOPBase &operator+=(const KDOPBase &other) {
-            for (Integer i = 0; i < Directions; ++i) {
+            for (int i = 0; i < Directions; ++i) {
                 min_[i] = std::min(other.min_[i], min_[i]);
                 max_[i] = std::max(other.max_[i], max_[i]);
             }
@@ -74,14 +74,14 @@ namespace moonolith {
         }
 
         void expand(const std::array<T, Directions> &projections) {
-            for (Integer i = 0; i < Directions; ++i) {
+            for (int i = 0; i < Directions; ++i) {
                 min_[i] = std::min(projections[i], min_[i]);
                 max_[i] = std::max(projections[i], max_[i]);
             }
         }
 
         inline bool intersects(const KDOPBase &other, const T tol = 0) const {
-            for (Integer i = 0; i < Directions; ++i) {
+            for (int i = 0; i < Directions; ++i) {
                 if (min_[i] > (other.max_[i] + tol) || other.min_[i] > (max_[i] + tol)) {
                     return false;
                 }
@@ -91,7 +91,7 @@ namespace moonolith {
         }
 
         void describe(std::ostream &os) const override {
-            for (Integer i = 0; i < Directions; ++i) {
+            for (int i = 0; i < Directions; ++i) {
                 os << min_[i] << ", " << max_[i] << "\n";
             }
         }
@@ -99,7 +99,7 @@ namespace moonolith {
         virtual ~KDOPBase() {}
 
         inline void clear() {
-            for (Integer i = 0; i < Directions; ++i) {
+            for (int i = 0; i < Directions; ++i) {
                 min_[i] = std::numeric_limits<T>::max();
                 max_[i] = -std::numeric_limits<T>::max();
             }
@@ -175,7 +175,7 @@ namespace moonolith {
         }
     };
 
-    template <Integer Dimensions, Integer Directions, typename T>
+    template <int Dimensions, int Directions, typename T>
     class KDOP {};
 
     template <typename T>

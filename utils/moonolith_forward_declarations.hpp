@@ -74,6 +74,9 @@ namespace moonolith {
 
     class NodeHandle;
 
+    template <int Dimension, typename T>
+    class AABB;
+
 }  // namespace moonolith
 
 #endif  // MOONOLITH_FORWARD_DECLARATIONS_HPP

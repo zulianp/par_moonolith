@@ -4,6 +4,7 @@
 
 #include <cassert>
 #include <cmath>
+#include <algorithm>    // std::sort
 
 namespace moonolith {
 

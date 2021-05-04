@@ -71,6 +71,7 @@ namespace moonolith {
 
             assert(!comm_.has_pending_requests());
             assert(std::is_sorted(offsets.begin(), offsets.end()));
+            assert(offsets.size() == comm_.size() + 1);
 
             const Integer rank = comm_.rank();
             const Integer size = comm_.size();
@@ -127,7 +128,11 @@ namespace moonolith {
 
                 assert(in_range_check(row, offsets[proc_start], offsets[proc_start + 1]));
 
-                send_buffers[proc_start] << row << col << val;
+                auto &sb = send_buffers[proc_start];
+
+                sb << row;
+                sb << col;
+                sb << val;
             }
 
             const int comm_tag = MessageTag::next_unique_id();
@@ -136,23 +141,21 @@ namespace moonolith {
 
             matrix.remove_rows(rows_to_remove.begin(), rows_to_remove.end());
 
+            comm_.wait_all();
             Integer bad_values = 0;
-
-            for (Integer i = 0; i < n_incoming; ++i) {
-                Integer rank, index;
-                while (!comm_.test_recv_any(&rank, &index)) {
-                }
+            for (Integer rank = 0; rank < size; ++rank) {
+                if (recv_buffers[rank].empty()) continue;
 
                 assert(rank != comm_.rank());
-                assert(rank >= 0);
-                assert(rank < comm_.size());
+                // assert(rank >= 0);
+                // assert(rank < comm_.size());
 
-                if (rank == comm_.rank()) {
-                    error_logger() << "[Error] message from same rank" << std::endl;
-                    i--;
-                }
+                // if (rank == comm_.rank()) {
+                //     error_logger() << "[Error] message from same rank" << std::endl;
+                //     i--;
+                // }
 
-                assert(!recv_buffers[rank].empty());
+                // assert(!recv_buffers[rank].empty());
 
                 ByteInputBuffer &is(recv_buffers[rank]);
 
@@ -186,6 +189,56 @@ namespace moonolith {
                     }
                 }
             }
+
+            // For some reason this code is buggy non deterministically
+            // for (Integer i = 0; i < n_incoming; ++i) {
+            //     Integer rank, index;
+            //     while (!comm_.test_recv_any(&rank, &index)) {
+            //     }
+
+            //     assert(rank != comm_.rank());
+            //     assert(rank >= 0);
+            //     assert(rank < comm_.size());
+
+            //     if (rank == comm_.rank()) {
+            //         error_logger() << "[Error] message from same rank" << std::endl;
+            //         i--;
+            //     }
+
+            //     assert(!recv_buffers[rank].empty());
+
+            //     ByteInputBuffer &is(recv_buffers[rank]);
+
+            //     // logger() << comm_ << " " << i << "/" << n_incoming << std::endl;
+
+            //     const Integer this_begin = offsets[comm_.rank()];
+            //     const Integer this_end = offsets[comm_.rank() + 1];
+
+            //     while (is.good()) {
+            //         EntryType val;
+            //         Integer row, col;
+            //         is >> row;
+            //         assert(is.good());
+            //         is >> col;
+            //         assert(is.good());
+            //         is >> val;
+
+            //         assert(row < matrix.rows());
+            //         assert(col < matrix.cols());
+            //         assert(row >= 0);
+            //         assert(col >= 0);
+
+            //         assert(in_range_check(row, this_begin, this_end));
+
+            //         // FIXME highly inneficient (find cause and remove this)
+            //         if (!in_range(row, this_begin, this_end) || col >= matrix.cols() || col < 0) {
+            //             ++bad_values;
+            //         } else {
+            //             EntryType &val_ref = matrix.at(row, col);
+            //             insert(val_ref, val);
+            //         }
+            //     }
+            // }
 
             // logger() << comm_ << " HERE " << std::endl;
             comm_.clear();

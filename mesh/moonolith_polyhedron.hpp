@@ -45,6 +45,12 @@ namespace moonolith {
             type = UNSTRUCTURED;
         }
 
+        inline void scale(const T &factor) {
+            for (auto &p : points) {
+                p *= factor;
+            }
+        }
+
         inline bool empty() const { return points.empty(); }
 
         inline std::size_t n_nodes() const { return points.size(); }
@@ -258,8 +264,9 @@ namespace moonolith {
                     n = -n;
 
                     if ((el_ptr[i + 1] - begin) == 4) {
-                        // generic_swap(Integer, el_index[begin + 0], el_index[begin + 3]);
-                        // generic_swap(Integer, el_index[begin + 1], el_index[begin + 2]);
+                        // NEW (If something brakes is because of this 2 lines!)
+                        std::swap(el_index[begin], el_index[begin + 3]);
+                        std::swap(el_index[begin+1], el_index[begin + 2]);
                     } else {
                         std::swap(el_index[begin + 1], el_index[begin + 2]);
                     }

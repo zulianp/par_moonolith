@@ -58,6 +58,11 @@ namespace moonolith {
             gap_positive_bound_ = gap_positive_bound;
         }
 
+        inline void set_max_gap(T max_gap) {
+            gap_negative_bound_ = -max_gap;
+            gap_positive_bound_ = max_gap;
+        }
+
         void assemble(const std::unordered_set<int> &tags, SpaceT &space) {
             static const bool plot_rays = false;
 

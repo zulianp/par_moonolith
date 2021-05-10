@@ -7,6 +7,8 @@
 #include "moonolith_transform.hpp"
 #include "moonolith_vector.hpp"
 
+#include "moonolith_eigen_values.hpp"
+
 namespace moonolith {
 
     template <typename T, int Dim, int PhysicalDim = Dim>
@@ -83,6 +85,11 @@ namespace moonolith {
             }
 
             return true;
+        }
+
+        inline T estimate_condition_number() const override {
+            // FIXME
+            return 1.0;
         }
 
         // private:
@@ -163,6 +170,21 @@ namespace moonolith {
             }
 
             return true;
+        }
+
+        inline T estimate_condition_number() const override {
+            T values[Dim];
+            EigenValues<std::array<T, Dim * Dim>>::apply(mat, values);
+
+            T min_val = std::abs(values[0]);
+            T max_val = std::abs(values[0]);
+
+            for (int i = 1; i < Dim; ++i) {
+                min_val = std::min(min_val, std::abs(values[i]));
+                max_val = std::max(max_val, std::abs(values[i]));
+            }
+
+            return max_val / min_val;
         }
 
         // private:

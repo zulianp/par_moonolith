@@ -47,6 +47,8 @@ namespace moonolith {
         assert(trafo_master);
         assert(trafo_slave);
 
+        assert(!use_reference_frame_ && "IMPLEMENT ME");
+
         if (!build_q.apply(q_rule, master, slave, q_physical)) {
             return false;
         }

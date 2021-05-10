@@ -128,6 +128,9 @@ namespace moonolith {
         using Quadrature3 = moonolith::Quadrature<T, 3>;
 
         bool apply(const Quadrature3 &ref, const Polyhedron &poly1, const Polyhedron &poly2, Quadrature3 &out) {
+            assert(poly1.valid());
+            assert(poly2.valid());
+
             if (!intersect_polyhedra.apply(poly1, poly2, isect)) {
                 return false;
             }

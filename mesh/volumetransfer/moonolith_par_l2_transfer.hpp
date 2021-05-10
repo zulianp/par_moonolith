@@ -134,6 +134,9 @@ namespace moonolith {
         bool assemble(const SpaceT &space, const std::vector<std::pair<int, int>> &tags, const T box_tol = 0.0);
 
         inline void remove_incomplete_intersections(const bool val) { remove_incomplete_intersections_ = val; }
+        inline void use_reference_frame(const bool use_reference_frame) {
+            local_assembler.algo.use_reference_frame(use_reference_frame);
+        }
 
         void dual_lagrange_multiplier(const bool val);
         bool dual_lagrange_multiplier() const;

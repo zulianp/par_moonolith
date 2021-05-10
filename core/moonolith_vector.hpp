@@ -16,6 +16,8 @@ namespace moonolith {
     class Vector {
     public:
         static_assert(Dim > 0, "vector size must be positive");
+        using Iterator = typename std::array<T, Dim>::iterator;
+        using ConstIterator = typename std::array<T, Dim>::const_iterator;
 
         enum { n_dims = Dim };
 
@@ -162,6 +164,12 @@ namespace moonolith {
 
         inline void zero() { set(0.0); }
 
+        inline Iterator begin() { return values_.begin(); }
+        inline Iterator end() { return values_.end(); }
+
+        inline ConstIterator begin() const { return values_.begin(); }
+        inline ConstIterator end() const { return values_.end(); }
+
     private:
         std::array<T, Dim> values_;
     };
@@ -170,6 +178,9 @@ namespace moonolith {
     class Vector<T, 1> {
     public:
         T x;
+
+        using Iterator = T *;
+        using ConstIterator = const T *;
 
         enum { n_dims = 1 };
 
@@ -237,6 +248,12 @@ namespace moonolith {
         inline void set(const T value) { x = value; }
 
         inline void zero() { set(0.0); }
+
+        Iterator begin() { return &x; }
+        Iterator end() { return &x + 1; }
+
+        ConstIterator begin() const { return &x; }
+        ConstIterator end() const { return &x + 1; }
     };
 
     template <typename T>

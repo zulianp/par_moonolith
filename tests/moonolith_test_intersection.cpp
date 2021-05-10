@@ -121,6 +121,67 @@ void make_polyhedron_2(Storage<Int> &el_ptr, Storage<Int> &el_index, Storage<Vec
     points[7] = {-0.26504358749434054, -0.17834708691207959, 0.35421713095038032};
 }
 
+template <typename Int, typename T>
+void make_polyhedron_CFD_1(Storage<Int> &el_ptr, Storage<Int> &el_index, Storage<Vector<T, 3>> &points) {
+    el_ptr.resize(5);
+    el_ptr[0] = 0;
+    el_ptr[1] = 3;
+    el_ptr[2] = 6;
+    el_ptr[3] = 9;
+    el_ptr[4] = 12;
+
+    el_index.resize(12);
+    el_index[0] = 0;
+    el_index[1] = 2;
+    el_index[2] = 1;
+    el_index[3] = 0;
+    el_index[4] = 3;
+    el_index[5] = 2;
+    el_index[6] = 0;
+    el_index[7] = 1;
+    el_index[8] = 3;
+    el_index[9] = 1;
+    el_index[10] = 2;
+    el_index[11] = 3;
+
+    points.resize(4);
+
+    points[0] = {0.00033312550663274713, 0.0057999999999999996, -0.0022499999999275131};
+    points[1] = {0.0001599548705488868, 0.0057999999999999987, -0.0022499999999275131};
+    points[2] = {0.00026792204557377536, 0.0056242253690415387, -0.0022500000000000003};
+    points[3] = {0.00025120864947890918, 0.0057999999999999996, -0.0021160408626812247};
+}
+
+template <typename Int, typename T>
+void make_polyhedron_CFD_2(Storage<Int> &el_ptr, Storage<Int> &el_index, Storage<Vector<T, 3>> &points) {
+    el_ptr.resize(5);
+    el_ptr[0] = 0;
+    el_ptr[1] = 3;
+    el_ptr[2] = 6;
+    el_ptr[3] = 9;
+    el_ptr[4] = 12;
+
+    el_index.resize(12);
+    el_index[0] = 0;
+    el_index[1] = 2;
+    el_index[2] = 1;
+    el_index[3] = 0;
+    el_index[4] = 3;
+    el_index[5] = 2;
+    el_index[6] = 0;
+    el_index[7] = 1;
+    el_index[8] = 3;
+    el_index[9] = 1;
+    el_index[10] = 2;
+    el_index[11] = 3;
+
+    points.resize(4);
+    points[0] = {0.00021779422597930769, 0.0057055620540888297, -0.00224994378149572};
+    points[1] = {0.0001999999999524784, 0.0058000000000547509, -0.0022500000000000003};
+    points[2] = {0.00014747395861539135, 0.0057361321773327584, -0.0022499451441991667};
+    points[3] = {0.00015402519583211004, 0.0058000000000506622, -0.0021813382643999096};
+}
+
 void test_convex_aux(Storage<Polyhedron<Real>> &polys) {
     // MatlabScripter script;
     // script.close_all();
@@ -563,4 +624,48 @@ TEST(IntersectionTest, point_intersection_3) {
     h.make(p1);
 
     ASSERT_TRUE(h.contains(p2));
+}
+
+TEST(IntersectionTest, cfd_tets) {
+    using AT3 = moonolith::AffineTransform<Real, 3>;
+    using Point3 = moonolith::Vector<Real, 3>;
+
+    moonolith::Polyhedron<Real> p1, p2, result;
+
+    make_polyhedron_CFD_1(p1.el_ptr, p1.el_index, p1.points);
+    make_polyhedron_CFD_2(p2.el_ptr, p2.el_index, p2.points);
+
+    AT3 t;
+    make(p1.points[0], p1.points[1], p1.points[2], p1.points[3], t);
+
+    Point3 temp;
+    for (auto &p : p1.points) {
+        temp = p;
+        t.apply_inverse(temp, p);
+    }
+
+    for (auto &p : p2.points) {
+        temp = p;
+        t.apply_inverse(temp, p);
+    }
+
+    // p1.scale(1. / max_m);
+    // p2.scale(1. / max_m);
+
+    auto m1 = measure(p1);
+    auto m2 = measure(p2);
+
+    auto max_m = std::max(m1, m2);
+
+    IntersectConvexPolyhedra<Real> icp;  // this has an optimized memory re-allocation strategy
+    for (int i = 0; i < repeat_test; ++i) {
+        bool ok = icp.apply(p1, p2, result);
+
+        for (auto &p : result.points) {
+            temp = p;
+            t.apply(temp, p);
+        }
+
+        ASSERT_TRUE(ok);
+    }
 }

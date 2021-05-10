@@ -16,6 +16,8 @@ namespace moonolith {
     template <typename T>
     class BuildQuadratureNonAffine<T, 3, 3> {
     public:
+        using Point3 = typename Quadrature<T, 3>::Point;
+
         // INPUT
         Quadrature<T, 3> q_rule;
         Storage<Polyhedron<T>> master;
@@ -76,28 +78,94 @@ namespace moonolith {
 
         BuildQuadratureNonAffine<T, 3, 3>() {}
 
-    private:
-        // ConvexDecomposition<T, 3> convexify;
-        BuildQuadrature<Polyhedron<T>> build_q;
+        inline void use_reference_frame(const bool use_reference_frame) { use_reference_frame_ = use_reference_frame; }
 
-        bool compute_q_for_non_convex(const Storage<Polyhedron<T>> &poly1, const Storage<Polyhedron<T>> &poly2) {
-            const auto n1 = poly1.size();
-            const auto n2 = poly2.size();
+    private:
+        BuildQuadrature<Polyhedron<T>> build_q;
+        bool use_reference_frame_{false};
+        std::shared_ptr<Transform<T, 3, 3>> worst_cond_trafo_;
+        bool worse_is_master_{true};
+
+        bool compute_q_for_non_convex(Storage<Polyhedron<T>> &poly_master, Storage<Polyhedron<T>> &poly_slave) {
+            // NEW
+            choose_worst_conditioned();
+
+            // NEW
+            apply_transform_to_poly(poly_master);
+
+            // NEW
+            apply_transform_to_poly(poly_slave);
+
+            const auto n1 = poly_master.size();
+            const auto n2 = poly_slave.size();
 
             q_physical.resize(n1 * n2);
 
             std::size_t idx = 0;
             for (std::size_t i = 0; i < n1; ++i) {
                 for (std::size_t j = 0; j < n2; ++j) {
-                    if (build_q.apply(q_rule, poly1[i], poly2[j], q_physical[idx])) {
-                        idx++;
+                    if (worse_is_master_) {
+                        // First poly is used as a cutter
+                        if (build_q.apply(q_rule, poly_master[i], poly_slave[j], q_physical[idx])) {
+                            idx++;
+                        }
+                    } else {
+                        // First poly is used as a cutter
+                        if (build_q.apply(q_rule, poly_slave[i], poly_master[j], q_physical[idx])) {
+                            idx++;
+                        }
                     }
                 }
             }
 
             // actual intersections
             q_physical.resize(idx);
+
+            // NEW
+            apply_inverse_transform_to_qp();
             return idx > 0;
+        }
+
+        void choose_worst_conditioned() {
+            if (!use_reference_frame_) return;
+
+            T master_cond = trafo_master->estimate_condition_number();
+            T slave_cond = trafo_slave->estimate_condition_number();
+
+            if (master_cond > slave_cond) {
+                worst_cond_trafo_ = trafo_master;
+                worse_is_master_ = true;
+            } else {
+                worst_cond_trafo_ = trafo_slave;
+                worse_is_master_ = false;
+            }
+        }
+
+        void apply_transform_to_poly(Storage<Polyhedron<T>> &poly) {
+            if (!use_reference_frame_) return;
+
+            assert(worst_cond_trafo_);
+            const auto n = poly.size();
+
+            Point3 temp;
+            for (std::size_t i = 0; i < n; ++i) {
+                for (auto &p : poly[i].points) {
+                    temp = p;
+                    worst_cond_trafo_->apply_inverse(temp, p);
+                }
+            }
+        }
+
+        void apply_inverse_transform_to_qp() {
+            if (!use_reference_frame_) return;
+
+            Point3 temp;
+            for (auto &qi : q_physical) {
+                for (auto &qp : qi.points) {
+                    temp = qp;
+                    worst_cond_trafo_->apply(temp, qp);
+                }
+            }
         }
     };
 

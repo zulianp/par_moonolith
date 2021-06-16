@@ -204,11 +204,18 @@ namespace moonolith {
                 manifold_dim = Dim;
             }
 
+            Integer min_n_nodes = mesh.elem(0).nodes.size();
+            Integer max_n_nodes = max_n_nodes;
+
             for (Integer k = 0; k < mesh.n_elements(); ++k) {
-                for (Integer i = 0; i < manifold_dim + 1; ++i) {
+                Integer n_nodes = mesh.elem(k).nodes.size();
+                min_n_nodes = std::min(min_n_nodes, n_nodes);
+                max_n_nodes = std::max(max_n_nodes, n_nodes);
+
+                for (Integer i = 0; i < n_nodes; ++i) {
                     const Integer v = mesh.elem(k).nodes[i];
                     os << v;
-                    if (i < manifold_dim) {
+                    if (i < n_nodes) {
                         os << " ";
                     }
                 }
@@ -219,25 +226,27 @@ namespace moonolith {
             /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
             int minTag, maxTag;
             if (manifold_dim == 1) {
-                minTag = vtk_tag(manifold_dim + 1);
-                maxTag = vtk_tag(manifold_dim + 1);
+                minTag = vtk_tag(min_n_nodes);
+                maxTag = vtk_tag(max_n_nodes);
             } else if (manifold_dim == 2) {
-                minTag = vtk_tag_planar(manifold_dim + 1);
-                maxTag = vtk_tag_planar(manifold_dim + 1);
+                minTag = vtk_tag_planar(min_n_nodes);
+                maxTag = vtk_tag_planar(max_n_nodes);
             } else {
-                minTag = vtk_tag_volume(manifold_dim + 1);
-                maxTag = vtk_tag_volume(manifold_dim + 1);
+                minTag = vtk_tag_volume(min_n_nodes);
+                maxTag = vtk_tag_volume(max_n_nodes);
             }
 
             os << "<DataArray type=\"Int32\" Name=\"types\" format=\"ascii\" RangeMin=\"" << minTag << "\" RangeMax=\""
                << maxTag << "\">\n";
             for (Integer i = 0; i < n_elements; ++i) {
+                Integer n_nodes = mesh.elem(i).nodes.size();
+
                 if (manifold_dim == 3) {
-                    os << vtk_tag_volume(manifold_dim + 1) << "\n";
+                    os << vtk_tag_volume(n_nodes) << "\n";
                 } else if (manifold_dim == 2) {
-                    os << vtk_tag_planar(manifold_dim + 1) << "\n";
+                    os << vtk_tag_planar(n_nodes) << "\n";
                 } else
-                    os << vtk_tag(manifold_dim + 1) << "\n";
+                    os << vtk_tag(n_nodes) << "\n";
             }
 
             os << "</DataArray>\n";
@@ -247,7 +256,13 @@ namespace moonolith {
             os << "<DataArray type=\"Int32\" Name=\"offsets\" format=\"ascii\" RangeMin=\"" << (manifold_dim + 1)
                << "\" RangeMax=\"" << (n_elements * (manifold_dim + 1)) << "\">\n";
 
-            for (Integer i = 0, offset = (manifold_dim + 1); i < n_elements; ++i, offset += (manifold_dim + 1)) {
+            // for (Integer i = 0, offset = (manifold_dim + 1); i < n_elements; ++i, offset += (manifold_dim + 1)) {
+            //     os << offset << "\n";
+            // }
+
+            for (Integer k = 0, offset = 0; k < mesh.n_elements(); ++k) {
+                Integer n_nodes = mesh.elem(k).nodes.size();
+                offset += n_nodes;
                 os << offset << "\n";
             }
 

@@ -50,6 +50,7 @@
 
 #include "moonolith_synched_describable.hpp"
 
+#include <algorithm>  // std::reverse
 #include <numeric>
 #include <vector>
 
@@ -550,6 +551,8 @@ namespace moonolith {
 
             inline Integer n_nodes() const { return static_cast<Integer>(nodes.size()); }
 
+            void invert_orientation() { std::reverse(nodes.begin(), nodes.end()); }
+
             inline void normal(const Storage<Point> &points, Vector<T, Dim> &n) const {
                 MakeNormal<T>::apply(ElemType(type), nodes, points, n);
             }
@@ -969,6 +972,12 @@ namespace moonolith {
             os << "num_local_elements:\t" << elements_.size() << '\n';
             os << "num_local_nodes:\t" << nodes_.size() << '\n';
             os << "local_element_offset:\t" << local_element_offset_ << '\n';
+        }
+
+        void invert_element_orientation() {
+            for (auto &e : elements_) {
+                e.invert_orientation();
+            }
         }
 
     private:

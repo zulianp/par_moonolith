@@ -140,6 +140,12 @@ namespace moonolith {
             apply_aux(obj);
             return *this;
         }
+
+        inline ByteInputStream &operator&(unsigned long long &obj) {
+            apply_aux(obj);
+            return *this;
+        }
+
         inline ByteInputStream &operator&(float &obj) {
             apply_aux(obj);
             return *this;
@@ -185,6 +191,12 @@ namespace moonolith {
             apply_aux(array, nElements);
             return *this;
         }
+
+        inline ByteInputStream &apply(unsigned long long *array, const Integer nElements) {
+            apply_aux(array, nElements);
+            return *this;
+        }
+
         inline ByteInputStream &apply(float *array, const Integer nElements) {
             apply_aux(array, nElements);
             return *this;

@@ -79,6 +79,12 @@ namespace moonolith {
             MatlabScripter script;
             Line<T, PhysicalDim> line;
 
+            if (plot_rays)
+            //
+            {
+                script.hold_on();
+            }
+
             Integer n_isect_rays = 0;
 
             Vector<T, PhysicalDim> p;
@@ -236,11 +242,21 @@ namespace moonolith {
                     cols[col_i] /= length(cols[col_i]);
                 }
 
-                if (PhysicalDim == 3) {
-                    normals_[i] = cross(cols[0], cols[1]);
-                    normals_[i] /= length(normals_[i]);
-                }
+                normal(cols, normals_[i]);
             }
+        }
+
+        static void normal(const Vector<T, 2> *cols, Vector<T, 2> &n) {
+            perp(cols[0], n);
+            assert(length(n) != 0.);
+            // Seems that a sign inversion is required...
+            n /= -length(n);
+        }
+
+        static void normal(const Vector<T, 3> *cols, Vector<T, 3> &n) {
+            n = cross(cols[0], cols[1]);
+            assert(length(n) != 0.);
+            n /= length(n);
         }
 
         void describe(std::ostream &os) const override { buffers_->gap.get().describe(os); }

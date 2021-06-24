@@ -15,7 +15,7 @@
 
 #include "moonolith_obstacle.hpp"
 
-TEST(ObstacleTest, ray_aabb) {
+TEST(ObstacleTest, ray_aabb_3) {
     using namespace moonolith;
 
     Ray<Real, 3> ray{{0.000001, 0.000001, 0.2}, {0.0, 0.0, 1.0}};
@@ -30,6 +30,27 @@ TEST(ObstacleTest, ray_aabb) {
     aabb.set_max(2, 1.0);
 
     IntersectRayWithAABB<Real, 3> isect;
+
+    Real tmin = 0, tmax = 0;
+    isect.apply(ray, aabb, tmin, tmax);
+
+    ASSERT_NEAR(-0.2, tmin, CheckTol<Real>::half_value());
+    ASSERT_NEAR(0.8, tmax, CheckTol<Real>::half_value());
+}
+
+TEST(ObstacleTest, ray_aabb_2) {
+    using namespace moonolith;
+
+    Ray<Real, 2> ray{{0.000001, 0.2}, {0.0, 1.0}};
+    AABB<2, Real> aabb;
+
+    aabb.set_min(0, 0.0);
+    aabb.set_min(1, 0.0);
+
+    aabb.set_max(0, 1.0);
+    aabb.set_max(1, 1.0);
+
+    IntersectRayWithAABB<Real, 2> isect;
 
     Real tmin = 0, tmax = 0;
     isect.apply(ray, aabb, tmin, tmax);

@@ -27,6 +27,8 @@ namespace moonolith {
         using Point = moonolith::Vector<T, Dimension>;
         using Mesh = moonolith::Mesh<T, Dimension>;
         using Adapter = typename RayCastingTraits<T, Dimension>::DataType;
+        using Isect = moonolith::IntersectRayWithPoly<T, Dimension>;
+        using Poly = typename Isect::Poly;
 
         static std::shared_ptr<RayCastingTree> New() {
             std::shared_ptr<RayCastingTree> ret = std::make_shared<RayCastingTree>();
@@ -93,8 +95,8 @@ namespace moonolith {
         inline void set_tol(const Real tol) { isect.set_tol(tol); }
 
     private:
-        Polygon<T, Dimension> poly;
-        IntersectRayWithPolygon<T> isect;
+        Poly poly;
+        Isect isect;
         Point p_i;
     };
 

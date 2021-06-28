@@ -25,6 +25,7 @@ namespace moonolith {
         virtual Stream& operator&(unsigned short&) = 0;
         virtual Stream& operator&(long&) = 0;
         virtual Stream& operator&(unsigned long&) = 0;
+        virtual Stream& operator&(unsigned long long&) = 0;
 
         virtual Stream& operator&(float&) = 0;
         virtual Stream& operator&(double&) = 0;
@@ -39,6 +40,7 @@ namespace moonolith {
         virtual Stream& apply(unsigned short* array, const Integer nElements) = 0;
         virtual Stream& apply(long* array, const Integer nElements) = 0;
         virtual Stream& apply(unsigned long* array, const Integer nElements) = 0;
+        virtual Stream& apply(unsigned long long* array, const Integer nElements) = 0;
 
         virtual Stream& apply(float* array, const Integer nElements) = 0;
         virtual Stream& apply(double* array, const Integer nElements) = 0;

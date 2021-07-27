@@ -167,55 +167,57 @@ namespace moonolith {
 
             tree->root()->bound().static_bound().enlarge(1e-8);
 
-            build_look_up_table();
+            if (comm.size() > 1) {
+                build_look_up_table();
 
-            std::vector<std::vector<Integer>> outgoing(comm.size());
+                std::vector<std::vector<Integer>> outgoing(comm.size());
 
-            const Integer n_data2proc = static_cast<Integer>(table->data_2_proc().size());
-            for (Integer d = 0; d < n_data2proc; ++d) {
-                const auto &data = tree->data(DataHandle(d));
+                const Integer n_data2proc = static_cast<Integer>(table->data_2_proc().size());
+                for (Integer d = 0; d < n_data2proc; ++d) {
+                    const auto &data = tree->data(DataHandle(d));
 
-                for (auto r : table->data_2_proc()[d]) {
-                    if (r == comm.rank()) continue;
+                    for (auto r : table->data_2_proc()[d]) {
+                        if (r == comm.rank()) continue;
 
-                    if (predicate->is_master(data.tag())) {
-                        auto master_id = data.handle();
-                        outgoing[r].push_back(master_id);
+                        if (predicate->is_master(data.tag())) {
+                            auto master_id = data.handle();
+                            outgoing[r].push_back(master_id);
+                        }
                     }
                 }
-            }
 
-            std::vector<ByteInputBuffer> recv_buffers(comm.size());
-            std::vector<ByteOutputBuffer> send_buffers(comm.size());
+                std::vector<ByteInputBuffer> recv_buffers(comm.size());
+                std::vector<ByteOutputBuffer> send_buffers(comm.size());
 
-            for (Integer i = 0; i < comm.size(); ++i) {
-                const auto &out_i = outgoing[i];
-                if (out_i.empty()) continue;
-                cm->serialize(master, std::begin(out_i), std::end(out_i), send_buffers[i]);
-            }
-
-            const Integer n_connections = comm.i_send_recv_all(send_buffers, recv_buffers);
-
-            remote_collectiones.clear();
-
-            for (Integer i = 0; i < n_connections; ++i) {
-                Integer rank, index;
-                while (!comm.test_recv_any(&rank, &index)) {
+                for (Integer i = 0; i < comm.size(); ++i) {
+                    const auto &out_i = outgoing[i];
+                    if (out_i.empty()) continue;
+                    cm->serialize(master, std::begin(out_i), std::end(out_i), send_buffers[i]);
                 }
-                ByteInputStream &is = recv_buffers[rank];
-                auto &remote_master = *(remote_collectiones[rank] = cm->build(is));
 
-                // add remote elements to local tree
-                auto remote_master_end = cm->elements_end(remote_master);
-                auto remote_master_begin = cm->elements_begin(remote_master);
+                const Integer n_connections = comm.i_send_recv_all(send_buffers, recv_buffers);
 
-                int idx = 0;
-                for (auto it = remote_master_begin; it != remote_master_end; ++it, ++idx) {
-                    add_elem(&remote_master, cm->handle(remote_master, it), idx, 0, search_radius->get(0));
+                remote_collections.clear();
+
+                for (Integer i = 0; i < n_connections; ++i) {
+                    Integer rank, index;
+                    while (!comm.test_recv_any(&rank, &index)) {
+                    }
+                    ByteInputStream &is = recv_buffers[rank];
+                    auto &remote_master = *(remote_collections[rank] = cm->build(is));
+
+                    // add remote elements to local tree
+                    auto remote_master_end = cm->elements_end(remote_master);
+                    auto remote_master_begin = cm->elements_begin(remote_master);
+
+                    int idx = 0;
+                    for (auto it = remote_master_begin; it != remote_master_end; ++it, ++idx) {
+                        add_elem(&remote_master, cm->handle(remote_master, it), idx, 0, search_radius->get(0));
+                    }
                 }
-            }
 
-            comm.wait_all();
+                comm.wait_all();
+            }
 
             // refine tree where necessary
             tree->refine();
@@ -270,7 +272,7 @@ namespace moonolith {
         std::shared_ptr<SlaveBasedTree> tree;
         std::shared_ptr<moonolith::MasterAndSlave> predicate;
         std::shared_ptr<LookUpTable> table;
-        std::map<Integer, std::unique_ptr<Collection>> remote_collectiones;
+        std::map<Integer, std::unique_ptr<Collection>> remote_collections;
         std::vector<std::set<Integer>> candidates;
         std::shared_ptr<CollectionManager<Collection>> cm;
 

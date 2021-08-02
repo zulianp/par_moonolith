@@ -20,8 +20,6 @@ namespace moonolith {
     const char *Moonolith::version() { return MOONOLITH_VERSION; }
 
     void Moonolith::Init(int argc, char *argv[], MPI_Comm comm) {
-        MPI_Init(&argc, &argv);
-
         instance().world_communicator_ = nullptr;
         instance().world_communicator_ = std::make_shared<Communicator>(Communicator(comm, false).duplicate());
 
@@ -50,7 +48,13 @@ namespace moonolith {
         }
     }
 
-    void Moonolith::Init(int argc, char *argv[]) { Init(argc, argv, MPI_COMM_WORLD); }
+    void Moonolith::Init(int argc, char *argv[]) {
+        MPI_Init(&argc, &argv);
+
+        Init(argc, argv, MPI_COMM_WORLD);
+
+        instance().owned_comm_ = true;
+    }
 
     std::shared_ptr<Communicator> Moonolith::world_communicator() { return instance().world_communicator_; }
 
@@ -67,7 +71,11 @@ namespace moonolith {
 
     int Moonolith::Finalize() {
         instance().world_communicator_ = nullptr;
-        return MPI_Finalize();
+        if (instance().owned_comm_) {
+            return MPI_Finalize();
+        } else {
+            return 0;
+        }
     }
 
     void Moonolith::Abort() {

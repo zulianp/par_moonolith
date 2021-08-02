@@ -27,6 +27,7 @@ namespace moonolith {
     private:
         std::shared_ptr<Communicator> world_communicator_;
         bool verbose_;
+        bool owned_comm_{false};
     };
 }  // namespace moonolith
 

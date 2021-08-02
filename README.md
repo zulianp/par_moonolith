@@ -27,8 +27,6 @@ It requires mpi (e.g., openmpi or mpich) installed on your system.
 
 After downloading par_moonolith:
 
-## CMake 
-
 ```
 cd par_moonolith
 mkdir build
@@ -38,6 +36,7 @@ make
 make install
 ```
 
+## CMake users
 Once installed, the  moonolith library can be included in your project with the following cmake commands
 ```
 find_package(ParMoonolith 0 REQUIRED)
@@ -53,7 +52,7 @@ and configure with
 cmake .. -DParMoonolith_DIR=<your moonolith installation directory>/lib/cmake
 ```
 
-## Makefile
+## Makefile users
 For users with **Makefile** projects use `make install_all` instead of `make install`. This command will install also the `moonolith-config.makefile` configuration file in your installation folder (i.e, <your moonolith installation directory>/config)
 
 See the `examples` folder for full **Makefile** and **CMake** examples.

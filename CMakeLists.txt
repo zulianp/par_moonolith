@@ -66,11 +66,11 @@ target_include_directories(
 
 target_include_directories(par_moonolith PUBLIC ${MOONOLITH_DEP_INCLUDES})
 
-target_include_directories(
-    par_moonolith BEFORE
-    PUBLIC $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}>
-           $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
-           $<INSTALL_INTERFACE:include> $<INSTALL_INTERFACE:include/kernels>)
+# target_include_directories(
+#     par_moonolith BEFORE
+#     PUBLIC $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}>
+#            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
+#            $<INSTALL_INTERFACE:include> $<INSTALL_INTERFACE:include/kernels>)
 
 # ##############################################################################
 # link

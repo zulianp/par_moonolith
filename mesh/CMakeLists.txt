@@ -15,7 +15,8 @@ list(
     interpolation
     io
     nocovering
-    obstacle)
+    obstacle
+    simple)
 
 scan_directories(${CMAKE_CURRENT_SOURCE_DIR} "${MESH_MODULES}"
                  MOONOLITH_BUILD_INCLUDES MOONOLITH_HEADERS MOONOLITH_SOURCES)

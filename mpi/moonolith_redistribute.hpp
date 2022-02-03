@@ -137,7 +137,8 @@ namespace moonolith {
 
             const int comm_tag = MessageTag::next_unique_id();
 
-            const Integer n_incoming = comm_.i_send_recv_all(send_buffers, recv_buffers, comm_tag);
+            //const Integer n_incoming = 
+	    comm_.i_send_recv_all(send_buffers, recv_buffers, comm_tag);
 
             matrix.remove_rows(rows_to_remove.begin(), rows_to_remove.end());
 

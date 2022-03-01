@@ -252,7 +252,7 @@ namespace moonolith {
                     T max_dot = std::abs(normals_[i][0]);
 
                     for(int d = 1; d < PhysicalDim; ++d) {
-                        T abs_dot = normals_[i][d];
+                        T abs_dot = std::abs(normals_[i][d]);
                         if(abs_dot > max_dot) {
                             dir = d;
                             max_dot = abs_dot;

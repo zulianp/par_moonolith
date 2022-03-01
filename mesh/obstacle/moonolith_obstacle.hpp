@@ -244,6 +244,26 @@ namespace moonolith {
 
                 normal(cols, normals_[i]);
             }
+
+            if(snap_to_canonical_vectors_) {
+                for (Integer i = 0; i < np; ++i) {
+
+                    int dir = 0;
+                    T max_dot = std::abs(normals_[i][0]);
+
+                    for(int d = 1; d < PhysicalDim; ++d) {
+                        T abs_dot = normals_[i][d];
+                        if(abs_dot > max_dot) {
+                            dir = d;
+                            max_dot = abs_dot;
+                        }
+                    }
+
+                    int sign = normals_[i][dir] > 0 ? 1 : -1;
+                    normals_[i].set(0.);
+                    normals_[i][dir] = sign;
+                }
+            }
         }
 
         static void normal(const Vector<T, 2> *cols, Vector<T, 2> &n) {
@@ -260,6 +280,11 @@ namespace moonolith {
         }
 
         void describe(std::ostream &os) const override { buffers_->gap.get().describe(os); }
+
+        void snap_to_canonical_vectors(const bool val)
+        {
+            snap_to_canonical_vectors_ = val;
+        }
 
     private:
         std::shared_ptr<Tree> tree_;
@@ -284,6 +309,8 @@ namespace moonolith {
         std::vector<bool> is_elem_in_contact_;
 
         std::shared_ptr<Buffers> buffers_;
+
+        bool snap_to_canonical_vectors_{false};
 
         void finalize(SpaceT &space) {
             const Integer n_local_dofs = static_cast<Integer>(space.dof_map().n_local_dofs());

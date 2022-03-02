@@ -63,6 +63,19 @@ namespace moonolith {
             gap_positive_bound_ = max_gap;
         }
 
+        bool accept_direction(const Vector<T, PhysicalDim> &dir) const 
+        {
+             if(skip_dir_ == -1) return true;
+
+             T cos_angle = dir[skip_dir_];
+
+             if(1 - std::abs(cos_angle) < skip_dir_tol_) {
+                return false;
+             } else {
+                return true;
+             }
+        }
+
         void assemble(const std::unordered_set<int> &tags, SpaceT &space) {
             static const bool plot_rays = false;
 
@@ -286,6 +299,15 @@ namespace moonolith {
             snap_to_canonical_vectors_ = val;
         }
 
+        void skip_dir(const int dir)
+        {
+            skip_dir_ = dir;
+        }
+
+        void skip_dir_tol(T tol) {
+            skip_dir_tol_ = tol;
+        }
+
     private:
         std::shared_ptr<Tree> tree_;
         int current_quadrature_order_{-1};
@@ -311,6 +333,8 @@ namespace moonolith {
         std::shared_ptr<Buffers> buffers_;
 
         bool snap_to_canonical_vectors_{false};
+        int skip_dir_{-1};
+        T skip_dir_tol_{0.2};
 
         void finalize(SpaceT &space) {
             const Integer n_local_dofs = static_cast<Integer>(space.dof_map().n_local_dofs());

@@ -813,6 +813,11 @@ namespace moonolith {
 
         inline const Storage<Point> &nodes() const { return nodes_; }
 
+
+        inline const Storage<Elem> &elements() const {
+            return elements_;
+        }
+
         inline void generate_global_element_ids() {
             Integer ne = n_elements();
             local_element_offset_ = 0;

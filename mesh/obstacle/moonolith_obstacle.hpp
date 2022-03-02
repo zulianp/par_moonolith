@@ -63,6 +63,19 @@ namespace moonolith {
             gap_positive_bound_ = max_gap;
         }
 
+        bool accept_direction(const Vector<T, PhysicalDim> &dir) const 
+        {
+             if(skip_dir_ == -1) return true;
+
+             T cos_angle = dir[skip_dir_];
+
+             if(1 - std::abs(cos_angle) < skip_dir_tol_) {
+                return false;
+             } else {
+                return true;
+             }
+        }
+
         void assemble(const std::unordered_set<int> &tags, SpaceT &space) {
             static const bool plot_rays = false;
 
@@ -115,6 +128,11 @@ namespace moonolith {
 
                 bool contact_found = true;
                 for (Integer qp = 0; qp < n_qp; ++qp) {
+                    if(!accept_direction(normals_[qp])) {
+                        contact_found = false;
+                        break;
+                    }
+
                     ray.o = physical_quadrature_.point(qp);
                     ray.dir = normals_[qp];
 
@@ -244,6 +262,26 @@ namespace moonolith {
 
                 normal(cols, normals_[i]);
             }
+
+            if(snap_to_canonical_vectors_) {
+                for (Integer i = 0; i < np; ++i) {
+
+                    int dir = 0;
+                    T max_dot = std::abs(normals_[i][0]);
+
+                    for(int d = 1; d < PhysicalDim; ++d) {
+                        T abs_dot = std::abs(normals_[i][d]);
+                        if(abs_dot > max_dot) {
+                            dir = d;
+                            max_dot = abs_dot;
+                        }
+                    }
+
+                    int sign = normals_[i][dir] > 0 ? 1 : -1;
+                    normals_[i].set(0.);
+                    normals_[i][dir] = sign;
+                }
+            }
         }
 
         static void normal(const Vector<T, 2> *cols, Vector<T, 2> &n) {
@@ -260,6 +298,20 @@ namespace moonolith {
         }
 
         void describe(std::ostream &os) const override { buffers_->gap.get().describe(os); }
+
+        void snap_to_canonical_vectors(const bool val)
+        {
+            snap_to_canonical_vectors_ = val;
+        }
+
+        void skip_dir(const int dir)
+        {
+            skip_dir_ = dir;
+        }
+
+        void skip_dir_tol(T tol) {
+            skip_dir_tol_ = tol;
+        }
 
     private:
         std::shared_ptr<Tree> tree_;
@@ -284,6 +336,10 @@ namespace moonolith {
         std::vector<bool> is_elem_in_contact_;
 
         std::shared_ptr<Buffers> buffers_;
+
+        bool snap_to_canonical_vectors_{false};
+        int skip_dir_{-1};
+        T skip_dir_tol_{0.2};
 
         void finalize(SpaceT &space) {
             const Integer n_local_dofs = static_cast<Integer>(space.dof_map().n_local_dofs());

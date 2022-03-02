@@ -128,6 +128,11 @@ namespace moonolith {
 
                 bool contact_found = true;
                 for (Integer qp = 0; qp < n_qp; ++qp) {
+                    if(!accept_direction(normals_[qp])) {
+                        contact_found = false;
+                        break;
+                    }
+
                     ray.o = physical_quadrature_.point(qp);
                     ray.dir = normals_[qp];
 

@@ -10,6 +10,7 @@
 #include "moonolith_intersect_polygon_with_h_polyhedron_impl.hpp"
 #include "moonolith_intersect_polyline_with_convex_polygon_impl.hpp"
 
+#include <utility>
 
 namespace moonolith {
 
@@ -24,7 +25,7 @@ namespace moonolith {
         using PolyhedronT = moonolith::Polyhedron<T>;
         using HPolyhedronT = moonolith::HPolytope<T, 3>;
 
-        bool apply(const PolygonT &polygon, const MeshT &mesh, Storage<PolygonT> &intersection) {
+        bool apply(const PolygonT &polygon, const MeshT &mesh, Storage<std::pair<Integer, PolygonT>> &intersection) {
             //
             auto ne = mesh.n_elements();
             intersection.clear();
@@ -38,6 +39,7 @@ namespace moonolith {
 
             std::shared_ptr<Elem<T, 3, 3>> elem;
 
+            Integer k = 0;
             for(auto &e : mesh.elements()) {
                 make(mesh, e, elem);
 
@@ -46,8 +48,10 @@ namespace moonolith {
                 h_polyhedron.make(polyhedron);
 
                 if(isect.apply(polygon, h_polyhedron, intersection_result)) {
-                    intersection.push_back(intersection_result);
+                    intersection.push_back(std::make_pair(k, intersection_result));
                 }
+
+                ++k;
             }
 
             return !intersection.empty();
@@ -63,7 +67,7 @@ namespace moonolith {
         using LineT = moonolith::Line<T, 2>;
         using HPolygonT = moonolith::HPolytope<T, 2>;
 
-        bool apply(const LineT &line, const MeshT &mesh, Storage<LineT> &intersection) {
+        bool apply(const LineT &line, const MeshT &mesh, Storage<std::pair<Integer, LineT>> &intersection) {
             //
             auto ne = mesh.n_elements();
             intersection.clear();
@@ -75,6 +79,7 @@ namespace moonolith {
             IntersectPolylineWithConvexPolygon2<T> isect;
             std::shared_ptr<Elem<T, 2, 2>> elem;
 
+            Integer k = 0;
             for(auto &e : mesh.elements()) {
                 make(mesh, e, elem);
 
@@ -82,8 +87,10 @@ namespace moonolith {
                 make(*elem, polygon);
 
                 if(isect.apply(line, polygon, intersection_result)) {
-                    intersection.push_back(intersection_result);
+                    intersection.push_back(std::make_pair(k, intersection_result));
                 }
+
+                ++k;
             }
 
             return !intersection.empty();

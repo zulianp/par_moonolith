@@ -8,15 +8,16 @@
 
 
 #include "moonolith_intersect_polygon_with_h_polyhedron_impl.hpp"
+#include "moonolith_intersect_polyline_with_convex_polygon_impl.hpp"
 
 
 namespace moonolith {
 
     template <typename T, Integer PhysicalDim>
-    class IntersectPolygonWithMesh {};
+    class IntersectPolyWithMesh {};
 
     template <typename T>
-    class IntersectPolygonWithMesh<T, 3> {
+    class IntersectPolyWithMesh<T, 3> {
     public:
         using MeshT = moonolith::Mesh<T, 3>;
         using PolygonT = moonolith::Polygon<T, 3>;
@@ -48,6 +49,44 @@ namespace moonolith {
                     intersection.push_back(intersection_result);
                 }
             }
+
+            return !intersection.empty();
+
+        }
+    };
+
+    template <typename T>
+    class IntersectPolyWithMesh<T, 2> {
+    public:
+        using MeshT = moonolith::Mesh<T, 2>;
+        using PolygonT = moonolith::Polygon<T, 2>;
+        using LineT = moonolith::Line<T, 2>;
+        using HPolygonT = moonolith::HPolytope<T, 2>;
+
+        bool apply(const LineT &line, const MeshT &mesh, Storage<LineT> &intersection) {
+            //
+            auto ne = mesh.n_elements();
+            intersection.clear();
+            intersection.reserve(ne);
+
+            PolygonT polygon;
+            LineT intersection_result;
+
+            IntersectPolylineWithConvexPolygon2<T> isect;
+            std::shared_ptr<Elem<T, 2, 2>> elem;
+
+            for(auto &e : mesh.elements()) {
+                make(mesh, e, elem);
+
+                assert(elem);
+                make(*elem, polygon);
+
+                if(isect.apply(line, polygon, intersection_result)) {
+                    intersection.push_back(intersection_result);
+                }
+            }
+
+            return !intersection.empty();
 
         }
     };

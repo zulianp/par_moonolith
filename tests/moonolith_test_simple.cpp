@@ -8,8 +8,11 @@
 
 #include "gtest/gtest.h"
 
+template class moonolith::IntersectPolyWithMesh<double, 3>;
+template class moonolith::IntersectPolyWithMesh<double, 2>;
+
 TEST(SimpleTest, test_intersection) {
     //
-
-    moonolith::IntersectPolygonWithMesh<double, 3> isect;
+    moonolith::IntersectPolyWithMesh<double, 3> isect3;
+    moonolith::IntersectPolyWithMesh<double, 2> isect2;
 }

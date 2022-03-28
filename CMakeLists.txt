@@ -3,7 +3,7 @@ cmake_policy(SET CMP0048 NEW)
 
 project(
     par_moonolith
-    VERSION 0.1.0
+    VERSION 1.1.0
     LANGUAGES "CXX"
     HOMEPAGE_URL "https://bitbucket.org/zulianp/par_moonolith"
     DESCRIPTION

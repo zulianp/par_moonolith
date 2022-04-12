@@ -698,7 +698,7 @@ TEST(IntersectionTest, check_hexa) {
     auto vol2 = moonolith::measure(poly2);
     ASSERT_NEAR(vol2, 1, 1e-10);
 
-    // poly3 is a deformation of poly2 - Exahedron: first vertex is (0,0,0) instead of (0.5,0,0)
+    // poly3 is a deformation of poly2 - Hexahedron: first vertex is (0,0,0) instead of (0.5,0,0)
     poly3 = poly1;
     poly3.points = {
         {0, 0, 0}, {1.5, 0, 0}, {1.5, 1, 0}, {0.5, 1, 0}, {0.5, 0, 1}, {1.5, 0, 1}, {1.5, 1, 1}, {0.5, 1, 1}};
@@ -706,7 +706,7 @@ TEST(IntersectionTest, check_hexa) {
     auto vol3 = moonolith::measure(poly3);
     ASSERT_NEAR(vol3, 1.0833333333333333, 1e-10);
 
-    // Intersection between the Unit Cube and the exahedron poly3
+    // Intersection between the Unit Cube and the hexahedron poly3
     auto inter_check = moonolith::intersect_convex_polyhedra(poly1, poly3, inter);
     ASSERT_TRUE(inter_check);
 
@@ -714,6 +714,7 @@ TEST(IntersectionTest, check_hexa) {
         std::array<Point3, 27> hex27;
         Storage<Polyhedron<Real>> decomposition;
         ConvexDecomposition<Real, 3>::make_hex27_from_hex8(poly3.points, hex27);
+        // Unfortunately the decomposition is not really convex.
         ConvexDecomposition<Real, 3>::decompose_hex27(hex27, decomposition);
 
         Quadrature<Real, 3> ref_quad;
@@ -732,6 +733,7 @@ TEST(IntersectionTest, check_hexa) {
             script.plot(p);
         }
 
+        // Can visualize poly in matlab
         script.save("check_hexa.m");
 
         // Integration error is large

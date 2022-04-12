@@ -669,3 +669,73 @@ TEST(IntersectionTest, cfd_tets) {
         ASSERT_TRUE(ok);
     }
 }
+
+template <int spacedim, int dim, class T1, class T2>
+Quadrature<double, spacedim> comp_intersection(const Quadrature<double, dim> &ref_quad, const T1 &t1, const T2 &t2) {
+    BuildQuadrature<T1, T2> intersect;
+    Quadrature<double, spacedim> out;
+    intersect.apply(ref_quad, t1, t2, out);
+    return out;
+}
+
+TEST(IntersectionTest, check_hexa) {
+    using Point3 = moonolith::Vector<Real, 3>;
+    Polyhedron<Real> poly1, poly2, poly3, inter;
+
+    // Unit cube
+    poly1.el_ptr = {0, 4, 8, 12, 16, 20, 24};
+    poly1.el_index = {0, 1, 2, 3, 1, 2, 6, 5, 2, 6, 7, 3, 0, 3, 7, 4, 0, 1, 5, 4, 4, 5, 6, 7};
+    poly1.points = {{0, 0, 0}, {1, 0, 0}, {1, 1, 0}, {0, 1, 0}, {0, 0, 1}, {1, 0, 1}, {1, 1, 1}, {0, 1, 1}};
+    poly1.fix_ordering();
+    auto vol1 = moonolith::measure(poly1);
+    ASSERT_NEAR(vol1, 1, 1e-10);
+
+    // Shift of Poly 1 by x = 0.5
+    poly2 = poly1;
+    poly2.points = {
+        {0.5, 0, 0}, {1.5, 0, 0}, {1.5, 1, 0}, {0.5, 1, 0}, {0.5, 0, 1}, {1.5, 0, 1}, {1.5, 1, 1}, {0.5, 1, 1}};
+    poly2.fix_ordering();
+    auto vol2 = moonolith::measure(poly2);
+    ASSERT_NEAR(vol2, 1, 1e-10);
+
+    // poly3 is a deformation of poly2 - Exahedron: first vertex is (0,0,0) instead of (0.5,0,0)
+    poly3 = poly1;
+    poly3.points = {
+        {0, 0, 0}, {1.5, 0, 0}, {1.5, 1, 0}, {0.5, 1, 0}, {0.5, 0, 1}, {1.5, 0, 1}, {1.5, 1, 1}, {0.5, 1, 1}};
+    poly3.fix_ordering();
+    auto vol3 = moonolith::measure(poly3);
+    ASSERT_NEAR(vol3, 1.0833333333333333, 1e-10);
+
+    // Intersection between the Unit Cube and the exahedron poly3
+    auto inter_check = moonolith::intersect_convex_polyhedra(poly1, poly3, inter);
+    ASSERT_TRUE(inter_check);
+
+    if (false) {
+        std::array<Point3, 27> hex27;
+        Storage<Polyhedron<Real>> decomposition;
+        ConvexDecomposition<Real, 3>::make_hex27_from_hex8(poly3.points, hex27);
+        ConvexDecomposition<Real, 3>::decompose_hex27(hex27, decomposition);
+
+        Quadrature<Real, 3> ref_quad;
+        moonolith::Gauss::get(3, ref_quad);
+
+        MatlabScripter script;
+        script.close_all();
+        script.plot(poly1);
+        script.plot(poly3);
+
+        Real integral = 0;
+
+        for (auto &p : decomposition) {
+            auto quad = comp_intersection<3>(ref_quad, poly1, p);
+            integral += moonolith::measure(quad);
+            script.plot(p);
+        }
+
+        script.save("check_hexa.m");
+
+        // Integration error is large
+        std::cout << integral << "== " << (1.0833333333333333 - 0.5) << std::endl;
+        ASSERT_NEAR(integral, (1.0833333333333333 - 0.5), 1e-10);
+    }
+}

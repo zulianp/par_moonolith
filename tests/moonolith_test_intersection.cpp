@@ -714,7 +714,7 @@ TEST(IntersectionTest, check_hexa) {
         std::array<Point3, 27> hex27;
         Storage<Polyhedron<Real>> decomposition;
         ConvexDecomposition<Real, 3>::make_hex27_from_hex8(poly3.points, hex27);
-        // Unfortunately the decomposition is not really convex.
+        // Unfortunately the decomposition is not really a set of convex polyhedra.
         ConvexDecomposition<Real, 3>::decompose_hex27(hex27, decomposition);
 
         Quadrature<Real, 3> ref_quad;

@@ -126,6 +126,9 @@ TEST(ObstacleTest, assemble_obstacle) {
     using Point = moonolith::Vector<Real, 3>;
 
     Communicator comm;
+
+    if(!comm.is_alone()) return;
+    
     auto mesh = std::make_shared<MeshT>(comm);
 
     // Mesh is read only on one process

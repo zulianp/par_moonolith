@@ -68,6 +68,10 @@ TEST(ObstacleTest, ray_mesh) {
 
     Communicator comm;
 
+    if(!comm.is_alone()) {
+        return;
+    }
+
     // std::string path = "../examples/data/square_2.tri";
     std::string path = "../examples/data/square_200.tri";
 

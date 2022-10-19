@@ -68,6 +68,10 @@ TEST(ObstacleTest, ray_mesh) {
 
     Communicator comm;
 
+    if(!comm.is_alone()) {
+        return;
+    }
+
     // std::string path = "../examples/data/square_2.tri";
     std::string path = "../examples/data/square_200.tri";
 
@@ -122,6 +126,9 @@ TEST(ObstacleTest, assemble_obstacle) {
     using Point = moonolith::Vector<Real, 3>;
 
     Communicator comm;
+
+    if(!comm.is_alone()) return;
+    
     auto mesh = std::make_shared<MeshT>(comm);
 
     // Mesh is read only on one process

@@ -203,7 +203,10 @@ namespace moonolith {
             make_prism(points, 0, 1, 2, 3, 4, 5, poly);
         }
 
-        static void decompose_hex27(const std::array<Point, 27> &points, Storage<Polyhedron<T>> &poly) {
+        // static void decompose_hex27(const std::array<Point, 27> &points, Storage<Polyhedron<T>> &poly) {
+
+        template <class ArrayType>
+        static void decompose_hex27(const ArrayType &points, Storage<Polyhedron<T>> &poly) {
             // 8 hexes
             poly.resize(8);
             // 0,0,0
@@ -231,7 +234,9 @@ namespace moonolith {
             make_hex(points, 26, 22, 14, 23, 25, 17, 6, 18, poly[7]);
         }
 
-        static void decompose_non_affine_hex8(const std::array<Point, 8> &points, Storage<Polyhedron<T>> &poly) {
+        // static void decompose_non_affine_hex8(const std::array<Point, 8> &points, Storage<Polyhedron<T>> &poly) {
+        template <class ArrayType8>
+        static void decompose_non_affine_hex8(const ArrayType8 &points, Storage<Polyhedron<T>> &poly) {
             // https://cecas.clemson.edu/cvel/modeling/EMAG/EMAP/emap4/Meshing.html#:~:text=While%20dividing%20a%20hexahedron%20into,between%20local%20and%20global%20numbering.
             // https://arxiv.org/pdf/1801.01288.pdf
             poly.resize(5);
@@ -242,7 +247,9 @@ namespace moonolith {
             make_tet(points, 0, 2, 3, 7, poly[4]);
         }
 
-        static void make_hex27_from_hex8(const std::array<Point, 8> &points_8, std::array<Point, 27> &points_27) {
+        // static void make_hex27_from_hex8(const std::array<Point, 8> &points_8, std::array<Point, 27> &points_27) {
+        template <class ArrayType8, class ArrayType27>
+        static void make_hex27_from_hex8(const ArrayType8 &points_8, ArrayType27 &points_27) {
             // copy corners
             for (int i = 0; i < 8; ++i) {
                 points_27[i] = points_8[i];

@@ -10,7 +10,7 @@
 #include "moonolith_mesh_io.hpp"
 #include "moonolith_one_master_one_slave_algorithm.hpp"
 
-/// Compile examples with `make pm_examples`
+/// Compile examples with `make moonolith_examples`
 /// Run for instance with  `mpiexec -np 2 ./examples/example_mesh_intersection`
 int main(int argc, char *argv[]) {
     using namespace moonolith;
@@ -34,11 +34,16 @@ int main(int argc, char *argv[]) {
     Communicator comm;
     MeshT mesh(comm);
 
+    std::string path = "../examples/data/square_2.tri";
+    if (argc >= 2) {
+        path = argv[1];
+    }
+
     // Mesh is read only on one process
     if (comm.is_root()) {
         TriMeshReader<MeshT> reader;
-        if (!reader.read("../examples/data/square_2.tri", mesh)) {
-            error_logger() << "Could not read mesh" << std::endl;
+        if (!reader.read(path, mesh)) {
+            error_logger() << "Could not read mesh at path: " << path << std::endl;
             Moonolith::Abort();
         }
     }

@@ -1,0 +1,45 @@
+#ifndef PAR_MOONOLITH_CONFIG_HPP
+#define PAR_MOONOLITH_CONFIG_HPP
+
+
+#cmakedefine MOONOLITH_PROFILING_ENABLED
+#cmakedefine MOONOLITH_HAVE_MPI
+#cmakedefine MOONOLITH_HAVE_LAPACK
+
+// Precision of Real
+#cmakedefine MOONOLITH_HAVE_DOUBLE_PRECISION
+#cmakedefine MOONOLITH_HAVE_SINGLE_PRECISION
+#cmakedefine MOONOLITH_HAVE_QUAD_PRECISION
+
+// Index size
+#cmakedefine MOONOLITH_INDEX_SIZE @MOONOLITH_INDEX_SIZE@
+
+
+namespace moonolith {
+
+#ifdef MOONOLITH_HAVE_DOUBLE_PRECISION
+	   using Real = double;
+#else
+#   ifdef MOONOLITH_HAVE_SINGLE_PRECISION
+        using Real = float;
+#   else
+#       ifdef MOONOLITH_HAVE_QUAD_PRECISION
+            using Real = long double;
+#       else
+            using Real = double
+#       endif
+#   endif
+#endif
+
+#if MOONOLITH_INDEX_SIZE == 64
+	using Integer = long;
+#elif MOONOLITH_INDEX_SIZE == 32
+#   warning "32 bit indices might not work properly. 64 bit indices are recommended!"
+    using Integer = int;
+#else
+    using Integer = long;
+#endif
+
+}
+
+#endif //PAR_MOONOLITH_CONFIG_HPP

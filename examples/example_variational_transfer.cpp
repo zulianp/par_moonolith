@@ -5,7 +5,7 @@
 #include "moonolith_mesh_io.hpp"
 #include "moonolith_par_l2_transfer.hpp"
 
-/// Compile examples with `make pm_examples`
+/// Compile examples with `make moonolith_examples`
 /// Run for instance with  `mpiexec -np 2 ./examples/example_variational_transfer`
 int main(int argc, char *argv[]) {
     using namespace moonolith;
@@ -23,16 +23,27 @@ int main(int argc, char *argv[]) {
         auto master_mesh = std::make_shared<MeshT>(comm);
         auto slave_mesh = std::make_shared<MeshT>(comm);
 
+        std::string data_path = "../examples/data/";
+        bool verbose = true;
+
+        if (argc >= 2) {
+            data_path = argv[1];
+        }
+
+        if (argc >= 3) {
+            verbose = atoi(argv[2]);
+        }
+
         // Mesh is read only on one process
         if (comm.is_root()) {
             TriMeshReader<MeshT> reader;
-            if (!reader.read("../examples/data/square_2.tri", *master_mesh)) {
-                error_logger() << "Could not read mesh" << std::endl;
+            if (!reader.read(data_path + "/square_2.tri", *master_mesh)) {
+                error_logger() << "Could not read mesh at path: " << (data_path + "/square_2.tri") << std::endl;
                 Moonolith::Abort();
             }
 
-            if (!reader.read("../examples/data/triangle_4.tri", *slave_mesh)) {
-                error_logger() << "Could not read mesh" << std::endl;
+            if (!reader.read(data_path + "/triangle_4.tri", *slave_mesh)) {
+                error_logger() << "Could not read mesh at path: " << (data_path + "/triangle_4.tri") << std::endl;
                 Moonolith::Abort();
             }
         }
@@ -58,7 +69,7 @@ int main(int argc, char *argv[]) {
         // Compute
         /////////////////////////////////////////////////
 
-        ParL2Transfer<double, 2> transfer(comm);
+        ParL2Transfer<Real, 2> transfer(comm);
         transfer.assemble(master, slave);
 
         /////////////////////////////////////////////////
@@ -70,9 +81,11 @@ int main(int argc, char *argv[]) {
         const auto &coupling_matrix = transfer.coupling_matrix();
         const auto &transformation_matrix = transfer.transformation_matrix();
 
-        mass_matrix.synch_describe(logger());
-        coupling_matrix.synch_describe(logger());
-        transformation_matrix.synch_describe(logger());
+        if (verbose) {
+            mass_matrix.synch_describe(logger());
+            coupling_matrix.synch_describe(logger());
+            transformation_matrix.synch_describe(logger());
+        }
 
         // The client library will have to convert the three matrices to its format
         // The transfer operator T(.) = transformation_matrix * (mass_matrix \ (coupling_matrix * ( . )))
@@ -83,11 +96,12 @@ int main(int argc, char *argv[]) {
         const Real sum_cm = coupling_matrix.sum();
         const Real sum_tm = transformation_matrix.sum();
 
-        if (comm.is_root()) {
+        if (verbose && comm.is_root()) {
             // These conditions must be true
             logger() << sum_mm << " == " << sum_cm << " == expected_value: 0.5" << std::endl;
             logger() << sum_tm << " == " << n_slave_local_dofs << " == expected_value: 6" << std::endl;
         }
     }
+
     return Moonolith::Finalize();
 }

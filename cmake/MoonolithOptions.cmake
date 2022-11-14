@@ -11,6 +11,8 @@ option(MOONOLITH_ENABLE_PROFILER "Allows producing profiles of the runs" OFF)
 option(MOONOLITH_ENABLE_DEV_MODE
        "Add additional flags for more strict compilation" OFF)
 
+option(MOONOLITH_ENABLE_CHECK_STREAM "Check stream messages by adding headers and footers and check consistency" OFF)
+
 get_directory_property(HAS_PARENT PARENT_DIRECTORY)
 if(HAS_PARENT)
     option(MOONOLITH_ENABLE_TESTING "Build the tests" OFF)

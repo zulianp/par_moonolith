@@ -1,8 +1,10 @@
 #ifndef MOONOLITH_CHECK_STREAM_HPP
 #define MOONOLITH_CHECK_STREAM_HPP 
 
+#include "par_moonolith_config.hpp"
 
-#ifdef NDEBUG
+
+#ifndef MOONOLITH_ENABLE_CHECK_STREAM
 #define CHECK_STREAM_READ(arg, is)
 #define CHECK_STREAM_WRITE(arg, os)
 

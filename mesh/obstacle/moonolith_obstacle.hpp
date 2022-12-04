@@ -63,20 +63,24 @@ namespace moonolith {
             gap_positive_bound_ = max_gap;
         }
 
-        bool accept_direction(const Vector<T, PhysicalDim> &dir) const 
-        {
-             if(skip_dir_ == -1) return true;
+        bool accept_direction(const Vector<T, PhysicalDim> &dir) const {
+            if (skip_dir_ == -1) return true;
 
-             T cos_angle = dir[skip_dir_];
+            T cos_angle = dir[skip_dir_];
 
-             if(1 - std::abs(cos_angle) < skip_dir_tol_) {
+            if (1 - std::abs(cos_angle) < skip_dir_tol_) {
                 return false;
-             } else {
+            } else {
                 return true;
-             }
+            }
         }
 
         void assemble(const std::unordered_set<int> &tags, SpaceT &space) {
+            if(extend_contact_surface_) {
+                assemble_with_avg(tags, space);
+                return;
+            }
+
             static const bool plot_rays = false;
 
             auto &mesh = space.mesh();
@@ -105,30 +109,14 @@ namespace moonolith {
             for (Integer i = 0; i < n_elements; ++i) {
                 if (!tags.empty() && tags.find(mesh.elem(i).block) == tags.end()) continue;
 
-                make(space, mesh.elem(i), elem);
-                make_transform(*elem, trafo);
-                init_quadrature(*elem);
-                transform_quadrature(*trafo);
-                init_normals(*elem);
-
-                fe_.init(*elem, quadrature_, true, false, true);
-                dual_fe_.init(fe_);
-                trafo_fe_.init(fe_);
-
-                const Integer n_funs = fe_.n_shape_functions();
-
-                Resize<NormalVec>::apply(normal_vec_, n_funs * PhysicalDim);
-                Resize<GapVec>::apply(gap_vec_, n_funs);
-                Resize<ElemMatrix>::apply(mass_matrix_, n_funs, n_funs);
-
-                normal_vec_.set(0.0);
-                gap_vec_.set(0.0);
+                element_set_up(space, i, elem, trafo);
 
                 Integer n_qp = physical_quadrature_.n_points();
+                const Integer n_funs = fe_.n_shape_functions();
 
                 bool contact_found = true;
                 for (Integer qp = 0; qp < n_qp; ++qp) {
-                    if(!accept_direction(normals_[qp])) {
+                    if (!accept_direction(normals_[qp])) {
                         contact_found = false;
                         break;
                     }
@@ -137,6 +125,8 @@ namespace moonolith {
                     ray.dir = normals_[qp];
 
                     line.p0 = ray.o;
+
+                    // int n_intersected_q = 0;
 
                     T t;
                     if (!tree_->intersect(ray, t, p) || t >= gap_positive_bound_ || t <= gap_negative_bound_) {
@@ -157,6 +147,7 @@ namespace moonolith {
 
                     } else {
                         ++n_isect_rays;
+                        // ++n_intersected_q;
 
                         if (plot_rays)
                         //
@@ -181,21 +172,7 @@ namespace moonolith {
                 is_elem_in_contact_[i] = contact_found;
 
                 if (contact_found) {
-                    assemble_mass_matrix(trafo_fe_, dual_fe_, mass_matrix_);
-
-                    trafo_ = trafo_fe_.transformation();
-                    make_transpose(trafo_);
-                    inverse_trafo_ = trafo_fe_.inverse_transformation();
-                    make_transpose(inverse_trafo_);
-
-                    auto &dofs = space.dof_map().dofs(i);
-
-                    buffers_->mass_matrix.insert(dofs, dofs, mass_matrix_);
-                    buffers_->gap.insert(dofs, gap_vec_);
-                    buffers_->normal.insert_contiguous(dofs, PhysicalDim, normal_vec_);
-                    buffers_->trafo.insert(dofs, dofs, trafo_);
-                    buffers_->inverse_trafo.insert(dofs, dofs, inverse_trafo_);
-                    buffers_->is_contact.insert(dofs, 1.0);
+                    add_to_matrix(space, i);
                 }
             }
 
@@ -210,6 +187,185 @@ namespace moonolith {
             finalize(space);
         }
 
+        void assemble_with_avg(const std::unordered_set<int> &tags, SpaceT &space) {
+            static const bool plot_rays = false;
+
+            auto &mesh = space.mesh();
+            const Integer n_elements = mesh.n_elements();
+
+            is_elem_in_contact_.resize(n_elements);
+
+            buffers_ = std::make_shared<Buffers>(mesh.comm());
+
+            std::shared_ptr<Elem> elem;
+            std::shared_ptr<Transform> trafo;
+
+            MatlabScripter script;
+            Line<T, PhysicalDim> line;
+
+            if (plot_rays)
+            //
+            {
+                script.hold_on();
+            }
+
+            Storage<int> intersected;
+            Storage<Real> ts;
+
+            Integer n_isect_rays = 0;
+
+            Vector<T, PhysicalDim> p;
+            Ray<T, PhysicalDim> ray;
+            for (Integer i = 0; i < n_elements; ++i) {
+                if (!tags.empty() && tags.find(mesh.elem(i).block) == tags.end()) continue;
+
+                element_set_up(space, i, elem, trafo);
+
+                Integer n_qp = physical_quadrature_.n_points();
+                const Integer n_funs = fe_.n_shape_functions();
+
+                intersected.resize(n_qp);
+                ts.resize(n_qp);
+
+                for (auto &ii : intersected) {
+                    ii = 0.;
+                }
+
+                for (auto &tt : ts) {
+                    tt = 0.;
+                }
+
+                int n_intersected_q = 0;
+
+                bool contact_found = false;
+                for (Integer qp = 0; qp < n_qp; ++qp) {
+                    if (!accept_direction(normals_[qp])) {
+                        break;
+                    }
+
+                    ray.o = physical_quadrature_.point(qp);
+                    ray.dir = normals_[qp];
+
+                    line.p0 = ray.o;
+
+                    T t;
+                    if (!tree_->intersect(ray, t, p) || t >= gap_positive_bound_ || t <= gap_negative_bound_) {
+                        t = far_away_;
+
+                        if (plot_rays)
+                        //
+                        {
+                            line.p1 = ray.o + 0.5 * ray.dir;
+                            script.plot(line, "\'r-o\'");
+                        }
+
+                    } else {
+                        ++n_isect_rays;
+                        ++n_intersected_q;
+
+                        if (plot_rays)
+                        //
+                        {
+                            line.p1 = p;
+                            script.plot(line, "\'g-o\'");
+                        }
+
+                        contact_found = true;
+
+                        ts[qp] = t;
+                        intersected[qp] = true;
+                    }
+                }
+
+                if (contact_found) {
+                    if (n_qp != n_intersected_q) {
+                        // Handle partial contacts by extending the contact surface
+                        Real avg_t = 0.;
+                        for (Integer qp = 0; qp < n_qp; ++qp) {
+                            if (intersected[qp]) avg_t += ts[qp];
+                        }
+
+                        avg_t /= n_intersected_q;
+
+                        for (Integer qp = 0; qp < n_qp; ++qp) {
+                            if (!intersected[qp]) ts[qp] = avg_t;
+                        }
+                    }
+
+                    is_elem_in_contact_[i] = contact_found;
+
+                    for (Integer qp = 0; qp < n_qp; ++qp) {
+                        for (Integer fi = 0; fi < n_funs; ++fi) {
+                            gap_vec_[fi] += dual_fe_.fun(fi, qp) * ts[qp] * dual_fe_.dx(qp);
+                        }
+
+                        for (Integer fi = 0; fi < n_funs; ++fi) {
+                            auto offset_f = fi * PhysicalDim;
+                            for (int d = 0; d < PhysicalDim; ++d) {
+                                normal_vec_[offset_f + d] += dual_fe_.fun(fi, qp) * ray.dir[d] * dual_fe_.dx(qp);
+                            }
+                        }
+                    }
+
+                    add_to_matrix(space, i);
+                }
+            }
+
+            logger() << "rays " << n_isect_rays << "\n";
+
+            if (plot_rays)
+            //
+            {
+                script.save("rays.m");
+            }
+
+            finalize(space);
+        }
+
+        void element_set_up(SpaceT &space,
+                            const int i,
+                            std::shared_ptr<Elem> &elem,
+                            std::shared_ptr<Transform> &trafo) {
+            auto &mesh = space.mesh();
+
+            make(space, mesh.elem(i), elem);
+            make_transform(*elem, trafo);
+            init_quadrature(*elem);
+            transform_quadrature(*trafo);
+            init_normals(*elem);
+
+            fe_.init(*elem, quadrature_, true, false, true);
+            dual_fe_.init(fe_);
+            trafo_fe_.init(fe_);
+
+            const Integer n_funs = fe_.n_shape_functions();
+
+            Resize<NormalVec>::apply(normal_vec_, n_funs * PhysicalDim);
+            Resize<GapVec>::apply(gap_vec_, n_funs);
+            Resize<ElemMatrix>::apply(mass_matrix_, n_funs, n_funs);
+
+            normal_vec_.set(0.0);
+            gap_vec_.set(0.0);
+        }
+
+        void add_to_matrix(SpaceT &space, const int i) {
+            assemble_mass_matrix(trafo_fe_, dual_fe_, mass_matrix_);
+
+            trafo_ = trafo_fe_.transformation();
+            make_transpose(trafo_);
+            inverse_trafo_ = trafo_fe_.inverse_transformation();
+            make_transpose(inverse_trafo_);
+
+            auto &dofs = space.dof_map().dofs(i);
+
+            buffers_->mass_matrix.insert(dofs, dofs, mass_matrix_);
+            buffers_->gap.insert(dofs, gap_vec_);
+            buffers_->normal.insert_contiguous(dofs, PhysicalDim, normal_vec_);
+            buffers_->trafo.insert(dofs, dofs, trafo_);
+            buffers_->inverse_trafo.insert(dofs, dofs, inverse_trafo_);
+            buffers_->is_contact.insert(dofs, 1.0);
+        }
+
         static int order_of_quadrature(const Elem &e) {
             if (e.is_simplex()) {
                 return e.order();
@@ -220,6 +376,11 @@ namespace moonolith {
 
         void init_quadrature(const Elem &e) {
             int order = order_of_quadrature(e);
+
+            if(extend_contact_surface_) {
+                order *= 2;
+            }
+
             if (!e.is_affine()) {
                 // assumes tensor product
                 order = order + (order - 1) * 2;
@@ -263,15 +424,14 @@ namespace moonolith {
                 normal(cols, normals_[i]);
             }
 
-            if(snap_to_canonical_vectors_) {
+            if (snap_to_canonical_vectors_) {
                 for (Integer i = 0; i < np; ++i) {
-
                     int dir = 0;
                     T max_dot = std::abs(normals_[i][0]);
 
-                    for(int d = 1; d < PhysicalDim; ++d) {
+                    for (int d = 1; d < PhysicalDim; ++d) {
                         T abs_dot = std::abs(normals_[i][d]);
-                        if(abs_dot > max_dot) {
+                        if (abs_dot > max_dot) {
                             dir = d;
                             max_dot = abs_dot;
                         }
@@ -299,18 +459,14 @@ namespace moonolith {
 
         void describe(std::ostream &os) const override { buffers_->gap.get().describe(os); }
 
-        void snap_to_canonical_vectors(const bool val)
-        {
-            snap_to_canonical_vectors_ = val;
-        }
+        void snap_to_canonical_vectors(const bool val) { snap_to_canonical_vectors_ = val; }
 
-        void skip_dir(const int dir)
-        {
-            skip_dir_ = dir;
-        }
+        void skip_dir(const int dir) { skip_dir_ = dir; }
 
-        void skip_dir_tol(T tol) {
-            skip_dir_tol_ = tol;
+        void skip_dir_tol(T tol) { skip_dir_tol_ = tol; }
+
+        void extend_contact_surface(const bool val) {
+            extend_contact_surface_ = val;
         }
 
     private:
@@ -338,6 +494,7 @@ namespace moonolith {
         std::shared_ptr<Buffers> buffers_;
 
         bool snap_to_canonical_vectors_{false};
+        bool extend_contact_surface_{true};
         int skip_dir_{-1};
         T skip_dir_tol_{0.2};
 

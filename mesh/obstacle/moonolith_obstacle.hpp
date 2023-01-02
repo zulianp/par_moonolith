@@ -76,7 +76,7 @@ namespace moonolith {
         }
 
         void assemble(const std::unordered_set<int> &tags, SpaceT &space) {
-            if(extend_contact_surface_) {
+            if (extend_contact_surface_) {
                 assemble_with_avg(tags, space);
                 return;
             }
@@ -187,6 +187,154 @@ namespace moonolith {
             finalize(space);
         }
 
+        // Linear
+        //  template<typename T>
+        void diff_linear_fit(const T x, const T y, const T d, const T *g, T *grad, T *Hessian) {
+            T x0 = x + y - 1;
+            T x1 = d + g[0] * x0 - g[1] * x - g[2] * y;
+            T x2 = -x0;
+            T x3 = x * x2;
+            T x4 = x2 * y;
+            T x5 = x * y;
+            grad[0] += x0 * x1;
+            grad[1] += -x * x1;
+            grad[2] += -x1 * y;
+            Hessian[0] += pow(x0, 2);
+            Hessian[1] += x3;
+            Hessian[2] += x4;
+            Hessian[3] += x3;
+            Hessian[4] += pow(x, 2);
+            Hessian[5] += x5;
+            Hessian[6] += x4;
+            Hessian[7] += x5;
+            Hessian[8] += pow(y, 2);
+        }
+
+        // Bilinear
+        //  template<typename T>
+        void diff_bilinear_fit(const T x, const T y, const T d, const T *g, T *grad, T *Hessian) {
+            T x0 = x * y;
+            T x1 = y - 1;
+            T x2 = x * x1;
+            T x3 = x - 1;
+            T x4 = x1 * x3;
+            T x5 = d - g[0] * x4 + g[1] * x2 - g[2] * x0 + g[3] * x2;
+            T x6 = x2 * x5;
+            T x7 = pow(x1, 2);
+            T x8 = -x * x3 * x7;
+            T x9 = x2 * x3 * y;
+            T x10 = pow(x, 2);
+            T x11 = x10 * x7;
+            T x12 = -x1 * x10 * y;
+            grad[0] += -x4 * x5;
+            grad[1] += x6;
+            grad[2] += -x0 * x5;
+            grad[3] += x6;
+            Hessian[0] += pow(x3, 2) * x7;
+            Hessian[1] += x8;
+            Hessian[2] += x9;
+            Hessian[3] += x8;
+            Hessian[4] += x8;
+            Hessian[5] += x11;
+            Hessian[6] += x12;
+            Hessian[7] += x11;
+            Hessian[8] += x9;
+            Hessian[9] += x12;
+            Hessian[10] += x10 * pow(y, 2);
+            Hessian[11] += x12;
+            Hessian[12] += x8;
+            Hessian[13] += x11;
+            Hessian[14] += x12;
+            Hessian[15] += x11;
+        }
+
+        void constant_fit(int n_qp, int n_intersected_q, const Storage<int> &intersected, Storage<Real> &ts) {
+            Real avg_t = 0.;
+            for (Integer qp = 0; qp < n_qp; ++qp) {
+                if (intersected[qp]) avg_t += ts[qp];
+            }
+
+            avg_t /= n_intersected_q;
+
+            for (Integer qp = 0; qp < n_qp; ++qp) {
+                if (!intersected[qp]) ts[qp] = avg_t;
+            }
+        }
+
+        void fit(int n_qp, int n_intersected_q, const Storage<int> &intersected, Storage<Real> &ts) {
+            // constant_fit(n_qp, n_intersected_q, intersected, ts);
+            // return;
+
+            if (n_intersected_q < 3 || PhysicalDim < 3) {
+                constant_fit(n_qp, n_intersected_q, intersected, ts);
+                return;
+            }
+
+            Real avg_t = 0.;
+            for (Integer qp = 0; qp < n_qp; ++qp) {
+                if (intersected[qp]) avg_t += ts[qp];
+            }
+
+            // if (n_intersected_q >= 3) {
+            Matrix<T, 3, 3> Hessian;
+            Matrix<T, 3, 3> Hessian_inv;
+            Vector<T, 3> grad;
+            Vector<T, 3> u = {avg_t, avg_t, avg_t};
+
+            for (int k = 0; k < 20; ++k) {
+                // 1) Assemble linear system
+
+                Hessian.zero();
+                grad.zero();
+
+                for (Integer qp = 0; qp < n_qp; ++qp) {
+                    if (intersected[qp]) {
+                        diff_linear_fit(
+                            quadrature_.point(qp)[0], quadrature_.point(qp)[1], ts[qp], &u[0], &grad[0], &Hessian.values[0]);
+                    }
+                }
+
+                // 2) Solve linear system
+                T detH = measure(Hessian);
+
+                if (detH == 0.) {
+                    // If it fails we go constant
+                    assert(false);
+                    u[0] = avg_t;
+                    u[1] = avg_t;
+                    u[2] = avg_t;
+                    break;
+                }
+
+                invert3(Hessian.values, Hessian_inv.values, detH);
+
+                // 3) Update solution
+                for (int d1 = 0; d1 < 3; ++d1) {
+                    for (int d2 = 0; d2 < 3; ++d2) {
+                        u[d1] -= Hessian_inv(d1, d2) * grad[d2];
+                    }
+                }
+
+                if(StandardTol<T>::value() > length(grad)) {
+                    // std::cout << "Converged! Newton iterations: "  << k << " " << length(grad) << std::endl;
+                    break;
+                }
+            }
+
+            // if(StandardTol<T>::value() < length(grad)) {
+            //     std::cout << "Did not converge! Residual: "  << length(grad) << std::endl;
+            // }
+
+            for (Integer qp = 0; qp < n_qp; ++qp) {
+                if (!intersected[qp]) {
+                    T x = quadrature_.point(qp)[0];
+                    T y = quadrature_.point(qp)[1];
+                    ts[qp] = (1 - x - y) * u[0] + x * u[1] + y * u[2];
+                }
+            }
+            // }
+        }
+
         void assemble_with_avg(const std::unordered_set<int> &tags, SpaceT &space) {
             static const bool plot_rays = false;
 
@@ -290,6 +438,8 @@ namespace moonolith {
                         for (Integer qp = 0; qp < n_qp; ++qp) {
                             if (!intersected[qp]) ts[qp] = avg_t;
                         }
+
+                        fit(n_qp, n_intersected_q, intersected, ts);
                     }
 
                     is_elem_in_contact_[i] = contact_found;
@@ -377,7 +527,7 @@ namespace moonolith {
         void init_quadrature(const Elem &e) {
             int order = order_of_quadrature(e);
 
-            if(extend_contact_surface_) {
+            if (extend_contact_surface_) {
                 order *= 2;
             }
 
@@ -465,9 +615,7 @@ namespace moonolith {
 
         void skip_dir_tol(T tol) { skip_dir_tol_ = tol; }
 
-        void extend_contact_surface(const bool val) {
-            extend_contact_surface_ = val;
-        }
+        void extend_contact_surface(const bool val) { extend_contact_surface_ = val; }
 
     private:
         std::shared_ptr<Tree> tree_;

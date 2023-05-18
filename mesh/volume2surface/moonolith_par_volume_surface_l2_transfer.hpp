@@ -84,7 +84,7 @@ namespace moonolith {
 
             SpaceAlgorithmT algo(comm, moonolith::make_unique<CollectionManager<SpaceT>>(comm, false));
 
-            algo.init(master, slave, tags, box_tol);
+            algo.init_simple(master, slave, tags, box_tol);
 
             elapsed = MPI_Wtime() - elapsed;
 
@@ -106,7 +106,7 @@ namespace moonolith {
                 return false;
             });
 
-            Real vol = local_assembler.algo.intersection_measure();
+            Real vol = local_assembler.assembler.intersection_measure();
 
             comm.all_reduce(&vol, 1, MPISum());
 

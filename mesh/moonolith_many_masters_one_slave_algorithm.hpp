@@ -135,6 +135,13 @@ namespace moonolith {
 
         bool init_simple(const Collection &master,
                          const Collection &slave,
+                         const std::vector<std::pair<int, int>> &master_slave_tags,
+                         const Real blow_up) {
+            return init_simple(master, slave, master_slave_tags, std::make_shared<SearchRadius<Real>>(blow_up));
+        }
+
+        bool init_simple(const Collection &master,
+                         const Collection &slave,
                          const std::shared_ptr<SearchRadius<Real>> &search_radius) {
             // search_radius_ = search_radius;
 
@@ -162,6 +169,51 @@ namespace moonolith {
                 add_elem(&slave, cm->handle(slave, it), idx, 1, search_radius->get(1));
             }
 
+            return aux_init(master, slave, search_radius);
+        }
+
+        bool init_simple(const Collection &master,
+                         const Collection &slave,
+                         const std::vector<std::pair<int, int>> &master_slave_tags,
+                         const std::shared_ptr<SearchRadius<Real>> &search_radius) {
+            auto master_end = cm->elements_end(master);
+            auto master_begin = cm->elements_begin(master);
+
+            for (const auto &mst : master_slave_tags) {
+                add_master_and_slave_pairing(mst.first, mst.second);
+            }
+
+            tree->reserve(cm->n_elements(master) + cm->n_elements(slave));
+
+            Integer idx = 0;
+            for (auto it = master_begin; it != master_end; ++it, ++idx) {
+                if (cm->skip(master, it)) continue;
+
+                const auto tag = cm->tag(master, it);
+                if (predicate->select(tag)) {
+                    add_elem(&master, cm->handle(master, it), idx, tag, search_radius->get(0));
+                }
+            }
+
+            auto slave_begin = cm->elements_begin(slave);
+            auto slave_end = cm->elements_end(slave);
+
+            idx = 0;
+            for (auto it = slave_begin; it != slave_end; ++it, ++idx) {
+                if (cm->skip(slave, it)) continue;
+
+                const auto tag = cm->tag(slave, it);
+                if (predicate->select(tag)) {
+                    add_elem(&slave, cm->handle(slave, it), idx, tag, search_radius->get(1));
+                }
+            }
+
+            return aux_init(master, slave, search_radius);
+        }
+
+        bool aux_init(const Collection &master,
+                      const Collection &slave,
+                      const std::shared_ptr<SearchRadius<Real>> &search_radius) {
             //////////////////////////////////////////////////////
             //////////////////////////////////////////////////////
 
@@ -212,7 +264,8 @@ namespace moonolith {
 
                     int idx = 0;
                     for (auto it = remote_master_begin; it != remote_master_end; ++it, ++idx) {
-                        add_elem(&remote_master, cm->handle(remote_master, it), idx, 0, search_radius->get(0));
+                        const auto tag = cm->tag(remote_master, it);
+                        add_elem(&remote_master, cm->handle(remote_master, it), idx, tag, search_radius->get(0));
                     }
                 }
 

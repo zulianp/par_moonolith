@@ -106,7 +106,10 @@ namespace moonolith {
         algo.init_simple(master, slave, box_tol);
 
         elapsed = MPI_Wtime() - elapsed;
-        logger() << "init: " << elapsed << std::endl;
+
+        if (Moonolith::instance().verbose() && !comm.rank()) {
+            logger() << "init: " << elapsed << std::endl;
+        }
 
         ////////////////////////////////////////////////////
         /////////////////// pair-wise method ///////////////////////
@@ -132,8 +135,12 @@ namespace moonolith {
         post_process(master, slave);
 
         elapsed = MPI_Wtime() - elapsed;
-        logger() << "time ParL2Transfer<T, PhysicalDim, MasterDim, SlaveDim>::assemble: " << elapsed << std::endl;
-        logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+
+        if (Moonolith::instance().verbose() && !comm.rank()) {
+            logger() << "time ParL2Transfer<T, PhysicalDim, MasterDim, SlaveDim>::assemble: " << elapsed << std::endl;
+            logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+        }
+
         return vol > 0.0;
     }
 
@@ -149,7 +156,10 @@ namespace moonolith {
         algo.init(master, slave, tags, box_tol);
 
         elapsed = MPI_Wtime() - elapsed;
-        logger() << "init: " << elapsed << std::endl;
+
+        if (Moonolith::instance().verbose() && !comm.rank()) {
+            logger() << "init: " << elapsed << std::endl;
+        }
 
         ////////////////////////////////////////////////////
         /////////////////// pair-wise method ///////////////////////
@@ -175,8 +185,12 @@ namespace moonolith {
         post_process(master, slave);
 
         elapsed = MPI_Wtime() - elapsed;
-        logger() << "time ParL2Transfer<T, PhysicalDim, MasterDim, SlaveDim>::assemble: " << elapsed << std::endl;
-        logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+
+        if (Moonolith::instance().verbose() && !comm.rank()) {
+            logger() << "time ParL2Transfer<T, PhysicalDim, MasterDim, SlaveDim>::assemble: " << elapsed << std::endl;
+            logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+        }
+
         return vol > 0.0;
     }
 
@@ -191,7 +205,10 @@ namespace moonolith {
         algo.init(space, tags, box_tol);
 
         elapsed = MPI_Wtime() - elapsed;
-        logger() << "init: " << elapsed << std::endl;
+
+        if (Moonolith::instance().verbose() && !comm.rank()) {
+            logger() << "init: " << elapsed << std::endl;
+        }
 
         ////////////////////////////////////////////////////
         /////////////////// pair-wise method ///////////////////////
@@ -217,8 +234,10 @@ namespace moonolith {
         post_process(space, space);
 
         elapsed = MPI_Wtime() - elapsed;
-        logger() << "time ParL2Transfer<T, PhysicalDim, MasterDim, SlaveDim>::assemble: " << elapsed << std::endl;
-        logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+        if (Moonolith::instance().verbose() && !comm.rank()) {
+            logger() << "time ParL2Transfer<T, PhysicalDim, MasterDim, SlaveDim>::assemble: " << elapsed << std::endl;
+            logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
+        }
         return vol > 0.0;
     }
 

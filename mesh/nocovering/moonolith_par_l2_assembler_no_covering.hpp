@@ -53,7 +53,7 @@ namespace moonolith {
             algo.init_simple(master, slave, box_tol);
 
             elapsed = MPI_Wtime() - elapsed;
-            if (Moonolith::instance().verbose()) {
+            if (Moonolith::instance().verbose() && !comm.rank()) {
                 logger() << "init: " << elapsed << std::endl;
             }
 
@@ -81,7 +81,7 @@ namespace moonolith {
             post_process(master, slave);
 
             elapsed = MPI_Wtime() - elapsed;
-            if (Moonolith::instance().verbose()) {
+            if (Moonolith::instance().verbose() && !comm.rank()) {
                 logger() << "time ParL2TransferNoCovering::assemble: " << elapsed << std::endl;
                 logger() << "vol: " << vol << " sum(B): " << sum_mat_B << " sum(D): " << sum_mat_D << std::endl;
             }

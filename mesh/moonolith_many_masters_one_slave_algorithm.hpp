@@ -169,7 +169,106 @@ namespace moonolith {
                 add_elem(&slave, cm->handle(slave, it), idx, 1, search_radius->get(1));
             }
 
-            return aux_init(master, slave, search_radius);
+            // return aux_init(master, slave, search_radius);
+
+            //////////////////////////////////////////////////////
+            //////////////////////////////////////////////////////
+
+            tree->root()->bound().static_bound().enlarge(1e-8);
+
+            if (comm.size() > 1) {
+                build_look_up_table();
+
+                std::vector<std::vector<Integer>> outgoing(comm.size());
+
+                const Integer n_data2proc = static_cast<Integer>(table->data_2_proc().size());
+                for (Integer d = 0; d < n_data2proc; ++d) {
+                    const auto &data = tree->data(DataHandle(d));
+
+                    for (auto r : table->data_2_proc()[d]) {
+                        if (r == comm.rank()) continue;
+
+                        if (predicate->is_master(data.tag())) {
+                            auto master_id = data.handle();
+                            outgoing[r].push_back(master_id);
+                        }
+                    }
+                }
+
+                std::vector<ByteInputBuffer> recv_buffers(comm.size());
+                std::vector<ByteOutputBuffer> send_buffers(comm.size());
+
+                for (Integer i = 0; i < comm.size(); ++i) {
+                    const auto &out_i = outgoing[i];
+                    if (out_i.empty()) continue;
+                    cm->serialize(master, std::begin(out_i), std::end(out_i), send_buffers[i]);
+                }
+
+                const Integer n_connections = comm.i_send_recv_all(send_buffers, recv_buffers);
+
+                remote_collections.clear();
+
+                for (Integer i = 0; i < n_connections; ++i) {
+                    Integer rank, index;
+                    while (!comm.test_recv_any(&rank, &index)) {
+                    }
+                    ByteInputStream &is = recv_buffers[rank];
+                    auto &remote_master = *(remote_collections[rank] = cm->build(is));
+
+                    // add remote elements to local tree
+                    auto remote_master_end = cm->elements_end(remote_master);
+                    auto remote_master_begin = cm->elements_begin(remote_master);
+
+                    int idx = 0;
+                    for (auto it = remote_master_begin; it != remote_master_end; ++it, ++idx) {
+                        add_elem(&remote_master, cm->handle(remote_master, it), idx, 0, search_radius->get(0));
+                    }
+                }
+
+                comm.wait_all();
+            }
+
+            // refine tree where necessary
+            tree->refine();
+
+            ////////////////////////////////////////////////////////////////////////
+
+            candidates.clear();
+            candidates.resize(tree->memory().n_data());
+
+            Integer n_candidates = 0;
+            Integer n_isect_candidates = 0;
+
+            for (auto node_ptr : tree->memory().nodes()) {
+                // must compute intersection for related data
+                if (node_ptr->has_data() && predicate->tags_are_related(node_ptr->tags().begin(),
+                                                                        node_ptr->tags().end(),
+                                                                        node_ptr->tags().begin(),
+                                                                        node_ptr->tags().end())) {
+                    // find intersections
+                    for (auto it = node_ptr->data_begin(); it != node_ptr->data_end(); ++it) {
+                        auto &d = tree->data(*it);
+
+                        for (auto it_other = it + 1; it_other != node_ptr->data_end(); ++it_other) {
+                            auto &d_other = tree->data(*it_other);
+
+                            if (d.bound().intersects(d_other.bound())) {
+                                ++n_isect_candidates;
+
+                                if (predicate->are_master_and_slave(d.tag(), d_other.tag())) {
+                                    candidates[*it_other].insert(*it);
+                                    ++n_candidates;
+                                } else if (predicate->are_master_and_slave(d_other.tag(), d.tag())) {
+                                    candidates[*it].insert(*it_other);
+                                    ++n_candidates;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            return n_candidates > 0;
         }
 
         bool init_simple(const Collection &master,

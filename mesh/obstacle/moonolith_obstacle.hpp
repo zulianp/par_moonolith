@@ -176,7 +176,7 @@ namespace moonolith {
                 }
             }
 
-            logger() << "rays " << n_isect_rays << "\n";
+            // logger() << "rays " << n_isect_rays << "\n";
 
             if (plot_rays)
             //

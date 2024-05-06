@@ -9,7 +9,7 @@ DATA_PATH=../data
 
 all: evt_exe
 
-evt_exe: ../example_variational_transfer.cpp $(MOONOLITH_LIBRARIES)
+evt_exe: ../example_variational_transfer.cpp
 	$(CXX) $(CXX_FLAGS) ../example_variational_transfer.cpp $(INCLUDES) -o evt_exe $(LIBS)
 
 clean:

@@ -243,7 +243,8 @@ namespace moonolith {
             make_tet(points, 0, 1, 2, 5, poly[0]);
             make_tet(points, 0, 5, 7, 4, poly[1]);
             make_tet(points, 2, 5, 6, 7, poly[3]);
-            make_tet(points, 0, 2, 5, 7, poly[2]);
+            // make_tet(points, 0, 2, 5, 7, poly[2]);
+            make_tet(points, 0, 2, 7, 5, poly[2]);
             make_tet(points, 0, 2, 3, 7, poly[4]);
         }
 

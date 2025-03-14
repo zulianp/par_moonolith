@@ -13,7 +13,8 @@ if(MOONOLITH_ENABLE_BENCHMARK)
         FetchContent_Declare(
             benchmark
             GIT_REPOSITORY https://github.com/google/benchmark.git
-            GIT_TAG v1.5.2)
+            CMAKE_ARGS -DBENCHMARK_ENABLE_WERROR=OFF
+            GIT_TAG v1.9.1)
 
         FetchContent_GetProperties(benchmark)
 

@@ -60,7 +60,12 @@ See the `examples` folder for full **Makefile** and **CMake** examples.
 
 ## Testing installation
 
-For checking that everything compiled fine
+For running unit tests and benchmarks configure with
+```
+cmake .. -DMOONOLITH_ENABLE_TESTING=ON -DMOONOLITH_ENABLE_BENCHMARK=ON
+```
+
+Then
 ```
 make test
 ```

@@ -137,7 +137,7 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfig.cmake
               ${CMAKE_CURRENT_BINARY_DIR}/ParMoonolithConfigVersion.cmake
         DESTINATION lib/cmake/)
 
-# FIXME
+# FIXME (https://alexreinking.com/blog/building-a-dual-shared-and-static-library-with-cmake.html)
 if(NOT MOONOLITH_ENABLE_SUBMODULE)
     include(cmake/PostInstall.cmake)
 endif()

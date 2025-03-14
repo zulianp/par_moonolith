@@ -18,8 +18,8 @@ if(HAS_PARENT)
     option(MOONOLITH_ENABLE_TESTING "Build the tests" OFF)
     option(MOONOLITH_ENABLE_BENCHMARK "enable benchmark suite" OFF)
 else()
-    option(MOONOLITH_ENABLE_TESTING "Build the tests" ON)
-    option(MOONOLITH_ENABLE_BENCHMARK "enable benchmark suite" ON)
+    option(MOONOLITH_ENABLE_TESTING "Build the tests" OFF)
+    option(MOONOLITH_ENABLE_BENCHMARK "enable benchmark suite" OFF)
 endif()
 
 # ##############################################################################

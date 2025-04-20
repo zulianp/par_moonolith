@@ -257,7 +257,7 @@ namespace moonolith {
             assert(cols() == other.rows());
 
             Matrix ret;
-            ret.set_size(rows(), other.cols());
+            ret.resize(rows(), other.cols());
 
             ret.zero();
 

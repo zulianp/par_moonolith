@@ -9,9 +9,9 @@ from spack import *
 class ParMoonolith(CMakePackage):
     """ParMoonolith: Library for parallel intersection detection, automatic load-balancing, and variational transfer."""
 
-    homepage = "https://bitbucket.org/zulianp/par_moonolith"
-    url      = "https://bitbucket.org/zulianp/par_moonolith/get/v1.tar.gz"
-    git      = "https://bitbucket.org/zulianp/par_moonolith/"
+    homepage = "https://github.com/zulianp/par_moonolith"
+    url      = "https://github.com/zulianp/par_moonolith/archive/refs/tags/v1.tar.gz"
+    git      = "https://github.com/zulianp/par_moonolith.git"
 
     maintainers = ['patrick zulian']
     install_targets = ['install_all']
@@ -20,7 +20,7 @@ class ParMoonolith(CMakePackage):
     # VERSIONS
     #####################################
 
-    version('1', sha256='6854b4001c8db95e1088f9bd3db85014c8a011d6fcfd3f81741ba4f8813037c3')
+    version('1', sha256='cd3076cecbd4d94ebe54e265875eab2aaea1c6019daf3f8e268d6da3125cac10')
     version('development', branch='development')
     version('master', branch='master')
 

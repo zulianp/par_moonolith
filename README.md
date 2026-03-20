@@ -18,7 +18,7 @@ http://epubs.siam.org/doi/abs/10.1137/15M1008361
 
 # License
 
-The software is realized with NO WARRANTY and it is licenzed under [BSD 3-Clause license](https://bitbucket.org/zulianp/par_moonolith/src/master/LICENSE.md).
+The software is realized with NO WARRANTY and it is licenzed under [BSD 3-Clause license](https://github.com/zulianp/par_moonolith/blob/master/LICENSE.md).
 
 For any derived work or outcome using this library, please cite the following paper [http://epubs.siam.org/doi/abs/10.1137/15M1008361.](http://epubs.siam.org/doi/abs/10.1137/15M1008361.)
 
@@ -91,7 +91,7 @@ mpiexec -np <number of processes> ./examples/example_variational_transfer
 
 # Wiki
 
-For more information check out the [Wiki Page](https://bitbucket.org/zulianp/par_moonolith/wiki/Home)!
+For more information check out the [Wiki](https://github.com/zulianp/par_moonolith/wiki)!
 
 # Citing ParMOONoLith
 
@@ -116,8 +116,8 @@ Citing this repository
 @misc{moonolithgit,
 	author = {Patrick Zulian},
 	title = {{P}ar{MOON}o{L}ith: parallel intersection detection and automatic load-balancing library. {G}it repository},
-	url = {https://bitbucket.org/zulianp/par\_moonolith},
-	howpublished = {https://bitbucket.org/zulianp/par\_moonolith},
+	url = {https://github.com/zulianp/par\_moonolith},
+	howpublished = {https://github.com/zulianp/par\_moonolith},
 	year = {2016}
 }
 ```

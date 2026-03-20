@@ -5,7 +5,7 @@ project(
     par_moonolith
     VERSION 0.1.0
     LANGUAGES "CXX"
-    HOMEPAGE_URL "https://bitbucket.org/zulianp/par_moonolith"
+    HOMEPAGE_URL "https://github.com/zulianp/par_moonolith"
     DESCRIPTION
         "ParMoonolith: Library for parallel intersection detection, automatic load-balancing, and variational transfer."
 )

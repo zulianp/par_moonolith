@@ -8,7 +8,7 @@ If you are not compatible, state what is lacking and what are your plans on how 
 
 For current xSDK member packages: If you were not fully compatible at some point, please describe the steps you undertook to fulfill the policy. This information will be helpful for future xSDK member packages.
 
-**Website:** https://bitbucket.org/zulianp/par_moonolith
+**Website:** https://github.com/zulianp/par_moonolith
 
 ### Mandatory Policies
 
@@ -18,12 +18,12 @@ For current xSDK member packages: If you were not fully compatible at some point
 |**M2**  Each xSDK-compatible package must provide a comprehensive test suite that can be run by users and does not require the purchase of commercial software. | Full | A comprehensive test suite is available. Users can run tests with `make test`. |
 | **M3** Each xSDK-compatible package that utilizes MPI must restrict its MPI operations to MPI communicators that are provided to it and not use directly MPI_COMM_WORLD. | Full | Users can provide their own communicator. MPI 3 functionalities are guarded by preprocessors branches. |
 | **M4** Each package team must do a “best effort” at portability to common platforms, including standard Linux distributions, and common compiler toolchains such as GNU, Clang, and vendor compilers | Partial | Code is tested on Linux, MacOS, and with Microsoft Visual Studio 16 (2019). |
-| **M5** Each package team must provide a documented, reliable way to contact the development team; the mode of contact may be by email or a website. | Full | The ParMoonolith developers can be contact through the bitbucket issue system. |
+| **M5** Each package team must provide a documented, reliable way to contact the development team; the mode of contact may be by email or a website. | Full | The ParMoonolith developers can be contacted through GitHub Issues. |
 | **M6** Each package should respect the decisions made by other previously called packages regarding system resources and settings. | Full | ParMoonolith does not interfere with system resources and settings, and signal handling of  other packages. |
 | **M7** The xSDK collaboration has a strong preference for packages to use an OSI-approved, permissive open-source license (e.g., MIT or BSD 3-Clause). | Full |  ParMoonolith is open-source and available under a BSD 3-Clause license. |
 | **M8** Each package must provide a runtime API, for example a function call, to return the current version number of the software and indicate what configure/CMAKE and compiler options were used to build the package. | Full | All version information is defined within `moonolith_version.hpp` and `moonolith_configuration_details.hpp`. |
 | **M9** Each package should use a limited and well-defined symbol, macro, library, and include file name space. | Full | All macros have the prefix `MOONOLITH_` while all files `moonolith_`. |
-| **M10** It is mandatory that each package have an xSDK-accessible repository (not necessarily publicly available), where the development version of the package is available. | Full | The repository is publicly accessible ([https://bitbucket.org/zulianp/par_moonolith](https://bitbucket.org/zulianp/par_moonolith)), contributions are welcome via pull requests |
+| **M10** It is mandatory that each package have an xSDK-accessible repository (not necessarily publicly available), where the development version of the package is available. | Full | The repository is publicly accessible ([https://github.com/zulianp/par_moonolith](https://github.com/zulianp/par_moonolith)); contributions are welcome via pull requests |
 | **M11**  No package should have hardwired print or I/O statements that cannot be turned off through a programmatic interface; output should never be hard-wired to stdout or stderr. | Partial | Only failure states generate hardwired IO, however they can be redirected to files with command line options. |
 | **M12** If a package imports software that is externally developed and maintained, then it must allow installing, building, and linking against an outside copy of that software.  | Full | All the dependencies are defined externally. GTest is automatically fetched if none is available. |
 | **M13** When configured with a prefix, a package must install its headers and libraries under `<install-prefix>/include/` and `<install-prefix>/lib/`, respectively. | Full | Supported via `-DCMAKE_INSTALL_PREFIX=<install-prefix>`. Version numbering is handled when building with the option `-DBUILD_SHARED_LIBS=ON`. |

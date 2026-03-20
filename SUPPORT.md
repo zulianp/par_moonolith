@@ -1,11 +1,11 @@
 # Support
 
-For reporting bugs, requesting features, usage examples, ..., please use the bitbucket issue system at [https://bitbucket.org/zulianp/par_moonolith/issues](https://bitbucket.org/zulianp/par_moonolith/issues)
+For reporting bugs, requesting features, usage examples, ..., please use [GitHub Issues](https://github.com/zulianp/par_moonolith/issues).
 
 
 # Where to report bugs
 
-Create a new [ISSUE](https://bitbucket.org/zulianp/par_moonolith/issues). 
+Create a new [issue](https://github.com/zulianp/par_moonolith/issues). 
 
 # Required information #
 

@@ -56,16 +56,18 @@ endif()
 
 # ##############################################################################
 
-find_package(Doxygen QUIET)
+if(MOONOLITH_ENABLE_DOCS)
+    find_package(Doxygen QUIET)
 
-if(DOXYGEN_FOUND)
-    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.txt ${CMAKE_BINARY_DIR}
-                   @ONLY IMMEDIATE)
-    add_custom_target(
-        docs
-        COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_BINARY_DIR}/Doxyfile.txt
-        SOURCES ${CMAKE_BINARY_DIR}/Doxyfile.txt)
+    if(DOXYGEN_FOUND)
+        configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.txt ${CMAKE_BINARY_DIR}
+                       @ONLY IMMEDIATE)
+        add_custom_target(
+            docs
+            COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_BINARY_DIR}/Doxyfile.txt
+            SOURCES ${CMAKE_BINARY_DIR}/Doxyfile.txt)
 
+    endif()
 endif()
 
 # ##############################################################################

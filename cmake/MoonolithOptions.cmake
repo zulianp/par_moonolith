@@ -12,6 +12,7 @@ option(MOONOLITH_ENABLE_DEV_MODE
        "Add additional flags for more strict compilation" OFF)
 
 option(MOONOLITH_ENABLE_CHECK_STREAM "Check stream messages by adding headers and footers and check consistency" OFF)
+option(MOONOLITH_ENABLE_DOCS "Enable Doxygen docs generation" OFF)
 
 get_directory_property(HAS_PARENT PARENT_DIRECTORY)
 if(HAS_PARENT)
